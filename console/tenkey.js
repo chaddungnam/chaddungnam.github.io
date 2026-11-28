@@ -319,7 +319,10 @@
       fillForm(state.config);
       form.elements.reason.value = "";
       setMessage(FORM_MESSAGE, "");
-      setMessage(PAGE_MESSAGE, "앱 설정을 저장했습니다. 다음에 앱을 켤 때부터 적용됩니다.");
+      const q = result.data?.push_queued || {};
+      const sent = [["Android", q.android], ["iOS", q.ios]].filter(([, n]) => Number.isInteger(n)).map(([os, n]) => `${os} ${n}대`);
+      setMessage(PAGE_MESSAGE, "앱 설정을 저장했습니다. 다음에 앱을 켤 때부터 적용됩니다."
+        + (sent.length ? ` 업데이트 기기 알림: ${sent.join(", ")} (밤이면 그 폰 시계로 아침 9시에)` : ""));
     } catch (error) {
       report(FORM_MESSAGE, error);
     } finally {
