@@ -114,3 +114,8 @@ html.tk-sale-event .tk-get-price-event { display: inline-block; padding: 5px 13p
 @media (max-width: 420px) {
   .tk-get-copy .hd-share-row { flex-wrap: wrap; }
 }
+
+/* Steam: Steam mark + dimmed, so it reads as not-yet next to the live App Store / Google Play badges (owner 2026-11-28) */
+.tk-steam-soon { opacity: .5; filter: grayscale(1); }
+.tk-steam-name { display: inline-flex; align-items: center; gap: 6px; }
+.tk-steam-icon { width: 16px; height: 16px; flex: none; fill: currentColor; }

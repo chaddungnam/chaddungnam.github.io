@@ -619,3 +619,8 @@ html:lang(ko) .tk-chips li, html:lang(ko) .tk-tag, html:lang(ko) .tk-sheet dt, h
 
 /* prices in Galmuri (owner 2026-11-21) */
 .tk-dl-sale, .tk-dl-sale strong, .tk-dl-sale b { font-family: "Galmuri11", "PixelMplus12", var(--tk-font); font-weight: 700; }
+
+/* Steam: Steam mark + dimmed, so it reads as not-yet next to the live App Store / Google Play badges (owner 2026-11-28) */
+.tk-steam-soon { opacity: .5; filter: grayscale(1); }
+.tk-steam-name { display: inline-flex; align-items: center; gap: 6px; }
+.tk-steam-icon { width: 16px; height: 16px; flex: none; fill: currentColor; }
