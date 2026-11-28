@@ -105,8 +105,9 @@ html.tk-sale-event .tk-get-price-event { display: inline-block; padding: 5px 13p
 .tk-get-price { gap: 10px; }
 .tk-get-chips .tk-get-paid { border: 1px solid #4a4740; background: #232323; color: #ece6d6; }
 .tk-get-price .tk-get-price-note + .tk-get-price-note { margin-top: -4px; }
+.tk-get-boxhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
 .tk-get-box .tk-get-label { display: inline-block; margin: 0; }
-.tk-get-box h2 { display: inline; margin: 0 0 0 10px; }
+.tk-get-boxhead h2 { display: inline; margin: 0; }
 .tk-get-box .tk-get-sub { display: block; }
 .tk-get-copy .hd-share-row { flex-wrap: nowrap; gap: 8px; }
 .tk-get-copy .hd-share-row .hd-share-key { padding: 0 13px; font-size: .88rem; white-space: nowrap; }
