@@ -99,3 +99,17 @@ html.tk-sale-event .tk-get-price-event { display: inline-block; padding: 5px 13p
 /* The two chips (owner 2026-11-28): discount event and the paid-app note sit side by side right under the price. */
 .tk-get-price .tk-get-chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0 0; }
 .tk-get-chips .tk-get-paid { margin-top: 0; }
+
+/* Owner 2026-11-28 (get page polish): the paid chip must stay readable on the dark card, the price needs room under it,
+   the section label sits on the same line as its heading, and the three share keys stay on one line. */
+.tk-get-price { gap: 10px; }
+.tk-get-chips .tk-get-paid { border: 1px solid #4a4740; background: #232323; color: #ece6d6; }
+.tk-get-price .tk-get-price-note + .tk-get-price-note { margin-top: -4px; }
+.tk-get-box .tk-get-label { display: inline-block; margin: 0; }
+.tk-get-box h2 { display: inline; margin: 0 0 0 10px; }
+.tk-get-box .tk-get-sub { display: block; }
+.tk-get-copy .hd-share-row { flex-wrap: nowrap; gap: 8px; }
+.tk-get-copy .hd-share-row .hd-share-key { padding: 0 13px; font-size: .88rem; white-space: nowrap; }
+@media (max-width: 420px) {
+  .tk-get-copy .hd-share-row { flex-wrap: wrap; }
+}

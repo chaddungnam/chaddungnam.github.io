@@ -558,7 +558,7 @@ test("/10key/get/ shows the local price for each page language and the price not
     await expect(price.locator(".tk-get-price-regular")).toHaveCSS("text-decoration-line", "none");
     await expect(price.locator(".tk-get-price-sale")).toHaveCount(0);
     await expect(price.locator(".tk-get-price-tag")).toHaveCount(0);
-    await expect(price.locator(".tk-get-price-note")).toContainText(note);
+    await expect(price.locator(".tk-get-price-note").first()).toContainText(note);
     await expect(price).not.toContainText("$2.99");
   }
 });
