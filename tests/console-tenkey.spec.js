@@ -278,31 +278,36 @@ test("구매·젬 (owner 2026-11-24 night): country store, amount, expected net 
   expect(errors).toEqual([]);
 });
 
-test("재무 · 세금 (owner 2026-11-28): income by month and store, receipts, Gmail pull without a routine, CSV any time", async ({ page }) => {
+test("재무 · 세금 (owner 2026-11-28/29): revenue first (settlement, else 10key estimate), 순이익 ticked = costs off + receipts, Gmail pull, CSV", async ({ page }) => {
   const errors = await open(page, "#/tenkey-tax");
   await expect(page.locator("#pageTitle")).toHaveText("재무 · 세금");
-  // net profit first (owner 11-28): 420 in - 600 out; the fixed Claude plan is counted but its row is hidden until ticked
+  // revenue by default: Nov from the settlements (250 + 170; the Nov estimate is not added), Oct from the estimate (3.00)
+  await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("매출");
+  await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("€500.00");
+  await expect(page.locator("#tenkeyTaxSummary")).not.toContainText("순이익");
+  await expect(page.locator("#tenkeyTaxRev tr", { hasText: "2026-11" })).toContainText("€420.00");
+  await expect(page.locator("#tenkeyTaxRev tr", { hasText: "2026-10" })).toContainText("정산 전 추정");
+  await expect(page.locator("#tenkeyTaxRev tr").last()).toContainText("2026-08");
+  await expect(page.locator("#tenkeyTaxRevHead")).not.toContainText("순이익");
+  await expect(page.locator("#tenkeyTaxStores")).toContainText("공개 후 연결");
+  await expect(page.locator("#tenkeyTaxExpensePanel")).toBeHidden();
+  // 순이익 ticked: costs (the fixed Claude plan included) come off, the receipts show
+  await page.locator("#tenkeyTaxNetToggle").check();
   await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("순이익");
-  await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("€-78.56");
-  await expect(page.locator("#tenkeyTaxSummary")).toContainText("€420.00");
+  await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("€-100.00");
   await expect(page.locator("#tenkeyTaxSummary")).toContainText("고정지출 €600.00 포함");
   await expect(page.locator("#tenkeyTaxSummary")).toContainText("1건");
-  await expect(page.locator("#tenkeyTaxNet tr").last()).toContainText("2026-08");
-  await expect(page.locator("#tenkeyTaxIncome tr").first()).toContainText("2026-11");
-  await expect(page.locator("#tenkeyTaxIncomeHead")).toContainText("App Store");
-  await expect(page.locator("#tenkeyTaxStores")).toContainText("공개 후 연결");
-  await expect(page.locator("#tenkeyTaxExpenses tr")).toHaveCount(1);
-  await expect(page.locator("#tenkeyTaxFixedCount")).toContainText("고정지출 1건");
-  await page.locator("#tenkeyTaxShowFixed").check();
+  await expect(page.locator("#tenkeyTaxRevHead")).toContainText("순이익");
+  await expect(page.locator("#tenkeyTaxExpensePanel")).toBeVisible();
   await expect(page.locator("#tenkeyTaxExpenses tr")).toHaveCount(2);
   await expect(page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-fixed]')).toBeChecked();
+  await expect(page.locator("#tenkeyTaxFixedCount")).toContainText("고정지출 1건");
   await expect(page.locator("#tenkeyTaxSince")).toHaveValue("2026-11-21");
-  // a missing amount typed in, a row marked personal
+  // a missing amount typed in, a row marked personal, the fixed mark changed by hand
   const ads = page.locator('#tenkeyTaxExpenses tr[data-id="12"]');
   await ads.locator("[data-tk-tax-amount]").fill("24.5");
   await ads.locator("[data-tk-tax-save]").click();
   await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 12, amount: 24.5, currency: "EUR" });
-  await page.locator("#tenkeyTaxShowFixed").check();
   await page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-biz]').selectOption("false");
   await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 11, business: false });
   await page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-fixed]').click();  // the fixture does not keep it, so no state check
