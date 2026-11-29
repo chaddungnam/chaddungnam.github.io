@@ -281,20 +281,32 @@ test("구매·젬 (owner 2026-11-24 night): country store, amount, expected net 
 test("재무 · 세금 (owner 2026-11-28): income by month and store, receipts, Gmail pull without a routine, CSV any time", async ({ page }) => {
   const errors = await open(page, "#/tenkey-tax");
   await expect(page.locator("#pageTitle")).toHaveText("재무 · 세금");
+  // net profit first (owner 11-28): 11.44 in - 90 out; the fixed Claude plan is counted but its row is hidden until ticked
+  await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("순이익");
+  await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("€-78.56");
   await expect(page.locator("#tenkeyTaxSummary")).toContainText("€11.44");
+  await expect(page.locator("#tenkeyTaxSummary")).toContainText("고정지출 €90.00 포함");
   await expect(page.locator("#tenkeyTaxSummary")).toContainText("1건");
+  await expect(page.locator("#tenkeyTaxNet tr").last()).toContainText("2026-08");
   await expect(page.locator("#tenkeyTaxIncome tr").first()).toContainText("2026-11");
   await expect(page.locator("#tenkeyTaxIncomeHead")).toContainText("App Store");
   await expect(page.locator("#tenkeyTaxStores")).toContainText("공개 후 연결");
+  await expect(page.locator("#tenkeyTaxExpenses tr")).toHaveCount(1);
+  await expect(page.locator("#tenkeyTaxFixedCount")).toContainText("고정지출 1건");
+  await page.locator("#tenkeyTaxShowFixed").check();
   await expect(page.locator("#tenkeyTaxExpenses tr")).toHaveCount(2);
+  await expect(page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-fixed]')).toBeChecked();
   await expect(page.locator("#tenkeyTaxSince")).toHaveValue("2026-11-21");
   // a missing amount typed in, a row marked personal
   const ads = page.locator('#tenkeyTaxExpenses tr[data-id="12"]');
   await ads.locator("[data-tk-tax-amount]").fill("24.5");
   await ads.locator("[data-tk-tax-save]").click();
   await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 12, amount: 24.5, currency: "EUR" });
+  await page.locator("#tenkeyTaxShowFixed").check();
   await page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-biz]').selectOption("false");
   await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 11, business: false });
+  await page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-fixed]').click();  // the fixture does not keep it, so no state check
+  await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 11, fixed: false });
   // the Gmail pull (Gmail stubbed): one receipt, one personal mail, one login mail -> one row saved
   await page.evaluate(() => {
     const enc = (t) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_");

@@ -9,7 +9,20 @@
   const T = root.ConsoleTenkey;
   const { esc } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, year: new Date().getFullYear() < 2026 ? 2026 : new Date().getFullYear(), data: null, busy: false };
+  const state = { bound: false, year: new Date().getFullYear() < 2026 ? 2026 : new Date().getFullYear(), data: null, busy: false, showFixed: false };
+
+  // Fixed costs (owner 2026-11-28: "기본적으론 순이익을 보게 해줘. 고정지출은 체크해야 볼 수 있게"): set by hand (fixed true / false),
+  // else a subscription-type cost (AI tools, software, hosting, phone, cloud) that names a plan / a billing period, or whose
+  // vendor charged in two different months. Ads, store fees, hardware and one-off buys are never fixed by themselves.
+  const SUB_CATS = new Set(["ai_tools", "software", "domain_hosting", "phone_internet", "cloud"]);
+  const SUB_WORDS = /subscription|abonnement|\babo\b|구독|membership|\bplan\b|\bpro\b|\bmax\b|\bplus\b|monthly|quarterly|월 ?요금|\b[a-z]{3} \d{1,2} ?[-–] ?[a-z]{3} \d{1,2}\b/i;
+  function isFixed(row, all) {
+    if (row.fixed === true || row.fixed === false) return row.fixed;
+    if (!SUB_CATS.has(row.category)) return false;
+    if (SUB_WORDS.test(`${row.what || ""} ${row.note || ""}`)) return true;
+    const months = new Set(all.filter((r) => r.vendor === row.vendor && Number(r.amount) > 0).map((r) => String(r.paid_on).slice(0, 7)));
+    return months.size >= 2;
+  }
 
   const STORE = { google: "Google Play", apple: "App Store", steam: "Steam", gmail: "Gmail 영수증" };
   const CAT = { ads: "광고", cloud: "클라우드·서버", store_fee: "스토어 수수료", software: "소프트웨어", ai_tools: "AI 도구", domain_hosting: "도메인·호스팅",
@@ -31,15 +44,31 @@
     const d = state.data || {};
     const inc = d.income || [], exp = d.expenses || [];
     const biz = exp.filter((r) => r.business !== false);
+    const fixed = biz.filter((r) => isFixed(r, exp));
     const missing = exp.filter((r) => r.business !== false && (r.amount === null || r.eur === null));
-    const incEur = sum(inc, (r) => r.paid_eur ?? r.net_eur), expEur = sum(biz, (r) => r.eur);
+    const incEur = sum(inc, (r) => r.paid_eur ?? r.net_eur), expEur = sum(biz, (r) => r.eur), fixedEur = sum(fixed, (r) => r.eur);
+    const since = state.year === 2026 ? " (8/24~)" : "";
     const card = (label, value, note, tone = "neutral") => `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
     byId("tenkeyTaxSummary").innerHTML = [
-      card(`${state.year} 들어온 돈${state.year === 2026 ? " (8/24~)" : ""}`, eur(incEur), "스토어 정산 기준 (입금액이 있으면 입금액)", "good"),
-      card(`${state.year} 나간 돈${state.year === 2026 ? " (8/24~)" : ""}`, eur(expEur), `영수증 ${biz.length}건 · 사업·미정 합계, 부가세 포함`, "watch"),
-      card("차이 (이익 추정)", eur(incEur - expEur), "세금 계산 전 참고값"),
+      card(`${state.year} 순이익${since}`, eur(incEur - expEur), "들어온 돈 − 나간 돈 (고정지출 포함, 세금 전)", incEur - expEur >= 0 ? "good" : "risk"),
+      card("들어온 돈", eur(incEur), "스토어 정산 기준 (입금액이 있으면 입금액)"),
+      card("나간 돈", eur(expEur), `고정지출 ${eur(fixedEur)} 포함 · 부가세 포함`, "watch"),
       card("확인 필요", `${missing.length}건`, missing.length ? "금액이 메일에 없거나 유로 환산 전" : "없음", missing.length ? "risk" : "good"),
     ].join("");
+
+    // net profit per month, from the business start to this month
+    const first = state.year === 2026 ? "2026-08" : `${state.year}-01`;
+    const nowMonth = new Date().toISOString().slice(0, 7);
+    const last = String(state.year) < nowMonth.slice(0, 4) ? `${state.year}-12` : nowMonth;
+    const monthsAll = [];
+    for (let m = first; m <= last; ) { monthsAll.push(m); const [y, mo] = m.split("-").map(Number); m = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; }
+    byId("tenkeyTaxNet").innerHTML = monthsAll.reverse().map((m) => {
+      const i = sum(inc.filter((r) => r.month === m), (r) => r.paid_eur ?? r.net_eur);
+      const e = sum(biz.filter((r) => String(r.paid_on).slice(0, 7) === m), (r) => r.eur);
+      const f = sum(fixed.filter((r) => String(r.paid_on).slice(0, 7) === m), (r) => r.eur);
+      return `<tr><td data-label="월">${esc(m)}</td><td data-label="들어온 돈" class="tk-num">${esc(eur(i))}</td><td data-label="나간 돈" class="tk-num">${esc(eur(e))}<span class="tk-sub">고정 ${esc(eur(f))}</span></td>
+        <td data-label="순이익" class="tk-num"><strong class="${i - e < 0 ? "tk-neg" : ""}">${esc(eur(i - e))}</strong></td></tr>`;
+    }).join("");
 
     const sync = new Map((d.sync || []).map((s) => [s.store, s]));
     byId("tenkeyTaxStores").innerHTML = ["google", "apple", "steam", "gmail"].map((k) => `<div><dt>${esc(STORE[k])}</dt><dd>${esc(k === "steam" && !sync.get(k) ? "공개 후 연결" : syncNote(sync.get(k)))}</dd></div>`).join("");
@@ -54,16 +83,19 @@
     }).join("") : `<tr><td colspan="4" class="empty-panel">${state.year}년 정산 수입이 아직 없습니다. 스토어 정산서는 달이 끝나고 며칠 뒤에 나옵니다.</td></tr>`;
     byId("tenkeyTaxIncomeHead").innerHTML = `<tr><th>월</th>${stores.map((s) => `<th class="tk-num">${esc(STORE[s] || s)}</th>`).join("")}<th class="tk-num">합계</th></tr>`;
 
-    // expenses
-    byId("tenkeyTaxExpenses").innerHTML = exp.length ? exp.map((r) => `<tr data-id="${esc(r.id)}">
+    // expenses: fixed costs only when ticked
+    const shown = state.showFixed ? exp : exp.filter((r) => !isFixed(r, exp));
+    byId("tenkeyTaxFixedCount").textContent = `고정지출 ${fixed.length}건 (${eur(fixedEur)})`;
+    byId("tenkeyTaxExpenses").innerHTML = shown.length ? shown.map((r) => `<tr data-id="${esc(r.id)}">
       <td data-label="날짜">${esc(r.paid_on)}</td>
       <td data-label="업체">${esc(r.vendor)}<span class="tk-sub">${esc(String(r.what || "").slice(0, 70))}</span></td>
       <td data-label="분류">${esc(CAT[r.category] || r.category)}</td>
       <td data-label="금액" class="tk-num">${r.amount === null ? `<span class="tk-tax-fill"><input type="number" step="0.01" inputmode="decimal" aria-label="금액 (${esc(r.currency)})" data-tk-tax-amount><button type="button" class="ghost-button" data-tk-tax-save>${esc(r.currency)} 저장</button></span>` : esc(money(r.amount, r.currency))}</td>
       <td data-label="유로" class="tk-num">${esc(eur(r.eur))}${r.eur_source === "ecb_estimate" ? '<span class="tk-sub">환율 추정</span>' : r.eur_source === "card" ? '<span class="tk-sub">카드 청구액</span>' : ""}</td>
       <td data-label="부가세">${r.reverse_charge ? "역과세 표기" : r.vat_amount !== null && r.vat_amount !== undefined ? esc(money(r.vat_amount, r.currency)) : "—"}</td>
+      <td data-label="고정"><input type="checkbox" data-tk-tax-fixed aria-label="고정지출"${isFixed(r, exp) ? " checked" : ""}></td>
       <td data-label="사업용"><select data-tk-tax-biz aria-label="사업용 여부"><option value="true"${r.business === true ? " selected" : ""}>사업</option><option value="null"${r.business === null ? " selected" : ""}>미정</option><option value="false"${r.business === false ? " selected" : ""}>개인</option></select></td></tr>`).join("")
-      : `<tr><td colspan="7" class="empty-panel">${state.year}년 영수증이 아직 없습니다. 위의 ‘Gmail에서 영수증 가져오기’를 누르세요.</td></tr>`;
+      : `<tr><td colspan="8" class="empty-panel">${exp.length ? "고정지출 말고는 영수증이 없습니다. ‘고정지출 보기’를 켜면 보입니다." : `${state.year}년 영수증이 아직 없습니다. 위의 ‘Gmail에서 영수증 가져오기’를 누르세요.`}</td></tr>`;
     byId("tenkeyTaxSince").value = byId("tenkeyTaxSince").value || nextSince();
   }
 
@@ -172,7 +204,7 @@
       save(`houseduck-${state.year}-비용.csv`, csv(d.expenses || [], [["날짜", (r) => r.paid_on], ["업체", (r) => r.vendor], ["판매 법인", (r) => r.vendor_entity], ["나라", (r) => r.vendor_country],
         ["내용", (r) => r.what], ["금액", (r) => r.amount], ["통화", (r) => r.currency], ["EUR", (r) => r.eur], ["EUR 기준", (r) => r.eur_source], ["부가세", (r) => r.vat_amount],
         ["세율", (r) => r.vat_rate], ["역과세 표기", (r) => (r.reverse_charge === true ? "예" : r.reverse_charge === false ? "아니요" : "")], ["청구서 번호", (r) => r.invoice_no],
-        ["분류", (r) => CAT[r.category] || r.category], ["사업용", (r) => bizText(r.business)], ["PDF", (r) => (r.has_pdf ? "있음" : "")], ["메모", (r) => r.note]]));
+        ["분류", (r) => CAT[r.category] || r.category], ["사업용", (r) => bizText(r.business)], ["고정지출", (r) => (isFixed(r, d.expenses || []) ? "예" : "")], ["PDF", (r) => (r.has_pdf ? "있음" : "")], ["메모", (r) => r.note]]));
     }
   }
 
@@ -197,7 +229,10 @@
       byId("tenkeyTaxPull").addEventListener("click", pull);
       byId("tenkeyTaxCsvIncome").addEventListener("click", () => exportCsv("income"));
       byId("tenkeyTaxCsvExpense").addEventListener("click", () => exportCsv("expense"));
+      byId("tenkeyTaxShowFixed").addEventListener("change", (event) => { state.showFixed = event.target.checked; render(); });
       byId("tenkeyTaxExpenses").addEventListener("change", (event) => {
+        const f = event.target.closest("[data-tk-tax-fixed]");
+        if (f) { setRow(f.closest("tr"), { fixed: f.checked }); return; }
         const s = event.target.closest("[data-tk-tax-biz]");
         if (s) setRow(s.closest("tr"), { business: s.value === "true" ? true : s.value === "false" ? false : null });
       });
