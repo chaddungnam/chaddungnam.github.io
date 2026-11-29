@@ -36,7 +36,8 @@ test("the project picker has no Comrade card; 10key Survival opens on the overvi
   await page.locator("#projectTenkey").click();
   await expect(page.locator("#currentProject")).toHaveText("10key Survival");
   await expect(page).toHaveURL(/#\/tenkey-overview$/);
-  await expect(page.locator("#tenkeyNav a")).toHaveCount(20);  // + 경제 흐름, 퀘스트 밸런스, 광고 성과 (2026-11-25)
+  await expect(page.locator("#tenkeyNav a")).toHaveCount(21);  // + 재무 · 세금 (2026-11-28)
+  //  // + 경제 흐름, 퀘스트 밸런스, 광고 성과 (2026-11-25)
   await expect(page.locator("#hexaworldNav")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -274,6 +275,51 @@ test("구매·젬 (owner 2026-11-24 night): country store, amount, expected net 
   await expect.poll(async () => (await calls(page, "money.get")).at(-1)?.params.unit).toBe("week");
   await expect(page.locator("#tenkeyMoneyFacts")).toContainText("이번 주 순수익");
   await expect(page.locator("#tenkeyMoneyFacts")).toContainText("지난주 순수익");
+  expect(errors).toEqual([]);
+});
+
+test("재무 · 세금 (owner 2026-11-28): income by month and store, receipts, Gmail pull without a routine, CSV any time", async ({ page }) => {
+  const errors = await open(page, "#/tenkey-tax");
+  await expect(page.locator("#pageTitle")).toHaveText("재무 · 세금");
+  await expect(page.locator("#tenkeyTaxSummary")).toContainText("€11.44");
+  await expect(page.locator("#tenkeyTaxSummary")).toContainText("1건");
+  await expect(page.locator("#tenkeyTaxIncome tr").first()).toContainText("2026-11");
+  await expect(page.locator("#tenkeyTaxIncomeHead")).toContainText("App Store");
+  await expect(page.locator("#tenkeyTaxStores")).toContainText("공개 후 연결");
+  await expect(page.locator("#tenkeyTaxExpenses tr")).toHaveCount(2);
+  await expect(page.locator("#tenkeyTaxSince")).toHaveValue("2026-11-21");
+  // a missing amount typed in, a row marked personal
+  const ads = page.locator('#tenkeyTaxExpenses tr[data-id="12"]');
+  await ads.locator("[data-tk-tax-amount]").fill("24.5");
+  await ads.locator("[data-tk-tax-save]").click();
+  await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 12, amount: 24.5, currency: "EUR" });
+  await page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-biz]').selectOption("false");
+  await expect.poll(async () => (await calls(page, "tax.expense.set")).at(-1)?.params).toMatchObject({ id: 11, business: false });
+  // the Gmail pull (Gmail stubbed): one receipt, one personal mail, one login mail -> one row saved
+  await page.evaluate(() => {
+    const enc = (t) => btoa(unescape(encodeURIComponent(t))).replace(/\+/g, "-").replace(/\//g, "_");
+    const mails = {
+      a: { from: "Resend <billing@resend.com>", subject: "Your receipt from Resend", text: "Amount paid $20.00\nResend Pro" },
+      b: { from: "YouTube <noreply@youtube.com>", subject: "YouTube membership receipt", text: "Total €2.99" },
+      c: { from: "Steam <noreply@steampowered.com>", subject: "Steam Guard code", text: "code" },
+    };
+    window.__gmailQuery = null;
+    window.GmailAPI.authorize = async () => true;
+    window.GmailAPI.searchMessages = async (q) => { window.__gmailQuery = q; return { messages: Object.keys(mails).map((id) => ({ id })) }; };
+    window.GmailAPI.getMessage = async (id) => ({ id, internalDate: String(Date.parse("2026-11-26T10:00:00Z")),
+      payload: { mimeType: "text/plain", headers: [{ name: "From", value: mails[id].from }, { name: "Subject", value: mails[id].subject }], body: { data: enc(mails[id].text) } } });
+  });
+  await page.locator("#tenkeyTaxPull").click();
+  await expect.poll(async () => (await calls(page, "tax.expenses.put")).length).toBe(1);
+  const put = (await calls(page, "tax.expenses.put"))[0].params;
+  expect(put.rows.map((r) => [r.vendor, r.amount, r.currency, r.paid_on])).toEqual([["Resend", 20, "USD", "2026-11-26"]]);
+  expect(await page.evaluate(() => window.__gmailQuery)).toContain("after:2026/11/21");
+  await expect(page.locator("#tenkeyTaxMessage")).toContainText("영수증 1건");
+  // CSV
+  const dl = page.waitForEvent("download");
+  await page.locator("#tenkeyTaxCsvExpense").click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toBe("houseduck-2026-비용.csv");
   expect(errors).toEqual([]);
 });
 

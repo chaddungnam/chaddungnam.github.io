@@ -213,6 +213,15 @@
     return { sent, statusUpdated };
   }
 
+  // Read-only search / read of any mail (the 재무 · 세금 page's receipt pull, 2026-11-28): ids page by page, one message in full.
+  function searchMessages(query, pageToken = "") {
+    return request(["messages"], { query: { q: String(query || "").slice(0, 900), pageToken, maxResults: 50 } });
+  }
+
+  function getMessage(messageId) {
+    return request(["messages", messageId], { query: { format: "full" } });
+  }
+
   function getFailedDraft() {
     return failedDraft;
   }
@@ -230,6 +239,8 @@
     getAttachment,
     sendReply,
     getFailedDraft,
+    searchMessages,
+    getMessage,
     buildGmailRequest,
     supportSearchQuery,
   };

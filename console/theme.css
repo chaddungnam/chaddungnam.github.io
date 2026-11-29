@@ -311,3 +311,10 @@ a.tk-badge { text-decoration: none; }
 @media (max-width: 900px) { .tk-econ-reasons { grid-template-columns: 1fr; } .tk-econ-cols { height: 180px; } }
 #tenkeyMoney .panel-heading { flex-wrap: wrap; }
 #tenkeyMoney .panel-heading > div:first-child { flex: 1 1 280px; min-width: 0; }
+
+/* 재무 · 세금 (2026-11-28) */
+.tk-tax-toolbar { flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.tk-tax-fill { display: inline-flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.tk-tax-fill input { width: 96px; min-height: 36px; }
+#tenkeyTaxExpenses select { min-height: 36px; }
+@media (max-width: 720px) { .tk-tax-toolbar > * { flex: 1 1 100%; } .tk-tax-fill input { width: 100%; } }
