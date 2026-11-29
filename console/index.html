@@ -927,19 +927,17 @@
           <button id="tenkeyTaxCsvExpense" class="ghost-button" type="button">비용 CSV</button>
         </div>
         <p id="tenkeyTaxMessage" class="form-message" role="status" aria-live="polite"></p>
+        <p id="tenkeyTaxGmailState" class="tk-sub"></p>
         <section class="purchase-summary tenkey-summary" id="tenkeyTaxSummary" aria-label="재무 요약"></section>
-        <section class="panel" aria-labelledby="tenkeyTaxNetTitle">
-          <div class="panel-heading"><div><h2 id="tenkeyTaxNetTitle">월별 순이익</h2><small>들어온 돈에서 사업용·미정 비용(고정지출 포함)을 뺀 값. 금액이 아직 없는 영수증은 빠져 있습니다. 소득세 계산 전 값입니다.</small></div></div>
-          <div class="table-scroll"><table><thead><tr><th>월</th><th class="tk-num">들어온 돈</th><th class="tk-num">나간 돈</th><th class="tk-num">순이익</th></tr></thead><tbody id="tenkeyTaxNet"></tbody></table></div>
-        </section>
-        <section class="panel" aria-labelledby="tenkeyTaxIncomeTitle">
-          <div class="panel-heading"><div><h2 id="tenkeyTaxIncomeTitle">들어온 돈 (스토어 정산)</h2><small>모든 게임 합계. 스토어가 달마다 내는 정산서 기준이고, 달러·원화 등은 유럽중앙은행 환율로 바꾼 추정값입니다. 실제 입금액이 들어오면 그 값을 씁니다.</small></div></div>
+        <section class="panel" aria-labelledby="tenkeyTaxRevTitle">
+          <div class="panel-heading"><div><h2 id="tenkeyTaxRevTitle">월별 매출</h2><small>모든 게임 합계, 스토어 수수료·부가세를 뺀 금액. 스토어 정산서가 오면 그 값을 쓰고, 아직 안 온 달은 10key 구매·판매 기록으로 낸 추정값입니다. 달러·원화 등은 환율 추정.</small></div>
+            <label class="tk-tax-check"><input id="tenkeyTaxNetToggle" type="checkbox"> 순이익 보기 (비용 빼기)</label></div>
           <dl id="tenkeyTaxStores" class="lab-facts"></dl>
-          <div class="table-scroll"><table><thead id="tenkeyTaxIncomeHead"></thead><tbody id="tenkeyTaxIncome"></tbody></table></div>
+          <div class="table-scroll"><table><thead id="tenkeyTaxRevHead"></thead><tbody id="tenkeyTaxRev"></tbody></table></div>
         </section>
-        <section class="panel" aria-labelledby="tenkeyTaxExpenseTitle">
-          <div class="panel-heading"><div><h2 id="tenkeyTaxExpenseTitle">나간 돈 (영수증)</h2><small>소규모 사업자라 부가세 포함 금액 그대로 비용으로 둡니다. 개인 지출은 ‘개인’으로 바꾸면 합계에서 빠집니다. 구독처럼 매달 나가는 고정지출은 기본으로 숨기고, ‘고정’ 칸으로 직접 바꿀 수 있습니다. 역과세 표기와 해외 업체 처리는 세무사 확인이 필요합니다.</small></div>
-            <label class="tk-tax-check"><input id="tenkeyTaxShowFixed" type="checkbox"> 고정지출 보기 <span id="tenkeyTaxFixedCount" class="tk-sub"></span></label></div>
+        <section id="tenkeyTaxExpensePanel" class="panel" aria-labelledby="tenkeyTaxExpenseTitle" hidden>
+          <div class="panel-heading"><div><h2 id="tenkeyTaxExpenseTitle">나간 돈 (영수증)</h2><small>소규모 사업자라 부가세 포함 금액 그대로 비용으로 둡니다. 개인 지출은 ‘개인’으로 바꾸면 합계에서 빠집니다. 구독처럼 매달 나가는 건 ‘고정’으로 자동 표시되고, 칸을 눌러 바꿀 수 있습니다. 역과세 표기와 해외 업체 처리는 세무사 확인이 필요합니다.</small></div>
+            <span id="tenkeyTaxFixedCount" class="tk-sub"></span></div>
           <div class="table-scroll"><table><thead><tr><th>날짜</th><th>업체 · 내용</th><th>분류</th><th class="tk-num">금액</th><th class="tk-num">유로</th><th>부가세</th><th>고정</th><th>사업용</th></tr></thead><tbody id="tenkeyTaxExpenses"></tbody></table></div>
         </section>
       </section>
@@ -1133,7 +1131,7 @@
   <script src="tenkey-perf.js?v=20261117-stall2" defer></script>
   <script src="tenkey-quests.js?v=20261125-quest" defer></script>
   <script src="tax-receipts.js?v=20261128-tax2" defer></script>
-  <script src="tenkey-tax.js?v=20261128-tax3" defer></script>
+  <script src="tenkey-tax.js?v=20261129-rev" defer></script>
   <script src="tenkey-ads.js?v=20261125-ads" defer></script>
   <script src="purchases-model.js?v=20261125-econ-ads" defer></script>
   <script src="purchases.js?v=20260927-2x" defer></script>

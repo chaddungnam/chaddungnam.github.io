@@ -187,6 +187,7 @@
             vat_amount: null, vat_rate: null, reverse_charge: null, invoice_no: "2841", category: "ai_tools", business: true, source: "gmail", has_pdf: true, note: "" },
           { id: 12, paid_on: "2026-11-02", vendor: "Google Ads", vendor_entity: "", vendor_country: "IE", what: "Google Ads monthly invoice", amount: null, currency: "EUR", eur: null, eur_source: "",
             vat_amount: null, vat_rate: null, reverse_charge: null, invoice_no: "", category: "ads", business: true, source: "gmail", has_pdf: false, note: "금액이 메일에 없음" }],
+        live: [{ month: "2026-10", store: "google", kind: "app", n: 2, gross_eur: 4, net_eur: 3 }, { month: "2026-11", store: "google", kind: "app", n: 9, gross_eur: 30, net_eur: 22 }],
         sync: [{ store: "google", ok: true, note: "", tried_at: "2026-11-28T10:00:00Z" }, { store: "apple", ok: true, note: "", tried_at: "2026-11-28T10:00:00Z" }], files: [] };
       case "tax.expenses.put": return { rows: (p.rows || []).length };
       case "tax.expense.set": return { ok: true, id: p.id };
