@@ -42,6 +42,9 @@ assert.equal(R.parseReceipt({ id: "x", date: day("2026-09-20"), from: "YouTube <
 assert.equal(R.parseReceipt({ id: "x", date: day("2026-11-10"), from: "Steam <noreply@steampowered.com>", subject: "내 Steam 계정: 새로운 기기로 로그인", text: "Steam Guard code" }), null);
 assert.equal(R.parseReceipt({ id: "x", date: day("2026-11-10"), from: "friend@example.com", subject: "Lunch?", text: "See you at 12" }), null);
 
+assert.equal(R.parseReceipt({ id: "x", date: day("2026-10-12"), from: "kt M모바일 <bill@ktmmobile.com>", subject: "[kt M모바일] 10월 이용요금 명세서", text: "청구 금액 33,000원" }), null);
+assert.equal(R.parseReceipt({ id: "x", date: day("2026-08-20"), from: "Porkbun <support@porkbun.com>", subject: "Your Porkbun receipt", text: "Total $7.83" }), null);
+assert.equal(R.parseReceipt({ id: "x", date: day("2026-08-24"), from: "Porkbun <support@porkbun.com>", subject: "Your Porkbun receipt", text: "Total $7.83" }).amount, 7.83);
 assert.equal(R.receiptQuery("2026-11-21").startsWith("after:2026/11/21 ("), true);
 assert.equal(R.receiptQuery("2025-01-01").startsWith("after:2026/08/24 "), true);
 console.log("tax receipts ok");
