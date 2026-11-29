@@ -179,6 +179,17 @@
           { period: "2026-11-25", iap_count: 2, iap_gross_eur: 100, iap_net_eur: 70, iap_unpriced: 0, app_units: 20, app_gross_eur: 200, app_net_eur: 140, by_store: null },
           { period: "2026-11-24", iap_count: 0, iap_gross_eur: 0, iap_net_eur: 0, iap_unpriced: 0, app_units: 1, app_gross_eur: 2.99, app_net_eur: 2.1, by_store: null },
           { period: "2026-11-23", iap_count: 0, iap_gross_eur: 0, iap_net_eur: 0, iap_unpriced: 0, app_units: 0, app_gross_eur: 0, app_net_eur: 0, by_store: null }] }; }
+      // tax ledger (2026-11-28): one Apple month, two receipts (one without an amount), the Gmail pull saves what it is given
+      case "tax.ledger": return { year: p.year || 2026, last_gmail_on: "2026-11-24",
+        income: [{ store: "apple", month: "2026-11", app: "tenkey", currency: "EUR", units: 3, gross: 0, fee: 0, tax: 0, net: 250, net_eur: 250, eur_source: "store", paid_eur: null, paid_on: null },
+          { store: "google", month: "2026-11", app: "com.houseduck.tenkeysurvival", currency: "EUR", units: 2, gross: 200, fee: -30, tax: 0, net: 170, net_eur: 170, eur_source: "store", paid_eur: null, paid_on: null }],
+        expenses: [{ id: 11, paid_on: "2026-11-23", vendor: "Anthropic (Claude)", vendor_entity: "Anthropic Ireland, Limited", vendor_country: "IE", what: "Example Pro Plan", amount: 600, currency: "EUR", eur: 600, eur_source: "receipt",
+            vat_amount: null, vat_rate: null, reverse_charge: null, invoice_no: "MOCK-0001", category: "ai_tools", business: true, source: "gmail", has_pdf: true, note: "" },
+          { id: 12, paid_on: "2026-11-02", vendor: "Google Ads", vendor_entity: "", vendor_country: "IE", what: "Google Ads monthly invoice", amount: null, currency: "EUR", eur: null, eur_source: "",
+            vat_amount: null, vat_rate: null, reverse_charge: null, invoice_no: "", category: "ads", business: true, source: "gmail", has_pdf: false, note: "금액이 메일에 없음" }],
+        sync: [{ store: "google", ok: true, note: "", tried_at: "2026-11-28T10:00:00Z" }, { store: "apple", ok: true, note: "", tried_at: "2026-11-28T10:00:00Z" }], files: [] };
+      case "tax.expenses.put": return { rows: (p.rows || []).length };
+      case "tax.expense.set": return { ok: true, id: p.id };
       // economy flow (2026-11-25): two days, gems grow faster than they go
       case "economy.get": return { first_day: "2026-10-22", today: "2026-10-23", days: [
           { day: "2026-10-22", gems_in: 500, gems_out: 120, gems_bought: 260, scrap_in: 9000, scrap_out: 7000, parts_in: 20, parts_out: 10, accounts: 6 },
