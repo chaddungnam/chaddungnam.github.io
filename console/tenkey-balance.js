@@ -19,8 +19,8 @@
   const KNOBS = ["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"];
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
   // Which builds read the dials (one line for the panel); groups read outside a run say so in their heading.
-  const TUNE_BUILDS = "읽는 빌드: 스토어 앱 1.0.1부터 · 1.0.0(빌드 22·23)은 위 전역 배율 4개만 · 웹·PC·체험판은 코드 값";
-  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 하드모드 포함", "보상": "판 밖 · 퀘스트 보상 = 서버 지급액 · 목록은 앱을 켤 때 받은 값 · 1.0.0은 기본 보상" };
+  const TUNE_BUILDS = "읽는 빌드: 스토어 앱 1.0.1부터 · 1.0.0(빌드 22·23)은 위 전역 배율 4개만 · 웹(itch·Nekoland·GamePix)은 일일 퀘스트 목표만 · PC는 코드 값";
+  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 하드모드 포함", "보상": "판 밖 · 퀘스트 보상 = 서버 지급액 · 목록은 앱을 켤 때 받은 값 · 1.0.0은 기본 보상 · 일일 퀘스트 목표 = 웹 빌드도 켤 때 받음 (1.0.2부터)" };
   // Dials a later server change adds to a group (gemecon1125's next round: run gems and the daily free gems); each name drops
   // out of the line by itself once its server row exists.
   const TUNE_SLOTS = { "보상": [["gem_run_cap", "판당 젬 상한"], ["gem_run_cap_open", "하드 해금 뒤 판당 젬 상한"], ["gem_best", "최고 기록 젬"], ["gem_day_cap", "하루 판 젬 상한"], ["gem_daily", "일일 무료 젬"]] };
