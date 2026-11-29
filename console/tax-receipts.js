@@ -32,10 +32,10 @@
     [/googleplay-noreply|google play/i, "Google Play", "other", null],
     [/apple\.com|apple/i, "Apple", "other", null],
     [/amazon\./i, "Amazon", "other", null],
-    [/ktmmobile|kt ?m ?모바일/i, "kt M모바일", "phone_internet", null],
   ];
   // Clearly personal or not a charge: never written down.
-  const SKIP = /youtube[^\n]{0,40}(membership|멤버십|mitgliedschaft)|shop-apotheke|knuspr|eventbrite|newsletter|webinar|steam guard|새로운 기기로 로그인|new login|password|verify your email|이메일 인증/i;
+  // Personal telecom, consumer subscriptions, and login alerts are skipped.
+  const SKIP = /ktmmobile|kt ?m ?모바일|kt엠모바일|youtube[^\n]{0,40}(membership|멤버십|mitgliedschaft)|shop-apotheke|knuspr|eventbrite|newsletter|webinar|steam guard|새로운 기기로 로그인|new login|password|verify your email|이메일 인증/i;
   const RECEIPT = /receipt|invoice|rechnung|quittung|beleg|영수증|청구|결제|zahlung|payment|bestell|order confirmation|your order|purchase|charged|billing|statement|refund|erstattung|환불|kaufbestätigung/i;
   const REFUND = /refund|rückerstattung|erstattung|환불|credited back|zurückerstattet/i;
   const KEY_LINE = /(amount paid|amount charged|total charged|you paid|you sent|paid|charged|grand total|total|gesamtbetrag|gesamt|summe|betrag|bezahlt|zu zahlen|rechnungsbetrag|합계|결제 ?금액|총 ?금액|청구 ?금액|amount due)/i;
@@ -93,6 +93,7 @@
 
   // One mail -> a ledger row, or null.
   function parseReceipt(mail) {
+    if (berlinDay(mail.date) < START) return null;   // before the business started (owner 2026-11-28)
     const from = String(mail.from || ""), subject = String(mail.subject || ""), text = String(mail.text || "");
     const head = `${from}\n${subject}`;
     if (SKIP.test(head) || SKIP.test(text.slice(0, 600))) return null;

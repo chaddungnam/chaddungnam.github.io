@@ -35,8 +35,8 @@
     const incEur = sum(inc, (r) => r.paid_eur ?? r.net_eur), expEur = sum(biz, (r) => r.eur);
     const card = (label, value, note, tone = "neutral") => `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
     byId("tenkeyTaxSummary").innerHTML = [
-      card(`${state.year} 들어온 돈`, eur(incEur), "스토어 정산 기준 (입금액이 있으면 입금액)", "good"),
-      card(`${state.year} 나간 돈`, eur(expEur), `영수증 ${biz.length}건 · 사업·미정 합계, 부가세 포함`, "watch"),
+      card(`${state.year} 들어온 돈${state.year === 2026 ? " (8/24~)" : ""}`, eur(incEur), "스토어 정산 기준 (입금액이 있으면 입금액)", "good"),
+      card(`${state.year} 나간 돈${state.year === 2026 ? " (8/24~)" : ""}`, eur(expEur), `영수증 ${biz.length}건 · 사업·미정 합계, 부가세 포함`, "watch"),
       card("차이 (이익 추정)", eur(incEur - expEur), "세금 계산 전 참고값"),
       card("확인 필요", `${missing.length}건`, missing.length ? "금액이 메일에 없거나 유로 환산 전" : "없음", missing.length ? "risk" : "good"),
     ].join("");
