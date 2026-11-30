@@ -1717,6 +1717,7 @@ a.tk-glance-note { color: #e8aca6; text-decoration: underline; text-underline-of
 @media (max-width: 760px) {
   #tenkeyNav { display: flex; gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   #tenkeyNav::-webkit-scrollbar { display: none; }
+  #tenkeyNav .nav-group-label { display: none; }
   #tenkeyNav a { flex: 0 0 58px; }
 }
 

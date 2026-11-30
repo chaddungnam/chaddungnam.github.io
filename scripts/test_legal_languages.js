@@ -49,7 +49,8 @@ test("ja legal URLs are only redirect stubs to the English page", () => {
   for (const [file, target] of Object.entries(dropped)) {
     const html = read(file);
     assert.ok(html.includes(`http-equiv="refresh" content="0;url=${target}"`), `${file}: meta refresh to ${target}`);
-    assert.ok(html.includes(`rel="canonical" href="https://houseduck.in${target}"`), `${file}: canonical ${target}`);
+    assert.ok(html.includes('<meta name="robots" content="noindex,follow">'), `${file}: robots noindex,follow`);
+    assert.doesNotMatch(html, /rel="canonical"/i, `${file}: must not emit rel=canonical`);
     assert.ok(html.includes(`href="${target}"`), `${file}: plain continue link`);
     assert.ok(html.length < 1200, `${file}: must stay a tiny stub`);
     assert.doesNotMatch(html, /data-legal-content|문서 본문 시작|<h2/, `${file}: no document content`);

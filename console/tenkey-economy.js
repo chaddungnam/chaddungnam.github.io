@@ -16,6 +16,7 @@
     module_box: "모듈 상자", unlock: "해금", upgrade: "강화", scrap_pack: "스크랩 팩", shop: "상점", rune_box: "모듈 상자",
     runes_parts: "모듈 조각", rune_bought: "모듈 구매", rune_free: "무료 모듈", quest_rare_box: "퀘스트 희귀 상자", hard: "하드 모드",
     daily_x2: "오늘의 찬스 (2·3번째 판 부품)", robot: "로봇 강화", gift: "친구 선물", friend: "친구", refund: "환불 회수", ad: "광고", season: "시즌 보상", title: "칭호",
+    vip_daily: "VIP 보석 출석", vip_bonus: "VIP 30일 완주 보너스",
   };
   const reasonName = (r) => REASON[r] || r;
 
@@ -64,6 +65,69 @@
       const b = bal.get(cur);
       return `<div><dt>${esc(CUR[cur])} 보유 (계정 ${esc(num(b?.accounts || 0))})</dt><dd>${b ? `평균 ${esc(num(b.avg))} · 중앙 ${esc(num(Math.round(b.median)))} · 상위 10% ${esc(num(Math.round(b.p90)))} · 최대 ${esc(num(b.max))}` : "—"}</dd></div>`;
     }).join("");
+    renderVipAndGacha(d);
+  }
+
+  function renderVipAndGacha(d) {
+    const host = byId("tenkeyEconVipGacha");
+    if (!host) return;
+    const vip = d?.vip_funnel || d?.vip || null;
+    const gacha = d?.gacha_funnel || d?.gacha || null;
+    const reasonsList = Array.isArray(d?.reasons) ? d.reasons : [];
+    const boxLedger = reasonsList.filter((r) => ["module_box", "rune_box", "rune_bought", "rune_free"].includes(r.reason))
+      .reduce((acc, r) => acc + Number(r.events || 0), 0);
+    const has103 = Boolean(vip || gacha);
+
+    const starters = vip?.starter_buyers ?? null;
+    const vipBuyers = vip?.vip_buyers ?? vip?.converted ?? null;
+    const convPct = vip?.starter_to_vip_pct ?? (Number(starters) > 0 && vipBuyers != null ? Math.round(Number(vipBuyers) / Number(starters) * 1000) / 10 : null);
+    const activeSubs = vip?.active_subs ?? vip?.active_30d ?? null;
+    const completed30 = vip?.completed_30d ?? null;
+    const curve = Array.isArray(vip?.claim_curve) ? vip.claim_curve : [];
+    const curveMap = new Map(curve.map((r) => [Number(r.day), r]));
+    const maxClaims = Math.max(1, ...curve.map((r) => Number(r.claims || r.rate || 0)));
+
+    const g1 = gacha?.open_1 ?? gacha?.single ?? null;
+    const g10 = gacha?.open_10 ?? gacha?.ten ?? null;
+    const gSum = g1 != null && g10 != null ? Number(g1) + Number(g10) : 0;
+    const pct1 = gSum > 0 ? Math.round(Number(g1) / gSum * 1000) / 10 : null;
+    const pct10 = gSum > 0 ? Math.round((100 - pct1) * 10) / 10 : null;
+    const gFree = gacha?.free ?? null;
+    const gGem = gacha?.gem ?? null;
+
+    const kpi = (label, value, note, tone = "neutral") =>
+      `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
+
+    const kpis = [
+      kpi("스타터 → VIP 전환율", convPct != null ? `${convPct}%` : "—",
+        vipBuyers != null && starters != null ? `VIP ${num(vipBuyers)} / 스타터 ${num(starters)}명` : "1.0.3 VIP 집계 대기", convPct != null ? "good" : "quiet"),
+      kpi("활성 30일 VIP 구독자", activeSubs != null ? `${num(activeSubs)}명` : "—",
+        completed30 != null ? `30일 완주 ${num(completed30)}명` : "tk_vip_attendance 대기", activeSubs != null ? "good" : "quiet"),
+      kpi("뽑기 1회 : 10회 비율", pct1 != null ? `${pct1}% : ${pct10}%` : "—",
+        gSum > 0 ? `1회 ${num(g1)} · 10회 ${num(g10)}번` : "gacha_open 퍼널 대기", gSum > 0 ? "watch" : "quiet"),
+      kpi("뽑기 재원 (무료 : 보석)", gFree != null && gGem != null ? `${num(gFree)} : ${num(gGem)}` : (boxLedger > 0 ? `${num(boxLedger)}건` : "—"),
+        gFree != null ? `일반 ${num(gacha?.basic ?? 0)} · 고급 ${num(gacha?.rare ?? 0)}` : (boxLedger > 0 ? "장부 기준 상자 소비/획득 합계" : "1.0.3 대기"), "neutral"),
+    ].join("");
+
+    const curveHtml = curve.length
+      ? `<div class="tk-vip-curve" aria-label="D1~D30 VIP 출석 수령 곡선">${Array.from({ length: 30 }, (_, idx) => {
+          const day = idx + 1;
+          const row = curveMap.get(day) || {};
+          const v = Number(row.claims ?? row.rate ?? 0);
+          const h = Math.max(4, Math.round(v / maxClaims * 100));
+          const tip = `D${day}: ${num(row.claims ?? 0)}명${row.rate != null ? ` (${row.rate}%)` : ""}`;
+          return `<div class="tk-vip-curve-col" title="${esc(tip)}"><span class="tk-vip-curve-bar" style="height:${h}%"></span><small>${day === 1 || day % 5 === 0 ? `D${day}` : ""}</small></div>`;
+        }).join("")}</div>`
+      : '<p class="empty-panel">D1~D30 일차별 수령 곡선은 1.0.3 VIP 보석 출석(tk_vip_attendance) 반영 후 자동 표시됩니다.</p>';
+
+    const gachaHtml = gSum > 0
+      ? `<div class="tk-gacha-bar" role="img" aria-label="1회 ${esc(pct1)}% · 10회 ${esc(pct10)}%"><span class="is-1x" style="width:${pct1}%"></span><span class="is-10x" style="width:${pct10}%"></span></div>
+         <p class="tk-sub">1회 뽑기 ${esc(num(g1))}회 (${esc(pct1)}%) · 10회 뽑기 ${esc(num(g10))}회 (${esc(pct10)}%)</p>`
+      : `<p class="empty-panel">1회 vs 10회 뽑기 비율은 1.0.3 퍼널(gacha_open) 집계 후 표시됩니다.${boxLedger > 0 ? ` (현재 장부상 상자 기록 ${esc(num(boxLedger))}건)` : ""}</p>`;
+
+    host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">1.0.3 BM &amp; GACHA FUNNEL</p><h2 id="tenkeyEconVipTitle">VIP 보석 출석 · 뽑기 퍼널 (1.0.3)</h2><small>스타터 구매자의 VIP 30일 패스 전환, 일차별 수령 잔존 곡선, 1회·10회 뽑기 비중을 봅니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "1.0.3 라이브" : "1.0.3 대기"}</span></div>
+      <div class="purchase-summary tenkey-summary">${kpis}</div>
+      <div class="tk-103-split"><div><h3>D1 ~ D30 VIP 출석 수령 곡선</h3>${curveHtml}</div><div><h3>모듈 뽑기 1회 vs 10회 비중</h3>${gachaHtml}</div></div>`;
   }
 
   async function load() {
@@ -93,4 +157,5 @@
   }
 
   T.mountEconomy = mountEconomy;
+  T.renderEconVipGacha = renderVipAndGacha;
 })(window);

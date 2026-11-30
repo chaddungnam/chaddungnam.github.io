@@ -166,7 +166,7 @@ test("home leads with 10key Survival, then Quirky Ball with its store buttons, t
     assert.match(quirky, /<a class="store-button google-play-badge" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.quirkyball\.app"/, `${file} Quirky Ball section keeps the Google Play button`);
     assert.match(quirky, /<a class="store-button app-store-badge" href="https:\/\/apps\.apple\.com\/app\/id6797996754"/, `${file} Quirky Ball section keeps the App Store button`);
     assert.doesNotMatch(quirky, /<img[^>]*store-badges|google-play-[a-z]{2}-light/, `${file} the Google Play button is HTML, not the official bitmap artwork`);
-    assert.match(quirky, /class="hd-keycap-cta" href="quirky-ball\/\?lang=(?:ko|en|de|ja)" data-pressable/, `${file} Quirky Ball links its page with the yellow keycap`);
+    assert.match(quirky, /class="hd-keycap-cta" href="quirky-ball\/(?:index_(?:en|de|ja)\.html)?\?lang=(?:ko|en|de|ja)" data-pressable/, `${file} Quirky Ball links its page with the yellow keycap`);
     assert.doesNotMatch(quirky, /hd-shot|data-stack/, `${file} Quirky Ball no longer shows the screenshot stack`);
     assert.equal((quirky.match(/class="hd-qb-piece"/g) || []).length, 13, `${file} Quirky Ball title is its logo cut into thirteen pieces`);
     assert.ok(html.indexOf('class="hd-tenkey"') < html.indexOf('class="hd-quirky"'), `${file} 10key Survival comes first`);
@@ -175,7 +175,7 @@ test("home leads with 10key Survival, then Quirky Ball with its store buttons, t
     assert.equal((html.match(/data-youtube-card/g) || []).length, 3, `${file} YouTube cards`);
     assert.equal((html.match(/data-project="/g) || []).length, 1, `${file} one project zone (Quirky Ball); 10key Survival is the data-tenkey section`);
     assert.equal((html.match(/data-game-preview/g) || []).length, 0, `${file} no project video preview (the Quirky Ball loop plays on the desk CRT)`);
-    assert.equal((html.match(/data-hero-gameplay/g) || []).length, 3, `${file} gameplay loops (10key Survival, Quirky Ball, Comrade farewell)`);
+    assert.equal((html.match(/data-hero-gameplay/g) || []).length, 5, `${file} gameplay loops (three 10key Survival clips, Quirky Ball, Comrade farewell)`);
     assert.equal((html.match(/data-hexaworld-preview/g) || []).length, 0, `${file} must not preview the dropped Comrade project`);
     assert.doesNotMatch(html, /European Restroom Map|project-compact-grid|PROJECT_CATALOG|history-section|journal-section/);
   }

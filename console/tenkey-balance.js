@@ -23,7 +23,19 @@
   const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 하드모드 포함", "보상": "판 밖 · 퀘스트 보상 = 서버 지급액 · 목록은 앱을 켤 때 받은 값 · 1.0.0은 기본 보상 · 일일 퀘스트 목표 = 웹 빌드도 켤 때 받음 (1.0.2부터)" };
   // Dials a later server change adds to a group (gemecon1125's next round: run gems and the daily free gems); each name drops
   // out of the line by itself once its server row exists.
-  const TUNE_SLOTS = { "보상": [["gem_run_cap", "판당 젬 상한"], ["gem_run_cap_open", "하드 해금 뒤 판당 젬 상한"], ["gem_best", "최고 기록 젬"], ["gem_day_cap", "하루 판 젬 상한"], ["gem_daily", "일일 무료 젬"]] };
+  const TUNE_SLOTS = { "보상": [["gem_run_cap", "판당 젬 상한"], ["gem_run_cap_open", "하드 해금 뒤 판당 젬 상한"], ["gem_best", "최고 기록 젬"], ["gem_day_cap", "하루 판 젬 상한"], ["gem_daily", "일일 무료 젬"], ["prd_enabled", "비과금 인런 PRD"]] };
+  const BALANCE_DIAL_META = [
+    { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.06, since: "1.0.3" },
+    { name: "drift_speed_top", group: "DRIFT", label: "DRIFT 최고 속도 배율", min: 1.2, max: 1.7, step: 0.01, int: false, default: 1.28, since: "1.0.3" },
+    { name: "drift_straight_mult", group: "DRIFT", label: "DRIFT 직진 타격 배율", min: 0.8, max: 3.0, step: 0.05, int: false, default: 1.65, since: "1.0.3" },
+    { name: "drift_snap_burst_sec", group: "DRIFT", label: "90° 스냅 서지 지속(초)", min: 0.2, max: 1.5, step: 0.05, int: false, default: 0.65, since: "1.0.3" },
+    { name: "drift_drain_wear_x", group: "DRIFT", label: "DRIFT 내구·배터리 소모 비중", min: 0.4, max: 1.2, step: 0.05, int: false, default: 0.80, since: "1.0.3" },
+    { name: "late_lv10_hp_mult", group: "압박", label: "Lv 10–14+ 키캡 내구 배율", min: 1.0, max: 2.5, step: 0.05, int: false, default: 1.45, since: "1.0.3" },
+    { name: "late_lv10_tempo_mult", group: "압박", label: "Lv 10–14+ 위협 템포 배율", min: 1.0, max: 2.0, step: 0.05, int: false, default: 1.22, since: "1.0.3" },
+    { name: "brink_enabled", group: "압박", label: "빈사 생존 버퍼 (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
+    { name: "prd_enabled", group: "보상", label: "비과금 인런 PRD (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
+  ];
+  const DIAL_META_BY_NAME = Object.fromEntries(BALANCE_DIAL_META.map((m) => [m.name, m]));
 
   // The game's own Korean words (scripts/i18n: shell.result.cause.*, dig.sk.*, dig.dperk.*, dig.rsk.*, shop.tf.*).
   const CAUSES = { battery: "배터리 방전", mouse: "마우스 포획", durability: "텐키 파손", spacebar: "스페이스바에 깔림", wheel_mouse: "휠 마우스에 치임", cat_paw: "고양이의 샷건에 맞음", flip: "과속 점프로 뒤집힘", clear: "노멀 모드 완주", quit: "스스로 그만둠", demo_end: "체험판 끝", app_closed: "앱을 닫음" };
@@ -50,7 +62,8 @@
   const COUNTERS = { keys_broken: "부순 키", numlock_seen: "NUM LOCK 철창이 나온 횟수", numlock_caught: "NUM LOCK 철창에 갇힌 횟수", numlock_caught_in_drift: "DRIFT 중 철창에 갇힌 횟수",
     drift_time: "DRIFT로 보낸 시간(초)", robot_time: "로봇으로 보낸 시간(초)", drift_break_turn: "DRIFT 회전으로 부순 키", robot_break: "로봇이 부순 키", xp_robot: "로봇이 얻은 경험치",
     life_drain: "생명줄: 시간이 지나 닳음", life_hurt: "생명줄: 맞아서 닳음", life_grab: "생명줄: 집게에 잡혀 닳음", life_cage: "생명줄: NUM LOCK 철창에서 닳음",
-    ovc_pick: "오버클럭 키를 먹은 횟수", ovc_ssr: "SSR 카드 보너스로 받은 오버클럭 횟수" };
+    ovc_pick: "오버클럭 키를 먹은 횟수", ovc_ssr: "SSR 카드 보너스로 받은 오버클럭 횟수",
+    drift_snaps: "DRIFT 90° 스냅 횟수", brink_saves: "빈사 생존 버퍼 발동 횟수", prd_saves: "비과금 인런 PRD 보정 횟수" };
   // One line under each panel: what it is built from and how long the server keeps that (keep.get; never a number written here).
   const KEEP_LINES = [["tenkeyBalanceWhere", "판 기록 (앱·웹 체험판이 판마다 보냄)", "run_stats"], ["tenkeyBalanceLevels", "판 기록의 끝난 레벨·이유", "run_stats"],
     ["tenkeyBalanceForms", "판 기록의 끝날 때 모습, DRIFT·로봇이 된 레벨", "run_stats"], ["tenkeyBalanceCards", "판 기록의 고른 카드 (한 판 24장까지)", "run_stats"],
@@ -201,8 +214,88 @@
     byId("tenkeyBalanceFresh").textContent = parts.join(" ");
   }
 
+  const RACE_BANDS = [["0-600k", "0–600k (초반 직선)"], ["600-1200k", "600–1200k (오르막)"], ["1200-1800k", "1200–1800k (고가 스카이)"], ["1800-2400k", "1800–2400k (하강·결승)"]];
+  function renderRaceAnd103(d) {
+    const host = byId("tenkeyBalanceRace103");
+    if (!host) return;
+    const race = d?.racing || d?.race || null;
+    const cmpRaw = d?.version_compare || d?.drift_compare || null;
+    const hasRace = Boolean(race && (race.runs != null || race.racer_d1 != null || race.lift || race.wreck_bands));
+    const hasCmp = Boolean(Array.isArray(cmpRaw) ? cmpRaw.length : cmpRaw && Object.keys(cmpRaw).length);
+    const has103 = hasRace || hasCmp;
+
+    const lift = race?.lift || race || {};
+    const fmtPct = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) > 0 && Number(v) <= 1 ? Number(v) * 100 : Number(v)).toFixed(1)}%`);
+    const liftDiff = (a, b) => {
+      if (a == null || b == null || !Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) return "1.0.3 레이싱 대기";
+      const va = Number(a) > 0 && Number(a) <= 1 ? Number(a) * 100 : Number(a);
+      const vb = Number(b) > 0 && Number(b) <= 1 ? Number(b) * 100 : Number(b);
+      const delta = Math.round((va - vb) * 10) / 10;
+      return `리프트 ${delta >= 0 ? "+" : ""}${delta}%p`;
+    };
+    const kpi = (label, value, note, tone = "neutral") =>
+      `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
+
+    const raceKpis = [
+      kpi("D1 재방문 (레이싱 vs 미플레이)", lift.racer_d1 != null ? `${fmtPct(lift.racer_d1)} / ${fmtPct(lift.non_racer_d1)}` : "—",
+        liftDiff(lift.racer_d1, lift.non_racer_d1), lift.racer_d1 != null ? "good" : "quiet"),
+      kpi("D7 재방문 (레이싱 vs 미플레이)", lift.racer_d7 != null ? `${fmtPct(lift.racer_d7)} / ${fmtPct(lift.non_racer_d7)}` : "—",
+        liftDiff(lift.racer_d7, lift.non_racer_d7), lift.racer_d7 != null ? "good" : "quiet"),
+      kpi("오버클럭 가동 비중", race?.overclock_pct != null || race?.overclock_share != null ? fmtPct(race.overclock_pct ?? race.overclock_share) : "—",
+        race?.runs != null ? `무료 티켓 ${num(race.free_runs || 0)} · 보석 ${num(race.gem_runs || 0)}` : "티켓 vs 보석 입장 대기", "watch"),
+      kpi("트랙 완주율", race?.finish_rate != null ? fmtPct(race.finish_rate) : "—",
+        race?.runs != null ? `레이싱 ${num(race.runs)}판` : "1.0.3 레이싱 대기", "neutral"),
+    ].join("");
+
+    const bandsRaw = race?.wreck_bands;
+    let bandRows = [];
+    if (Array.isArray(bandsRaw)) {
+      bandRows = bandsRaw.map((b) => ({ label: RACE_BANDS.find(([k]) => k === b.band)?.[1] || b.band || "구간", n: Number(b.n || b.wrecks || 0) }));
+    } else if (bandsRaw && typeof bandsRaw === "object") {
+      bandRows = RACE_BANDS.map(([k, label]) => ({ label, n: Number(bandsRaw[k] || 0) })).filter((r) => r.n > 0);
+    }
+    const bandTotal = bandRows.reduce((s, r) => s + r.n, 0);
+    const bandHtml = bandRows.length && bandTotal > 0
+      ? bars(bandRows, bandTotal, (r) => r.label)
+      : '<p class="empty-panel">레이싱 구간별 파손(0–600k ~ 1800–2400k)과 리프트는 1.0.3 레이싱 텔레메트리 집계 후 표시됩니다.</p>';
+
+    const cmpList = Array.isArray(cmpRaw) ? cmpRaw
+      : cmpRaw && typeof cmpRaw === "object" ? Object.entries(cmpRaw).map(([app_version, r]) => ({ app_version, ...(r || {}) }))
+      : [];
+    const byVer = new Map(cmpList.map((r) => [String(r.app_version || r.version || ""), r]));
+    const buildByVer = new Map();
+    for (const b of d?.builds || []) {
+      const ver = String(b.version || "");
+      if (!ver) continue;
+      const cur = buildByVer.get(ver) || { app_version: ver, runs: 0, lvSum: 0 };
+      const rN = Number(b.runs || 0);
+      cur.runs += rN;
+      cur.lvSum += Number(b.avg_level || 0) * rN;
+      buildByVer.set(ver, cur);
+    }
+    const versions = [...new Set(["1.0.2", "1.0.3", ...byVer.keys()])];
+    const cmpRows = versions.map((ver) => {
+      const r = byVer.get(ver);
+      const fb = buildByVer.get(ver);
+      const runs = r?.runs ?? fb?.runs ?? 0;
+      const avgEnd = r?.lv10_14_avg_end_lv ?? r?.avg_end_lv ?? (fb && fb.runs > 0 ? Math.round(fb.lvSum / fb.runs * 10) / 10 : null);
+      const snaps = r?.drift_snaps_per_run != null ? num(Math.round(Number(r.drift_snaps_per_run) * 10) / 10)
+        : r?.drift_snaps != null && runs > 0 ? num(Math.round(Number(r.drift_snaps) / runs * 10) / 10) : "—";
+      const reach = r?.lv10_14_reach_pct != null ? fmtPct(r.lv10_14_reach_pct) : "—";
+      const brink = r?.brink_saves != null ? num(r.brink_saves) : "—";
+      return [ver, runs ? num(runs) : "0", snaps, reach, avgEnd != null ? `Lv ${avgEnd}` : "—", brink];
+    });
+    const cmpTable = rowsOf(cmpRows, ["앱 버전", "판 수", "판당 DRIFT 스냅", "Lv 10–14 도달률", "평균 끝 레벨", "빈사 유예"], (r) => [
+      [r[0]], [r[1], true], [r[2], true], [r[3], true], [r[4], true], [r[5], true],
+    ]);
+
+    host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">1.0.3 RACING &amp; DRIFT REBALANCE</p><h2 id="tenkeyBalanceRace103Title">레이싱 리프트 · 1.0.2 vs 1.0.3 DRIFT/후반 비교</h2><small>레이싱 플레이어 D1/D7 리프트, 거리 구간별 파손 분포, 1.0.2 대비 1.0.3 DRIFT 스냅·후반(Lv 10–14) 허들을 비교합니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "1.0.3 라이브" : "1.0.3 대기"}</span></div>
+      <div class="purchase-summary tenkey-summary">${raceKpis}</div>
+      <div class="tk-103-split"><div><h3>거리 구간별 파손 분포</h3>${bandHtml}</div><div><h3>1.0.2 vs 1.0.3 DRIFT · 후반(Lv 10–14) 비교</h3><div class="table-scroll tk-stack"><table><thead><tr><th>앱 버전</th><th class="tk-num">판 수</th><th class="tk-num">판당 DRIFT 스냅</th><th class="tk-num">Lv 10–14 도달률</th><th class="tk-num">평균 끝 레벨</th><th class="tk-num">빈사 유예</th></tr></thead><tbody>${cmpTable}</tbody></table></div></div></div>`;
+  }
+
   function render(d) {
-    renderWhere(d); renderHard(d); renderFresh(d);
+    renderWhere(d); renderRaceAnd103(d); renderHard(d); renderFresh(d);
     const t = d.total || {};
     const runs = Number(t.runs || 0);
     byId("tenkeyBalanceEmpty").hidden = runs > 0;
@@ -309,39 +402,55 @@
       : "아직 바꾼 적 없음: 모두 게임에 들어 있는 값 (1.00)";
   }
 
+  function previewDial(m) {
+    const step = m.int ? 1 : Number(m.step) > 0 ? Number(m.step) : "any";
+    return `<label class="tk-tune-preview">${esc(m.label)} <span class="tk-badge" data-tone="quiet">1.0.3 대기</span>`
+      + `<input data-tune-meta="${esc(m.name)}" type="number" min="${Number(m.min)}" max="${Number(m.max)}" step="${step}" placeholder="${esc(String(m.default))}" disabled>`
+      + `<small>기본값 <strong>${esc(String(m.default))}</strong> · 범위 ${Number(m.min)}~${Number(m.max)}${m.int ? " (정수)" : step !== "any" ? ` (${step} 단위)` : ""} · ${esc(m.name)} · 1.0.3부터</small></label>`;
+  }
+
   // The dials by group, each with the value the apps get now (the server's, else the table default) and its range.
   function renderTune() {
     const panel = byId("tenkeyTunePanel");
     const rows = state.bounds;
     if (rows === undefined) { panel.innerHTML = "<summary>세부 조정값 · 1.0.1부터 (불러오는 중)</summary>"; return; }
     if (!rows) {
-      panel.innerHTML = "<summary>세부 조정값 · 1.0.1부터 (서버 표 없음)</summary><p class=\"impact-note\">서버에 조정값 표가 아직 없어 세부 조정값을 보여 주지 않고, 저장할 때도 보내지 않습니다. 전역 배율 4개는 그대로 바꿀 수 있습니다.</p>";
+      panel.innerHTML = "<summary>세부 조정값 · 1.0.1부터 (서버 표 없음)</summary><p class=\"impact-note\">서버에 조정값 표가 아직 없어 세부 조정값을 보여 주지 않고, 저장할 때도 보내지 않습니다. 전역 배율 4개는 그대로 바꿀 수 있습니다.</p>"
+        + `<h3 class="tk-tune-group">1.0.3 예정 세부 조정값 메타데이터 <small>서버 표 적용 전 읽기 전용</small></h3><div class="form-pair">${BALANCE_DIAL_META.map(previewDial).join("")}</div>`;
       return;
     }
     const groups = [];
     for (const r of rows) {
       let g = groups.find((x) => x.name === r.group);
-      if (!g) groups.push(g = { name: r.group, rows: [] });
+      if (!g) groups.push(g = { name: r.group, rows: [], previews: [] });
       g.rows.push(r);
+    }
+    for (const m of BALANCE_DIAL_META) {
+      if (rows.some((r) => r.name === m.name)) continue;
+      let g = groups.find((x) => x.name === m.group);
+      if (!g) groups.push(g = { name: m.group, rows: [], previews: [] });
+      g.previews.push(m);
     }
     const onServer = rows.filter((r) => state.tune[r.name] != null).length;
     panel.innerHTML = `<summary>세부 조정값 · 1.0.1부터 (${rows.length}개 · 서버 값 ${onServer}개)</summary>`
       + `<p class="impact-note">${esc(TUNE_BUILDS)}. 빈칸 = 기본값(게임 코드의 값)을 씁니다.</p>`
       + groups.map((g) => `<h3 class="tk-tune-group">${esc(g.name)} <small>${esc(TUNE_SCOPE[g.name] || "노멀 판만 · 판 시작 때 고정")}</small></h3>`
-        + `<div class="form-pair">${g.rows.map(dial).join("")}</div>` + slot(g.name, rows)).join("");
+        + `<div class="form-pair">${g.rows.map(dial).join("")}${g.previews.map(previewDial).join("")}</div>` + slot(g.name, rows)).join("");
   }
 
   function slot(group, rows) {
-    const left = (TUNE_SLOTS[group] || []).filter(([name]) => !rows.some((r) => r.name === name));
+    const left = (TUNE_SLOTS[group] || []).filter(([name]) => !rows.some((r) => r.name === name) && !DIAL_META_BY_NAME[name]);
     return left.length ? `<p class="impact-note" data-tune-slot="${esc(group)}">다음 서버 작업 뒤 이 자리에 추가: ${left.map(([, label]) => esc(label)).join(" · ")}</p>` : "";
   }
 
   function dial(r) {
     const v = state.tune[r.name];
+    const meta = DIAL_META_BY_NAME[r.name];
     const def = esc(String(r.default));
     const applied = v != null ? `적용 중 <strong>${esc(String(v))}</strong> (서버 값) · 기본값 ${def}` : `적용 중 기본값 <strong>${def}</strong>`;
-    const since = r.since && r.since !== "1.0.1" ? ` · ${esc(r.since)}부터` : "";
-    const step = r.int ? 1 : Number(r.step) > 0 ? Number(r.step) : "any";
+    const sinceTag = r.since || meta?.since;
+    const since = sinceTag && sinceTag !== "1.0.1" ? ` · ${esc(sinceTag)}부터` : "";
+    const step = r.int ? 1 : Number(r.step) > 0 ? Number(r.step) : (meta?.step || "any");
     return `<label>${esc(r.label)}<input name="tune_${esc(r.name)}" type="number" min="${Number(r.min)}" max="${Number(r.max)}" step="${step}" placeholder="${def}" value="${v != null ? esc(String(v)) : ""}">`
       + `<small data-tune-applied="${esc(r.name)}">${applied} · 범위 ${Number(r.min)}~${Number(r.max)}${r.int ? " (정수)" : step !== "any" ? ` (${step} 단위)` : ""} · ${esc(r.name)}${since}</small></label>`;
   }
@@ -434,5 +543,7 @@
   }
 
   T.mountBalance = mountBalance;
+  T.balanceDialMeta = BALANCE_DIAL_META;
+  T.renderBalanceRace103 = renderRaceAnd103;
   T.gameNames = { cards: CARDS, crises: CRISES };  // the issue page puts trail steps ("pick laser", "crisis numlock") in the game's words
 })(window);

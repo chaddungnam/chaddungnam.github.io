@@ -122,6 +122,14 @@
   // and Android, purple = iOS / App Store, green = installs / Google Play.
   const COLOR = { app: "#8ab4f8", web: "#fcad70", pre: "#81c995", ko: "#c58af9", en: "#81c995", ja: "#fcad70", de: "#9aa0a6", zh: "#ff8bcb" };
   const LANG = { ko: "한국어", en: "영어", ja: "일본어", zh: "중국어(번체)", de: "독일어" };
+  const LOCALE_21 = [
+    ["ko", "한국어", "1.0.0"], ["en", "영어", "1.0.0"], ["ja", "일본어", "1.0.0"], ["de", "독일어", "1.0.0"],
+    ["zh_TW", "중국어(번체)", "1.0.0"], ["fr", "프랑스어", "1.0.0"], ["es", "스페인어", "1.0.0"], ["pt", "포르투갈어", "1.0.0"],
+    ["tr", "튀르키예어", "1.0.3"], ["zh_CN", "중국어(간체)", "1.0.3"], ["pl", "폴란드어", "1.0.3"], ["id", "인도네시아어", "1.0.3"],
+    ["it", "이탈리아어", "1.0.3"], ["nl", "네덜란드어", "1.0.3"], ["sv", "스웨덴어", "1.0.3"], ["nb", "노르웨이어", "1.0.3"],
+    ["th", "태국어", "1.0.3"], ["vi", "베트남어", "1.0.3"], ["uk", "우크라이나어", "1.0.3"], ["ru", "러시아어", "1.0.3"], ["ar", "아랍어", "1.0.3"],
+  ];
+  const LOCALE_NAME = Object.fromEntries([...LOCALE_21.map(([code, name]) => [code, name]), ["zh", "중국어(번체)"], ["?", "기록 없음 (웹)"]]);
 
   const card = (title, legend, body, rows, wide, wait) => `<article class="ov-card${wide ? " is-wide" : ""}">
     <header class="ov-card-head"><h3>${esc(title)}</h3><span class="ov-legend">${legend || ""}</span></header>
@@ -309,6 +317,66 @@
       <h4 class="tk-card-sub">최근 리뷰</h4>
       ${list ? `<ul class="tk-review-list">${list}</ul>` : '<p class="overview-drill-note">아직 글로 쓴 리뷰가 없습니다.</p>'}
       <p class="overview-drill-note">리뷰는 글이 있는 것만 오며, Google Play는 최근 약 1주일 것만 API로 받습니다. 리뷰와 답은 15분마다, 새로 집계를 누르면 바로 새로 읽습니다.${sync ? ` ${esc(sync)}.` : ""}</p></article>`;
+  }
+
+  function renderLocaleRoi(data) {
+    const host = byId("tenkeyOverviewLocaleRoi");
+    if (!host) return;
+    const raw = data?.locale_roi || data?.lang_roi || data?.locales_roi;
+    const roiMap = new Map();
+    if (Array.isArray(raw)) {
+      for (const r of raw) {
+        const k = String(r?.locale || r?.lang || r?.key || "");
+        if (k) roiMap.set(k, r);
+      }
+    } else if (raw && typeof raw === "object") {
+      for (const [k, r] of Object.entries(raw)) if (r && typeof r === "object") roiMap.set(k, r);
+    }
+    const lang30 = new Map((data?.langs || []).map((r) => [String(r.key || ""), Number(r.n || 0)]));
+    const hasRoi = roiMap.size > 0;
+    const rateText = (pctVal, numVal, denVal) => {
+      if (pctVal != null && Number.isFinite(Number(pctVal))) {
+        const v = Number(pctVal);
+        return `${(v > 0 && v <= 1 ? v * 100 : v).toFixed(1)}%`;
+      }
+      if (numVal != null && Number(denVal) > 0) return `${(Number(numVal) / Number(denVal) * 100).toFixed(1)}%`;
+      return "—";
+    };
+    const arpuText = (r) => {
+      if (r?.arpu_eur != null && Number.isFinite(Number(r.arpu_eur))) return `€${Number(r.arpu_eur).toFixed(2)}`;
+      if (r?.arpu != null && Number.isFinite(Number(r.arpu))) {
+        const sym = r.currency === "KRW" ? "₩" : r.currency === "USD" ? "$" : "€";
+        return `${sym}${Number(r.arpu).toFixed(r.currency === "KRW" ? 0 : 2)}`;
+      }
+      if (r?.revenue != null && Number(r?.dau || r?.users) > 0) return `€${(Number(r.revenue) / Number(r.dau || r.users)).toFixed(2)}`;
+      return "—";
+    };
+    const merged = LOCALE_21.map(([code, label, since]) => {
+      const r = roiMap.get(code) || {};
+      const devs30 = lang30.get(code) || 0;
+      const dau = r.dau ?? r.users ?? null;
+      return {
+        code, label, since, devs30, dau,
+        d1: rateText(r.d1_pct ?? r.d1_rate, r.d1, dau),
+        d7: rateText(r.d7_pct ?? r.d7_rate, r.d7, dau),
+        pay: rateText(r.paying_pct ?? r.paying_rate ?? r.pay_rate, r.payers, dau),
+        arpu: arpuText(r),
+        crash: rateText(r.crash_pct ?? r.crash_rate, r.crashes, dau),
+      };
+    }).sort((a, b) => (Number(b.dau || 0) - Number(a.dau || 0)) || (b.devs30 - a.devs30));
+    const observed = merged.filter((m) => (m.dau || 0) > 0 || m.devs30 > 0).length;
+    const rowsHtml = merged.map((m) => `<tr>
+      <td><strong>${esc(m.label)}</strong> <span class="tk-sub"><code>${esc(m.code)}</code>${m.since === "1.0.3" ? ' · <span class="tk-badge" data-tone="quiet">1.0.3</span>' : ""}</span></td>
+      <td class="tk-num">${m.dau != null ? esc(num(m.dau)) : m.devs30 > 0 ? `${esc(num(m.devs30))} <span class="tk-sub">(30일 기기)</span>` : "—"}</td>
+      <td class="tk-num">${esc(m.d1)}</td>
+      <td class="tk-num">${esc(m.d7)}</td>
+      <td class="tk-num">${esc(m.pay)}</td>
+      <td class="tk-num">${esc(m.arpu)}</td>
+      <td class="tk-num">${esc(m.crash)}</td>
+    </tr>`).join("");
+    host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI (1.0.3)</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? "1.0.3 라이브" : "1.0.3 대기"}</span></header>
+      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·크래시율을 한 표에서 비교합니다.` : `총 21개 지원 언어(기존 8개 + 1.0.3 신규 13개) · 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·크래시율은 1.0.3 서버 집계 적용 후 자동 채워집니다.`}</p>
+      <div class="table-scroll tk-stack"><table><thead><tr><th>언어</th><th class="tk-num">DAU / 기기</th><th class="tk-num">D1 잔존</th><th class="tk-num">D7 잔존</th><th class="tk-num">과금 전환율</th><th class="tk-num">ARPU</th><th class="tk-num">크래시율</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   }
 
   function render(data) {
@@ -517,7 +585,8 @@
     const crashCols = columns(rows.map((r) => Number(r.crashes || 0)), rows.map((r) => tip(dayLabel(r.day), [["크래시", `${num(r.crashes)}건`]])), "is-v2");
     const buyCols = columns(rows.map((r) => Number(r.purchases || 0)), rows.map((r) => tip(dayLabel(r.day), [["결제 완료", `${num(r.purchases)}건`]])));
     const activeTotal = (data.platforms || []).reduce((s, r) => s + r.n, 0);
-    const distCard = `<article class="ov-card"><header class="ov-card-head"><h3>누가 쓰나 (7일 동안 앱을 연 기기)</h3></header><div class="overview-drill-body" style="padding:0">${distribution("플랫폼", data.platforms || [], activeTotal, T.fmt.platformName)}${distribution("앱 버전", data.versions || [], activeTotal)}${distribution("언어 (30일)", data.langs || [], 0, (k) => ({ ko: "한국어", en: "영어", ja: "일본어", de: "독일어", zh_TW: "중국어(번체)", fr: "프랑스어", es: "스페인어", pt: "포르투갈어", "?": "기록 없음 (웹)" })[k] || k)}<p class="overview-drill-note">언어는 앱(Android·iOS)만 보냅니다. 웹(itch) 판은 언어를 보내지 않아 ‘기록 없음 (웹)’으로 모이므로, 이 숫자는 앱 사용자의 언어와 따로 봐야 합니다.</p></div></article>`;
+    const distCard = `<article class="ov-card"><header class="ov-card-head"><h3>누가 쓰나 (7일 동안 앱을 연 기기)</h3></header><div class="overview-drill-body" style="padding:0">${distribution("플랫폼", data.platforms || [], activeTotal, T.fmt.platformName)}${distribution("앱 버전", data.versions || [], activeTotal)}${distribution("언어 (30일)", data.langs || [], 0, (k) => LOCALE_NAME[k] || k)}<p class="overview-drill-note">언어는 앱(Android·iOS)만 보냅니다. 웹(itch) 판은 언어를 보내지 않아 ‘기록 없음 (웹)’으로 모이므로, 이 숫자는 앱 사용자의 언어와 따로 봐야 합니다.</p></div></article>`;
+    renderLocaleRoi(data);
     const periods = [7, 30, 90].map((d) => `<button class="overview-switch${d === state.period ? " active" : ""}" type="button" data-tk-period="${d}" aria-pressed="${d === state.period}">${d}일</button>`).join("");
     // Main chart. Mobile view: mobile DAU and new app installs (owner 2026-11-24); the plain view: people who opened the app.
     const mainSeries = W
@@ -673,4 +742,5 @@
   }
 
   T.mountOverview = mountOverview;
+  T.renderLocaleRoi = renderLocaleRoi;
 })(window);

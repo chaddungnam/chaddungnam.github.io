@@ -24,11 +24,11 @@ function node(extra = {}) {
   };
 }
 
-const FIELDS = ["minVersionCode", "minBuildIos", "reason"];
-const GOOD = { minVersionCode: "3", minBuildIos: "3", reason: "첫 강제 업데이트" };
+const FIELDS = ["minVersionCode", "minBuildIos", "offlineOpen", "reason"];
+const GOOD = { minVersionCode: "3", minBuildIos: "3", offlineOpen: "", reason: "첫 강제 업데이트" };
 const TESTFLIGHT = "https://testflight.apple.com/join/EXAMPLE00";
 const SERVER_CONFIG = {
-  min_version_code: 0, latest_version_code: 1, min_build_ios: 0, latest_build_ios: 0,
+  min_version_code: 0, latest_version_code: 1, min_build_ios: 0, latest_build_ios: 0, offline_open: false,
   store_url_android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", store_url_ios: TESTFLIGHT,
   updated_at: "2026-10-22T09:00:00Z",
   links: { android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", ios: TESTFLIGHT, ios_official: false, ios_checked_at: "2026-10-25T17:58:00Z" },
@@ -42,7 +42,7 @@ function pageFixture(post, confirm = async () => true) {
     return elements.get(id);
   };
   const form = byId("tenkeyConfigForm");
-  form.elements = Object.fromEntries(FIELDS.map((name) => [name, { value: "" }]));
+  form.elements = Object.fromEntries(FIELDS.map((name) => [name, { value: "", checked: false }]));
   form.reportValidity = () => true;
   const calls = [];
   const confirmations = [];
@@ -58,7 +58,10 @@ function pageFixture(post, confirm = async () => true) {
   };
   vm.runInNewContext(source("ui-state.js"), context);
   vm.runInNewContext(source("tenkey.js"), context);
-  const fill = (values) => FIELDS.forEach((name) => { form.elements[name].value = values[name] ?? ""; });
+  const fill = (values) => FIELDS.forEach((name) => {
+    form.elements[name].value = values[name] ?? "";
+    form.elements[name].checked = values[name] === "on";
+  });
   const submit = async () => { await form.events.submit({ preventDefault() {}, currentTarget: form }); await tick(); };
   return { window, byId, form, calls, confirmations, fill, submit };
 }
@@ -66,11 +69,11 @@ function pageFixture(post, confirm = async () => true) {
 test("validation: one minimum per store (sent as min and latest), integers >= 0, no links, reason", () => {
   const { window } = pageFixture(async () => ({}));
   const check = (patch) => window.ConsoleTenkey.validate({ ...GOOD, ...patch });
-  assert.deepEqual(plain(check({}).config), { min_version_code: 3, latest_version_code: 3, min_build_ios: 3, latest_build_ios: 3 });
+  assert.deepEqual(plain(check({}).config), { min_version_code: 3, latest_version_code: 3, min_build_ios: 3, latest_build_ios: 3, offline_open: false });
   assert.equal(check({}).reason, "첫 강제 업데이트");
   for (const bad of ["", "-1", "1.5", "abc", "1e3", " "]) assert.equal(check({ minVersionCode: bad }).error, "invalid_number", `bad number ${JSON.stringify(bad)}`);
   assert.equal(check({ minBuildIos: "x" }).error, "invalid_number");
-  assert.deepEqual(plain(check({ minVersionCode: "0", minBuildIos: "0" }).config), { min_version_code: 0, latest_version_code: 0, min_build_ios: 0, latest_build_ios: 0 }, "0 means off");
+  assert.deepEqual(plain(check({ minVersionCode: "0", minBuildIos: "0" }).config), { min_version_code: 0, latest_version_code: 0, min_build_ios: 0, latest_build_ios: 0, offline_open: false }, "0 means off");
   assert.equal(check({ reason: "   " }).error, "reason_required");
 });
 
@@ -113,10 +116,12 @@ test("saving confirms the numbers and the builds they block, then sends config.s
   window.ConsoleTenkey.mountConfig(); await tick();
   fill(GOOD); await submit();
   assert.equal(confirmations.length, 1);
-  assert.equal(confirmations[0].title, "10KEY 강제 업데이트 변경");
+  assert.equal(confirmations[0].title, "10KEY 앱 설정 변경");
   assert.equal(confirmations[0].body, [
     "Android 최소 빌드 3", "iOS 최소 빌드 3",
-    "막히는 빌드: Android 빌드 2 (판 한 사람 8), iOS 빌드 2 (판 한 사람 1)", "변경 이유: 첫 강제 업데이트",
+    "막히는 빌드: Android 빌드 2 (판 한 사람 8), iOS 빌드 2 (판 한 사람 1)",
+    "오프라인 보상: 끔",
+    "변경 이유: 첫 강제 업데이트",
   ].join("\n"));
   const [project, fn, body] = calls.at(-1);
   assert.deepEqual([project, fn, body.action], ["houseduck", "tenkey-admin", "config.set"]);
@@ -124,7 +129,7 @@ test("saving confirms the numbers and the builds they block, then sends config.s
   assert.deepEqual(plain(body.params), { config: plain(window.ConsoleTenkey.validate(GOOD).config), reason: "첫 강제 업데이트" });
   assert.equal(form.elements.reason.value, "", "the reason is cleared so the next change needs its own");
   assert.equal(form.elements.minVersionCode.value, 3);
-  assert.equal(byId("tenkeyConfigMessage").textContent, "강제 업데이트 번호를 저장했습니다. 다음에 앱을 켤 때부터 적용됩니다.");
+  assert.equal(byId("tenkeyConfigMessage").textContent, "앱 설정을 저장했습니다. 다음에 앱을 켤 때부터 적용됩니다.");
 });
 
 test("cancelling the confirmation and invalid input send nothing", async () => {
@@ -274,4 +279,73 @@ test("every page in model.tenkeyPages has a menu link, a view, a title, a descri
 test("tenkey-config is a known console route", () => {
   assert.equal(model.routeFromHash("#/tenkey-config").page, "tenkey-config");
   assert.equal(model.routeFromHash("#/tenkey-config?x=1").page, "tenkey-config");
+});
+
+test("1.0.3 UX polish: crisp signal badges, 기간제 랭킹, and 4 sidebar category headers", () => {
+  const html = source("index.html");
+  const navAt = html.indexOf('id="tenkeyNav"');
+  const nav = html.slice(navAt, html.indexOf("</nav>", navAt));
+  for (const label of ["운영 현황", "플레이어·CS", "밸런스·경제·레이싱", "시스템·보안"]) {
+    assert.match(nav, new RegExp(`class="nav-group-label"[^>]*>${label}<`), `sidebar category ${label}`);
+  }
+  assert.doesNotMatch(html, /주간랭킹/, "stale 주간랭킹 label must be replaced");
+  assert.match(html, /<h2>기간제 랭킹<\/h2>/, "기간제 랭킹 label must be present");
+  const lightsAt = html.indexOf('id="signalLights"');
+  const lights = html.slice(lightsAt, html.indexOf("</div>", lightsAt));
+  assert.match(lights, /<b>정상<\/b>[\s\S]*<b>관찰<\/b>[\s\S]*<b>조치 필요<\/b>/, "crisp ops signal labels");
+  assert.doesNotMatch(lights, /좋아요|지켜봐요|고쳐야 해요/, "chatty signal labels removed");
+});
+
+test("1.0.3 console panels render safely on 1.0.2 payloads and expand cleanly with 1.0.3 fields", () => {
+  const elements = new Map();
+  const byId = (id) => {
+    if (!elements.has(id)) elements.set(id, node({ innerHTML: "", closest: () => null }));
+    return elements.get(id);
+  };
+  const window = {
+    ConsoleTenkey: {
+      fmt: {
+        esc: (v) => String(v ?? ""), num: (v) => String(v ?? "0"), bytes: (v) => `${v || 0} B`,
+        pct: (n, d) => (d > 0 ? `${Math.round(n / d * 100)}%` : "0%"),
+        duration: (ms) => `${Math.round((ms || 0) / 1000)}s`, time: (v) => String(v || "—"),
+      },
+      fillKeep() {}, setMessage() {}, report() {}, call: async () => ({ data: {} }), stats: async () => ({}),
+    },
+    ConsoleModel: model,
+  };
+  const context = { window, document: { getElementById: byId, querySelectorAll: () => [] } };
+  vm.runInNewContext(source("tenkey-overview.js"), context);
+  vm.runInNewContext(source("tenkey-economy.js"), context);
+  vm.runInNewContext(source("tenkey-balance.js"), context);
+
+  const T = window.ConsoleTenkey;
+  // 1.0.2 waiting states: no errors, 1.0.3 대기 badges shown, all 21 locales present.
+  T.renderLocaleRoi({ langs: [{ key: "ko", n: 40 }, { key: "en", n: 25 }] });
+  assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /1\.0\.3 대기/);
+  for (const code of ["ko", "en", "tr", "zh_CN", "th", "vi", "ar"]) {
+    assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, new RegExp(`<code>${code}</code>`), `21-locale ROI includes ${code}`);
+  }
+  T.renderEconVipGacha({ reasons: [{ currency: "gems", kind: "spend", reason: "module_box", amount: 500, accounts: 5, events: 10 }] });
+  assert.match(byId("tenkeyEconVipGacha").innerHTML, /1\.0\.3 대기/);
+  T.renderBalanceRace103({ builds: [{ build: 27, version: "1.0.2", runs: 50, avg_level: 11.4 }] });
+  assert.match(byId("tenkeyBalanceRace103").innerHTML, /1\.0\.3 대기[\s\S]*1\.0\.2[\s\S]*1\.0\.3/);
+
+  // 1.0.3 live payloads:
+  T.renderLocaleRoi({ locale_roi: [{ locale: "tr", dau: 120, d1: 42, d7: 18, payers: 6, arpu: 1.45, crashes: 1 }] });
+  assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /1\.0\.3 라이브[\s\S]*튀르키예어[\s\S]*35\.0%[\s\S]*€1\.45/);
+  T.renderEconVipGacha({
+    vip_funnel: { starter_buyers: 100, vip_buyers: 24, active_subs: 19, completed_30d: 4, claim_curve: [{ day: 1, claims: 24, rate: 100 }, { day: 30, claims: 4, rate: 16.7 }] },
+    gacha_funnel: { open_1: 60, open_10: 40, free: 35, gem: 65, basic: 80, rare: 20 },
+  });
+  assert.match(byId("tenkeyEconVipGacha").innerHTML, /1\.0\.3 라이브[\s\S]*24%[\s\S]*60% : 40%/);
+  T.renderBalanceRace103({
+    racing: { racer_d1: 0.42, non_racer_d1: 0.30, racer_d7: 0.18, non_racer_d7: 0.11, runs: 80, free_runs: 60, gem_runs: 20, finish_rate: 0.65, overclock_pct: 38.5, wreck_bands: { "0-600k": 4, "600-1200k": 10, "1200-1800k": 8, "1800-2400k": 6 } },
+    version_compare: [{ app_version: "1.0.2", runs: 100, drift_snaps_per_run: 2.1, lv10_14_reach_pct: 64.0, avg_end_lv: 12.8, brink_saves: 0 }, { app_version: "1.0.3", runs: 90, drift_snaps_per_run: 5.4, lv10_14_reach_pct: 48.5, avg_end_lv: 11.2, brink_saves: 22 }],
+  });
+  assert.match(byId("tenkeyBalanceRace103").innerHTML, /1\.0\.3 라이브[\s\S]*\+12%p[\s\S]*38\.5%[\s\S]*5\.4/);
+
+  const metaNames = new Set((T.balanceDialMeta || []).map((m) => m.name));
+  for (const knob of ["drift_speed_base", "drift_speed_top", "drift_straight_mult", "drift_snap_burst_sec", "drift_drain_wear_x", "late_lv10_hp_mult", "late_lv10_tempo_mult", "brink_enabled", "prd_enabled"]) {
+    assert.ok(metaNames.has(knob), `balanceDialMeta exposes ${knob}`);
+  }
 });
