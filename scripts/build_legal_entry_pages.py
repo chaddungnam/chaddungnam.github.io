@@ -26,7 +26,7 @@ ENTRIES = [
     ("10key/privacy/index.html", "privacy/en.html", {"ko": "/privacy/ko.html", "de": "/privacy/de.html"}, "section-13"),
     ("quirky-ball/terms/index.html", "quirky-ball/terms/en.html",
      {"ko": "/quirky-ball/terms/ko.html", "de": "/quirky-ball/terms/de.html"}, ""),
-    ("10key/terms/index.html", "10key/terms/en.html", {"ko": "/10key/terms/ko.html"}, ""),
+    ("10key/terms/index.html", "10key/terms/en.html", {"ko": "/10key/terms/ko.html", "de": "/10key/terms/de.html"}, ""),
     ("hexaworld1984/privacy/index.html", "hexaworld1984/privacy/en.html", {"ko": "/hexaworld1984/privacy/ko.html"}, ""),
     ("hexaworld1984/terms/index.html", "hexaworld1984/terms/en.html", {"ko": "/hexaworld1984/terms/ko.html"}, ""),
 ]

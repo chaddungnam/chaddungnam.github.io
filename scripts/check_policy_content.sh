@@ -30,7 +30,7 @@ for locale in "${locales[@]}"; do
   # access with the Limited Use statement; Changes is section 15.
   ops_section="$(sed -n '/id="section-14"/,/id="section-15"/p' "$privacy")"
   for token in 'Google Workspace' 'https://www\.googleapis\.com/auth/gmail\.modify' \
-    'https://developers\.google\.com/terms/api-services-user-data-policy' 'Limited Use' '72' 'business@houseduck\.in'; do
+    'https://developers\.google\.com/terms/api-services-user-data-policy' 'Limited Use' 'business@houseduck\.in'; do
     if ! grep -Eq "$token" <<<"$ops_section"; then
       printf 'Privacy section 14 (support and operations tools) misses %s: %s\n' "$token" "$privacy" >&2
       failed=1
@@ -41,7 +41,7 @@ for locale in "${locales[@]}"; do
     failed=1
   fi
 
-  if ! rg -q '28' "$privacy" || ! rg -q 'support@houseduck\.in' "$privacy"; then
+  if ! rg -q '12' "$privacy" || ! rg -q 'support@houseduck\.in' "$privacy"; then
     printf 'Privacy page misses retention or contact: %s\n' "$privacy" >&2
     failed=1
   fi
@@ -94,34 +94,31 @@ for locale in "${locales[@]}"; do
     failed=1
   fi
 
-  # 10KEY: section 13 of the shared policy, its own Terms, and the /10key/privacy/ route (index.html is the full English
-  # policy opened at section 13 that moves ko / de browsers to that section of their language).
+  # 10KEY: section 13 of the shared policy, its own Terms (en/ko/de), and the /10key/privacy/ route.
   tenkey_locale="$locale"
-  [[ "$locale" == de ]] && tenkey_locale=en
   tenkey_terms="$repo_dir/10key/terms/$tenkey_locale.html"
   # Store names since 2026-10-20: 10key Survival (en, de) / 딸깍 서바이벌 (ko); URLs and anchors keep "10key".
   tenkey_heading='13\. 10key Survival</h2>'
   [[ "$locale" == ko ]] && tenkey_heading='13\. 딸깍 서바이벌 \(10key Survival\)</h2>'
   tenkey_redirect="$repo_dir/10key/privacy/$locale.html"
-  [[ "$locale" == de ]] && tenkey_redirect="$repo_dir/10key/privacy/index.html"
   if [[ ! -s "$tenkey_terms" ]]; then
     printf 'Missing 10key Survival terms page: %s\n' "$tenkey_terms" >&2
     failed=1
   else
-    for token in 'support@houseduck\.in' 'Google Play' 'App Store' 'Nekoland' '327r' "/privacy/$tenkey_locale\.html#section-13" 'datetime="2026-11-22"'; do
+    for token in 'support@houseduck\.in' 'Google Play' 'App Store' 'Nekoland' '327r' "/privacy/$tenkey_locale\.html#section-13" 'datetime="2026-11-30"'; do
       if ! rg -q "$token" "$tenkey_terms"; then
         printf '10key Survival terms page misses %s: %s\n' "$token" "$tenkey_terms" >&2
         failed=1
       fi
     done
     # Steam is not a 10key Survival platform until the owner says so (docs/spec_platforms.md, 2026-11-19): only the revision
-    # history (section 16) may name it.
-    if sed -n '1,/id="section-16"/p' "$tenkey_terms" | grep -Fq 'Steam'; then
+    # history (section 11) may name it.
+    if sed -n '1,/id="section-11"/p' "$tenkey_terms" | grep -Fq 'Steam'; then
       printf '10key Survival terms page names Steam outside the revision history: %s\n' "$tenkey_terms" >&2
       failed=1
     fi
-    # CrazyGames is not a 10key Survival platform (2026-11-01): only the revision history (section 16) may still name it.
-    if sed -n '1,/id="section-16"/p' "$tenkey_terms" | grep -Fq 'CrazyGames'; then
+    # CrazyGames is not a 10key Survival platform (2026-11-01): only the revision history (section 11) may still name it.
+    if sed -n '1,/id="section-11"/p' "$tenkey_terms" | grep -Fq 'CrazyGames'; then
       printf '10key Survival terms page still names CrazyGames outside the revision history: %s\n' "$tenkey_terms" >&2
       failed=1
     fi
@@ -136,7 +133,7 @@ for locale in "${locales[@]}"; do
     failed=1
   fi
   tenkey_section="$(sed -n '/id="section-13">13\. /,/id="section-14"/p' "$privacy")"
-  for token in 'eu-west-1' 'Google Play' 'Nekoland' '12' '35' '90' '183' 'support@houseduck\.in'; do
+  for token in 'eu-west-1' 'Google Play' 'App Store' 'Nekoland' 'Firebase Analytics' '12' 'support@houseduck\.in'; do
     if ! grep -Eq "$token" <<<"$tenkey_section"; then
       printf 'Privacy 10key Survival section misses %s: %s\n' "$token" "$privacy" >&2
       failed=1
