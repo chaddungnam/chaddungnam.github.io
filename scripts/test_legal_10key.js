@@ -48,7 +48,7 @@ test("the shared privacy policy describes 10KEY in section 13 with the confirmed
       /separate part \(schema\)/, /without sending an account or player identifier/, /IP address and HTTP request metadata/,
       /depth, scrap, combo, number of skills, how the run ended, game build, platform name and an anti-cheat flag/,
       /Art\. 6\(1\)\(b\)/, /Art\. 6\(1\)\(f\)/, /eu-west-1/, /independent controller/,
-      /top 100 places of each board/, /35 days/, /90 days/, /6 months \(183 days\)/, /no analytics SDK and no advertising SDK of its own/,
+      /top 100 places of each board/, /35 days/, /90 days/, /6 months \(183 days\)/, /no analytics SDK and no advertising SDK of (its|their) own/,
       /no advertising identifiers/, /no payment card data/, /not directed to children under 14/, /permission of a parent or guardian/, /human review/,
       // Android / iOS guest account and in-app purchases (2026-10-20)
       /signs in anonymously at Supabase Auth \(no email address, no password, no phone number\)/, /year and month themselves are not saved and not sent/,
@@ -92,7 +92,7 @@ test("the shared policy scopes sections 2 to 12 to Quirky Ball and the website",
   for (const locale of locales) {
     const html = read(`privacy/${locale}.html`);
     for (const phrase of scope[locale]) assert.ok(html.includes(phrase), `${locale}: ${phrase}`);
-    assert.match(html, /datetime="2026-11-25"/, `${locale}: last updated 2026-11-25`);
+    assert.match(html, /datetime="2026-11-30"/, `${locale}: last updated 2026-11-30`);
     assert.equal((html.match(/id="section-15"/g) || []).length, 1, `${locale}: Changes is section 15`);
   }
 });
@@ -126,7 +126,7 @@ test("the German shared policy has the same section 13 and Quirky Ball scoping",
     "Ein Gastkonto wird angelegt, wenn Quirky Ball erstmals verwendet wird.", "sind erforderlich, um Quirky Ball bereitzustellen."]) {
     assert.ok(html.includes(phrase), `de: ${phrase}`);
   }
-  assert.match(html, /datetime="2026-11-25"/, "de: last updated 2026-11-25");
+  assert.match(html, /datetime="2026-11-30"/, "de: last updated 2026-11-30");
   const ids = (file) => (read(file).match(/id="section-\d+"/g) || []).join(",");
   assert.equal(ids("privacy/de.html"), ids("privacy/en.html"), "de and en have the same section anchors");
   assert.equal((html.match(/<h3>/g) || []).length, (read("privacy/en.html").match(/<h3>/g) || []).length, "same subsections as en");
@@ -174,7 +174,7 @@ test("10KEY has its own en/ko Terms in the Quirky Ball structure", () => {
       assert.ok(html.includes(marker), `${file}: ${marker}`);
     }
     assert.ok(html.indexOf("문서 메타데이터 끝") < html.indexOf("문서 본문 시작"), `${file}: metadata before body`);
-    assert.match(html, /datetime="2026-11-22"/, `${file}: last updated 2026-11-22 (sections 2 and 5: item amounts and conditions described in general words and shown in the game; still v1.6, no re-acceptance)`);
+    assert.match(html, /datetime="2026-11-30"/, `${file}: last updated 2026-11-30 (section 6: analytics tools in the apps; before: sections 2 and 5: item amounts and conditions described in general words and shown in the game; still v1.6, no re-acceptance)`);
     noSteam(text(html.slice(0, html.indexOf('<h2 id="section-16">'))), `${file} before the revision history`);
     assert.doesNotMatch(text(html.slice(0, html.indexOf('<h2 id="section-16">'))), /still in review|심사 중/, `${file}: GamePix is live, not in review (only the revision history may say so)`);
     assert.doesNotMatch(text(html.replace(/<li>[^<]*\(v1\.[012]\)[^<]*/g, "")), /Revive Pass|부활 패스/, `${file}: the Revive Pass is gone (only in the history entries)`);
