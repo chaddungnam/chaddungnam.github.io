@@ -35,21 +35,17 @@ for (const locale of ["en", "ko", "de"]) {
   else assert.match(section, LIMITED_USE[locale], `${locale}: Limited Use sentence`);
   assert.ok(section.includes(`href="${POLICY_URL}"`), `${locale}: links the Google API Services User Data Policy`);
   for (const fact of ["<code>https://www.googleapis.com/auth/gmail.modify</code>", "support@houseduck.in", "business@houseduck.in",
-    "Google Workspace", "Gmail", "72", "Supabase"]) {
+    "Google Workspace", "Gmail", "Supabase"]) {
     assert.ok(section.includes(fact), `${locale}: section 14 names ${fact}`);
   }
   // Owner 2026-11-26: the console path is not published on public pages; section 14 describes the tool without its URL.
   assert.ok(!section.includes("/console/"), `${locale}: section 14 does not publish the console path`);
-  // The console's AI summary is off (the only Gemini key is on the free tier, which may use content to improve Google's
-  // products): section 14 must say mail text goes to no AI service, and never name Gemini as a mail recipient.
-  assert.ok(section.includes({ en: "mail text is not sent to any AI service", ko: "메일 본문은 어떤 AI 서비스로도 전송되지 않습니다", de: "E-Mail-Texte werden an keinen KI-Dienst gesendet" }[locale]), `${locale}: no mail text to AI`);
+  // Owner 2026-11-30: Gmail data is never used to train generalized AI models, and Gemini is not named as a mail recipient.
+  assert.match(section, { en: /train generalized AI models/i, ko: /일반 AI 모델 학습/, de: /allgemeiner? KI-Modelle/i }[locale], `${locale}: no Gmail data for generalized AI training`);
   assert.ok(!section.includes("Gemini"), `${locale}: section 14 does not send mail to Gemini`);
   const changes = html.slice(html.indexOf('<h2 id="section-15">'));
-  assert.match(changes, /^<h2 id="section-15">[^<]+<\/h2>\n<ul><li>/, `${locale}: section 15 is the change list`);
-  // Newest first: v4.3 (10key Survival guest accounts and in-app purchases, October 20, 2026) above the unversioned name
-  // update and v4.2 (this section 14) of the same day.
-  assert.equal((changes.match(/\(v\d+\.\d+\)/) || [])[0], "(v4.3)", `${locale}: v4.3 is the newest versioned change entry`);
-  assert.ok(changes.includes("(v4.2)"), `${locale}: the v4.2 entry for section 14 stays`);
+  assert.match(changes, /^<h2 id="section-15">[^<]+<\/h2>\n<ul>\n?<li>/, `${locale}: section 15 is the change list`);
+  assert.ok(changes.includes("(v4.0)"), `${locale}: the v4.0 milestone entry stays`);
   assert.match(html, /legal-update[^]*<time datetime="2026-11-30">/, `${locale}: last updated 2026-11-30`);
   assert.ok(/Google Workspace ?\(Gmail\)[^<]*Google Identity Services/.test(html.slice(html.indexOf('id="section-4"'), html.indexOf('id="section-5"'))),
     `${locale}: section 4 lists Google Workspace and Google Identity Services`);

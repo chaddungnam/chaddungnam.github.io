@@ -37,12 +37,12 @@ require_token "assets/legal-site.css" 'color-scheme: light'
 reject_token "assets/legal-site.css" 'html[data-theme="dark"]'
 require_token "assets/legal-site.css" '/assets/house-duck-logo.png'
 
-# Legal documents are English (main version) + Korean + German (owner 2026-10-20: German back for GDPR after the
-# 2026-10-19 en + ko change). The ja legal URLs stay alive as redirect stubs to the matching English page (the live
-# Quirky Ball app opens them). 10KEY Terms exist in en + ko only. The Impressum keeps all four languages.
+# Legal documents are English (main version) + Korean + German (owner 2026-10-20: German back for GDPR; 2026-11-30:
+# 10KEY Terms added in German too). The ja legal URLs stay alive as redirect stubs to the matching English page (the live
+# Quirky Ball app opens them). The Impressum keeps all four languages.
 legal_locales=(en ko de)
 dropped_locales=(ja)
-tenkey_locales=(en ko)
+tenkey_locales=(en ko de)
 
 localized_pages=()
 for locale in "${legal_locales[@]}"; do
@@ -121,25 +121,25 @@ for locale in "${dropped_locales[@]}"; do
   require_redirect_stub "quirky-ball/web/privacy/$locale.html" "/quirky-ball/web/privacy/en.html"
   require_redirect_stub "quirky-ball/web/terms/$locale.html" "/quirky-ball/web/terms/en.html"
 done
-for locale in de ja; do
+for locale in ja; do
   if [[ -e "$repo_dir/10key/terms/$locale.html" || -e "$repo_dir/10key/privacy/$locale.html" ]]; then
     fail "10key Survival has no $locale legal pages"
   fi
 done
 
 # German documents are full documents again, not redirect stubs.
-for page in "privacy/de.html" "terms/de.html" "quirky-ball/terms/de.html" "quirky-ball/privacy/delete_de.html" \
+for page in "privacy/de.html" "terms/de.html" "10key/terms/de.html" "quirky-ball/terms/de.html" "quirky-ball/privacy/delete_de.html" \
   "quirky-ball/web/privacy/de.html" "quirky-ball/web/terms/de.html"; do
   test -s "$repo_dir/$page" || fail "$page does not exist"
   require_token "$page" 'lang="de"'
   reject_token "$page" 'http-equiv="refresh"'
 done
 
-# Language links: pages with a German version switch between ko / en / de; nobody links ja; 10KEY Terms stay ko / en.
+# Language links: pages with a German version switch between ko / en / de; nobody links ja.
 de_family_pages=()
 for locale in "${legal_locales[@]}"; do
   de_family_pages+=(
-    "privacy/$locale.html" "terms/$locale.html" "quirky-ball/terms/$locale.html" "quirky-ball/privacy/delete_$locale.html"
+    "privacy/$locale.html" "terms/$locale.html" "10key/terms/$locale.html" "quirky-ball/terms/$locale.html" "quirky-ball/privacy/delete_$locale.html"
     "quirky-ball/web/privacy/$locale.html" "quirky-ball/web/terms/$locale.html"
   )
 done
@@ -152,11 +152,6 @@ for page in "${de_family_pages[@]}"; do
   for dropped in "${dropped_locales[@]}"; do
     reject_token "$page" "href=\"$dropped.html\""
     reject_token "$page" "href=\"delete_$dropped.html\""
-  done
-done
-for locale in "${tenkey_locales[@]}"; do
-  for dropped in de ja; do
-    reject_token "10key/terms/$locale.html" "href=\"$dropped.html\""
   done
 done
 
@@ -238,7 +233,7 @@ require_entry_page "privacy/index.html" "privacy/en.html" "/privacy/ko.html" "/p
 require_entry_page "quirky-ball/privacy/index.html" "privacy/en.html" "/privacy/ko.html" "/privacy/de.html" ""
 require_entry_page "10key/privacy/index.html" "privacy/en.html" "/privacy/ko.html" "/privacy/de.html" "section-13"
 require_entry_page "quirky-ball/terms/index.html" "quirky-ball/terms/en.html" "/quirky-ball/terms/ko.html" "/quirky-ball/terms/de.html" ""
-require_entry_page "10key/terms/index.html" "10key/terms/en.html" "/10key/terms/ko.html" "" ""
+require_entry_page "10key/terms/index.html" "10key/terms/en.html" "/10key/terms/ko.html" "/10key/terms/de.html" ""
 require_entry_page "hexaworld1984/privacy/index.html" "hexaworld1984/privacy/en.html" "/hexaworld1984/privacy/ko.html" "" ""
 require_entry_page "hexaworld1984/terms/index.html" "hexaworld1984/terms/en.html" "/hexaworld1984/terms/ko.html" "" ""
 
@@ -312,8 +307,8 @@ done
 
 printf 'legal site contract (hexaworld1984): PASS\n'
 
-# 10key Survival (딸깍 서바이벌; project name 10KEY, renamed 2026-10-20) follows the Quirky Ball pattern: its own Terms (en/ko, checked with the localized pages above), the shared
-# House Duck Privacy Policy (section 13, also in German), and /10key/privacy/ shows that policy opened at section 13.
+# 10key Survival (딸깍 서바이벌; project name 10KEY, renamed 2026-10-20) follows the Quirky Ball pattern: its own Terms (en/ko/de, checked with the localized pages above), the shared
+# House Duck Privacy Policy (section 13, en/ko/de), and /10key/privacy/ shows that policy opened at section 13.
 for locale in "${tenkey_locales[@]}"; do
   require_token "10key/terms/$locale.html" "support@houseduck.in"
   require_token "10key/terms/$locale.html" "/privacy/$locale.html#section-13"
@@ -322,9 +317,6 @@ for locale in "${tenkey_locales[@]}"; do
   require_token "privacy/$locale.html" "/10key/terms/$locale.html"
   require_token "terms/$locale.html" "../10key/terms/$locale.html"
 done
-require_token "privacy/de.html" 'id="section-13">13. 10key Survival</h2>'
-require_token "privacy/de.html" "/10key/terms/en.html"
-require_token "terms/de.html" "../10key/terms/en.html"
 # /10key/ (ko) and /10key/index_en.html are the game's introduction pages (own stylesheet, no legal shell); they keep the legal and support links in the footer.
 for page in 10key/index.html 10key/index_en.html; do
   test -s "$repo_dir/$page" || fail "$page does not exist"

@@ -22,8 +22,8 @@ const dropped = {
 };
 
 // Document families with a German version: [folder/prefix] -> ko, en, de pages.
-const families = ["privacy/", "terms/", "quirky-ball/terms/", "quirky-ball/privacy/delete_", "quirky-ball/web/privacy/", "quirky-ball/web/terms/"];
-const tenkeyDocuments = ["10key/terms/en.html", "10key/terms/ko.html"];
+const families = ["privacy/", "terms/", "10key/terms/", "quirky-ball/terms/", "quirky-ball/privacy/delete_", "quirky-ball/web/privacy/", "quirky-ball/web/terms/"];
+const tenkeyDocuments = ["10key/terms/en.html", "10key/terms/ko.html", "10key/terms/de.html"];
 
 // [page, Korean target, English target, German target or null]
 const choosers = [
@@ -40,7 +40,7 @@ const entries = [
   ["quirky-ball/privacy/index.html", "privacy/en.html", "/privacy/ko.html", "/privacy/de.html", ""],
   ["10key/privacy/index.html", "privacy/en.html", "/privacy/ko.html", "/privacy/de.html", "#section-13"],
   ["quirky-ball/terms/index.html", "quirky-ball/terms/en.html", "/quirky-ball/terms/ko.html", "/quirky-ball/terms/de.html", ""],
-  ["10key/terms/index.html", "10key/terms/en.html", "/10key/terms/ko.html", null, ""],
+  ["10key/terms/index.html", "10key/terms/en.html", "/10key/terms/ko.html", "/10key/terms/de.html", ""],
   ["hexaworld1984/privacy/index.html", "hexaworld1984/privacy/en.html", "/hexaworld1984/privacy/ko.html", null, ""],
   ["hexaworld1984/terms/index.html", "hexaworld1984/terms/en.html", "/hexaworld1984/terms/ko.html", null, ""],
 ];
@@ -80,10 +80,9 @@ test("legal documents switch between Korean, English and German, never Japanese"
   }
   for (const file of tenkeyDocuments) {
     const html = read(file);
-    assert.doesNotMatch(html, /href="(?:de|ja)\.html"/, `${file}: no de/ja language link`);
-    assert.doesNotMatch(html, />(?:DE|JA|Deutsch|日本語)</, `${file}: no de/ja switch label`);
-    const other = file.endsWith("ko.html") ? "en.html" : "ko.html";
-    assert.ok(html.includes(`href="${other}"`), `${file}: keeps the en/ko switch`);
+    assert.doesNotMatch(html, /href="ja\.html"/, `${file}: no ja language link`);
+    assert.doesNotMatch(html, />(?:JA|日本語)</, `${file}: no ja switch label`);
+    for (const lang of ["ko", "en", "de"]) assert.ok(html.includes(`href="${lang}.html"`), `${file}: links ${lang}`);
   }
 });
 
@@ -153,7 +152,7 @@ test("sitemap lists the German legal documents and no ja redirect", () => {
     assert.ok(!sitemap.includes(`https://houseduck.in/${file}<`), `sitemap must not list ${file}`);
   }
   for (const file of ["privacy/en.html", "privacy/ko.html", "privacy/de.html", "quirky-ball/terms/en.html", "quirky-ball/terms/ko.html",
-    "quirky-ball/terms/de.html", "quirky-ball/web/terms/de.html", "quirky-ball/web/privacy/de.html", "10key/terms/en.html", "10key/terms/ko.html"]) {
+    "quirky-ball/terms/de.html", "quirky-ball/web/terms/de.html", "quirky-ball/web/privacy/de.html", "10key/terms/en.html", "10key/terms/ko.html", "10key/terms/de.html"]) {
     assert.ok(sitemap.includes(`<loc>https://houseduck.in/${file}</loc>`), `sitemap must list ${file}`);
   }
 });
