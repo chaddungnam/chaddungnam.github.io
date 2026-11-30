@@ -106,7 +106,8 @@ require_redirect_stub() {
   local target="$2"
   test -s "$repo_dir/$page" || fail "$page does not exist (the live app may open it)"
   require_token "$page" "http-equiv=\"refresh\" content=\"0;url=$target\""
-  require_token "$page" "rel=\"canonical\" href=\"https://houseduck.in$target\""
+  require_token "$page" '<meta name="robots" content="noindex,follow">'
+  reject_token "$page" 'rel="canonical"'
   require_token "$page" "href=\"$target\""
   reject_token "$page" "data-legal-content"
   reject_token "$page" "문서 본문 시작"

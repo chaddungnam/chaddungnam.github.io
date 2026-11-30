@@ -81,6 +81,8 @@ table, .tk-num, .tk-glance-value, .tk-dau-day, .lab-facts dd, .purchase-summary 
 .project-switch span { font-size: 14px; font-weight: 600; }
 .project-switch small { color: var(--hd-text-2); font-size: 12px; }
 .console-sidebar nav { gap: 2px; align-content: start; grid-auto-rows: max-content; }
+.nav-group-label { margin: 10px 12px 3px; color: var(--hd-text-3); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.nav-group-label:first-child { margin-top: 2px; }
 .console-sidebar nav a { grid-template-columns: 1fr; min-height: 38px; align-items: center; padding: 8px 12px; color: var(--hd-text-2); background: transparent; border-radius: var(--hd-radius); font-size: 14px; font-weight: 500; }
 .console-sidebar nav a::after { display: none; }
 .console-sidebar nav a:hover { color: var(--hd-text); background: rgba(255, 255, 255, .05); }
@@ -322,3 +324,17 @@ a.tk-badge { text-decoration: none; }
 .tk-tax-check input, #tenkeyTaxExpenses [data-tk-tax-fixed] { width: 20px; height: 20px; accent-color: var(--hd-yellow, #f1c95a); }
 #tenkeyTaxView .panel-heading { flex-wrap: wrap; gap: 8px 16px; }
 .tk-neg { color: var(--hd-red, #f28b82); }
+
+/* 1.0.3 panels (21-locale ROI, VIP/Gacha funnel, Racing lift & DRIFT dial metadata) */
+.tk-103-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.tk-vip-curve { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 96px; align-items: end; padding: 10px 8px 6px; background: var(--hd-s2); border-radius: var(--hd-radius-s); }
+.tk-vip-curve-col { display: grid; grid-template-rows: 1fr auto; height: 100%; align-items: end; gap: 3px; min-width: 0; }
+.tk-vip-curve-bar { width: 100%; min-height: 2px; background: var(--hd-accent); border-radius: 2px 2px 0 0; }
+.tk-vip-curve-col small { color: var(--hd-text-3); font-size: 9px !important; text-align: center; line-height: 1; }
+.tk-gacha-bar { display: flex; height: 14px; overflow: hidden; margin: 10px 0 6px; background: var(--hd-s2); border-radius: 99px; }
+.tk-gacha-bar .is-1x { background: var(--hd-blue); }
+.tk-gacha-bar .is-10x { background: var(--hd-accent); }
+.tk-locale-roi { margin-top: 12px; }
+.tk-locale-roi table { min-width: 680px; }
+.tk-tune-preview { opacity: .78; }
+@media (max-width: 900px) { .tk-103-split { grid-template-columns: 1fr; } .tk-vip-curve { gap: 2px; } }

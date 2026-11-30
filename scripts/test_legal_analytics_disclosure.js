@@ -89,8 +89,9 @@ test("legacy Quirky Ball privacy URLs keep routing each language to the shared p
   for (const locale of ["ja"]) {
     const legacy = read(`quirky-ball/privacy/${locale}.html`);
     assert.match(legacy, /http-equiv="refresh" content="0;url=\/privacy\/en\.html"/i, `${locale} legacy page must go to the English policy`);
+    assert.ok(legacy.includes('<meta name="robots" content="noindex,follow">'), `${locale} legacy page must mark noindex,follow`);
+    assert.doesNotMatch(legacy, /rel="canonical"/i, `${locale} legacy page must not emit rel=canonical`);
     assert.ok(legacy.includes('href="/privacy/en.html"'), `${locale} legacy page needs an accessible continue link`);
-    assert.ok(legacy.includes('href="https://houseduck.in/privacy/en.html"'), `${locale} legacy page needs the English canonical URL`);
   }
   for (const locale of Object.keys(locales)) {
     const legacy = read(`quirky-ball/privacy/${locale}.html`);

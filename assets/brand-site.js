@@ -66,10 +66,14 @@
     if (browserLanguage) break;
   }
 
-  // Search crawlers (Googlebot renders JS with an English browser language) stay on the URL they asked for,
-  // so the ko/de/ja pages are not reported as "page with redirect" and can be indexed. ?lang= still applies.
+  // Auto language redirect only runs on language-neutral entry paths (`/` or `index.html`).
+  // Explicit language files (`index_en.html`, `index_de.html`, `index_ja.html`, `index_ko.html`) keep their URL unless ?lang= is passed.
+  // Search crawlers (Googlebot renders JS with an English browser language) also stay on the URL they asked for.
+  var pathname = (window.location && window.location.pathname) || "";
+  var isNeutralEntryPath = !pathname || /(?:^|\/)(?:index\.html)?$/.test(pathname);
   var isCrawler = /bot|crawl|spider|slurp|inspectiontool|lighthouse|yeti|facebookexternalhit/i.test(navigator.userAgent || "");
-  var targetLanguage = requestedLanguage || (isCrawler ? locale : savedLanguage || browserLanguage || "en");
+  var autoLanguage = !isCrawler && isNeutralEntryPath ? (savedLanguage || browserLanguage || "en") : locale;
+  var targetLanguage = requestedLanguage || autoLanguage;
   if (targetLanguage !== locale) {
     window.location.replace(languageFile(targetLanguage));
   }
