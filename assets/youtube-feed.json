@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-11-29T08:30:08.000Z",
+  "updated": "2026-11-30T08:30:25.000Z",
   "videos": [
+    {
+      "videoId": "VrYIzAikLQY",
+      "title": "1인 개발 망겜사례 - 내 첫 게임은 왜 망했을까?",
+      "published": "2026-11-30T08:30:25.000Z"
+    },
     {
       "videoId": "diII1UJeLws",
       "title": "AI 1인 게임 개발자의 눈물나는 자기소개",
@@ -11,11 +16,6 @@
       "videoId": "-WGFp9PlVF4",
       "title": "AI로 혼자만든 게임 현실...",
       "published": "2026-11-28T08:30:17.000Z"
-    },
-    {
-      "videoId": "j0U48NidlSs",
-      "title": "'딸깍' 하는 게임 ㄹㅇ 만들어버림 ㅋㅋ [1인 게임 조이스틱 개발일지]",
-      "published": "2026-11-27T08:30:17.000Z"
     }
   ]
 }
