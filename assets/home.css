@@ -817,7 +817,7 @@ body[data-page="studio"] .hd-tenkey .container { width: min(1360px, 100% - 2 * v
 .hd-tenkey-grid { grid-template-columns: minmax(440px, 510px) minmax(0, 1fr); align-items: center; gap: clamp(28px, 3.6vw, 52px); }
 .hd-tk-logo { margin-bottom: 26px; }
 .hd-tk-logo img { max-width: 500px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(236, 230, 214, .14), 0 18px 44px rgba(0, 0, 0, .42); }
-.hd-tk-cta-row { margin-top: 24px; gap: 12px 16px; }
+.hd-tk-cta-row { margin-top: 28px; gap: 12px 16px; }
 .hd-tk-note { max-width: 24ch; }
 .hd-tk-paid { margin-top: 16px; font-size: .86rem; }
 .hd-tk-paid-chip { padding: 3px 9px; border-color: rgba(236, 230, 214, .22); font-size: .78rem; }
@@ -854,7 +854,7 @@ body[data-page="studio"] .hd-tenkey .container { width: min(1360px, 100% - 2 * v
 
 /* Cleaner feature cards (keep 1200px home grid width so #games vertical rhythm stays aligned with rest of page) */
 .hd-tk-features, .hd-tk-shots, .hd-tk-fine { max-width: 1200px; margin-inline: auto; }
-.hd-tk-features { gap: clamp(16px, 2vw, 24px); }
+.hd-tk-features { margin-top: clamp(48px, 6vw, 76px); gap: clamp(16px, 2vw, 24px); }
 .hd-tk-features li { border-color: rgba(236, 230, 214, .12); background: #1a1a1d; }
 
 @media (max-width: 1100px) {
@@ -866,3 +866,35 @@ body[data-page="studio"] .hd-tenkey .container { width: min(1360px, 100% - 2 * v
   .hd-tk-trio .hd-tk-screen-frame { padding: 4px; border-radius: 12px; }
   .hd-tk-trio .hd-tk-video { border-radius: 8px; }
 }
+
+/* =====================================================================================================================
+   2026-12-01 PCB QR in main page #games 10key section: compact keyboard PCB QR module right beside the Download keycap
+   on PC screens; hidden on phones (<= 860px) so mobile layout and 390px tap flow remain unchanged.
+   ===================================================================================================================== */
+.hd-tk-cta-row[data-launch] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px 20px; }
+.hd-tk-cta-main { display: grid; justify-items: start; gap: 10px; min-width: 0; }
+.hd-tk-qr-wrap { display: grid; justify-items: center; gap: 6px; text-decoration: none; color: var(--tk-ink-3); }
+.hd-tk-qr-wrap:hover .hd-tk-qr-cap,
+.hd-tk-qr-wrap:focus-visible .hd-tk-qr-cap { color: var(--tk-ink); }
+.hd-tk-qr {
+  position: relative; display: grid; place-items: center;
+  width: 144px; height: 160px; padding: 26px 21px 32px; box-sizing: border-box;
+  border-radius: 10px;
+  background: url("media/tenkey-get/pcb-frame.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .48));
+  transition: transform 180ms var(--hd-ease), filter 180ms var(--hd-ease);
+}
+.hd-tk-qr-wrap:hover .hd-tk-qr,
+.hd-tk-qr-wrap:focus-visible .hd-tk-qr { transform: translateY(-2px); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .58)); }
+.hd-tk-qr img {
+  display: block; width: 102px; height: 102px; padding: 2px; box-sizing: border-box;
+  border-radius: 4px; background: #ece6d6;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .4);
+  image-rendering: pixelated;
+}
+.hd-tk-qr-cap { font-size: .74rem; font-weight: 700; line-height: 1.3; text-align: center; white-space: nowrap; transition: color 150ms var(--hd-ease); }
+@media (max-width: 860px) {
+  .hd-tk-cta-row[data-launch] { display: flex; flex-wrap: wrap; }
+  .hd-tk-qr-wrap { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hd-tk-qr-wrap:hover .hd-tk-qr { transform: none; } }
