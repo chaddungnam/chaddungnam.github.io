@@ -1,21 +1,21 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-11-30T08:30:25.000Z",
+  "updated": "2026-12-01T11:30:29.000Z",
   "videos": [
+    {
+      "videoId": "lPKAererkNY",
+      "title": "1인 게임개발? 함부로 시작하면 위험합니다",
+      "published": "2026-12-01T11:30:29.000Z"
+    },
+    {
+      "videoId": "4CmI9K4w5wA",
+      "title": "1인 게임개발일지 - '기획 의도'의 중요성",
+      "published": "2026-12-01T08:00:00.000Z"
+    },
     {
       "videoId": "VrYIzAikLQY",
       "title": "1인 개발 망겜사례 - 내 첫 게임은 왜 망했을까?",
       "published": "2026-11-30T08:30:25.000Z"
-    },
-    {
-      "videoId": "diII1UJeLws",
-      "title": "AI 1인 게임 개발자의 눈물나는 자기소개",
-      "published": "2026-11-29T08:30:08.000Z"
-    },
-    {
-      "videoId": "-WGFp9PlVF4",
-      "title": "AI로 혼자만든 게임 현실...",
-      "published": "2026-11-28T08:30:17.000Z"
     }
   ]
 }
