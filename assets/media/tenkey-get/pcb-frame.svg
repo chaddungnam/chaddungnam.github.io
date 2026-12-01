@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 244" width="220" height="244" role="presentation" aria-hidden="true">
+  <defs>
+    <!-- Matte 10key PCB solder mask (matches ArtLib.PAL["g"] #3D5A42 darkened) -->
+    <linearGradient id="pcb-mask" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c4432"/>
+      <stop offset="52%" stop-color="#203526"/>
+      <stop offset="100%" stop-color="#15251a"/>
+    </linearGradient>
+    <!-- Subtle substrate weave texture -->
+    <pattern id="pcb-weave" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 3h6M3 0v6" stroke="#ffffff" stroke-opacity=".028" stroke-width=".6"/>
+    </pattern>
+    <!-- ENIG Gold copper metallic gradient -->
+    <linearGradient id="enig" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3cf68"/>
+      <stop offset="48%" stop-color="#c9962e"/>
+      <stop offset="100%" stop-color="#8b6117"/>
+    </linearGradient>
+    <linearGradient id="trace-cu" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#cfa03e" stop-opacity=".72"/>
+      <stop offset="100%" stop-color="#8c641c" stop-opacity=".55"/>
+    </linearGradient>
+    <!-- Brushed aluminum USB-C housing -->
+    <linearGradient id="usbc-metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d7d9dd"/>
+      <stop offset="28%" stop-color="#a4a9b2"/>
+      <stop offset="68%" stop-color="#6d737d"/>
+      <stop offset="100%" stop-color="#8e949e"/>
+    </linearGradient>
+    <!-- SMD tin solder end-cap -->
+    <linearGradient id="solder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e5e7eb"/>
+      <stop offset="100%" stop-color="#8b909a"/>
+    </linearGradient>
+    <!-- FR4 fiberglass side bevel -->
+    <linearGradient id="fr4-edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d1810"/>
+      <stop offset="50%" stop-color="#1d2f21"/>
+      <stop offset="100%" stop-color="#0b140d"/>
+    </linearGradient>
+    <!-- Power LED glow -->
+    <radialGradient id="led-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#9ff5be" stop-opacity="1"/>
+      <stop offset="45%" stop-color="#5cd68c" stop-opacity=".6"/>
+      <stop offset="100%" stop-color="#5cd68c" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Mounting hole brass ring -->
+    <g id="mount-hole">
+      <circle r="8.2" fill="#0d1810" opacity=".45" cy="1"/>
+      <circle r="8" fill="url(#enig)"/>
+      <circle r="6.1" fill="#17271c"/>
+      <circle r="4.6" fill="#0b0d0c"/>
+      <path d="M-5.4 -5.4 A7.6 7.6 0 0 1 5.4 -5.4" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="1"/>
+    </g>
+    <!-- Copper via -->
+    <g id="via">
+      <circle r="2.9" fill="url(#enig)"/>
+      <circle r="1.2" fill="#0e1610"/>
+    </g>
+    <!-- SMD resistor / diode -->
+    <g id="smd-h">
+      <rect x="-7" y="-2.8" width="14" height="6.2" rx="1" fill="#09110b" opacity=".5" transform="translate(0 .8)"/>
+      <rect x="-7" y="-3" width="3.2" height="6" rx=".7" fill="url(#solder)"/>
+      <rect x="3.8" y="-3" width="3.2" height="6" rx=".7" fill="url(#solder)"/>
+      <rect x="-4" y="-2.7" width="8" height="5.4" rx=".5" fill="#1b1d20"/>
+      <rect x="-2.4" y="-2.7" width="1.2" height="5.4" fill="#c9962e" opacity=".75"/>
+    </g>
+    <g id="smd-v">
+      <rect x="-2.8" y="-6.6" width="6.2" height="14" rx="1" fill="#09110b" opacity=".5" transform="translate(.6 .8)"/>
+      <rect x="-3" y="-7" width="6" height="3.2" rx=".7" fill="url(#solder)"/>
+      <rect x="-3" y="3.8" width="6" height="3.2" rx=".7" fill="url(#solder)"/>
+      <rect x="-2.7" y="-4" width="5.4" height="8" rx=".5" fill="#1b1d20"/>
+      <rect x="-2.7" y="-2.2" width="5.4" height="1.1" fill="#d8a94a" opacity=".7"/>
+    </g>
+  </defs>
+
+  <!-- USB-C port protruding slightly at top center -->
+  <g transform="translate(86, 0)">
+    <rect x="0" y="2" width="48" height="14" rx="3" fill="#0b0d0e" opacity=".6" transform="translate(0 1.5)"/>
+    <rect x="0" y="1" width="48" height="14" rx="3" fill="url(#usbc-metal)" stroke="#555b64" stroke-width=".8"/>
+    <rect x="3" y="2.2" width="42" height="2" rx="1" fill="#ffffff" opacity=".4"/>
+    <rect x="8" y="6" width="32" height="4.5" rx="2.2" fill="#23262b"/>
+    <rect x="13" y="7.6" width="22" height="1.3" rx=".6" fill="#c9962e" opacity=".8"/>
+    <!-- Solder anchor legs -->
+    <rect x="2" y="12.5" width="7" height="3" rx="1" fill="url(#solder)"/>
+    <rect x="39" y="12.5" width="7" height="3" rx="1" fill="url(#solder)"/>
+  </g>
+
+  <!-- FR4 3D thickness edge (bottom slab) -->
+  <rect x="3" y="14" width="214" height="229" rx="11" fill="url(#fr4-edge)"/>
+  <!-- Main PCB board face -->
+  <rect x="3" y="9" width="214" height="229" rx="11" fill="url(#pcb-mask)"/>
+  <rect x="3" y="9" width="214" height="229" rx="11" fill="url(#pcb-weave)"/>
+  <!-- Subtle fiberglass perimeter bevel & top specular rim -->
+  <rect x="3.75" y="9.75" width="212.5" height="227.5" rx="10.25" fill="none" stroke="#6d8f72" stroke-opacity=".35" stroke-width="1"/>
+  <path d="M14 10.2 H206" stroke="#c8e3cb" stroke-opacity=".28" stroke-width="1"/>
+
+  <!-- Gold ENIG copper traces (45-deg keyboard matrix routing, matching dig_pcb_pattern.gd) -->
+  <g fill="none" stroke="url(#trace-cu)" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <!-- USB-C bus lines down to QR bay -->
+    <path d="M98 15 V26 L94 30 V37"/>
+    <path d="M105 15 V37"/>
+    <path d="M115 15 V37"/>
+    <path d="M122 15 V26 L126 30 V37"/>
+    <!-- Left flank matrix buses -->
+    <path d="M15 44 V78 L21 84 H28"/>
+    <path d="M10 62 V114 L18 122 H28"/>
+    <path d="M15 138 H28"/>
+    <path d="M10 154 V188 L18 196 H44"/>
+    <path d="M21 154 V178 L27 184 H34"/>
+    <!-- Right flank matrix buses -->
+    <path d="M205 44 V72 L198 79 H192"/>
+    <path d="M210 58 V106 L202 114 H192"/>
+    <path d="M205 132 H192"/>
+    <path d="M210 148 V186 L202 194 H176"/>
+    <path d="M199 152 V176 L193 182 H186"/>
+    <!-- Bottom traces to edge fingers -->
+    <path d="M74 205 V215 L68 221 V231"/>
+    <path d="M92 205 V231"/>
+    <path d="M104 205 V231"/>
+    <path d="M116 205 V231"/>
+    <path d="M128 205 V231"/>
+    <path d="M146 205 V215 L152 221 V231"/>
+  </g>
+
+  <!-- Subtle glowing copper highlight traces (10key Overclock pulse accent) -->
+  <g fill="none" stroke="#ffd23f" stroke-opacity=".34" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M105 15 V37"/>
+    <path d="M15 44 V78 L21 84 H28"/>
+    <path d="M210 148 V186 L202 194 H176"/>
+  </g>
+
+  <!-- Plated copper vias -->
+  <use href="#via" x="15" y="44"/>
+  <use href="#via" x="15" y="138"/>
+  <use href="#via" x="21" y="154"/>
+  <use href="#via" x="205" y="44"/>
+  <use href="#via" x="205" y="132"/>
+  <use href="#via" x="199" y="152"/>
+  <use href="#via" x="44" y="196"/>
+  <use href="#via" x="176" y="194"/>
+
+  <!-- SMD Components (diodes & resistors) -->
+  <use href="#smd-v" x="14" y="96"/>
+  <use href="#smd-v" x="206" y="90"/>
+  <use href="#smd-h" x="55" y="218"/>
+  <use href="#smd-h" x="165" y="218"/>
+
+  <!-- 4 Corner Brass Mounting Holes -->
+  <use href="#mount-hole" x="18" y="24"/>
+  <use href="#mount-hole" x="202" y="24"/>
+  <use href="#mount-hole" x="18" y="222"/>
+  <use href="#mount-hole" x="202" y="222"/>
+
+  <!-- Status PWR SMD LED (top-right) -->
+  <g transform="translate(174, 24)">
+    <circle r="7.5" fill="url(#led-glow)"/>
+    <rect x="-4" y="-2.2" width="8" height="4.4" rx="1" fill="url(#solder)"/>
+    <rect x="-2.2" y="-2.2" width="4.4" height="4.4" rx="1" fill="#7ee2a8"/>
+    <circle r="1.2" fill="#ffffff" opacity=".85"/>
+  </g>
+
+  <!-- Gold Edge-Connector Fingers (bottom center) -->
+  <g transform="translate(65, 226)">
+    <rect x="0" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="12" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="24" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="36" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="48" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="60" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="72" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+    <rect x="84" y="0" width="6" height="12" rx="1.2" fill="url(#enig)"/>
+  </g>
+
+  <!-- Crisp Silkscreen Markings (#ece6d6) -->
+  <g fill="#ece6d6" fill-opacity=".78" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700">
+    <text x="33" y="27" font-size="7.4" letter-spacing=".9">10KEY-PCB</text>
+    <text x="142" y="27" font-size="6.8" letter-spacing=".7">PWR</text>
+    <text x="33" y="216" font-size="6.6" letter-spacing=".8" fill-opacity=".68">SW_QR</text>
+    <text x="159" y="216" font-size="6.4" letter-spacing=".6" fill-opacity=".68">REV 1.0</text>
+    <text x="10.5" y="114" font-size="5.6" fill-opacity=".5">D1</text>
+    <text x="201" y="108" font-size="5.6" fill-opacity=".5">R1</text>
+  </g>
+
+  <!-- Center Recessed QR Socket + Silkscreen Registration Brackets -->
+  <rect x="28" y="36" width="164" height="164" rx="7" fill="#0d1710" fill-opacity=".65" stroke="#ece6d6" stroke-opacity=".22" stroke-width="1"/>
+  <!-- Silkscreen corner alignment marks -->
+  <g fill="none" stroke="#ece6d6" stroke-opacity=".75" stroke-width="1.4" stroke-linecap="square">
+    <path d="M26 46 V34 H38"/>
+    <path d="M182 34 H194 V46"/>
+    <path d="M26 190 V202 H38"/>
+    <path d="M182 202 H194 V190"/>
+  </g>
+</svg>

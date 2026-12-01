@@ -202,3 +202,29 @@ html:lang(en) .tk-get-devlog-head h2, html:lang(de) .tk-get-devlog-head h2 { fon
 @media (max-width: 760px) {
   .tk-get-devlog .tk-devlog-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keyboard PCB-mounted QR module (matches 10key Survival's DigPcbPattern matte green + gold ENIG traces).
+   The QR image itself remains 100% flat, high-contrast and unskewed inside the silkscreened socket for instant scanning. */
+.tk-get-phone { gap: 24px; }
+.tk-get-qr-wrap { display: grid; justify-items: center; }
+.tk-get-qr {
+  position: relative; display: grid; place-items: center;
+  width: 204px; height: 226px; padding: 37px 30px 45px; box-sizing: border-box;
+  border-radius: 12px;
+  background: url("media/tenkey-get/pcb-frame.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .52));
+  transition: transform 180ms var(--tk-ease), filter 180ms var(--tk-ease);
+}
+.tk-get-qr:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, .6));
+}
+.tk-get-qr img {
+  display: block; width: 144px; height: 144px; padding: 3px; box-sizing: border-box;
+  border-radius: 5px; background: var(--tk-cream);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .42);
+  image-rendering: pixelated;
+}
+.tk-get-qr-note { max-width: 204px; text-align: center; margin-top: 8px; }
+@media (max-width: 760px) { .tk-get-qr-wrap { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tk-get-qr:hover { transform: none; } }
