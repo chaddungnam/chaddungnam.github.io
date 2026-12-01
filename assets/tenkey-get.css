@@ -119,3 +119,57 @@ html.tk-sale-event .tk-get-price-event { display: inline-block; padding: 5px 13p
 .tk-steam-soon { opacity: .5; filter: grayscale(1); }
 .tk-steam-name { display: inline-flex; align-items: center; gap: 6px; }
 .tk-steam-icon { width: 16px; height: 16px; flex: none; fill: currentColor; }
+
+/* =====================================================================================================================
+   2026-12-01 polish: smooth background dissolve, crafted itch.io button (matching dark store badges instead of stretched
+   glossy yellow bar), balanced Mobile & PC cards.
+   ===================================================================================================================== */
+.tk-get {
+  background:
+    linear-gradient(to bottom, rgba(20, 20, 20, .35) 0%, rgba(20, 20, 20, .72) 420px, var(--tk-night) 640px),
+    url("media/tenkey-itch/bg-n.webp") center top / max(1920px, 100%) auto no-repeat,
+    var(--tk-night);
+}
+.tk-get-head .tk-logo { width: min(380px, 100%); margin-bottom: 18px; }
+.tk-get-box {
+  border-color: rgba(236, 230, 214, .13); border-radius: 14px; background: rgba(26, 26, 29, .95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 24px 60px rgba(0, 0, 0, .38);
+}
+
+/* Unified sleek dark + coral itch.io button on /10key/get/ (PC card & phone fallback card) */
+.tk-get-pc a.tk-key[data-get-link="itch"],
+.tk-card-more a.tk-key[data-card-itch] {
+  width: auto; max-width: 100%; min-height: 48px; margin: 0; border-radius: 10px;
+  justify-self: start; background: transparent;
+}
+.tk-card-more a.tk-key[data-card-itch] { justify-self: center; }
+.tk-get-pc a.tk-key[data-get-link="itch"] .tk-key-face,
+.tk-card-more a.tk-key[data-card-itch] .tk-key-face {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px;
+  border: 1px solid rgba(236, 230, 214, .24); border-radius: 10px; background: #232327; color: var(--tk-cream);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 10px rgba(0, 0, 0, .28);
+  font-size: .96rem; font-weight: 700;
+  transition: background-color 150ms var(--tk-ease), border-color 150ms var(--tk-ease), transform 150ms var(--tk-ease), color 150ms var(--tk-ease);
+}
+.tk-get-pc a.tk-key[data-get-link="itch"]:hover .tk-key-face,
+.tk-get-pc a.tk-key[data-get-link="itch"]:focus-visible .tk-key-face,
+.tk-card-more a.tk-key[data-card-itch]:hover .tk-key-face,
+.tk-card-more a.tk-key[data-card-itch]:focus-visible .tk-key-face {
+  filter: none; background: #2c2c32; border-color: rgba(250, 92, 92, .65); color: #fff; transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 6px 18px rgba(0, 0, 0, .34);
+}
+.tk-get-pc a.tk-key[data-get-link="itch"]:active .tk-key-face,
+.tk-card-more a.tk-key[data-card-itch]:active .tk-key-face {
+  transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 1px 4px rgba(0, 0, 0, .26);
+}
+.tk-get-pc a.tk-key[data-get-link="itch"]:hover .tk-itch-arrow,
+.tk-card-more a.tk-key[data-card-itch]:hover .tk-itch-arrow { color: #fa5c5c; transform: translate(2px, -2px); }
+
+/* Balance the PC card vertically: push Steam upcoming note into a clean separated footer area matching Mobile's divider */
+.tk-get-pc { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tk-get-pc-steam {
+  width: 100%; margin-top: auto; padding-top: 18px; border-top: 1px solid var(--tk-edge);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+}
+.tk-get-pc-steam .tk-steam-soon { margin-top: 0; }
+.tk-get-more-link { border-color: rgba(236, 230, 214, .18); background: rgba(26, 26, 29, .92); font-size: .88rem; }

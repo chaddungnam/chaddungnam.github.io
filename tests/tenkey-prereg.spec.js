@@ -573,3 +573,17 @@ test("/10key/get/ computer page shows Steam 2027 and the YouTube and Threads lin
   await expect(more.locator("a[href='https://www.threads.com/@sergeant_houseduck']")).toContainText("Threads에서 소식 받기");
   await expect(more.locator("a[href='/10key/?lang=ko']")).toHaveText("게임 소개 보기");
 });
+
+test("/10key/ shows synced YouTube devlogs (3 initial, expands to 6) with playlist link and no iframe embed", async ({ page }) => {
+  await page.goto("/10key/?lang=ko");
+  const section = page.locator("#devlog");
+  await expect(section).toBeVisible();
+  await expect(section.locator("iframe")).toHaveCount(0);
+  await expect(section.locator(".tk-devlog-all")).toHaveAttribute("href", "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c");
+  await expect(section.locator("[data-devlog-card]")).toHaveCount(3);
+  const more = section.locator("[data-tenkey-devlog-more]");
+  await expect(more).toBeVisible();
+  await more.click();
+  await expect(section.locator("[data-devlog-card]")).toHaveCount(6);
+  await expect(more).toBeHidden();
+});
