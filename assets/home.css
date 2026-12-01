@@ -898,3 +898,9 @@ body[data-page="studio"] .hd-tenkey .container { width: min(1360px, 100% - 2 * v
   .hd-tk-qr-wrap { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .hd-tk-qr-wrap:hover .hd-tk-qr { transform: none; } }
+
+/* Clean dot-separated metadata & status row (zero pill-border clutter, zero yellow top stripes) */
+.hd-tenkey .hd-eyebrow-row { gap: 8px; }
+.hd-tenkey .hd-eyebrow-row > * + *::before { content: "·"; margin-right: 8px; color: var(--tk-ink-3); }
+.hd-tenkey .hd-chip-status { padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--tk-gold); font-weight: 700; }
+.hd-tk-paid-chip { padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--tk-ink); font-size: .86rem; font-weight: 700; }
