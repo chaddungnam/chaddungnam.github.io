@@ -587,3 +587,18 @@ test("/10key/ shows synced YouTube devlogs (3 initial, expands to 6) with playli
   await expect(section.locator("[data-devlog-card]")).toHaveCount(6);
   await expect(more).toBeHidden();
 });
+
+test("/10key/get/ PC page shows language trailer chips and synced YouTube devlogs without iframe embed", async ({ page }) => {
+  await page.goto("/10key/get/?lang=ko&preview=pc");
+  const pc = page.locator("[data-get-pc]");
+  await expect(pc.locator(".tk-get-trailer .tk-trailer-chip")).toHaveCount(5);
+  await expect(pc.locator(".tk-get-trailer .tk-trailer-chip").first()).toHaveClass(/is-mine/);
+  await expect(pc.locator(".tk-get-trailer .tk-trailer-chip").first()).toContainText("한국어");
+  const devlog = pc.locator(".tk-get-devlog");
+  await expect(devlog).toBeVisible();
+  await expect(devlog.locator("iframe")).toHaveCount(0);
+  await expect(devlog.locator(".tk-devlog-all")).toHaveAttribute("href", "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c");
+  await expect(devlog.locator("[data-devlog-card]")).toHaveCount(3);
+  await devlog.locator("[data-tenkey-devlog-more]").click();
+  await expect(devlog.locator("[data-devlog-card]")).toHaveCount(6);
+});

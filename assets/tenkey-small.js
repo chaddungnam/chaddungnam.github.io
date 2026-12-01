@@ -258,5 +258,79 @@
         else window.prompt("", url);
       });
     });
+
+    // Highlight and move the active page language's trailer chip first.
+    var trailerList = document.querySelector("[data-get-trailer-list]");
+    if (trailerList) {
+      var mineChip = trailerList.querySelector("[data-trailer-lang='" + lang + "']");
+      if (mineChip) {
+        mineChip.classList.add("is-mine");
+        var mineLi = mineChip.closest("li");
+        if (mineLi && trailerList.firstElementChild !== mineLi) trailerList.insertBefore(mineLi, trailerList.firstElementChild);
+      }
+    }
+
+    // Synced 10key YouTube devlogs (same feed as /10key/; thumbnails from i.ytimg.com, no iframe embed).
+    var devlogFeed = document.querySelector("[data-tenkey-devlog-feed]");
+    var devlogMore = document.querySelector("[data-tenkey-devlog-more]");
+    if (devlogFeed) {
+      var INITIAL_DEVLOGS = 3;
+      var allDevlogs = [];
+      var expanded = false;
+      var makeDevlogCard = function (video) {
+        var cardEl = document.createElement("a");
+        cardEl.className = "tk-devlog-card";
+        cardEl.setAttribute("data-devlog-card", "");
+        cardEl.href = "https://www.youtube.com/watch?v=" + video.videoId;
+        cardEl.target = "_blank";
+        cardEl.rel = "noopener";
+        var thumb = document.createElement("span");
+        thumb.className = "tk-devlog-thumb";
+        var img = document.createElement("img");
+        img.src = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+        img.width = 480;
+        img.height = 360;
+        img.alt = "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        var badge = document.createElement("span");
+        badge.className = "tk-devlog-play";
+        badge.setAttribute("aria-hidden", "true");
+        thumb.appendChild(img);
+        thumb.appendChild(badge);
+        var body = document.createElement("span");
+        body.className = "tk-devlog-body";
+        var strong = document.createElement("strong");
+        strong.textContent = video.title;
+        body.appendChild(strong);
+        cardEl.appendChild(thumb);
+        cardEl.appendChild(body);
+        return cardEl;
+      };
+      var renderDevlogs = function () {
+        if (!allDevlogs.length) return;
+        var visible = expanded ? allDevlogs : allDevlogs.slice(0, INITIAL_DEVLOGS);
+        devlogFeed.replaceChildren.apply(devlogFeed, visible.map(makeDevlogCard));
+        if (devlogMore) devlogMore.hidden = !(allDevlogs.length > INITIAL_DEVLOGS && !expanded);
+      };
+      if (devlogMore) {
+        devlogMore.addEventListener("click", function () {
+          expanded = true;
+          renderDevlogs();
+        });
+      }
+      fetch("/assets/tenkey-devlogs.json", { cache: "no-cache" })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          var list = Array.isArray(data && data.videos)
+            ? data.videos.filter(function (v) { return v && /^[A-Za-z0-9_-]{11}$/.test(v.videoId) && v.title; })
+            : [];
+          if (list.length >= 3) {
+            allDevlogs = list.slice(0, 6);
+            renderDevlogs();
+          }
+        })
+        .catch(function () { /* keep static fallback cards */ });
+    }
   }
 })();
