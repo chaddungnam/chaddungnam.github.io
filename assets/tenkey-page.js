@@ -253,4 +253,81 @@
     });
     if (location.hash === "#itch-demo" && !root.classList.contains("tk-itch-open")) openGate();
   }
+
+  // 10key YouTube devlogs: static cards in the HTML are updated from assets/tenkey-devlogs.json (synced from the
+  // 10key Survival playlist by GitHub Actions). Thumbnails come from i.ytimg.com; clicking opens YouTube directly.
+  var devlogFeed = document.querySelector("[data-tenkey-devlog-feed]");
+  var devlogMore = document.querySelector("[data-tenkey-devlog-more]");
+  if (devlogFeed) {
+    var INITIAL_DEVLOGS = 3;
+    var allDevlogs = [];
+    var expanded = false;
+
+    var makeDevlogCard = function (video) {
+      var card = document.createElement("a");
+      card.className = "tk-devlog-card";
+      card.setAttribute("data-devlog-card", "");
+      card.href = "https://www.youtube.com/watch?v=" + video.videoId;
+      card.target = "_blank";
+      card.rel = "noopener";
+
+      var thumb = document.createElement("span");
+      thumb.className = "tk-devlog-thumb";
+      var img = document.createElement("img");
+      img.src = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+      img.width = 480;
+      img.height = 360;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      var badge = document.createElement("span");
+      badge.className = "tk-devlog-play";
+      badge.setAttribute("aria-hidden", "true");
+      thumb.appendChild(img);
+      thumb.appendChild(badge);
+
+      var body = document.createElement("span");
+      body.className = "tk-devlog-body";
+      var title = document.createElement("strong");
+      title.textContent = video.title;
+      body.appendChild(title);
+
+      card.appendChild(thumb);
+      card.appendChild(body);
+      return card;
+    };
+
+    var renderDevlogs = function () {
+      if (!allDevlogs.length) return;
+      var visible = expanded ? allDevlogs : allDevlogs.slice(0, INITIAL_DEVLOGS);
+      devlogFeed.replaceChildren.apply(devlogFeed, visible.map(makeDevlogCard));
+      if (devlogMore) {
+        if (allDevlogs.length > INITIAL_DEVLOGS && !expanded) {
+          devlogMore.hidden = false;
+        } else {
+          devlogMore.hidden = true;
+        }
+      }
+    };
+
+    if (devlogMore) {
+      devlogMore.addEventListener("click", function () {
+        expanded = true;
+        renderDevlogs();
+      });
+    }
+
+    fetch("/assets/tenkey-devlogs.json", { cache: "no-cache" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        var list = Array.isArray(data && data.videos)
+          ? data.videos.filter(function (v) { return v && /^[A-Za-z0-9_-]{11}$/.test(v.videoId) && v.title; })
+          : [];
+        if (list.length >= 3) {
+          allDevlogs = list.slice(0, 6);
+          renderDevlogs();
+        }
+      })
+      .catch(function () { /* keep static fallback cards */ });
+  }
 })();

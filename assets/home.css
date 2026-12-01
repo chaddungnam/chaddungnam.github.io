@@ -808,3 +808,61 @@ html:lang(de) body[data-page="studio"] .hd-title { hyphens: auto; overflow-wrap:
 .hd-tk-where li { display: flex; align-items: baseline; gap: 12px; }
 .hd-tk-where-k { flex: none; min-width: 5.2rem; color: var(--tk-ink-3); font-size: .78rem; font-weight: 700; letter-spacing: .04em; }
 .hd-tk-where b { color: var(--tk-ink); font-weight: 800; }
+
+/* =====================================================================================================================
+   2026-12-01 polish (main page #games 10key section): wider desktop container + larger 3 gameplay clips, crafted dark
+   itch.io demo button matching /10key/ and /10key/get/, tighter left-column rhythm and cleaner card polish.
+   ===================================================================================================================== */
+body[data-page="studio"] .hd-tenkey .container { width: min(1360px, 100% - 2 * var(--hd-gutter)); }
+.hd-tenkey-grid { grid-template-columns: minmax(440px, 510px) minmax(0, 1fr); align-items: center; gap: clamp(28px, 3.6vw, 52px); }
+.hd-tk-logo { margin-bottom: 26px; }
+.hd-tk-logo img { max-width: 500px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(236, 230, 214, .14), 0 18px 44px rgba(0, 0, 0, .42); }
+.hd-tk-cta-row { margin-top: 24px; gap: 12px 16px; }
+.hd-tk-note { max-width: 24ch; }
+.hd-tk-paid { margin-top: 16px; font-size: .86rem; }
+.hd-tk-paid-chip { padding: 3px 9px; border-color: rgba(236, 230, 214, .22); font-size: .78rem; }
+.hd-tk-where { margin-top: 12px; font-size: .86rem; }
+.hd-tk-cta-row.hd-tk-preview-row { margin-top: 16px; gap: 10px 14px; }
+
+/* Crafted itch.io button on home page (unified with /10key/ and /10key/get/) */
+.hd-tk-preview {
+  min-height: 48px; padding: 0 16px; gap: 9px;
+  border: 1px solid rgba(236, 230, 214, .22); border-radius: 10px;
+  background: #232327; color: var(--tk-ink); font-size: .94rem; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 2px 10px rgba(0, 0, 0, .28);
+  transition: background-color 150ms var(--hd-ease), border-color 150ms var(--hd-ease), transform 150ms var(--hd-ease), color 150ms var(--hd-ease);
+}
+.hd-tk-preview:hover, .hd-tk-preview:focus-visible {
+  border-color: rgba(250, 92, 92, .65); background: #2c2c32; color: #fff; transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 6px 18px rgba(0, 0, 0, .34);
+}
+.hd-tk-itch-icon { width: 18px; height: 18px; flex: none; fill: #fa5c5c; }
+.hd-tk-itch-arrow { color: var(--tk-ink-3); font-size: .88em; line-height: 1; transition: transform 150ms var(--hd-ease), color 150ms var(--hd-ease); }
+.hd-tk-preview:hover .hd-tk-itch-arrow,
+.hd-tk-preview:focus-visible .hd-tk-itch-arrow { color: #fa5c5c; transform: translate(2px, -2px); }
+
+.hd-tenkey .hd-tk-more { margin-top: 18px; min-height: 44px; padding: 0 18px; border-color: rgba(236, 230, 214, .2); font-size: .88rem; }
+
+/* Larger, crisper 3-clip gameplay trio on home page */
+.hd-tk-screen { width: 100%; }
+.hd-tk-trio { gap: clamp(10px, 1.3vw, 18px); }
+.hd-tk-trio .hd-tk-screen-frame {
+  padding: 5px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .14); background: #101012;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, .52);
+}
+.hd-tk-trio .hd-tk-video { border-radius: 11px; }
+
+/* Cleaner feature cards (keep 1200px home grid width so #games vertical rhythm stays aligned with rest of page) */
+.hd-tk-features, .hd-tk-shots, .hd-tk-fine { max-width: 1200px; margin-inline: auto; }
+.hd-tk-features { gap: clamp(16px, 2vw, 24px); }
+.hd-tk-features li { border-color: rgba(236, 230, 214, .12); background: #1a1a1d; }
+
+@media (max-width: 1100px) {
+  .hd-tenkey-grid { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); gap: 28px; }
+}
+@media (max-width: 860px) {
+  .hd-tenkey-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .hd-tk-trio { width: min(100%, 560px); }
+  .hd-tk-trio .hd-tk-screen-frame { padding: 4px; border-radius: 12px; }
+  .hd-tk-trio .hd-tk-video { border-radius: 8px; }
+}

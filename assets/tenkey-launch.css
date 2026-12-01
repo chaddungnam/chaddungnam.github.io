@@ -38,3 +38,24 @@ html.tk-stores-wait [data-store-out] { display: none !important; }
 .hd-tk-sale { margin: 0; color: var(--tk-gold, #ffd23f); font-weight: 700; }
 .hd-tk-sale s { color: rgba(236, 230, 214, .56); font-weight: 600; }
 @media (max-width: 720px) { .hd-tk-get.hd-keycap-cta, .hd-tk-get .hd-keycap-face { width: 100%; } }
+
+/* 2026-12-01 polish: neutral refined hairline on /10key/ .tk-dl card (replaces glowing yellow outline), and matte
+   PBT-style gold download keycap on main page (no plastic gloss, keeps 72px touch height expected by home spec). */
+.tk-dl {
+  border-color: rgba(236, 230, 214, .14); border-radius: 14px;
+  background: rgba(26, 26, 29, .94); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 20px 52px rgba(0, 0, 0, .4);
+}
+.hd-tk-get.hd-keycap-cta {
+  --btn: var(--tk-gold); --btn-side: #b08914; --btn-ink: #141414; --btn-depth: 5px;
+  min-height: 72px; border-radius: 14px; font-size: 22px;
+}
+.hd-tk-get .hd-keycap-face {
+  gap: 12px; min-width: 240px; padding: 0 32px;
+  background: var(--btn);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 var(--btn-depth) 0 var(--btn-side), 0 10px 24px rgba(0, 0, 0, .32);
+}
+.hd-tk-get.hd-keycap-cta:active .hd-keycap-face,
+.hd-tk-get.hd-keycap-cta.is-down .hd-keycap-face {
+  transform: translateY(4px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 1px 0 var(--btn-side), 0 2px 6px rgba(0, 0, 0, .22);
+}
