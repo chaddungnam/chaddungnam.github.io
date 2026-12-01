@@ -749,3 +749,37 @@ html:lang(ko) .tk-chips li, html:lang(ko) .tk-tag, html:lang(ko) .tk-sheet dt, h
   .tk-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .tk-devlog-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* =====================================================================================================================
+   2026-12-01 PCB QR in /10key/ hero download block (.tk-dl): shows store badges on left and keyboard PCB QR module on
+   right on PC screens; hides the QR on phones (<= 760px) where visitors tap the store badges directly.
+   ===================================================================================================================== */
+.tk-dl-mobile { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 20px; }
+.tk-dl-mobile-copy { min-width: 0; }
+.tk-dl-mobile .tk-dl-stores { flex-direction: column; align-items: flex-start; gap: 10px; }
+.tk-dl-qr-wrap { display: grid; justify-items: center; gap: 6px; text-decoration: none; color: var(--tk-text-3); }
+.tk-dl-qr-wrap:hover .tk-dl-qr-cap,
+.tk-dl-qr-wrap:focus-visible .tk-dl-qr-cap { color: var(--tk-cream); }
+.tk-dl-qr {
+  position: relative; display: grid; place-items: center;
+  width: 148px; height: 164px; padding: 27px 22px 33px; box-sizing: border-box;
+  border-radius: 10px;
+  background: url("media/tenkey-get/pcb-frame.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .48));
+  transition: transform 180ms var(--tk-ease), filter 180ms var(--tk-ease);
+}
+.tk-dl-qr-wrap:hover .tk-dl-qr,
+.tk-dl-qr-wrap:focus-visible .tk-dl-qr { transform: translateY(-2px); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .58)); }
+.tk-dl-qr img {
+  display: block; width: 104px; height: 104px; padding: 2px; box-sizing: border-box;
+  border-radius: 4px; background: var(--tk-cream);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .4);
+  image-rendering: pixelated;
+}
+.tk-dl-qr-cap { font-size: .74rem; font-weight: 700; line-height: 1.3; text-align: center; white-space: nowrap; transition: color 150ms var(--tk-ease); }
+@media (max-width: 760px) {
+  .tk-dl-mobile { grid-template-columns: minmax(0, 1fr); }
+  .tk-dl-mobile .tk-dl-stores { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .tk-dl-qr-wrap { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tk-dl-qr-wrap:hover .tk-dl-qr { transform: none; } }
