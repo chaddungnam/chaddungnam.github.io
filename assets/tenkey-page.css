@@ -634,13 +634,14 @@ html:lang(ko) .tk-chips li, html:lang(ko) .tk-tag, html:lang(ko) .tk-sheet dt, h
 .tk-logo { margin-bottom: 18px; }
 .tk-logo img { max-width: 420px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(236, 230, 214, .14), 0 18px 44px rgba(0, 0, 0, .42); }
 
-/* Refined metadata chips: crisp 1px hairline instead of bulky 2px pills */
-.tk-chips { gap: 6px; margin-top: 16px; }
+/* Refined metadata row: crisp single-line dot-separated inline metadata instead of bulky wrapped pills */
+.tk-chips { gap: 4px 8px; margin-top: 14px; align-items: baseline; }
 .tk-chips li {
-  min-height: 28px; padding: 0 10px; border: 1px solid rgba(236, 230, 214, .18); border-radius: 7px;
-  background: rgba(255, 255, 255, .04); color: var(--tk-text-2);
+  min-height: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; color: var(--tk-text-2); font-family: var(--tk-font); font-size: .78rem; font-weight: 600; letter-spacing: .02em;
 }
-.tk-chips li.is-gold { border-color: rgba(255, 210, 63, .42); background: rgba(255, 210, 63, .08); color: var(--tk-duck); }
+.tk-chips li + li::before { content: "·"; margin-right: 8px; color: var(--tk-text-3); }
+.tk-chips li.is-gold { border: 0; background: transparent; color: var(--tk-duck); font-weight: 700; }
 
 /* Refined download card: neutral matte surface instead of glowing yellow outline */
 .tk-dl {
