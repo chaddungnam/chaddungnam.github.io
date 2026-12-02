@@ -1,8 +1,16 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-01T22:51:00.712Z",
+  "updated": "2026-12-02T21:43:23.855Z",
   "videos": [
+    {
+      "videoId": "Qol2Qi0xd24",
+      "title": "[1인 게임개발 일지] 열기가 식는 게임을 한 번 살려보자."
+    },
+    {
+      "videoId": "KQL2ljT4IoE",
+      "title": "개천에서 용난 게임? 슬롯바운드와 내 게임을 비교해보자."
+    },
     {
       "videoId": "4CmI9K4w5wA",
       "title": "1인 게임개발일지 - '기획 의도'의 중요성"
@@ -18,14 +26,6 @@
     {
       "videoId": "j0U48NidlSs",
       "title": "'딸깍' 하는 게임 ㄹㅇ 만들어버림 ㅋㅋ [1인 게임 조이스틱 개발일지]"
-    },
-    {
-      "videoId": "GbGAshfmA8s",
-      "title": "온갖 음해에 시달렸습니다.. [1인 게임 개발 현실]"
-    },
-    {
-      "videoId": "yJj_1nWMpM4",
-      "title": "'딸깍 서바이벌' 게임 개발과정, 그리고..."
     }
   ]
 }
