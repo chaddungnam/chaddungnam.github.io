@@ -334,7 +334,10 @@ body[data-page="studio"] .site-nav > a {
 body[data-page="studio"] .site-nav > a::after { display: none; }
 body[data-page="studio"] .site-nav > a:hover,
 body[data-page="studio"] .site-nav > a:focus-visible { color: var(--hd-ink); background: var(--hd-duck); }
-body[data-page="studio"] .site-nav .nav-youtube::before { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; content: ""; background: var(--hd-key-red); vertical-align: 1px; }
+body[data-page="studio"] .site-nav .nav-youtube,
+body[data-page="studio"] .site-nav .nav-threads { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+body[data-page="studio"] .site-nav .nav-youtube::before { display: none; content: none; }
+body[data-page="studio"] .hd-arrow-link { display: inline-flex; align-items: center; gap: 6px; }
 body[data-page="studio"] .language-picker { margin-left: 6px; color: var(--bar-ink); font-size: .74rem; font-weight: 850; letter-spacing: .13em; }
 body[data-page="studio"] .language-picker summary {
   min-width: 58px;

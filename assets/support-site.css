@@ -92,7 +92,7 @@ html.support-js .support-main:not([data-game="tenkey"]) [data-game-panel="tenkey
 .support-tenkey-option:hover,.support-tenkey-option:focus-visible { background:#2a2a2a; border-color:var(--support-yellow); }
 .support-tenkey-option b { color:#fff; font-size:1.25rem; font-weight:900; }
 .support-tenkey-option span { font-size:.93rem; line-height:1.6; }
-.support-tenkey-option em { margin-top:auto; color:var(--support-yellow); font-style:normal; font-weight:900; }
+.support-tenkey-option em { margin-top:auto; display:inline-flex; align-items:center; gap:6px; color:var(--support-yellow); font-style:normal; font-weight:900; }
 .support-tenkey-docs { margin:18px 0 0; font-size:.9rem; }
 .support-tenkey-docs a { color:#ece6d6; }
 @media (max-width:700px) { .support-games-row,.support-tenkey-options { grid-template-columns:minmax(0,1fr); } }

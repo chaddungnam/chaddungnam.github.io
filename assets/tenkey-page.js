@@ -330,4 +330,21 @@
       })
       .catch(function () { /* keep static fallback cards */ });
   }
+
+  // Initial-entry scroll invitation ribbon: smooth scroll to the next section on click, hide once window.scrollY > 80.
+  var scrollRibbon = document.querySelector("[data-tk-scroll-cue]");
+  if (scrollRibbon) {
+    var syncScrollRibbon = function () {
+      scrollRibbon.classList.toggle("is-hidden", window.scrollY > 80);
+    };
+    window.addEventListener("scroll", syncScrollRibbon, { passive: true });
+    syncScrollRibbon();
+    scrollRibbon.addEventListener("click", function () {
+      var hero = document.querySelector(".tk-hero");
+      var next = (hero && hero.nextElementSibling) || document.getElementById("devlog") || document.getElementById("how");
+      if (next && typeof next.scrollIntoView === "function") {
+        next.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+      }
+    });
+  }
 })();

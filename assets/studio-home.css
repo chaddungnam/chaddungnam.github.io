@@ -50,7 +50,9 @@ body:is([data-page="studio"], [data-page="quirky-ball"]) .language-picker summar
 body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav > a { min-height: 44px; padding-inline: 10px; border-radius: 999px; }
 body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav > a:hover,
 body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav > a:focus-visible { color: var(--studio-ink); background: var(--studio-yellow); transform: none; }
-body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav .nav-youtube::before { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; content: ""; background: var(--studio-red); vertical-align: 1px; }
+body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav .nav-youtube,
+body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav .nav-threads { display: inline-flex; align-items: center; gap: 6px; }
+body:is([data-page="studio"], [data-page="quirky-ball"]) .site-nav .nav-youtube::before { display: none; content: none; }
 body:is([data-page="studio"], [data-page="quirky-ball"]) .language-picker summary { min-width: 54px; height: 44px; border: 1px solid #737880; border-radius: 6px; color: #fff; background: transparent; }
 body:is([data-page="studio"], [data-page="quirky-ball"]) .language-menu { border: 1px solid var(--studio-line); border-radius: 0; background: #fff; box-shadow: 0 18px 50px rgba(17,19,25,.12); }
 

@@ -21,6 +21,7 @@ LANGS = ("en", "de", "ja")
 TEXT = {
     "딸깍 서바이벌 보러 가기": ("See 10key Survival", "10key Survival ansehen", "10key Survivalを見る"),
     "아래로 스크롤: 딸깍 서바이벌 보기": ("Scroll down: see 10key Survival", "Nach unten scrollen: 10key Survival ansehen", "下へスクロール：10key Survivalを見る"),
+    "아래로 스크롤해서 모험을 떠나보세요!": ("Scroll down to start the adventure!", "Scrolle nach unten und starte dein Abenteuer!", "下にスクロールして冒険へ出発！"),
     "이 페이지를 친구에게 공유하거나 주소를 복사해요": ("Share this page with a friend or copy its address", "Diese Seite mit einem Freund teilen oder die Adresse kopieren", "このページを友だちにシェアするか、アドレスをコピーします"),
     "공유하기": ("Share", "Teilen", "シェア"),
     "링크 복사": ("Copy link", "Link kopieren", "リンクをコピー"),

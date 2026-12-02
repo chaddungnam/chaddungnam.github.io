@@ -116,7 +116,7 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   done
   require_token "$page" 'class="store-button google-play-badge"'
   require_token "$page" 'class="store-button app-store-badge"'
-  require_token "$page" 'class="hd-keycap-cta" href="quirky-ball/?lang='
+  require_token "$page" 'class="hd-keycap-cta" href="quirky-ball/'
   require_token "$page" "assets/media/comrade-gameplay-poster.jpg"
   require_token "$page" "assets/media/comrade-gameplay.mp4"
   require_token "$page" 'class="hd-farewell home-farewell" id="comrade"'
