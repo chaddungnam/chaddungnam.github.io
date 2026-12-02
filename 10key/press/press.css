@@ -298,6 +298,11 @@ html:lang(ko) body.pk-page .pk-card-title {
   padding: 0;
   list-style: none;
 }
+.pk-fact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 
 .pk-fact-links a {
   display: inline-flex;

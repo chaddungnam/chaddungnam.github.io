@@ -239,7 +239,8 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.match(hero, /<a class="hd-desk-screen-link" href="#games" aria-label="[^"]+"><\/a>/, `${file} the CRT screen links down to 10key Survival`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file} needs exactly one h1`);
   assert.match(hero, /<h1 class="hd-visually-hidden" id="studio-title">House Duck<\/h1>/, `${file} h1 names the studio`);
-  assert.equal(hero.replace(/<[^>]*>/g, "").trim(), "House Duck", `${file} the desk scene carries no overlay copy`);
+  assert.equal(hero.replace(/<button class="hd-scroll-cue"[\s\S]*?<\/button>/, "").replace(/<[^>]*>/g, "").trim(), "House Duck", `${file} the desk scene carries no overlay copy outside the scroll cue`);
+  assert.match(hero, /<button class="hd-scroll-cue"[\s\S]*?<span class="hd-scroll-cue-label">[^<]+<\/span>/, `${file} hero scroll cue carries localized invitation text`);
   assert.doesNotMatch(hero, /Quirky|google-play|apps\.apple|<video|<img|<button(?![^>]*data-scroll-cue)/, `${file} hero is the scene only`);
 
   // --- 10key Survival (owner 10-28: the itch.io page's look; a paid app, so the big gold key is the pre-registration and the
@@ -254,7 +255,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.ok(launchBlocks.some((block) => block.includes(`class="hd-keycap-cta hd-tk-get" href="10key/get/?src=home_${lang}&amp;lang=${lang}"`)), `${file} the launch key opens /10key/get/`);
   assert.ok(launchBlocks.some((block) => block.includes('href="https://houseduck.itch.io/10key-survival"')), `${file} after launch the itch.io demo is open to everyone`);
   assert.ok(html.includes(`<script src="assets/tenkey-launch.js?v=`), `${file} loads the launch switch`);
-  tenkey = tenkey.replace(/<(span|div|li|p)\b[^>]*\sdata-launch\b[^>]*>[\s\S]*?<\/\1>\s*/g, "").replace(/ data-prelaunch/g, "");
+  tenkey = tenkey.replace(/<div class="hd-tk-cta-row" data-launch>[\s\S]*?<\/a><\/div>\s*/g, "").replace(/<(span|div|li|p)\b[^>]*\sdata-launch\b[^>]*>[\s\S]*?<\/\1>\s*/g, "").replace(/ data-prelaunch/g, "");
   assert.match(tenkey, /^<section class="hd-tenkey" id="games" data-theme="night" data-tenkey aria-labelledby="tenkey-title">/, `${file} 10key Survival section`);
   assert.ok(tenkey.includes(`<h2 class="hd-title" id="tenkey-title">${l.tenkeyTitle}</h2>`), `${file} section title is the game`);
   assert.ok(tenkey.includes(`hd-chip hd-chip-status">${copy[2]}<`), `${file} status chip says ${copy[2]}`);
@@ -335,7 +336,8 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.match(quirky, /<p class="store-disclosure">[^<]+<\/p>/, `${file} discloses ads and purchases`);
 
   // yellow keycap CTA to the game page, labelled like the 10key one
-  assert.ok(quirky.includes(`<a class="hd-keycap-cta" href="quirky-ball/?lang=${l.lang}" data-pressable><span class="hd-keycap-face">${l.more}</span></a>`), `${file} keycap link opens the Quirky Ball page in its own language, labelled ${l.more}`);
+  const qbHref = l.lang === "ko" ? "quirky-ball/?lang=ko" : `quirky-ball/index_${l.lang}.html?lang=${l.lang}`;
+  assert.ok(quirky.includes(`<a class="hd-keycap-cta" href="${qbHref}" data-pressable><span class="hd-keycap-face">${l.more}</span></a>`), `${file} keycap link opens the Quirky Ball page in its own language, labelled ${l.more}`);
   assert.equal((quirky.match(/<a class="hd-keycap-cta"/g) || []).length, 1, `${file} one keycap CTA in the Quirky Ball section`);
 
   // phone with the real 2.0 play loop
@@ -364,7 +366,8 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
 
   // --- support: language-specific routes ---
   assert.ok(support.includes(`<a class="hd-btn hd-btn-primary" href="${l.support}" data-pressable>`), `${file} support button opens the right language section`);
-  assert.deepEqual([...support.matchAll(/<nav class="hd-topics"[\s\S]*?<\/nav>/g)].map((match) => [...match[0].matchAll(/href="([^"]+)"/g)].map((link) => link[1]))[0], [`support/#${l.lang}-purchase`, `support/#${l.lang}-bug`, `support/#${l.lang}-progress`, `quirky-ball/privacy/delete_${l.lang}.html`, `privacy/${l.lang}.html`], `${file} support topics`);
+  const deleteLang = l.lang === "ja" ? "en" : l.lang;
+  assert.deepEqual([...support.matchAll(/<nav class="hd-topics"[\s\S]*?<\/nav>/g)].map((match) => [...match[0].matchAll(/href="([^"]+)"/g)].map((link) => link[1]))[0], [`support/#${l.lang}-purchase`, `support/#${l.lang}-bug`, `support/#${l.lang}-progress`, `quirky-ball/privacy/delete_${deleteLang}.html`, `privacy/${l.lang}.html`], `${file} support topics`);
 
   // --- farewell: the dropped game, right under Quirky Ball: its old play loop in a phone, one line, no link, no status ---
   assert.match(farewell, /^<section class="hd-farewell home-farewell" id="comrade" data-theme="night" aria-labelledby="comrade-title">/, `${file} night farewell section`);
@@ -392,7 +395,10 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.doesNotMatch(html, /history-section|journal-section|작게 만들더라도 오래 기억되는 게임|European Restroom Map|project-k\/|\bproject k\b/i, `${file} keeps only the approved sections`);
 
   // --- navigation and in-page anchors ---
-  assert.match(html, /<nav class="site-nav" id="site-navigation"[^>]*data-site-nav>.*<a href="#games">[^<]+<\/a><a href="#studio">[^<]+<\/a>/, `${file} header jumps to the games and the studio`);
+  assert.match(html, /<nav class="site-nav" id="site-navigation"[^>]*data-site-nav>.*<a href="#games">[^<]+<\/a><a href="10key\/press\/(?:en\.html)?">[^<]+<\/a>/, `${file} header jumps to games and press kit without redundant Studio item`);
+  assert.doesNotMatch(html, /<a href="#studio">Studio<\/a>/, `${file} removes redundant Studio nav item`);
+  assert.match(html, /class="nav-youtube"[^>]*><svg[^>]*hd-ico-yt/, `${file} YouTube nav link includes official SVG icon`);
+  assert.match(html, /class="nav-threads"[^>]*><svg[^>]*hd-ico-threads/, `${file} Threads nav link includes official SVG icon`);
   assert.ok(html.includes(`href="${l.about}"`), `${file} About link`);
   assert.ok(html.includes(`class="brand-lockup" href="${l.self}"`), `${file} logo returns to the same language home`);
   for (const [, anchor] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${anchor}"`), `${file} in-page link #${anchor} needs a target`);
@@ -456,7 +462,7 @@ assert.match(homeCss, /body\[data-page="studio"\]\s*\{[^}]*--bar-bg:\s*rgba\(17,
 assert.match(homeCss, /body\[data-page="studio"\]\[data-hd-over-hero\]\s*\{[^}]*--bar-bg:\s*transparent/s, "the bar turns transparent only over the hero");
 assert.doesNotMatch(homeCss, /body\[data-page="studio"\]\[data-hd-theme="paper"\]\s*\{/, "the bar no longer turns paper over light sections");
 assert.match(homeCss, /\.site-nav > a\s*\{[^}]*letter-spacing:\s*\.13em;[^}]*text-transform:\s*uppercase/s, "nav items are uppercase and tracked");
-assert.match(homeCss, /\.site-nav \.nav-youtube::before\s*\{[^}]*display:\s*inline-block[^}]*border-radius:\s*50%[^}]*background:\s*var\(--hd-key-red\)/s, "the YouTube nav item keeps its red dot");
+assert.match(homeCss, /\.site-nav \.nav-youtube,\s*body\[data-page="studio"\] \.site-nav \.nav-threads\s*\{[^}]*display:\s*inline-flex[^}]*align-items:\s*center/s, "YouTube and Threads nav items align their inline SVG icons cleanly");
 assert.ok(Number(deskCss.match(/\.hd-hero\s*\{[^}]*?\bheight:\s*(\d+)vh/s)?.[1]) >= 150, "the hero is a tall scroll track for the zoom into the CRT");
 assert.match(deskCss, /\.hd-hero-sticky\s*\{[^}]*position:\s*sticky/s, "the desk stays pinned while the visitor scrolls through the track");
 assert.match(deskCss, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.hd-hero\s*\{\s*height:\s*100vh/, "reduced motion turns the hero into one still screen");

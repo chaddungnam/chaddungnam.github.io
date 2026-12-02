@@ -157,11 +157,25 @@ button {
   min-width: 44px;
   min-height: 44px;
   align-items: center;
+  gap: 6px;
   color: var(--navy);
   font-size: 0.78rem;
   font-weight: 850;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hd-brand-ico {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.hd-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .site-nav a::after {

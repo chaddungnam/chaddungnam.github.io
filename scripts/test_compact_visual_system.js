@@ -58,8 +58,10 @@ assert.match(brand, /\.game-title\s*\{[^}]*font-size:\s*clamp\(2\.75rem,\s*5\.2v
 assert.match(brand, /\.feature-card\s*\{[^}]*min-height:\s*280px/s);
 assert.match(brand, /\.closing-card h2\s*\{[^}]*font-size:\s*clamp\(1\.85rem,\s*3\.6vw,\s*3rem\)/s);
 
-assert.match(legal, /--legal-cream:\s*#f5f4ef/);
-assert.match(legal, /--legal-paper:\s*#fff/);
+assert.match(legal, /--legal-bg:\s*#0b0c0f/i);
+assert.match(legal, /--legal-surface:\s*#15171d/i);
+assert.match(legal, /--legal-ink:\s*#f3efe6/i);
+assert.match(legal, /--legal-gold:\s*#f3c44e/i);
 assert.doesNotMatch(legal, /html\[data-theme="dark"\]/);
 assert.match(legal, /\.legal-header-inner\s*\{[^}]*min-height:\s*64px/s);
 assert.match(legal, /\.legal-brand > span:last-child\s*\{[^}]*width:\s*132px/s);
@@ -89,7 +91,7 @@ for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.ht
   assert.doesNotMatch(html, /history-section|journal-section/);
   assert.doesNotMatch(html, /AI를 사용하지만|We use AI|Wir nutzen KI|AIを使いながらも/);
   assert.equal((html.match(/data-game-preview/g) || []).length, 0, "the Quirky Ball loop plays on the desk CRT; no project video preview is left");
-  assert.equal((html.match(/data-hero-gameplay/g) || []).length, 3, "three phones play a loop: 10key Survival, Quirky Ball and the Comrade farewell");
+  assert.equal((html.match(/data-hero-gameplay/g) || []).length, 5, "five clips play a loop: three 10key Survival clips, Quirky Ball and the Comrade farewell");
   assert.equal((html.match(/data-shot /g) || []).length, 0, "the Quirky Ball screenshot stack is gone");
   assert.equal((html.match(/class="hd-qb-piece"/g) || []).length, 13, "the Quirky Ball logo is thirteen animated pieces");
 }

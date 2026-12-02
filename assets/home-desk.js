@@ -515,11 +515,16 @@
     if (vidQuirky) desk.appendChild(vidQuirky);
     if (vidQuirky) whenSettled(function () { vidQuirky.preload = 'auto'; vidQuirky.load(); });
 
-    var cue = document.querySelector('[data-scroll-cue]');   // the blinking triangle: tap = down to the 10key section
-    if (cue) cue.addEventListener('click', function () {
-      var target = document.getElementById('games');
-      if (target) target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
-    });
+    var cue = document.querySelector('[data-scroll-cue]');   // scroll invitation ribbon: tap = down to the 10key section, fades out past scrollY > 80
+    if (cue) {
+      cue.addEventListener('click', function () {
+        var target = document.getElementById('games');
+        if (target) target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      var syncCue = function () { cue.classList.toggle('is-hidden', window.scrollY > 80); };
+      window.addEventListener('scroll', syncCue, { passive: true });
+      syncCue();
+    }
 
     var io = new IntersectionObserver(function (entries) {
       onScreen = entries[0].isIntersecting;

@@ -80,6 +80,9 @@
 
     var headings = documentRef.querySelectorAll("[data-legal-content] h2[id]");
     fillToc(documentRef, buildTocEntries(headings));
+    if (root && typeof root.matchMedia === "function" && root.matchMedia("(max-width: 900px)").matches) {
+      documentRef.querySelectorAll(".legal-toc details[open]").forEach(function (d) { d.open = false; });
+    }
     setupDocumentTools(documentRef);
   }
 
