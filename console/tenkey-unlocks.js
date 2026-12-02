@@ -44,6 +44,7 @@
     { id: "hard_sale", name: "하드 구매 카드", opens: "SHOP에 하드 모드 해금 카드가 보임 (누르면 소개 화면과 보석 299 / 결제 키)", rule: "서버 하드 판매 스위치가 켜지면 보임 (지금 꺼짐). 이미 산 계정은 늘 보임" },
     { id: "shop_test", name: "상점 테스트", opens: "판매 중인 팩 카드가 레벨과 상관없이 다 보이고, 할인이 있는 팩은 정가 키와 할인가 키가 둘 다 보임 (정가 구매 테스트용, 앱만)", rule: "기본 꺼짐. 심사 중인 빌드(서버 review_build_ios / _android)와 관리자 실험 모드 계정은 저절로 켜짐" },
     { id: "race", name: "레이싱 모드 (테스트)", opens: "앱 홈에 레이싱 입구가 보임. 플레이하려면 레이싱 해금 조건을 별도로 충족해야 함", rule: "기본 꺼짐. 켜짐은 이 계정만 표시, 꺼짐은 정식 공개 뒤에도 숨김. 보유한 해금 권한은 유지됨" },
+    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 8 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇·체크포인트)을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 8 제한). 켜짐으로 둔 계정만 웹 데모에서 풀 일반 모드로 전환 (하드·레이싱·결제는 웹 미포함)", noUpto: true },
   ];
   // Steps 1-6 as one row (the server keeps one row per step; one call sets all six).
   const BASIC = STEPS.slice(0, 6).map((s) => s.id);
@@ -108,7 +109,7 @@
     const answer = step.answer ? step.answer(info) : "";
     return row({ key: step.id, no: index + 1, name: step.name, code: step.id, opens: step.opens, rule: step.rule + (answer ? ` · ${answer}` : ""), cur,
       ctl: segs(`data-unlock-set="${step.id}"`, cur, STATES, `${step.name} 해금 상태`)
-        + `<button type="button" class="warning-button tk-upto" data-unlock-upto="${step.id}">여기까지 켜기</button>` });
+        + (step.noUpto ? "" : `<button type="button" class="warning-button tk-upto" data-unlock-upto="${step.id}">여기까지 켜기</button>`) });
   }
 
   // "지금: 레벨 8부터 (자동 · 최고 Lv 12)"
