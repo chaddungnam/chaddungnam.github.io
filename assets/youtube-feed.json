@@ -1,21 +1,21 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-02T11:30:32.000Z",
+  "updated": "2026-12-03T11:30:23.000Z",
   "videos": [
+    {
+      "videoId": "TMKAGBcbDbo",
+      "title": "초보 1인 게임개발자가 놓치는 부분은 무엇일까?",
+      "published": "2026-12-03T11:30:23.000Z"
+    },
+    {
+      "videoId": "qCfTq1MZrIU",
+      "title": "[1인개발일지] 돈복사 버그를 알아보자",
+      "published": "2026-12-03T08:00:35.000Z"
+    },
     {
       "videoId": "Qol2Qi0xd24",
       "title": "[1인 게임개발 일지] 열기가 식는 게임을 한 번 살려보자.",
       "published": "2026-12-02T11:30:32.000Z"
-    },
-    {
-      "videoId": "KQL2ljT4IoE",
-      "title": "아니 슬롯바운드는 되고, 왜 나는 안될까? [1인게임개발]",
-      "published": "2026-12-02T08:30:21.000Z"
-    },
-    {
-      "videoId": "S3tGPqOTwEg",
-      "title": "1인 게임개발 UI 꿀팁 (ai로 게임만들기)",
-      "published": "2026-12-02T08:00:22.000Z"
     }
   ]
 }
