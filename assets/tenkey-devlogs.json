@@ -1,8 +1,12 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-06T01:46:08.854Z",
+  "updated": "2026-12-06T10:54:46.237Z",
   "videos": [
+    {
+      "videoId": "ktPAL2-QFyY",
+      "title": "5점만점이었던 내 게임이...?"
+    },
     {
       "videoId": "TMKAGBcbDbo",
       "title": "초보 1인 게임개발자가 놓치는 부분은 무엇일까?"
@@ -17,15 +21,11 @@
     },
     {
       "videoId": "KQL2ljT4IoE",
-      "title": "아니 슬롯바운드는 되고, 왜 나는 안될까? [1인게임개발]"
+      "title": "개천에서 용난 게임? 슬롯바운드와 내 게임을 비교해보자."
     },
     {
       "videoId": "4CmI9K4w5wA",
       "title": "1인 게임개발일지 - '기획 의도'의 중요성"
-    },
-    {
-      "videoId": "diII1UJeLws",
-      "title": "AI 1인 게임 개발자의 눈물나는 자기소개"
     }
   ]
 }
