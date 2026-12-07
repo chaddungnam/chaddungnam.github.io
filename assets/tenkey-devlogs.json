@@ -1,23 +1,11 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-07T08:35:52.420Z",
+  "updated": "2026-12-07T12:08:08.429Z",
   "videos": [
-    {
-      "videoId": "JxQO5GAzuKE",
-      "title": "1인 게임 개발자들, 지금당장 '이것' 체크하세요"
-    },
     {
       "videoId": "ktPAL2-QFyY",
       "title": "5점만점이었던 내 게임이...?"
-    },
-    {
-      "videoId": "TMKAGBcbDbo",
-      "title": "초보 1인 게임개발자가 놓치는 부분은 무엇일까?"
-    },
-    {
-      "videoId": "qCfTq1MZrIU",
-      "title": "[1인개발일지] 돈복사 버그를 알아보자"
     },
     {
       "videoId": "Qol2Qi0xd24",
@@ -26,6 +14,18 @@
     {
       "videoId": "KQL2ljT4IoE",
       "title": "슬롯바운드는 정말 재능에 의한 결과물일까?"
+    },
+    {
+      "videoId": "4CmI9K4w5wA",
+      "title": "1인 게임개발일지 - '기획 의도'의 중요성"
+    },
+    {
+      "videoId": "diII1UJeLws",
+      "title": "AI 1인 게임 개발자의 눈물나는 자기소개"
+    },
+    {
+      "videoId": "-WGFp9PlVF4",
+      "title": "AI로 혼자만든 게임 현실..."
     }
   ]
 }
