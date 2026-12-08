@@ -329,8 +329,9 @@ test("no stale demo limit: nothing on the site says the demo goes up to level 15
     if (["node_modules", "test-results", ".git", ".claude"].includes(e.name)) return; // .claude = local agent worktrees, never committed
     // the operator console (noindex, sign-in) names the Lv 8 / Lv 15 checkpoint starts on its balance page; players never see it
     if (d === ROOT && e.name === "console") return;
-    // the same goes for the console's own Playwright specs (tests/console-*.spec.js, e.g. the Lv 15 checkpoint row)
+    // the same goes for the console's own Playwright specs and node harness (e.g. Lv 15 checkpoint / tk_lv15_pack)
     if (d === path.join(ROOT, "tests") && /^console-.*\.spec\.js$/.test(e.name)) return;
+    if (d === path.join(ROOT, "scripts") && e.name === "test_tenkey_console.js") return;
     const p = path.join(d, e.name);
     if (e.isDirectory()) walk(p);
     else if (/\.(html|js|txt|json|md|py|css)$/.test(e.name) && !/^share-sheet\.spec/.test(e.name) && fs.readFileSync(p, "utf8").match(/level 15|레벨 ?15|Lv ?15|stufe 15|レベル15|第 15 關/i)) bad.push(path.relative(ROOT, p));
