@@ -10,6 +10,14 @@
   // Owner 2026-11-24 ("플레이어쪽도 웹빌드 목록을 별도로 ... 데모라서 파악은 선택적으로, 앱 플레이 위주로 추적"): two lists. `list` app
   // (default: Android, iOS, not yet known) or web (the demo builds: itch.io, Nekoland, GamePix, CrazyGames). Both open the same
   // player page with its runs. Read through tenkey-console-stats players.list (admin_players_list_v3 knows 'app').
+  const PLAYER_PLATFORMS = [
+    ["android", "Android"],
+    ["ios", "iOS"],
+    ["web_itch", "웹 · itch.io"],
+    ["web_nekoland", "웹 · 네코랜드"],
+    ["web_gamepix", "웹 · GamePix"],
+    ["unknown", "모름"],
+  ];
   const state = { bound: false, list: "app", query: "", platform: "", country: "", sort: "last_seen_at", direction: "desc", detail: null };
   const LIST_NOTE = {
     app: null,
@@ -75,10 +83,20 @@
       <td data-label="처리"><a class="player-open-link" href="#/tenkey-players/${esc(row.id)}">상세</a></td></tr>`;
   }
 
+  function syncPlatformOptions() {
+    const sel = byId("tenkeyPlayerPlatform");
+    if (!sel) return;
+    const prev = sel.value;
+    const emptyLabel = state.list === "web" ? "웹 전체" : "앱 전체";
+    sel.innerHTML = [`<option value="">${emptyLabel}</option>`,
+      ...PLAYER_PLATFORMS.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`)].join("");
+    sel.value = prev;
+  }
+
   async function loadList(page = 1, quiet = false) {
     if (!quiet) T.setMessage("tenkeyPlayersMessage", "플레이어를 불러오는 중입니다...");
     try {
-      const platform = state.list === "web" ? "web" : (state.platform || "app");
+      const platform = state.platform || (state.list === "web" ? "web" : "app");
       const data = await T.stats("players.list", { query: state.query, platform, country: state.country || undefined, sort: state.sort, direction: state.direction, page });
       await T.watch.load();
       pager.st.page = page;
@@ -100,10 +118,13 @@
       state.bound = true;
       pager = T.pager({ prev: "tenkeyPlayersPrevious", next: "tenkeyPlayersNext", label: "tenkeyPlayersPage" }, 50, loadList);
       LIST_NOTE.app = byId("tenkeyPlayerListNote").textContent;
+      syncPlatformOptions();
       document.querySelectorAll("[data-tk-plist]").forEach((button) => button.addEventListener("click", () => {
         state.list = button.dataset.tkPlist;
         document.querySelectorAll("[data-tk-plist]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
-        byId("tenkeyPlayerPlatformField").hidden = state.list === "web";
+        state.platform = "";
+        syncPlatformOptions();
+        byId("tenkeyPlayerPlatform").value = "";
         byId("tenkeyPlayerListTitle").textContent = state.list === "web" ? "웹 데모 플레이어" : "앱 플레이어";
         byId("tenkeyPlayerListNote").textContent = LIST_NOTE[state.list];
         loadList(1);
@@ -221,27 +242,95 @@
     }
   }
 
+  const RACE_FORM_NAMES = { tenkey: "텐키 그대로", drift: "DRIFT", robot: "로봇" };
+  function formatRaceBest(rb) {
+    if (rb == null) return "—";
+    if (typeof rb === "number") return T.fmt.raceMs(rb);
+    if (rb.best_ms == null) return "—";
+    return [
+      T.fmt.raceMs(rb.best_ms),
+      rb.form ? (RACE_FORM_NAMES[rb.form] || rb.form) : "",
+      rb.parts != null ? `부품 ${num(rb.parts)}` : "",
+      rb.season ? boardName(rb.season) : "",
+    ].filter(Boolean).join(" · ");
+  }
+  function formatVipAttendance(vip) {
+    if (typeof vip === "boolean") return vip ? "활성" : "미가입";
+    if (!vip || typeof vip !== "object") return "미가입";
+    const status = vip.active ? "활성" : vip.completed ? "완료" : "비활성";
+    const claimed = vip.claimed ?? vip.days_claimed ?? vip.days ?? 0;
+    const total = vip.total_days ?? 30;
+    const left = vip.days_left != null ? ` · 남음 ${num(vip.days_left)}일` : "";
+    return `${status} · ${num(claimed)} / ${num(total)}일${left}`;
+  }
+  function formatCosmetics(list) {
+    if (!Array.isArray(list)) return { countText: "—", detailText: "" };
+    if (!list.length) return { countText: "0개", detailText: "보유한 코스메틱이 없습니다." };
+    const names = list.map((item) => {
+      if (typeof item === "string") return T.fmt.cosmeticName(item);
+      const label = item?.name || T.fmt.cosmeticName(item?.id || item?.cosmetic_id);
+      return item?.equipped ? `${label} (장착)` : label;
+    });
+    return { countText: `${num(list.length)}개`, detailText: names.join(" · ") };
+  }
+  function formatModulePity(pity) {
+    if (!pity || typeof pity !== "object") return "—";
+    const basic = pity.basic_misses ?? pity.basic ?? 0;
+    const rare = pity.rare_misses ?? pity.rare ?? 0;
+    return `일반 ${num(basic)}회 미스 · 고급 ${num(rare)}회 미스`;
+  }
+
   function detailMarkup(d) {
     const p = d.player;
     const account = d.account || {};
     const info = d.client_info || {};
     const retention = d.retention || {};
-    const mobile = (d.identities || []).some((i) => i.provider === "supabase");
+    const identList = d.identities || [];
+    const hasSupabase = identList.some((i) => i.provider === "supabase");
+    const platRaw = String(d.platform?.value || info.platform || p.platform || d.runs?.[0]?.platform || "").toLowerCase();
+    const isWeb = platRaw === "web"
+      || platRaw.startsWith("web_")
+      || platRaw === "crazygames"
+      || (identList.some((i) => i.provider === "crazygames") && !hasSupabase);
+    const hasAccount = hasSupabase || Boolean(d.account);
+    const mobile = hasSupabase && !isWeb;
     const bests = (d.bests || []).map((b) => `<tr><td>${esc(boardName(b.board))}</td><td class="tk-num">${esc(num(b.score))}</td><td class="tk-num">${esc(b.level)}</td><td>${esc(duration(b.time_ms))}</td><td>${esc(time(b.achieved_at))}</td><td class="tk-num">${esc(b.rules)}</td></tr>`);
     const runs = (d.runs || []).map((r) => `<tr${r.flag ? ' class="is-dim"' : ""}><td>${esc(time(r.created_at))}</td><td class="tk-num">${esc(num(r.score))}</td><td class="tk-num">${esc(r.level)}</td><td>${esc(duration(r.time_ms))}</td><td class="tk-num">${esc(num(r.depth))}</td><td class="tk-num">${esc(num(r.scrap))}</td><td class="tk-num">${esc(num(r.combo))}</td><td class="tk-num">${esc(r.skills)}</td><td>${esc(r.cause || "—")}</td><td>${esc(platformName(r.platform))} · ${esc(r.build)}</td><td><span class="tk-badge" data-tone="${r.flag ? "risk" : "good"}">${esc(flagName(r.flag))}</span></td></tr>`);
-    const buys = (d.purchases || []).map((b) => `<tr><td>${esc(time(b.created_at))}</td><td>${esc(T.fmt.productName(b.product_id))}</td><td>${esc(platformName(b.platform))}</td><td><span class="tk-badge" data-tone="${b.state === "refunded" ? "risk" : b.state === "sandbox" ? "quiet" : "good"}">${esc({ granted: "결제 완료", sandbox: "테스트", refunded: "환불" }[b.state] || b.state)}</span></td><td>${esc(b.order_tail || "—")}</td><td>${esc(b.refunded_at ? `${time(b.refunded_at)} · ${b.refund_reason_category || ""}` : "—")}</td></tr>`);
+    const buys = (d.purchases || []).map((b) => `<tr><td>${esc(time(b.created_at))}</td><td>${esc(T.fmt.productName(b.product_id))}<span class="tk-sub">${esc(b.product_id)}${b.platform === "nekoland" && b.price_cents != null ? ` · ${esc(num(b.price_cents))} 큐브 ($${(Number(b.price_cents) / 100).toFixed(2)})` : ""}</span></td><td>${esc(platformName(b.platform))}</td><td><span class="tk-badge" data-tone="${b.state === "refunded" ? "risk" : b.state === "sandbox" ? "quiet" : "good"}">${esc({ granted: "결제 완료", sandbox: "테스트", refunded: "환불" }[b.state] || b.state)}</span></td><td>${esc(b.order_tail || "—")}</td><td>${esc(b.refunded_at ? `${time(b.refunded_at)} · ${b.refund_reason_category || ""}` : "—")}</td></tr>`);
     const ledger = ((d.wallet || {}).ledger || []).map((g) => `<tr><td>${esc(time(g.at))}</td><td>${esc(g.kind === "grant" ? "받음" : "씀")}</td><td class="tk-num">${esc(num(g.amount))}</td><td>${esc(g.reason || "—")}</td><td>${esc(g.source === "server" ? "서버(구매)" : "앱 보고")}</td></tr>`);
-    const ids = (d.identities || []).map((i) => `<tr><td>${esc(i.provider === "crazygames" ? "CrazyGames" : "게스트 로그인")}</td><td><code>${esc(i.subject)}</code></td><td><code>${esc(i.login || "—")}</code></td><td>${esc(time(i.created_at))}</td></tr>`);
+    const ids = identList.map((i) => `<tr><td>${esc(i.provider === "crazygames" ? "CrazyGames" : "게스트 로그인")}</td><td><code>${esc(i.subject)}</code></td><td><code>${esc(i.login || "—")}</code></td><td>${esc(time(i.created_at))}</td></tr>`);
+    const adFree = d.ad_free !== false;
+    const adSource = d.ad_free_source || "paid_app";
+    const adBadge = mobile ? ` <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>` : "";
+    const raceBestText = formatRaceBest(d.race_best);
+    const raceTicketsText = d.race_tickets == null ? "—"
+      : typeof d.race_tickets === "object"
+        ? `${num(d.race_tickets.tickets ?? d.race_tickets.count ?? 0)}${d.race_tickets.max != null ? ` / ${num(d.race_tickets.max)}` : ""}장`
+        : `${num(d.race_tickets)}장`;
+    const raceFlipsText = d.race_flips == null ? "—" : `${num(d.race_flips)}회`;
+    const vipText = formatVipAttendance(d.vip_attendance);
+    const cos = formatCosmetics(d.owned_cosmetics ?? d.owned_cosmetic_ids);
+    const pityText = formatModulePity(d.module_box_pity);
+    const partsBalanceText = d.parts_balance == null ? "—" : `${num(d.parts_balance)}개`;
     return `<section class="panel">
-      <div class="player-detail-head"><div><p class="eyebrow">PLAYER</p><h2>${esc(p.name || "(이름 없음)")} <span class="tk-badge" data-tone="${p.banned ? "risk" : "good"}">${p.banned ? "정지" : "정상"}</span>${p.bug_user ? ' <span class="tk-badge" data-tone="risk">[버그유저]</span>' : ""}${tagBadges((d.suspects || []).filter((s) => !s.released).map((s) => s.kind))}${T.watch.tagsFor(p.id, { god_mode: d.god_mode ?? p.god_mode })}</h2><code>${esc(p.id)}</code></div></div>
+      <div class="player-detail-head"><div><p class="eyebrow">PLAYER</p><h2>${esc(p.name || "(이름 없음)")} <span class="tk-badge" data-tone="${p.banned ? "risk" : "good"}">${p.banned ? "정지" : "정상"}</span>${adBadge}${p.bug_user ? ' <span class="tk-badge" data-tone="risk">[버그유저]</span>' : ""}${tagBadges((d.suspects || []).filter((s) => !s.released).map((s) => s.kind))}${T.watch.tagsFor(p.id, { god_mode: d.god_mode ?? p.god_mode })}</h2><code>${esc(p.id)}</code></div></div>
       ${(p.cap_hits || []).length ? `<div class="tk-section"><h3>하루 부품 상한 도달</h3><p class="tk-sub">24시간 판 부품이 상한(정상 플레이로는 거의 못 닿는 값)에 닿은 날입니다. 정상 최고 속도(초당 733)보다 빠르거나 24시간 중 16시간 넘게 플레이한 것으로 나오면 [버그유저]로 표시합니다. 표시만 하며 제재는 하지 않습니다.</p>${table(["날짜", "24시간 부품", "판 수", "플레이 시간", "판정"], p.cap_hits.map((h) => `<tr><td>${esc(h.day)}</td><td class="tk-num">${esc(num(h.scrap))}</td><td class="tk-num">${esc(num(h.runs))}</td><td>${esc(`${num(h.play_min)}분`)}</td><td><span class="tk-badge" data-tone="${h.odd ? "risk" : "quiet"}">${h.odd ? "말이 안 됨" : "가능"}</span></td></tr>`))}</div>` : ""}
       ${facts([
         ["가입", time(p.created_at)], ["마지막 접속", time(p.last_seen_at)],
         ["전체 기간 순위", d.rank?.all ? `${num(d.rank.all)}위` : "—"], [`이번 시즌 순위`, d.rank?.week ? `${num(d.rank.week)}위` : "—"],
         ["플랫폼", d.platform ? `${platformName(d.platform.value)} (${SOURCE_WHY[d.platform.source] || "—"})` : "—"],
         ["나이대", d.age_state && d.age_state !== "given" ? AGE_STATE[d.age_state].join(" · ") : ageName(account.age_band)],
-        ...(mobile ? [["약관 버전", account.terms_version || "—"], ["닉네임 변경", `${num(account.rename_count)}회`]] : []),
+        ...(hasAccount ? [["약관 버전", account.terms_version || "—"], ["닉네임 변경", `${num(account.rename_count)}회`]] : []),
+        ...(mobile ? [["광고 상태", `${adFree ? "광고 없음" : "광고 있음"} (${adSource})`]] : []),
       ])}
+      <div class="tk-section"><h3>1.0.3 레이싱 · VIP 출석 · 코스메틱 · 모듈 천장</h3>${facts([
+        ["레이싱 최고 기록", raceBestText],
+        ["레이싱 티켓 · 전복", `티켓 ${raceTicketsText} · 전복 ${raceFlipsText}`],
+        ["VIP 보석 출석", vipText],
+        ["보유 코스메틱", cos.countText],
+        ["모듈 상자 천장(미스)", pityText],
+        ["1.0.3 부품 잔액", partsBalanceText],
+      ])}${cos.detailText ? `<p class="tk-sub">${esc(cos.detailText)}</p>` : ""}</div>
       <div class="tk-section"><h3>기기 정보 · 지역</h3><p class="tk-sub">최신 기록입니다. 스토어 국가와 기기 지역은 별도 값이며, 지금은 개인정보 방침에 이 항목이 올라가기 전이라 앱이 보내지 않아 모두 — 입니다 (방침에 올린 뒤 나오는 앱 빌드부터 채워집니다).</p>${facts([
         ["스토어 국가", countryName(info.store_country)], ["기기 지역", info.device_region || "—"],
         ["플랫폼", clientPlatformName(info.platform)], ["앱 버전 · 빌드", info.platform ? `${info.app_version || "—"} · ${info.build ?? "—"}` : "—"],
@@ -259,10 +348,17 @@
       <div class="tk-section"><h3>로그인 · 식별</h3>${table(["종류", "식별 값", "로그인 번호", "만든 시각"], ids, "식별 정보가 없습니다.")}</div>
       <div class="tk-section"><h3>보드별 최고 기록</h3>${table(["보드", "점수", "레벨", "시간", "기록 시각", "점수 규칙"], bests, "기록이 없습니다.")}</div>
       <div class="tk-section"><h3>최근 서버 기록 (신기록 판만 남음, 최근 20)</h3>${table(["시각", "점수", "레벨", "시간", "깊이", "부품", "콤보", "스킬", "끝난 이유", "플랫폼 · 빌드", "판정"], runs, "남은 판이 없습니다.")}</div>
-      ${mobile ? `<div class="tk-section"><h3>구매 · 권한</h3>${table(["시각", "상품", "스토어", "상태", "주문 번호 끝", "환불"], buys, "구매 기록이 없습니다.")}${(d.entitlements || []).length ? `<p class="tk-sub">권한: ${(d.entitlements || []).map((e) => esc(e.key)).join(", ")}</p>` : ""}</div>
-      <div class="tk-section"><h3>젬 장부 (잔액 ${esc(num(d.wallet?.balance))} · 서버가 아는 합계)</h3>${table(["시각", "구분", "수량", "이유", "출처"], ledger, "장부가 비어 있습니다.")}</div>` : ""}
-      ${mobile ? T.unlocks.panelMarkup(d, p) : ""}
-      ${mobile ? `<form id="tenkeyRenameForm" class="admin-form tk-section impact-form">
+      ${mobile || (d.purchases || []).length ? `<div class="tk-section"><h3>구매 · 권한</h3>${table(["시각", "상품", "스토어", "상태", "주문 번호 끝", "환불"], buys, "구매 기록이 없습니다.")}${(d.entitlements || []).length ? `<p class="tk-sub">권한: ${(d.entitlements || []).map((e) => esc(e.key)).join(", ")}</p>` : ""}</div>` : ""}
+      ${hasAccount ? `<div class="tk-section"><h3>젬 장부 (잔액 ${esc(num(d.wallet?.balance))} · 서버가 아는 합계)</h3>${table(["시각", "구분", "수량", "이유", "출처"], ledger, "장부가 비어 있습니다.")}</div>` : ""}
+      ${hasAccount ? T.unlocks.panelMarkup(d, p) : ""}
+      ${mobile ? `<form id="tenkeyAdFreeForm" class="admin-form tk-section impact-form">
+        <p class="eyebrow">AD FREE ACCESS</p><h3>광고 제거 수동 부여/회수</h3>
+        <p class="impact-note">현재 상태: <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>. ${adFree ? "회수하면 무료 세일 계정처럼 보상형 광고와 광고 제거 상품이 보입니다." : "부여하면 결제한 것처럼 광고 없음(remove_ads) 권한을 줍니다."}</p>
+        <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="${adFree ? "예: 테스트용 광고 계정 전환" : "예: 고객 문의 보상 광고 제거 부여"}"></label>
+        <p id="tenkeyAdFreeMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+        <div class="tk-actions"><button class="${adFree ? "warning-button" : "primary-button"}" type="submit">${adFree ? "광고 제거 회수 (광고 켜기)" : "광고 제거 부여 (광고 끄기)"}</button></div>
+      </form>` : ""}
+      ${hasAccount ? `<form id="tenkeyRenameForm" class="admin-form tk-section impact-form">
         <p class="eyebrow">NICKNAME</p>
         <p class="impact-note">앱의 닉네임 규칙(2~10자, 한글·영문·숫자, 금지어·중복 불가)을 그대로 따릅니다. 플레이어의 변경 횟수에는 들어가지 않으며, 앱은 다음 실행 때 새 이름을 받고 랭킹에는 몇 분 안에 반영됩니다.</p>
         <label>새 닉네임<input name="nickname" maxlength="10" required value="${esc(account.nickname || p.name || "")}"></label>
@@ -344,6 +440,30 @@
     }
   }
 
+  async function submitAdFree(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finish = root.ConsoleUiState.beginRequest(form);
+    if (!finish) return;
+    try {
+      if (!form.reportValidity()) return;
+      const player = state.detail.player;
+      const next = state.detail.ad_free === false;
+      const reason = form.elements.reason.value.trim();
+      const title = next ? "광고 제거 부여" : "광고 제거 회수";
+      const desc = next ? "광고 없음(remove_ads)을 부여합니다." : "광고 제거를 회수해 보상형 광고가 보이도록 바꿉니다.";
+      if (!await root.ConsoleApp.confirmChange(title, `${player.name || player.id}\n${desc}\n사유: ${reason}`)) return;
+      T.setMessage("tenkeyAdFreeMessage", "처리하는 중입니다...");
+      await T.call("player.ad_free", { player_id: player.id, ad_free: next, reason }, form);
+      await reloadKeepScroll();
+      T.setMessage("tenkeyPlayerMessage", next ? "광고 제거를 부여했습니다." : "광고 제거를 회수했습니다.");
+    } catch (error) {
+      T.report("tenkeyAdFreeMessage", error);
+    } finally {
+      finish();
+    }
+  }
+
   async function loadDetail(id) {
     T.setMessage("tenkeyPlayerMessage", "플레이어를 불러오는 중입니다...");
     try {
@@ -357,6 +477,7 @@
       byId("tenkeyBanForm").addEventListener("submit", submitBan);
       if (byId("tenkeyPassForm")?.querySelector("button")) byId("tenkeyPassForm").addEventListener("submit", submitBan);
       byId("tenkeyRenameForm")?.addEventListener("submit", submitRename);
+      byId("tenkeyAdFreeForm")?.addEventListener("submit", submitAdFree);
       if (byId("tenkeyPlayerUnlocks")) T.unlocks.bind({ player: state.detail.player, data: () => state.detail, reload: reloadKeepScroll });
       await Promise.all([loadPlayerTitles(state.detail.player), T.signals?.load(state.detail.player)]);
       T.setMessage("tenkeyPlayerMessage", "");

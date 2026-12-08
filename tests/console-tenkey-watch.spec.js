@@ -89,3 +89,30 @@ test("audit names the review switch", async ({ page }) => {
   await open(page, "#/tenkey-audit");
   await expect(page.locator("#tenkeyAuditList")).toBeVisible();
 });
+
+test("watchlist 1.0.3: demo_full & race unlock overrides filter/columns and UR/SSR rare draw feed moderation", async ({ page }) => {
+  const MOCK = `\n(()=>{const real=window.ConsoleAPI.postProject;window.ConsoleAPI.postProject=async(pj,fn,b)=>{if(fn==="tenkey-admin"&&b.action==="watch.list"){return {ok:true,data:{ok:true,season_board:"q2026-4",total:1,rows:[{id:"e5555555-5555-4555-8555-555555555555",name:"초보오리",nickname:"초보오리",platform:"web_itch",created_at:"2026-11-01T00:00:00Z",last_seen_at:"2026-12-08T00:00:00Z",unlock_overrides:{demo_full:"on",race:"off"},runs_today:2,runs:[]}]}};}return real(pj,fn,b);};})();`;
+  const errors = await open(page, "#/tenkey-watch", MOCK);
+  await expect(page.locator('[data-watch-filter="override"] b')).toHaveText("1");
+  await page.locator('[data-watch-filter="override"]').click();
+  const row = page.locator('#tenkeyWatchTable tr[data-watch-row="e5555555-5555-4555-8555-555555555555"]');
+  await expect(row).toContainText("[웹 풀버전]");
+  await expect(row).toContainText("[레이싱 꺼짐]");
+  await expect(row.locator('td[data-label="해금 예외"]')).toContainText("demo_full 켜짐");
+  await expect(row.locator('td[data-label="해금 예외"]')).toContainText("race 꺼짐");
+
+  const drawRows = page.locator("#tenkeyRareDrawsTable tr");
+  await expect(drawRows).toHaveCount(2);
+  await expect(drawRows.first()).toContainText("오버클럭 칩");
+  await expect(drawRows.first()).toContainText("UR");
+  await page.locator('[data-rare-draw-delete="101"]').click();
+  await page.locator("#tenkeyReasonInput").fill("부적절한 닉네임 방송 내림");
+  await page.locator('#tenkeyReasonDialog button[value="confirm"]').click();
+  await expect(drawRows).toHaveCount(1);
+  expect((await calls(page, "rare_draws.delete"))[0].params).toMatchObject({ id: 101, reason: "부적절한 닉네임 방송 내림" });
+
+  // Graceful unknown_action fallback before Track 10A deploys
+  const errors2 = await open(page, "#/tenkey-watch", "window.__mockNoRareDraws=true;");
+  await expect(page.locator("#tenkeyRareDrawsTable")).toContainText("아직 배포되지 않았습니다");
+  expect([...errors, ...errors2]).toEqual([]);
+});

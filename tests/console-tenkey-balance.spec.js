@@ -357,3 +357,28 @@ test("밸런스 page: a server without balance.god keeps the 무적 테스트 �
   await expect(page.locator("#tenkeyBalanceGodMessage")).toHaveText("");
   expect(errors).toEqual([]);
 });
+
+test("밸런스 page (1.0.3): switches cleanly between 1.0.2 and 1.0.3 knobs without mutating live 1.0.2, and falls back when balance_103 absent", async ({ page }) => {
+  const errors = await open(page, "#/tenkey-balance");
+  const btn103 = page.locator('[data-knob-target="103"]');
+  await expect(btn103).toBeEnabled();
+  await btn103.click();
+  await expect(page.locator("#tenkeyKnobTargetNote")).toContainText("1.0.3 (신규)");
+  const form = page.locator("#tenkeyKnobForm");
+  await form.locator('[name="xp_scale"]').fill("1.15");
+  await form.locator('[name="reason"]').fill("1.0.3 밸런스 조정");
+  await form.locator("button[type=submit]").click();
+  await expect(page.locator("#confirmDialog")).toContainText("1.0.3 (신규)");
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect(page.locator("#tenkeyKnobMessage")).toContainText("[1.0.3 신규] 조정값 1번으로 저장했습니다");
+  expect((await calls(page, "knobs103.set")).length).toBe(1);
+  expect((await calls(page, "knobs.set")).length).toBe(0);
+  await page.locator('[data-knob-target="102"]').click();
+  await expect(form.locator('[name="xp_scale"]')).toHaveValue("1.00");
+
+  // Server without balance_103
+  const errors2 = await open(page, "#/tenkey-balance", "window.__mockNo103Knobs=true;");
+  await expect(page.locator('[data-knob-target="103"]')).toBeDisabled();
+  await expect(page.locator("#tenkeyKnobTargetNote")).toContainText("1.0.3 격리 표가 없어");
+  expect([...errors, ...errors2]).toEqual([]);
+});

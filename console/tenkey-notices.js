@@ -10,11 +10,12 @@
 (function attachConsoleTenkeyNotices(root) {
   const T = root.ConsoleTenkey;
   const { esc, num } = T.fmt;
+  const { CORE_LANGS, PACK_LANGS, LANGS, browserTranslate } = T.tr;
   const byId = (id) => document.getElementById(id);
-  const LANGS = [["en", "영어"], ["ja", "일본어"], ["de", "독일어"], ["zh_TW", "중국어(번체)"], ["fr", "프랑스어"], ["es", "스페인어"], ["pt", "포르투갈어"]];
-  const state = { bound: false, notices: new Map(), tr: emptyTranslations() };
+  const state = { bound: false, packOpen: false, notices: new Map(), tr: emptyTranslations() };
   const STATUS = { live: ["게시 중", "good"], scheduled: ["예약", "watch"], ended: ["종료", "quiet"], off: ["꺼짐", "risk"] };
   const KST_OFFSET_MIN = 9 * 60;
+  const TOTAL_LANGS = 1 + LANGS.length;
   const pad = (n) => String(n).padStart(2, "0");
 
   // source = the Korean (title, body) the texts were made for; texts = {lang: {title, body}}; edited = langs fixed by hand.
@@ -44,42 +45,18 @@
   const sourceKey = ({ title, body }) => JSON.stringify([title, body]);
   const fresh = () => state.tr.source !== "" && state.tr.source === sourceKey(korean());
   const missingLangs = () => LANGS.map(([lang]) => lang).filter((lang) => !fresh() || !state.tr.texts[lang]);
+  const missingPackLangs = () => PACK_LANGS.map(([lang]) => lang).filter((lang) => !fresh() || !state.tr.texts[lang]);
 
-  // The browser's copy of tenkey-admin translate.ts: the game's name becomes each language's store title, House Duck stays in
-  // Latin letters, the title is the first line and the body follows, the answer must keep the Korean's lines (text / blank),
-  // three tries per language.
-  const GTX_URL = "https://translate.googleapis.com/translate_a/single";
-  const GTX_TARGET = { en: "en", ja: "ja", de: "de", zh_TW: "zh-TW", fr: "fr", es: "es", pt: "pt" };
-  const GAME_NAME = { en: "10key Survival", ja: "ポチサバイバー", de: "Klick-Survival", zh_TW: "咔噠求生", fr: "Clic Survie", es: "Clic Survival", pt: "Clique Survival" };
-  const GAME_TOKEN = "TKZQ";
-  const textLines = (text) => text.replace(/\r\n?/g, "\n").split("\n");
-  const shape = (text) => textLines(text).map((line) => (line.trim() ? "t" : "b")).join("");
-  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  async function browserTranslateOne(source, lang) {
-    for (const delay of [0, 500, 1500]) {
-      if (delay) await pause(delay);
-      try {
-        const response = await fetch(GTX_URL, {
-          method: "POST", credentials: "omit", signal: AbortSignal.timeout(15000),
-          body: new URLSearchParams({ client: "gtx", sl: "ko", tl: GTX_TARGET[lang], dt: "t", q: source }),
-        });
-        const data = await response.json();
-        const parts = response.ok && Array.isArray(data?.[0]) ? data[0] : [];
-        const out = parts.map((part) => (Array.isArray(part) && typeof part[0] === "string" ? part[0] : "")).join("").replaceAll(GAME_TOKEN, GAME_NAME[lang]);
-        if (!out || shape(out) !== shape(source)) continue;
-        const [first, ...rest] = textLines(out);
-        const text = { title: first.trim(), body: rest.join("\n").trim() };
-        if (text.title && text.body && text.title.length <= 300 && text.body.length <= 8000) return text;
-      } catch { /* the next try */ }
+  async function serverTranslate(ko, langs) {
+    const notice = { title_ko: ko.title, body_ko: ko.body };
+    try {
+      return await T.call("notices.translate", { notice, langs });
+    } catch (error) {
+      if (error?.message === "unknown_action") {
+        return await T.call("notice.translate", { notice, langs });
+      }
+      throw error;
     }
-    return null;
-  }
-  // {lang: {title, body}} for the languages of `langs` the browser got; the others are left out.
-  async function browserTranslate({ title, body }, langs) {
-    const source = `${title}\n${textLines(body).join("\n")}`.replace(/딸깍\s*서바이벌/g, GAME_TOKEN).replace(/하우스\s*덕/g, "House Duck");
-    const done = await Promise.all(langs.map(async (lang) => [lang, await browserTranslateOne(source, lang)]));
-    return Object.fromEntries(done.filter(([, text]) => text));
   }
 
   // Languages a saved notice already has (old rows have only the English columns).
@@ -96,12 +73,27 @@
 
   function card(lang, name, text, { note = "", edited = false, editable = false, editing = false, old = false } = {}) {
     const badge = edited ? '<span class="tk-badge" data-tone="watch">직접 고침</span>' : "";
-    const action = editable ? `<button type="button" class="tenkey-tr-edit" data-tr-toggle="${lang}">${editing ? "고치기 끝" : "고치기"}</button>` : "";
+    const actions = editable
+      ? `<div class="tenkey-tr-actions"><button type="button" class="tenkey-tr-edit" data-tr-toggle="${lang}">${editing ? "고치기 끝" : "고치기"}</button><button type="button" class="tenkey-tr-clear" data-tr-clear="${lang}">초기화</button></div>`
+      : "";
     const body = editing
       ? `<label>제목<input data-tr-lang="${lang}" data-tr-field="title" maxlength="300" value="${esc(text.title)}"></label><label>본문<textarea data-tr-lang="${lang}" data-tr-field="body" maxlength="8000" rows="6">${esc(text.body)}</textarea></label>`
       : `<strong>${esc(text.title || "(제목 없음)")}</strong><p>${esc(text.body || "(본문 없음)")}</p>`;
     return `<article class="tenkey-notice-card${old ? " is-old" : ""}${editing ? " is-editing" : ""}" lang="${esc(lang.replace("_", "-"))}">
-      <header class="tenkey-card-head"><span class="tenkey-card-lang">${esc(name)}</span>${badge}${action}</header>${body}${note ? `<small>${esc(note)}</small>` : ""}</article>`;
+      <header class="tenkey-card-head"><span class="tenkey-card-lang">${esc(name)}</span>${badge}${actions}</header>${body}${note ? `<small>${esc(note)}</small>` : ""}</article>`;
+  }
+
+  function groupCards(list, tr, isFresh, waitNote) {
+    const done = list.filter(([lang]) => tr.texts[lang]);
+    const waiting = list.filter(([lang]) => !tr.texts[lang]);
+    const out = done.map(([lang, name]) => card(lang, name, tr.texts[lang], {
+      edited: tr.edited.has(lang), editable: isFresh && !tr.busy, editing: isFresh && tr.editing === lang, old: !isFresh,
+    }));
+    if (waiting.length) {
+      out.push(`<article class="tenkey-notice-card is-waiting"><header class="tenkey-card-head"><span class="tenkey-card-lang">${esc(waiting.map(([, name]) => name).join(" · "))}</span></header>
+        <p>${tr.busy ? "번역하는 중입니다…" : waitNote}</p></article>`);
+    }
+    return { done, waiting, html: out.join("") };
   }
 
   function updatePreview() {
@@ -112,26 +104,29 @@
     const isFresh = fresh();
     const done = LANGS.filter(([lang]) => tr.texts[lang]);
     const waiting = LANGS.filter(([lang]) => !tr.texts[lang]);
-    const cards = [card("ko", "한국어 (직접 쓴 글)", ko, { note: `우선순위 ${f.priority.value || 0} · ${period}` })];
-    done.forEach(([lang, name]) => cards.push(card(lang, name, tr.texts[lang], {
-      edited: tr.edited.has(lang), editable: isFresh && !tr.busy, editing: isFresh && tr.editing === lang, old: !isFresh,
-    })));
-    if (waiting.length) {
-      cards.push(`<article class="tenkey-notice-card is-waiting"><header class="tenkey-card-head"><span class="tenkey-card-lang">${esc(waiting.map(([, name]) => name).join(" · "))}</span></header>
-        <p>${tr.busy ? "번역하는 중입니다…" : "발행할 때 자동으로 번역됩니다. 먼저 보려면 위의 ‘번역 미리 보기’를 누르세요."}</p></article>`);
-    }
-    byId("tenkeyNoticePreviews").innerHTML = cards.join("");
+    const koCard = card("ko", "한국어 (직접 쓴 글)", ko, { note: `우선순위 ${f.priority.value || 0} · ${period}` });
+    const core = groupCards(CORE_LANGS, tr, isFresh, "발행할 때 자동으로 번역됩니다. 먼저 보려면 위의 ‘번역 미리 보기’를 누르세요.");
+    const pack = groupCards(PACK_LANGS, tr, isFresh, "‘미번역 13개국어 채우기’ 또는 ‘번역 미리 보기’로 채우거나 발행 시 자동 번역됩니다.");
+    const packSummary = `13개 확장 언어 (1.0.3 · ${pack.done.length}/13 준비${pack.waiting.length ? ` · 미번역 ${pack.waiting.length}개` : " · 완료"})`;
+    byId("tenkeyNoticePreviews").innerHTML = `<div class="tenkey-previews">${koCard}${core.html}</div>`
+      + `<details id="tenkeyNoticePackGroup" class="tenkey-pack-group"${state.packOpen ? " open" : ""}>`
+      + `<summary>${esc(packSummary)}</summary><div class="tenkey-previews">${pack.html}</div></details>`;
 
     let status;
-    if (tr.busy) status = "7개 언어로 번역하는 중입니다…";
-    else if (!done.length) status = "다른 언어는 아직 없음 · 발행할 때 자동 번역";
-    else if (!isFresh) status = `한국어가 바뀌어 아래 번역은 예전 글입니다 · 발행할 때 다시 번역${tr.edited.size ? " (직접 고친 번역도 다시 만들어짐)" : ""}`;
-    else if (waiting.length) status = `${done.length + 1}개 언어 준비 · 나머지 ${waiting.length}개는 발행할 때 자동 번역`;
-    else status = `8개 언어 준비 완료${tr.edited.size ? ` · 직접 고친 것 ${tr.edited.size}개` : ""} · 이대로 발행됩니다`;
+    if (tr.busy) status = "20개 언어로 번역하는 중입니다…";
+    else if (!done.length) status = "다른 언어는 아직 없음 (1/21) · 발행할 때 21개 언어 자동 번역";
+    else if (!isFresh) status = `한국어가 바뀌어 아래 번역은 예전 글입니다 · 발행할 때 21개 언어 다시 번역${tr.edited.size ? " (직접 고친 번역도 다시 만들어짐)" : ""}`;
+    else if (waiting.length) status = `${done.length + 1}/${TOTAL_LANGS} 언어 준비 · 나머지 ${waiting.length}개는 미번역 (발행할 때 자동 번역)`;
+    else status = `${TOTAL_LANGS}/${TOTAL_LANGS} 언어 준비 완료${tr.edited.size ? ` · 직접 고친 것 ${tr.edited.size}개` : ""} · 이대로 발행됩니다`;
     byId("tenkeyNoticeTrStatus").textContent = status;
     const button = byId("tenkeyNoticeTranslate");
     button.textContent = isFresh && !waiting.length ? "다시 번역" : "번역 미리 보기";
     button.disabled = tr.busy;
+    const fillPackBtn = byId("tenkeyNoticeFillPack");
+    if (fillPackBtn) {
+      fillPackBtn.disabled = tr.busy;
+      fillPackBtn.textContent = isFresh && !pack.waiting.length ? "13개국어 다시 채우기" : "미번역 13개국어 채우기";
+    }
   }
 
   function updateCounters() {
@@ -184,12 +179,12 @@
   }
 
   // Fills the preview: the browser first, tenkey-admin for the languages it could not get. keep = the Korean has not changed,
-  // so languages already there (loaded or fixed by hand) stay and only the missing ones are taken. Returns false when the
-  // Korean changed while translating; throws (keeping what the browser got) when the server fails too.
-  async function translate(keep) {
+  // so languages already there (loaded or fixed by hand) stay and only the missing ones are taken.
+  async function translate(keep, serverFirst = false, targetLangs = LANGS.map(([lang]) => lang)) {
     const ko = korean();
     const key = sourceKey(ko);
-    const kept = keep ? state.tr.texts : {};
+    const kept = keep ? { ...state.tr.texts } : {};
+    const todo = targetLangs.filter((lang) => !kept[lang]);
     state.tr.busy = true;
     state.tr.editing = "";
     updatePreview();
@@ -200,13 +195,32 @@
         if (t && t.title && t.body) texts[lang] = { title: t.title, body: t.body };
       });
       state.tr = { ...state.tr, source: key, texts, edited: keep ? state.tr.edited : new Set() };
-      return LANGS.every(([lang]) => texts[lang]);
+      return targetLangs.every((lang) => texts[lang]);
     };
     try {
-      const got = await browserTranslate(ko, LANGS.map(([lang]) => lang).filter((lang) => !kept[lang]));
+      if (serverFirst) {
+        let srv = {};
+        let srvErr = null;
+        try {
+          const result = await serverTranslate(ko, todo);
+          srv = result.data?.translations || {};
+        } catch (err) {
+          srvErr = err;
+        }
+        if (sourceKey(korean()) !== key) return false;
+        if (store(srv)) return true;
+        const left = todo.filter((lang) => !srv[lang]);
+        const br = left.length ? await browserTranslate(ko, left) : {};
+        if (sourceKey(korean()) !== key) return false;
+        const ok = store({ ...srv, ...br });
+        if (!ok && srvErr && !Object.keys(br).length) throw srvErr;
+        return ok;
+      }
+      const got = await browserTranslate(ko, todo);
       if (sourceKey(korean()) !== key) return false;
       if (store(got)) return true;
-      const result = await T.call("notices.translate", { notice: { title_ko: ko.title, body_ko: ko.body } });
+      const missingAfterBrowser = todo.filter((lang) => !got[lang]);
+      const result = await serverTranslate(ko, missingAfterBrowser);
       if (sourceKey(korean()) !== key) return false;
       return store({ ...result.data?.translations, ...got });
     } finally {
@@ -228,14 +242,31 @@
     }
   }
 
+  async function fillMissingPack() {
+    const form = byId("tenkeyNoticeForm");
+    const f = form.elements;
+    if (!f.titleKo.reportValidity() || !f.bodyKo.reportValidity()) return;
+    const isFresh = fresh();
+    const packIds = PACK_LANGS.map(([lang]) => lang);
+    const missing = missingPackLangs();
+    const keep = isFresh && missing.length > 0;
+    state.packOpen = true;
+    T.setMessage("tenkeyNoticeFormMessage", "");
+    try {
+      await translate(keep, true, keep ? missing : packIds);
+    } catch (error) {
+      T.report("tenkeyNoticeFormMessage", error);
+    }
+  }
+
   function rowMarkup(n) {
     const [label, tone] = STATUS[n.status] || [n.status, "quiet"];
     const canEnd = n.status === "live" || n.status === "scheduled";
     const excerpt = Array.from(String(n.body_ko || "").replace(/\s+/g, " ")).slice(0, 110).join("");
     const langs = languageCount(n);
-    const langBadge = langs >= 8
-      ? '<span class="tk-badge" data-tone="good">8개 언어</span>'
-      : `<span class="tk-badge" data-tone="watch" title="수정에서 다시 발행하면 나머지 언어가 채워집니다">${langs === 1 ? "한국어만" : `${langs}개 언어`}</span>`;
+    const langBadge = langs >= TOTAL_LANGS
+      ? `<span class="tk-badge" data-tone="good">${langs}/${TOTAL_LANGS} 완료</span>`
+      : `<span class="tk-badge" data-tone="watch" title="수정에서 미번역 언어를 채우거나 다시 발행하면 ${TOTAL_LANGS}/${TOTAL_LANGS}이 됩니다">${langs}/${TOTAL_LANGS}${langs === 1 ? " · 한국어만" : ""}</span>`;
     return `<article class="audit-item" data-notice-id="${esc(n.id)}">
       <div><strong>#${esc(n.id)} ${esc(n.title_ko)} ${langBadge}</strong>
       <small>${esc(kstText(n.starts_at))} → ${n.ends_at ? esc(kstText(n.ends_at)) : "계속"} · 우선순위 ${esc(n.priority)}</small></div>
@@ -309,7 +340,7 @@
       const { notice, reason } = collect(form);
       const scheduled = Date.parse(notice.starts_at) > Date.now();
       const summary = [`제목: ${notice.title_ko}`, `영어 제목: ${notice.translations.en.title}`,
-        `언어: 한국어 + 자동 번역 7개${state.tr.edited.size ? ` (직접 고친 것 ${state.tr.edited.size}개)` : ""} · 번역은 아래 미리보기에서 확인`,
+        `언어: 한국어 + 자동 번역 ${LANGS.length}개 (총 ${TOTAL_LANGS}개 언어${state.tr.edited.size ? `, 직접 고친 것 ${state.tr.edited.size}개` : ""}) · 번역은 아래 미리보기에서 확인`,
         `게시: ${kstText(notice.starts_at)} → ${notice.ends_at ? kstText(notice.ends_at) : "계속"}`,
         scheduled ? "시작 시각 전까지는 앱에 보이지 않습니다 (예약)." : "지금부터 앱에 보입니다.", `켜짐: ${notice.active ? "예" : "아니오"} · 우선순위 ${notice.priority}`, `사유: ${reason}`].join("\n");
       if (!await root.ConsoleApp.confirmChange(notice.id ? `공지 #${notice.id} 수정` : "공지 발행", summary)) return;
@@ -317,7 +348,7 @@
       await T.call("notices.save", { notice, reason }, form);
       resetForm();
       await load();
-      T.setMessage("tenkeyNoticesMessage", `${scheduled ? "공지를 예약했습니다" : "공지를 발행했습니다"} (8개 언어).`);
+      T.setMessage("tenkeyNoticesMessage", `${scheduled ? "공지를 예약했습니다" : "공지를 발행했습니다"} (${TOTAL_LANGS}개 언어).`);
     } catch (error) {
       T.report("tenkeyNoticeFormMessage", error);
     } finally {
@@ -353,6 +384,21 @@
         updatePreview();
       });
       byId("tenkeyNoticePreviews").addEventListener("click", (event) => {
+        const packSummary = event.target.closest("#tenkeyNoticePackGroup > summary");
+        if (packSummary) {
+          const details = packSummary.parentElement;
+          queueMicrotask(() => { state.packOpen = Boolean(details.open); });
+          return;
+        }
+        const clear = event.target.closest("[data-tr-clear]");
+        if (clear) {
+          const lang = clear.dataset.trClear;
+          delete state.tr.texts[lang];
+          state.tr.edited.delete(lang);
+          if (state.tr.editing === lang) state.tr.editing = "";
+          updatePreview();
+          return;
+        }
         const toggle = event.target.closest("[data-tr-toggle]");
         if (!toggle) return;
         const lang = toggle.dataset.trToggle;
@@ -361,6 +407,7 @@
         if (state.tr.editing) byId("tenkeyNoticePreviews").querySelector(`[data-tr-lang="${lang}"][data-tr-field="title"]`)?.focus();
       });
       byId("tenkeyNoticeTranslate").addEventListener("click", previewTranslations);
+      byId("tenkeyNoticeFillPack")?.addEventListener("click", fillMissingPack);
       byId("tenkeyNoticeReset").addEventListener("click", resetForm);
       byId("tenkeyNoticesListing").addEventListener("click", (event) => {
         const edit = event.target.closest("[data-edit-notice]");

@@ -25,3 +25,9 @@ test("labels a stranger reads, with the rank in the hover text", () => {
   assert.match(t[1].title, /4위/);
   assert.match(tagsMarkup({ review_mode: true }), /data-tone="review"/);
 });
+test("demo_full and race unlock overrides produce badges without breaking empty objects", () => {
+  assert.deepEqual(keys({ unlock_overrides: { demo_full: "on", race: "off" } }), ["demo_full", "race"]);
+  const list = tagList({ demo_full: "on", race: "on" });
+  assert.equal(list[0].label, "[웹 풀버전]");
+  assert.equal(list[1].label, "[레이싱 켜짐]");
+});

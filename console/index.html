@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://frepunpqswciugwoyvxo.supabase.co" crossorigin>
   <link rel="preconnect" href="https://bbgwvpwzkyudbtcgrbtm.supabase.co" crossorigin>
   <link rel="stylesheet" href="base.css?v=20261124-ui2">
-  <link rel="stylesheet" href="styles.css?v=20261130-103ux">
+  <link rel="stylesheet" href="styles.css?v=20261208-103">
   <link rel="stylesheet" href="../assets/notice-links.css?v=20260909-1">
   <link rel="stylesheet" href="theme.css?v=20261130-103ux">
 </head>
@@ -501,7 +501,7 @@
         <div class="tk-retention-tabs tk-player-lists" role="group" aria-label="플레이어 목록"><button type="button" data-tk-plist="app" aria-pressed="true">앱 플레이어</button><button type="button" data-tk-plist="web" aria-pressed="false">웹 데모 플레이어</button></div>
         <form id="tenkeyPlayerSearchForm" class="panel admin-toolbar tenkey-toolbar" role="search">
           <label>플레이어 검색<input id="tenkeyPlayerSearch" type="search" maxlength="100" placeholder="닉네임 · 플레이어 ID · 로그인 ID"></label>
-          <label id="tenkeyPlayerPlatformField">플랫폼<select id="tenkeyPlayerPlatform"><option value="">앱 전체</option><option value="android">Android</option><option value="ios">iOS</option><option value="unknown">모름</option></select></label>
+          <label id="tenkeyPlayerPlatformField">플랫폼<select id="tenkeyPlayerPlatform"><option value="">앱 전체</option><option value="android">Android</option><option value="ios">iOS</option><option value="web_itch">웹 · itch.io</option><option value="web_nekoland">웹 · 네코랜드</option><option value="web_gamepix">웹 · GamePix</option><option value="unknown">모름</option></select></label>
           <label>스토어 국가<input id="tenkeyPlayerCountry" type="text" maxlength="2" placeholder="전체 · KR · XX 미기록" autocomplete="off" spellcheck="false"></label>
           <label>정렬<select id="tenkeyPlayerSort"><option value="last_seen_at">마지막 접속</option><option value="created_at">가입</option><option value="best">최고 점수</option><option value="name">이름</option><option value="store_country">스토어 국가</option></select></label>
           <label>방향<select id="tenkeyPlayerDirection"><option value="desc">내림차순</option><option value="asc">오름차순</option></select></label>
@@ -538,17 +538,23 @@
 
       <section id="tenkeyWatchView" class="route-view tk-page" data-route="tenkey-watch" hidden>
         <section class="panel">
-          <div class="panel-heading"><div><p class="eyebrow">WATCH LIST</p><h2>감시 대상</h2><small>태그가 달린 계정만 모았습니다. [검수] = iOS 심사관용 검수 모드 계정, [무적] = 개발자 테스트 계정, [TOP10] = 이번 시즌 일반 또는 하드 랭킹 10위 안. 이상한 판이 보이면 여기서 바로 랭킹 정지하거나 검수·무적을 끌 수 있고, 모든 처리는 사유와 함께 감사 기록에 남습니다.</small></div><span id="tenkeyWatchTotal" class="panel-total">—</span></div>
+          <div class="panel-heading"><div><p class="eyebrow">WATCH LIST</p><h2>감시 대상</h2><small>태그가 달린 계정만 모았습니다. [검수] = iOS 심사관용 검수 모드 계정, [무적] = 개발자 테스트 계정, [TOP10] = 이번 시즌 일반 또는 하드 랭킹 10위 안, [웹 풀버전]/[레이싱] = 해금 예외 계정입니다. 이상한 판이 보이면 여기서 바로 랭킹 정지하거나 검수·무적을 끌 수 있고, 모든 처리는 사유와 함께 감사 기록에 남습니다.</small></div><span id="tenkeyWatchTotal" class="panel-total">—</span></div>
           <div class="tk-retention-tabs" role="group" aria-label="감시 대상 종류">
             <button type="button" data-watch-filter="all" aria-pressed="true">전체 <b>0</b></button>
             <button type="button" data-watch-filter="review" aria-pressed="false">검수 <b>0</b></button>
             <button type="button" data-watch-filter="god" aria-pressed="false">무적 <b>0</b></button>
             <button type="button" data-watch-filter="top" aria-pressed="false">TOP10 <b>0</b></button>
+            <button type="button" data-watch-filter="override" aria-pressed="false">해금 예외 <b>0</b></button>
             <button id="tenkeyWatchRefresh" class="refresh-button" type="button">새로고침</button>
           </div>
-          <div class="table-scroll tk-stack"><table><thead><tr><th>플레이어</th><th>마지막 접속</th><th class="tk-num">오늘 시작한 판</th><th class="tk-num">최고 점수 (일반)</th><th class="tk-num">최고 점수 (하드)</th><th>이번 시즌 순위</th><th>처리</th></tr></thead><tbody id="tenkeyWatchTable"></tbody></table></div>
+          <div class="table-scroll tk-stack"><table><thead><tr><th>플레이어</th><th>마지막 접속</th><th class="tk-num">오늘 시작한 판</th><th class="tk-num">최고 점수 (일반)</th><th class="tk-num">최고 점수 (하드)</th><th>이번 시즌 순위</th><th>해금 예외</th><th>처리</th></tr></thead><tbody id="tenkeyWatchTable"></tbody></table></div>
         </section>
         <p id="tenkeyWatchMessage" class="dashboard-message" role="status"></p>
+        <section class="panel" id="tenkeyRareDrawsPanel">
+          <div class="panel-heading"><div><p class="eyebrow">RARE DRAW BROADCAST</p><h2>UR / SSR 서버 뽑기 방송 피드</h2><small>앱에서 UR 또는 SSR 모듈을 뽑았을 때 서버 전광판 피드(rare_draw_feed)에 올라간 방송 내역입니다. 부적절한 항목은 내릴 수 있습니다.</small></div><div class="tenkey-tr-actions"><label class="tk-sub">조회<select id="tenkeyRareDrawsLimit"><option value="25">25건</option><option value="50" selected>50건</option><option value="100">100건</option></select></label><button id="tenkeyRareDrawsRefresh" class="refresh-button" type="button">새로고침</button><span id="tenkeyRareDrawsTotal" class="panel-total">—</span></div></div>
+          <div class="table-scroll tk-stack"><table><thead><tr><th>등급</th><th>모듈</th><th>출처</th><th>플레이어</th><th>시각</th><th>관리</th></tr></thead><tbody id="tenkeyRareDrawsTable"></tbody></table></div>
+          <p id="tenkeyRareDrawsMessage" class="dashboard-message" role="status"></p>
+        </section>
       </section>
 
       <section id="tenkeyPlayerView" class="route-view" data-route="tenkey-player" hidden>
@@ -594,7 +600,7 @@
         <p id="tenkeyNoticesMessage" class="dashboard-message" role="status"></p>
         <form id="tenkeyNoticeForm" class="panel admin-form impact-form impact-form-critical">
           <p class="eyebrow">10KEY NOTICE</p><h2 id="tenkeyNoticeFormTitle">공지 작성</h2>
-          <p class="impact-note">한국어로만 쓰면 됩니다. 영어·일본어·독일어·중국어(번체)·프랑스어·스페인어·포르투갈어는 발행할 때 자동으로 번역돼 함께 저장되고, 게임은 기기 언어에 맞는 글을 보여 줍니다 (그 밖의 언어 기기는 영어). 게시 시작부터 종료까지 앱 공지 창에 보입니다 (시작을 미래로 하면 예약, 종료를 비우면 계속). 앱을 새로 켜거나 공지를 다시 읽을 때 반영됩니다.</p>
+          <p class="impact-note">한국어로만 쓰면 됩니다. 기본 7개 언어와 1.0.3 확장 13개 언어(총 21개 언어)가 발행할 때 자동으로 번역돼 함께 저장됩니다. 게임은 기기 언어에 맞는 글을 보여 줍니다 (미지원 언어 기기는 영어). 게시 시작부터 종료까지 앱 공지 창에 보입니다 (시작을 미래로 하면 예약, 종료를 비우면 계속).</p>
           <input type="hidden" name="noticeId">
           <label>제목 (한국어)<input name="titleKo" maxlength="80" required><small data-counter="titleKo">0 / 80자</small></label>
           <label>본문 (한국어)<textarea name="bodyKo" maxlength="2000" rows="7" required></textarea><small data-counter="bodyKo">0 / 2000자</small></label>
@@ -608,10 +614,10 @@
           </div>
           <section class="tenkey-tr" aria-labelledby="tenkeyNoticePreviewTitle">
             <div class="tenkey-tr-bar">
-              <div><p id="tenkeyNoticePreviewTitle" class="eyebrow">앱 안 미리보기 · 8개 언어</p><p id="tenkeyNoticeTrStatus" class="tenkey-tr-status" role="status" aria-live="polite"></p></div>
-              <button id="tenkeyNoticeTranslate" class="tenkey-tr-button" type="button">번역 미리 보기</button>
+              <div><p id="tenkeyNoticePreviewTitle" class="eyebrow">앱 안 미리보기 · 21개 언어</p><p id="tenkeyNoticeTrStatus" class="tenkey-tr-status" role="status" aria-live="polite"></p></div>
+              <div class="tenkey-tr-buttons"><button id="tenkeyNoticeFillPack" class="tenkey-tr-button" type="button">미번역 13개국어 채우기</button><button id="tenkeyNoticeTranslate" class="tenkey-tr-button" type="button">번역 미리 보기</button></div>
             </div>
-            <div id="tenkeyNoticePreviews" class="tenkey-previews"></div>
+            <div id="tenkeyNoticePreviews"></div>
           </section>
           <label>작성·수정 사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="예: 점검 안내"></label>
           <p id="tenkeyNoticeFormMessage" class="dashboard-message" role="status" aria-live="polite"></p>
@@ -653,14 +659,27 @@
       </section>
 
       <section id="tenkeyRankingView" class="route-view" data-route="tenkey-ranking" hidden>
+        <div id="tenkeyRankTabs" class="tk-retention-tabs" role="group" aria-label="랭킹 모드"><button type="button" data-tk-rank-tab="normal" aria-pressed="true">노멀</button><button type="button" data-tk-rank-tab="hard" aria-pressed="false">하드</button><button type="button" data-tk-rank-tab="race" aria-pressed="false">레이싱</button></div>
         <form id="tenkeyBoardForm" class="panel admin-toolbar tenkey-toolbar" role="search">
           <label>보드<select id="tenkeyBoardSelect"><option value="week">이번 시즌</option><option value="all">전체 기간</option></select></label>
+          <label>시즌·기간 키<input id="tenkeyBoardCustom" type="text" maxlength="24" placeholder="legacy · m2026-11 · q2026-4" autocomplete="off" spellcheck="false"></label>
           <label>표시 개수<select id="tenkeyBoardLimit"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select></label>
+          <div class="tk-board-presets" role="group" aria-label="빠른 보드 선택"><button class="secondary-button" type="button" data-tk-board-pick="week">이번 시즌</button><button class="secondary-button" type="button" data-tk-board-pick="all">전체</button><button class="secondary-button" type="button" data-tk-board-pick="legacy">레거시</button></div>
           <button class="primary-button" type="submit">조회</button>
         </form>
-        <section class="panel">
+        <section id="tenkeyBoardPanel" class="panel">
           <div class="panel-heading"><div><p class="eyebrow">RANKING BOARD</p><h2 id="tenkeyBoardTitle">랭킹 보드</h2><small id="tenkeyBoardMeta">앱에 보이는 순위 그대로입니다. 정지된 플레이어와 옛 점수 규칙의 기록은 순위 없이 아래에 흐리게 보입니다.</small></div><span id="tenkeyBoardTotal" class="panel-total">—</span></div>
           <div class="table-scroll"><table><thead><tr><th class="tk-num">순위</th><th>플레이어</th><th>칭호</th><th>플랫폼 · 빌드</th><th class="tk-num">점수</th><th class="tk-num">레벨</th><th>시간</th><th>기록 시각</th><th>상태</th></tr></thead><tbody id="tenkeyBoardTable"></tbody></table></div>
+        </section>
+        <form id="tenkeyRaceForm" class="panel admin-toolbar tenkey-toolbar" role="search" hidden>
+          <label>레이싱 시즌<select id="tenkeyRaceSeason"><option value="week">현재 레이싱 시즌</option></select></label>
+          <label>주간 시즌 키<input id="tenkeyRaceSeasonCustom" type="text" maxlength="24" placeholder="week · w2026-12-07" autocomplete="off" spellcheck="false"></label>
+          <label>표시 개수<select id="tenkeyRaceLimit"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option></select></label>
+          <button class="primary-button" type="submit">조회</button>
+        </form>
+        <section id="tenkeyRacePanel" class="panel" hidden>
+          <div class="panel-heading"><div><p class="eyebrow">RACING LEADERBOARD</p><h2 id="tenkeyRaceTitle">레이싱 보드</h2><small id="tenkeyRaceMeta">최단 완주 시간(m:ss.mmm) 순위입니다.</small></div><span id="tenkeyRaceTotal" class="panel-total">—</span></div>
+          <div class="table-scroll tk-stack"><table><thead><tr><th class="tk-num">순위</th><th>플레이어</th><th class="tk-num">최고 기록</th><th>형태</th><th class="tk-num">부품</th><th>플랫폼</th><th>기록 시각</th><th>상태</th></tr></thead><tbody id="tenkeyRaceTable"></tbody></table></div>
         </section>
         <p id="tenkeyBoardMessage" class="dashboard-message" role="status"></p>
       </section>
@@ -1000,6 +1019,11 @@
             <label>본문 (한국어)<textarea name="bodyKo" maxlength="800" rows="4" required></textarea></label>
             <label>본문 (영어)<textarea name="bodyEn" maxlength="800" rows="4" required></textarea></label>
           </div>
+          <details id="tenkeyMailMoreLangs" class="tenkey-pack-group">
+            <summary>추가 19개 언어 번역 (선택 · 총 21개 언어 대응) <span id="tenkeyMailTrStatus" class="tk-sub"></span></summary>
+            <div class="tenkey-tr-bar"><small class="tk-sub">비어 있는 언어는 기기에서 영어로 표시됩니다.</small><div class="tenkey-tr-buttons"><button id="tenkeyMailAutoTranslate" class="tenkey-tr-button" type="button">한국어로 나머지 채우기</button><button id="tenkeyMailClearExtra" class="secondary-button" type="button">추가 언어 모두 비우기</button></div></div>
+            <div id="tenkeyMailExtraGrid" class="tenkey-mail-grid"></div>
+          </details>
           <section class="mail-attachments" aria-labelledby="tenkeyMailAttachmentsTitle">
             <div class="panel-heading"><div><p class="eyebrow">ATTACHMENTS</p><h3 id="tenkeyMailAttachmentsTitle">첨부 보상</h3><small>종류마다 한 줄씩, 최대 5종류.</small></div><button id="tenkeyMailAddAttachment" class="tenkey-tr-button" type="button">보상 추가</button></div>
             <div id="tenkeyMailAttachments">
@@ -1058,6 +1082,28 @@
           <label>변경 이유<input name="reason" maxlength="300" required></label>
           <p id="tenkeyConfigFormMessage" class="dashboard-message" role="status" aria-live="polite"></p>
           <button class="danger-button" type="submit">앱 설정 저장</button>
+        </form>
+        <form id="tenkeyFreeSaleForm" class="panel admin-form impact-form impact-form-critical">
+          <p class="eyebrow">FREE SALE / AD GATE</p><h2>모바일 무료 세일 (신규 계정 광고)</h2>
+          <p class="tk-sub">현재 상태: <span id="tenkeyFreeSaleState" class="tk-badge" data-tone="quiet">—</span></p>
+          <p class="impact-note">켜면 세일 중 새로 생성된 모바일 계정에만 보상형 광고와 광고 제거 상품(tk_remove_ads)이 열립니다. 기존 계정(grandfathered)과 유료 구매 계정은 세일 중에도 계속 광고가 없습니다.</p>
+          <label class="check-label"><input name="freeSale" type="checkbox">모바일 무료 세일 켜기</label>
+          <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 1.0.3 앱스토어 무료 이벤트 시작"></label>
+          <p id="tenkeyFreeSaleMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+          <button class="danger-button" type="submit">무료 세일 설정 적용</button>
+        </form>
+        <form id="tenkeySwitchesForm" class="panel admin-form impact-form impact-form-critical">
+          <p class="eyebrow">GLOBAL FEATURE SWITCHES</p><h2>1.0.3 전역 기능 스위치</h2>
+          <p class="impact-note">레이싱 모드, 하드 모드 플레이/판매, 인앱 결제(IAP)를 전역에서 켜고 끕니다. 변경 내용은 다음 앱 실행 시 반영됩니다.</p>
+          <div class="tk-switch-grid">
+            <div class="tk-switch-row"><label class="check-label"><input name="race_open" type="checkbox">레이싱 모드 공개 (race_open)</label><span class="tk-badge" data-switch-state="race_open" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="hard_open" type="checkbox">하드 모드 플레이 (hard_open)</label><span class="tk-badge" data-switch-state="hard_open" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="hard_sale_open" type="checkbox">하드 모드 상점 판매 (hard_sale_open)</label><span class="tk-badge" data-switch-state="hard_sale_open" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="iap_open" type="checkbox">인앱 결제 활성화 (iap_open)</label><span class="tk-badge" data-switch-state="iap_open" data-tone="quiet">—</span></div>
+          </div>
+          <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 1.0.3 레이싱 모드 정식 오픈"></label>
+          <p id="tenkeySwitchesMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+          <button class="danger-button" type="submit">전역 스위치 저장</button>
         </form>
         <section class="panel" id="tenkeyReviewCodeCard">
           <p class="eyebrow">REVIEW CODE</p><h2>검수 코드 받기</h2>
@@ -1118,23 +1164,23 @@
   <script src="../assets/notice-links.js?v=20261007-hx" defer></script>
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
-  <script src="tenkey.js?v=20261117-triage" defer></script>
+  <script src="tenkey.js?v=20261208-103" defer></script>
   <script src="tenkey-overview.js?v=20261130-103roi" defer></script>
   <script src="tenkey-unlocks.js?v=20261119-cpcon" defer></script>
-  <script src="tenkey-watch.js?v=20261115-watch" defer></script>
+  <script src="tenkey-watch.js?v=20261208-103" defer></script>
   <script src="tenkey-signals.js?v=20261118-link" defer></script>
-  <script src="tenkey-players.js?v=20261124-ui2" defer></script>
+  <script src="tenkey-players.js?v=20261208-103" defer></script>
   <script src="tenkey-retention.js?v=20261112-audit" defer></script>
-  <script src="tenkey-titles.js?v=20261104-title" defer></script>
+  <script src="tenkey-titles.js?v=20261208-103" defer></script>
   <script src="tenkey-crashes.js?v=20261124-build" defer></script>
   <script src="tenkey-reports.js?v=20261124-links2" defer></script>
-  <script src="tenkey-mail.js?v=20261104-mail" defer></script>
-  <script src="tenkey-notices.js?v=20261025-tr2" defer></script>
-  <script src="tenkey-more.js?v=20261125-board1" defer></script>
-  <script src="tenkey-balance.js?v=20261130-103race" defer></script>
+  <script src="tenkey-mail.js?v=20261208-103" defer></script>
+  <script src="tenkey-notices.js?v=20261208-103" defer></script>
+  <script src="tenkey-more.js?v=20261208-103" defer></script>
+  <script src="tenkey-balance.js?v=20261208-103" defer></script>
   <script src="tenkey-keep.js?v=20261120-cqa" defer></script>
   <script src="tenkey-issues.js?v=20261124-flip" defer></script>
-  <script src="tenkey-economy.js?v=20261130-103vip" defer></script>
+  <script src="tenkey-economy.js?v=20261208-103" defer></script>
   <script src="tenkey-perf.js?v=20261117-stall2" defer></script>
   <script src="tenkey-quests.js?v=20261125-quest" defer></script>
   <script src="tax-receipts.js?v=20261128-tax2" defer></script>
@@ -1151,6 +1197,6 @@
   <script src="cs.js?v=20261020-noai" defer></script>
   <script src="lab.js?v=20261005-reports" defer></script>
   <script src="liveops.js" defer></script>
-  <script src="app.js?v=20261128-tax2" defer></script>
+  <script src="app.js?v=20261208-103" defer></script>
 </body>
 </html>

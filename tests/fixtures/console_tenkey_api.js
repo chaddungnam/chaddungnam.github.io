@@ -74,17 +74,31 @@
   // unlocks.many change them. window.__mockNoCheckpoint = a server before 20261119160000 (no keys); __mockNoMany = a tenkey-admin without unlocks.many.
   const reviewState = { "a1111111-1111-4111-8111-111111111111": { on: true, granted: true }, "b2222222-2222-4222-8222-222222222222": { on: false, granted: true } };
   const reviewOf = (id) => (reviewState[id] = reviewState[id] || { on: false, granted: false });
+  const adFreeState = {};
   const detailFor = (id) => {
     const p = PLAYERS.find((x) => x.id === id) || PLAYERS[0];
-    const mobile = p.provider === "supabase";
+    const hasSupabase = p.provider === "supabase";
+    const isWeb = String(p.platform || "").startsWith("web") || p.provider === "crazygames";
+    const mobile = hasSupabase && !isWeb;
+    const adFree = adFreeState[p.id] ?? true;
     return {
       ok: true,
+      ad_free: adFree,
+      ad_free_source: adFree ? (isWeb ? "web" : "paid_app") : "free_sale",
+      race_best: mobile && p.best_score ? { best_ms: 94321, form: "drift", parts: 180, season: "w2026-12-07" } : null,
+      race_tickets: mobile ? { tickets: 2, max: 3 } : null,
+      race_flips: mobile && p.best_score ? 4 : 0,
+      vip_attendance: mobile && p.best_score ? { active: true, claimed: 9, total_days: 30, days_left: 21 } : null,
+      owned_cosmetics: mobile && p.best_score ? [{ id: "tk_cos_case_anodized_navy", equipped: true }, "tk_skin_race_duck_yellow"] : [],
+      owned_cosmetic_ids: mobile && p.best_score ? ["tk_cos_case_anodized_navy", "tk_skin_race_duck_yellow"] : [],
+      module_box_pity: mobile ? { basic_misses: 3, rare_misses: 7 } : null,
+      parts_balance: mobile && p.best_score ? 320 : 0,
       unlocks: { ...unlockOf(p.id).unlocks }, god_mode: unlockOf(p.id).god, hard_ready: !!p.best_level && p.best_level >= 14, best_hard_level: p.best_level >= 14 ? 3 : 0,
       ...(window.__mockNoCheckpoint ? {} : { checkpoint: { ...unlockOf(p.id).checkpoint }, checkpoint_best: { classic: p.best_level || 0, hard: p.best_level >= 14 ? 3 : 0 } }),
       suspects: guardOf(p.id), rank_hold: !p.banned && guardOf(p.id).some((s) => s.kind === "gem" && !s.released) ? "gem" : "",
       player: { id: p.id, name: p.name, avatar_url: "", created_at: p.created_at, last_seen_at: p.last_seen_at, banned: p.banned, bug_user: !!p.bug_user, cap_hits: p.cap_hits || [] },
-      identities: [{ provider: p.provider, subject: mobile ? p.id.replace(/^./, "f") : "cg-user-77", login: mobile ? p.id.replace(/^./, "f") : null, created_at: p.created_at }],
-      account: mobile ? { nickname: p.nickname, age_band: p.age_band, terms_version: "2026-10-20", consented_at: p.created_at, created_at: p.created_at, renamed_at: null, rename_count: 1 } : null,
+      identities: [{ provider: p.provider, subject: hasSupabase ? p.id.replace(/^./, "f") : "cg-user-77", login: hasSupabase ? p.id.replace(/^./, "f") : null, created_at: p.created_at }],
+      account: hasSupabase ? { nickname: p.nickname, age_band: p.age_band, terms_version: "2026-10-20", consented_at: p.created_at, created_at: p.created_at, renamed_at: null, rename_count: 1 } : null,
       rank: { week_board: "w2026-10-19", all: p.banned || !p.best_score ? null : 3, week: p.banned || !p.best_score ? null : 2 },
       bests: p.best_score ? [{ board: "all", score: p.best_score, level: p.best_level, time_ms: 612000, achieved_at: "2026-10-22T10:00:00+00:00", rules: 1 }, { board: "w2026-10-19", score: p.best_score, level: p.best_level, time_ms: 612000, achieved_at: "2026-10-22T10:00:00+00:00", rules: 1 }] : [],
       runs: p.best_score ? [
@@ -93,14 +107,14 @@
       ] : [],
       purchases: mobile && p.best_score ? [{ id: "pu1", platform: p.platform === "ios" ? "ios" : "android", product_id: "tk_gems_60", state: "granted", created_at: "2026-10-21T12:00:00+00:00", refunded_at: null, refund_reason_category: null, order_tail: "A1B2C3D4" }] : [],
       entitlements: mobile && p.best_score ? [{ key: "revive_pass", source: "purchase:tk_revive_pass", granted_at: "2026-10-21T12:05:00+00:00" }] : [],
-      wallet: mobile ? { balance: 55, ledger: [{ kind: "grant", amount: 60, reason: "purchase:tk_gems_60", source: "server", at: "2026-10-21T12:00:00+00:00" }, { kind: "spend", amount: 5, reason: "revive", source: "client", at: "2026-10-22T09:00:00+00:00" }] } : null,
+      wallet: hasSupabase ? { balance: 55, ledger: [{ kind: "grant", amount: 60, reason: "purchase:tk_gems_60", source: "server", at: "2026-10-21T12:00:00+00:00" }, { kind: "spend", amount: 5, reason: "revive", source: "client", at: "2026-10-22T09:00:00+00:00" }] } : null,
     };
   };
 
   // notices.translate stand-in: "[lang] text" per line, unless a test sets window.__mockTranslate(title, body) -> {lang: {title, body}}.
-  const TR_LANGS = ["en", "ja", "de", "zh_TW", "fr", "es", "pt"];
-  const fakeTranslations = (title, body) => (window.__mockTranslate ? window.__mockTranslate(title, body)
-    : Object.fromEntries(TR_LANGS.map((l) => [l, { title: `[${l}] ${title}`, body: body.split("\n").map((line) => (line.trim() ? `[${l}] ${line}` : line)).join("\n") }])));
+  const TR_LANGS = ["en", "ja", "de", "zh_TW", "fr", "es", "pt", "zh_CN", "it", "nl", "pl", "tr", "ru", "uk", "sv", "nb", "id", "vi", "th", "ar"];
+  const fakeTranslations = (title, body, langs = TR_LANGS) => (window.__mockTranslate ? window.__mockTranslate(title, body, langs)
+    : Object.fromEntries(langs.map((l) => [l, { title: `[${l}] ${title}`, body: body.split("\n").map((line) => (line.trim() ? `[${l}] ${line}` : line)).join("\n") }])));
   let nextNotice = 5;
   const notices = [
     { id: 4, title_ko: "점검 안내", title_en: "Maintenance", body_ko: "10월 25일 오전 3시부터 1시간 점검합니다.\n점검 중에는 랭킹이 보이지 않습니다.", body_en: "Short maintenance on Oct 25, 3 AM KST for one hour.\nRankings are hidden meanwhile.", translations: fakeTranslations("점검 안내", "10월 25일 오전 3시부터 1시간 점검합니다.\n점검 중에는 랭킹이 보이지 않습니다."), priority: 5, starts_at: "2026-10-24T18:00:00+00:00", ends_at: "2026-10-24T19:30:00+00:00", active: true, created_by: "ops@houseduck.in", updated_by: "ops@houseduck.in", created_at: "2026-10-23T09:00:00+00:00", updated_at: "2026-10-23T09:00:00+00:00", status: "scheduled" },
@@ -129,12 +143,24 @@
     { id: 2, at: "2026-10-22T21:10:00+00:00", admin_email: "ops@houseduck.in", action: "players.ban", params: { reason: "점수 조작 의심 (의심 기록 3건)", player_id: PLAYERS[3].id, banned: true }, result: { ok: true } },
     { id: 1, at: "2026-10-22T09:00:00+00:00", admin_email: "ops@houseduck.in", action: "config.set", params: { reason: "1.0.0 배포", config: { min_version_code: 1, latest_version_code: 2 } }, result: { ok: true } },
   ];
-  let config = { min_version_code: 1, latest_version_code: 2, min_build_ios: 0, latest_build_ios: 0, store_url_android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", store_url_ios: "https://testflight.apple.com/join/EXAMPLE00", updated_at: "2026-10-22T09:00:00+00:00", community_url: "",
+  let config = { min_version_code: 1, latest_version_code: 2, min_build_ios: 0, latest_build_ios: 0, offline_open: false, free_sale: false,
+    switches: { race_open: true, hard_open: false, hard_sale_open: false, iap_open: true },
+    race_open: true, hard_open: false, hard_sale_open: false, iap_open: true,
+    store_url_android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", store_url_ios: "https://testflight.apple.com/join/EXAMPLE00", updated_at: "2026-10-22T09:00:00+00:00", community_url: "",
     outside_links: { youtube: "https://www.youtube.com/@Sergeant_Houseduck", instagram: "https://www.instagram.com/sergeant_houseduck/",
       x: "https://x.com/houseduckin", threads: "https://www.threads.com/@sergeant_houseduck", community: "" },
     links: { android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", ios: "https://testflight.apple.com/join/EXAMPLE00", ios_official: false, ios_checked_at: "2026-10-25T17:58:00+00:00" },
     builds: [{ platform: "android", build: 3, players: 0, installs: 4 }, { platform: "android", build: 2, players: 8, installs: 0 }, { platform: "ios", build: 3, players: 0, installs: 2 }, { platform: "ios", build: 2, players: 1, installs: 0 }],
-    balance: { ver: 0, xp_scale: 1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1, updated_at: "2026-10-25T15:34:00+00:00", updated_by: "" } };
+    balance: { ver: 0, xp_scale: 1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1, updated_at: "2026-10-25T15:34:00+00:00", updated_by: "" },
+    balance_103: { ver: 0, xp_scale: 1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1, updated_at: "2026-12-01T10:00:00+00:00", updated_by: "" } };
+  const rareDraws = [
+    { id: 101, rarity: "UR", item_id: "rn_overclock", source_kind: "rare_box", user_id: PLAYERS[0].id, player_id: PLAYERS[0].id, nickname: "딸깍덕", created_at: "2026-12-08T08:00:00+00:00", live: true },
+    { id: 100, rarity: "SSR", item_id: "rn_ceramic", source_kind: "basic_box", user_id: PLAYERS[1].id, player_id: PLAYERS[1].id, nickname: "KeyMaster", created_at: "2026-12-08T07:30:00+00:00", live: true },
+  ];
+  const raceRows = [
+    { rank: 1, account_id: PLAYERS[0].id, player_id: PLAYERS[0].id, public_id: "TK-1001", nickname: "딸깍덕", provider: "supabase", best_ms: 94321, form: "drift", parts: 180, race_parts: 180, platform: "android", title_id: "legend_racer", achieved_at: "2026-12-08T06:00:00+00:00", banned: false, excluded: false },
+    { rank: 2, account_id: PLAYERS[1].id, player_id: PLAYERS[1].id, public_id: "TK-1002", nickname: "KeyMaster", provider: "supabase", best_ms: 101205, form: "robot", parts: 210, race_parts: 210, platform: "ios", title_id: null, achieved_at: "2026-12-08T05:00:00+00:00", banned: false, excluded: false },
+  ];
   // A few rows of the server's dial table (tenkey_private.balance_tune_bounds, 20261125120000), one per group, same values.
   // window.__mockNoBounds = a server before that migration (no balance_bounds in config.get).
   config.balance_bounds = [
@@ -278,13 +304,17 @@
       case "watch.list": {
         if (window.__mockNoWatch) return { ok: false, error: "unknown_action" };
         const runs = (mode, start) => [1, 2, 3].map((i) => ({ id: `w${i}${mode}`, score: 90000 - i * 1000, level: 12 - i, time_ms: 300000 + i * 1000, mode, cause: "battery", platform: "ios", build: "1.0.0 (22)", flag: "", created_at: `2026-11-15T0${i}:00:00+00:00`, start_level: start }));
-        const rows = PLAYERS.filter((x) => x.provider === "supabase").map((x) => ({
-          id: x.id, name: x.name, nickname: x.nickname, banned: x.banned, created_at: x.created_at, last_seen_at: x.last_seen_at, platform: x.platform,
-          god_mode: unlockOf(x.id).god, review_mode: reviewOf(x.id).on, review_granted: reviewOf(x.id).granted,
-          rank_normal: x.id.startsWith("b2") ? 3 : null, rank_hard: x.id.startsWith("b2") ? 1 : null, runs_today: 4,
-          best_normal: x.best_score ? { score: x.best_score, level: x.best_level } : null, best_hard: x.id.startsWith("b2") ? { score: 5200, level: 6 } : null,
-          runs: x.id.startsWith("a1") ? runs("classic", 8) : x.id.startsWith("b2") ? runs("hard", null) : []  /* null = what admin_watch_v1 sends today (tenkey.runs stores no start) */,
-        })).filter((r) => r.god_mode || r.review_mode || r.review_granted || r.rank_normal || r.rank_hard);
+        const rows = PLAYERS.filter((x) => x.provider === "supabase").map((x) => {
+          const ov = unlockOf(x.id).unlocks;
+          return {
+            id: x.id, name: x.name, nickname: x.nickname, banned: x.banned, created_at: x.created_at, last_seen_at: x.last_seen_at, platform: x.platform,
+            god_mode: unlockOf(x.id).god, review_mode: reviewOf(x.id).on, review_granted: reviewOf(x.id).granted,
+            rank_normal: x.id.startsWith("b2") ? 3 : null, rank_hard: x.id.startsWith("b2") ? 1 : null, runs_today: 4,
+            unlock_overrides: ov, demo_full: ov.demo_full, race: ov.race,
+            best_normal: x.best_score ? { score: x.best_score, level: x.best_level } : null, best_hard: x.id.startsWith("b2") ? { score: 5200, level: 6 } : null,
+            runs: x.id.startsWith("a1") ? runs("classic", 8) : x.id.startsWith("b2") ? runs("hard", null) : []  /* null = what admin_watch_v1 sends today (tenkey.runs stores no start) */,
+          };
+        }).filter((r) => r.god_mode || r.review_mode || r.review_granted || r.rank_normal || r.rank_hard || r.demo_full || r.race);
         return { ok: true, season_board: "q2026-4", total: rows.length, rows };
       }
       case "review.code_state": return { ok: true, on: window.__mockReviewCode !== false };
@@ -294,7 +324,15 @@
         r.on = false; r.granted = false; logAudit(action, p); return { ok: true, changed, review_mode: false };
       }
       case "notices.list": notices.forEach((n) => { n.status = statusOf(n); }); return notices.slice().sort((a, b) => b.id - a.id);
-      case "notices.translate": return { translations: fakeTranslations(p.notice.title_ko, p.notice.body_ko) };
+      case "notices.translate": {
+        if (window.__mockNoticeSingularTranslate) throw Object.assign(new Error("unknown_action"), { status: 400 });
+        const langs = Array.isArray(p.langs) && p.langs.length ? p.langs : TR_LANGS;
+        return { translations: fakeTranslations(p.notice.title_ko, p.notice.body_ko, langs) };
+      }
+      case "notice.translate": {
+        const langs = Array.isArray(p.langs) && p.langs.length ? p.langs : TR_LANGS;
+        return { translations: fakeTranslations(p.notice.title_ko, p.notice.body_ko, langs) };
+      }
       case "notices.save": {
         const n = { ...p.notice };
         const filled = fakeTranslations(n.title_ko, n.body_ko);
@@ -312,15 +350,31 @@
         return { ok: true, total: rows.length, rows, summary: { total: 4, granted: 2, sandbox: 1, refunded: 1, android: 3, ios: 1, by_product: [{ product: "tk_gems_200", n: 1 }, { product: "tk_revive_pass", n: 1 }],
           gems: { granted_range: 260, spent_range: 85, granted_all: 320, spent_all: 140, wallets: 3, revive_pass_owners: 1 } } };
       }
-      case "ranking.board": return { ok: true, board: p.board === "all" ? "all" : "w2026-10-19", kind: p.board === "all" ? "all" : "week", ends: p.board === "all" ? null : "2026-10-26T09:00:00+00:00", current_rules: 1, total: 12, rows: boardRows.slice(0, p.limit || 50), boards: ["all", "w2026-10-19", "w2026-10-12"] };
+      case "ranking.board": return { ok: true, board: p.board === "week" ? "w2026-10-19" : (p.board || "w2026-10-19"), kind: p.board === "all" ? "all" : "week", ends: p.board === "all" || p.board === "legacy" ? null : "2026-10-26T09:00:00+00:00", current_rules: 1, total: 12, rows: boardRows.slice(0, p.limit || 50), boards: ["all", "w2026-10-19", "w2026-10-12", "m2026-11", "q2026-4", "legacy"] };
+      case "race.board": {
+        if (window.__mockNoRaceBoard) throw Object.assign(new Error("unknown_action"), { status: 400 });
+        return { ok: true, season: p.season === "week" ? "w2026-12-07" : (p.season || "w2026-12-07"), seasons: ["w2026-12-07", "w2026-11-30"], ends_at: "2026-12-14T00:00:00+00:00", total: raceRows.length, rows: raceRows.slice(0, p.limit || 50) };
+      }
+      case "rare_draws.list": {
+        if (window.__mockNoRareDraws) throw Object.assign(new Error("unknown_action"), { status: 400 });
+        const list = rareDraws.slice(0, p.limit || 50);
+        return { ok: true, total: rareDraws.length, live_count: rareDraws.filter((r) => r.live !== false).length, rows: list };
+      }
+      case "rare_draws.delete": {
+        const idx = rareDraws.findIndex((r) => String(r.id) === String(p.id));
+        if (idx >= 0) rareDraws.splice(idx, 1);
+        logAudit(action, p);
+        return { ok: true, changed: idx >= 0, id: p.id };
+      }
       case "ranking.flagged": return { ok: true, rows: [
         { id: "f1", created_at: "2026-10-21T10:00:00+00:00", player_id: PLAYERS[3].id, name: "의심스러운덕", score: 9990000, level: 40, time_ms: 4000, depth: 4, scrap: 12, combo: 2, skills: 0, cause: "battery", build: "1.0.0 (2)", platform: "android", flag: "score" },
         { id: "f2", created_at: "2026-10-21T09:00:00+00:00", player_id: PLAYERS[3].id, name: "의심스러운덕", score: 120000, level: 30, time_ms: 9000, depth: 4, scrap: 12, combo: 2, skills: 0, cause: "battery", build: "1.0.0 (2)", platform: "android", flag: "level" }] };
       case "audit.list": return audit.slice(0, p.limit || 50);
       case "config.get": {
         if (window.__mockBounds) config.balance_bounds = window.__mockBounds;  // a capture with the whole server table
-        if (!window.__mockNoBounds) return config;
-        const { balance_bounds, ...older } = config;
+        const base = window.__mockNo103Knobs ? (({ balance_103, ...rest }) => rest)(config) : config;
+        if (!window.__mockNoBounds) return base;
+        const { balance_bounds, ...older } = base;
         return older;
       }
       // Owner 2026-11-24: shared social-link setter; config.links remains the store-link object.
@@ -329,7 +383,26 @@
         config = { ...config, outside_links: next, ...(p.id === "community" ? { community_url: p.url } : {}) };
         return { ok: true, changed: true, links: next };
       }
-      case "knobs.set": {
+      case "free_sale.set": {
+        config = { ...config, free_sale: !!p.on };
+        logAudit(action, p);
+        return { ok: true, free_sale: config.free_sale };
+      }
+      case "switches.set": {
+        const next = { ...(config.switches || {}), ...(p.switches || {}) };
+        config = { ...config, switches: next, ...next };
+        logAudit(action, p);
+        return { ok: true, switches: next };
+      }
+      case "player.ad_free": {
+        if (!p.player_id || typeof p.ad_free !== "boolean" || !p.reason) return { ok: false, error: "invalid_ad_free" };
+        adFreeState[p.player_id] = p.ad_free;
+        logAudit(action, p);
+        return { ok: true, ad_free: p.ad_free };
+      }
+      case "knobs.set":
+      case "knobs103.set": {
+        const key = action === "knobs103.set" ? "balance_103" : "balance";
         const k = p.knobs || {};
         if (Object.entries(k).some(([name, v]) => name !== "tune" && (typeof v !== "number" || v < 0.7 || v > 1.3))) return { ok: false, error: "invalid_knob_value" };
         // The server's tune rule (tenkey_private.balance_tune_ok): a known row, a number inside its range, whole for int rows.
@@ -338,12 +411,13 @@
           return !r || typeof v !== "number" || v < r.min || v > r.max || (r.int && !Number.isInteger(v))
             || (r.step && Math.abs(v / r.step - Math.round(v / r.step)) > 1e-9);
         })) return { ok: false, error: "invalid_knob_value" };
-        const next = { ...config.balance, ...k };
-        if (["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"].every((n) => next[n] === config.balance[n])
-          && JSON.stringify(next.tune || {}) === JSON.stringify(config.balance.tune || {})) return { ok: true, unchanged: true, balance: config.balance };
-        config.balance = { ...next, ver: config.balance.ver + 1, updated_by: "qa@houseduck.in", updated_at: new Date().toISOString() };
-        audit.unshift({ id: audit.length + 1, at: new Date().toISOString(), admin_email: "qa@houseduck.in", action, params: p, result: { ok: true } });
-        return { ok: true, balance: config.balance };
+        const curBal = config[key] || { ver: 0, xp_scale: 1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1 };
+        const next = { ...curBal, ...k };
+        if (["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"].every((n) => next[n] === curBal[n])
+          && JSON.stringify(next.tune || {}) === JSON.stringify(curBal.tune || {})) return { ok: true, unchanged: true, balance: curBal };
+        config[key] = { ...next, ver: Number(curBal.ver || 0) + 1, updated_by: "qa@houseduck.in", updated_at: new Date().toISOString() };
+        logAudit(action, p);
+        return { ok: true, balance: config[key] };
       }
       case "config.set": config = { ...config, ...p.config, updated_at: new Date().toISOString() }; audit.unshift({ id: audit.length + 1, at: new Date().toISOString(), admin_email: "qa@houseduck.in", action, params: p, result: { ok: true } }); return { ok: true, config };
       case "community.set": {  // the server's rule (tenkey.admin_community_set_v1): "" resets, else a YouTube https link

@@ -10,6 +10,7 @@
     season_champion: { name: "시즌 1위", rule: "분기 시즌 종료 때 1위" },
     module_collector: { name: "모듈 수집가", rule: "모듈 종류 24개 모두 보유" },
     robot_pilot: { name: "로봇 파일럿", rule: "로봇 모드 첫 기록 제출" },
+    legend_racer: { name: "전설의 레이서", rule: "레이싱 주간 시즌 1위 달성" },
     developer: { name: "개발자", rule: "운영자 직접 부여" },
     event_winner: { name: "이벤트 우승자", rule: "운영자 직접 부여" },
   });

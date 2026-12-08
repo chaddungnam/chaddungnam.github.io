@@ -375,14 +375,14 @@ test("crashes: groups, a group narrows the list, one report shows its trail and 
   expect(errors).toEqual([]);
 });
 
-test("notices: Korean only, the seven other languages translated in the browser (the server when that fails) and correctable, then end and delete with a reason", async ({ page }) => {
+test("notices: Korean only, 21 languages translated and grouped cleanly, pack-13 fill, edit/clear, then end and delete with a reason", async ({ page }) => {
   const errors = await open(page, "#/tenkey-notices");
   let google = () => "ok";
   await fakeGoogle(page, (lang) => google(lang));
   await expect(page.locator("#tenkeyNoticesListing .audit-item")).toHaveCount(4);
-  await expect(page.locator('[data-notice-id="4"]')).toContainText("8개 언어");
-  await expect(page.locator('[data-notice-id="3"]')).toContainText("2개 언어");
-  await expect(page.locator('[data-notice-id="2"]')).toContainText("한국어만");
+  await expect(page.locator('[data-notice-id="4"]')).toContainText("21/21 완료");
+  await expect(page.locator('[data-notice-id="3"]')).toContainText("2/21");
+  await expect(page.locator('[data-notice-id="2"]')).toContainText("1/21 · 한국어만");
   const form = page.locator("#tenkeyNoticeForm");
   await expect(form.locator("[name=titleEn], [name=bodyEn]")).toHaveCount(0);
   await form.locator("[name=titleKo]").fill("새 키캡 이벤트");
@@ -392,19 +392,28 @@ test("notices: Korean only, the seven other languages translated in the browser 
   await form.locator("[name=reason]").fill("주말 이벤트 예약");
   const cards = page.locator("#tenkeyNoticePreviews .tenkey-notice-card");
   await expect(cards.first()).toContainText("새 키캡 이벤트");
-  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("발행할 때 자동 번역");
+  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("발행할 때 21개 언어 자동 번역");
   await expect(form.locator('[data-counter="titleKo"]')).toHaveText("8 / 80자");
 
   await page.locator("#tenkeyNoticeTranslate").click();
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(21);
   await expect(page.locator('#tenkeyNoticePreviews [lang="ja"]')).toContainText("[ja] 새 키캡 이벤트");
   await expect(page.locator('#tenkeyNoticePreviews [lang="zh-TW"]')).toContainText("[zh_TW] 놓치지 마세요");
-  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("8개 언어 준비 완료");
+  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("21/21 언어 준비 완료");
+  await expect(page.locator("#tenkeyNoticePackGroup")).not.toHaveAttribute("open", "");
+  // Per-locale edit & clear
   await page.locator('[data-tr-toggle="en"]').click();
   await page.locator('[data-tr-lang="en"][data-tr-field="title"]').fill("New keycap event");
   await page.locator('[data-tr-toggle="en"]').click();
   await expect(page.locator('#tenkeyNoticePreviews [lang="en"]')).toContainText("직접 고침");
   await expect(page.locator('#tenkeyNoticePreviews [lang="en"] strong')).toHaveText("New keycap event");
+  await page.locator("#tenkeyNoticePackGroup > summary").click();
+  await expect(page.locator("#tenkeyNoticePackGroup")).toHaveAttribute("open", "");
+  await page.locator('[data-tr-clear="tr"]').click();
+  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("20/21 언어 준비");
+  await page.locator("#tenkeyNoticeFillPack").click();
+  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("21/21 언어 준비 완료");
+  expect((await calls(page, "notices.translate")).at(-1).params.langs).toEqual(["tr"]);
   await shot(page, "notices");
   await form.locator("button[type=submit]").click();
   await expect(page.locator("#confirmDialog")).toContainText("예약");
@@ -414,11 +423,10 @@ test("notices: Korean only, the seven other languages translated in the browser 
   const save = (await calls(page, "notices.save"))[0];
   expect(save.params.notice).toMatchObject({ title_ko: "새 키캡 이벤트", body_ko: "이번 주말 2배 이벤트\n놓치지 마세요", starts_at: "2026-12-01T01:00:00.000Z", ends_at: "2026-12-03T01:00:00.000Z" });
   expect(save.params.notice.title_en).toBeUndefined();
-  expect(Object.keys(save.params.notice.translations).sort()).toEqual(["de", "en", "es", "fr", "ja", "pt", "zh_TW"]);
+  expect(Object.keys(save.params.notice.translations).sort()).toEqual(["ar", "de", "en", "es", "fr", "id", "it", "ja", "nb", "nl", "pl", "pt", "ru", "sv", "th", "tr", "uk", "vi", "zh_CN", "zh_TW"]);
   expect(save.params.notice.translations.en).toEqual({ title: "New keycap event", body: "[en] 이번 주말 2배 이벤트\n[en] 놓치지 마세요" });
   expect(save.request_id).toMatch(/^[0-9a-f-]{36}$/);
-  expect((await calls(page, "notices.translate")).length).toBe(0);
-  await expect(page.locator('[data-notice-id="5"]')).toContainText("8개 언어");
+  await expect(page.locator('[data-notice-id="5"]')).toContainText("21/21 완료");
 
   // Publishing straight away translates first; a Korean change after a preview makes the translations old.
   await form.locator("[name=titleKo]").fill("바로 발행");
@@ -428,22 +436,38 @@ test("notices: Korean only, the seven other languages translated in the browser 
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect.poll(async () => (await calls(page, "notices.save")).length).toBe(2);
   expect((await calls(page, "notices.save"))[1].params.notice.translations.fr).toEqual({ title: "[fr] 바로 발행", body: "[fr] 미리보기 없이" });
+  expect((await calls(page, "notices.save"))[1].params.notice.translations.nb).toEqual({ title: "[no] 바로 발행", body: "[no] 미리보기 없이" });
+
+  // Fill 13 missing pack languages via server ("미번역 13개국어 채우기", including notice.translate fallback)
+  await form.locator("[name=titleKo]").fill("팩 채우기");
+  await form.locator("[name=bodyKo]").fill("테스트");
+  await page.evaluate(() => { window.__mockNoticeSingularTranslate = true; });
+  await page.locator("#tenkeyNoticeFillPack").click();
+  await expect(page.locator("#tenkeyNoticePackGroup")).toHaveAttribute("open", "");
+  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("14/21 언어 준비");
+  const packCall = (await calls(page, "notice.translate")).at(-1);
+  expect(packCall.params.langs).toEqual(["zh_CN", "it", "nl", "pl", "tr", "ru", "uk", "sv", "nb", "id", "vi", "th", "ar"]);
+  await page.evaluate(() => { delete window.__mockNoticeSingularTranslate; });
+
   await form.locator("[name=titleKo]").fill("예전 제목");
   await form.locator("[name=bodyKo]").fill("본문");
   await page.locator("#tenkeyNoticeTranslate").click();
-  await expect(cards).toHaveCount(8);
+  await expect(cards).toHaveCount(21);
   await form.locator("[name=titleKo]").fill("새 제목");
   await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("한국어가 바뀌어");
-  await expect(page.locator("#tenkeyNoticePreviews .is-old")).toHaveCount(7);
+  await expect(page.locator("#tenkeyNoticePreviews .is-old")).toHaveCount(20);
   await expect(page.locator("[data-tr-toggle]")).toHaveCount(0);
+  await expect(page.locator("[data-tr-clear]")).toHaveCount(0);
 
-  // A language the browser cannot get comes from the server; the browser's other six stay.
+  // A language the browser cannot get comes from the server; the browser's other languages stay.
   google = (lang) => (lang === "ja" ? "flat" : "ok");
-  await page.evaluate(() => { window.__mockTranslate = (title, body) => Object.fromEntries(["en", "ja", "de", "zh_TW", "fr", "es", "pt"].map((l) => [l, { title: `srv ${title}`, body: `srv ${body}` }])); });
+  await page.evaluate(() => {
+    const ALL = ["en", "ja", "de", "zh_TW", "fr", "es", "pt", "zh_CN", "it", "nl", "pl", "tr", "ru", "uk", "sv", "nb", "id", "vi", "th", "ar"];
+    window.__mockTranslate = (title, body) => Object.fromEntries(ALL.map((l) => [l, { title: `srv ${title}`, body: `srv ${body}` }]));
+  });
   await page.locator("#tenkeyNoticeTranslate").click();
   await expect(page.locator('#tenkeyNoticePreviews [lang="ja"] strong')).toHaveText("srv 새 제목");
   await expect(page.locator('#tenkeyNoticePreviews [lang="en"] strong')).toHaveText("[en] 새 제목");
-  expect((await calls(page, "notices.translate")).length).toBe(1);
   await page.evaluate(() => { delete window.__mockTranslate; });
 
   // The browser and the server both failing saves nothing and says so in Korean.
@@ -468,8 +492,8 @@ test("notices: Korean only, the seven other languages translated in the browser 
   await page.locator('[data-edit-notice="3"]').click();
   await expect(form.locator("[name=noticeId]")).toHaveValue("3");
   await expect(page.locator('#tenkeyNoticePreviews [lang="en"]')).toContainText("Update 1.0.0");
-  await expect(page.locator("#tenkeyNoticePreviews .is-waiting")).toContainText("일본어");
-  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("2개 언어 준비");
+  await expect(page.locator("#tenkeyNoticePreviews .is-waiting").first()).toContainText("일본어");
+  await expect(page.locator("#tenkeyNoticeTrStatus")).toContainText("2/21 언어 준비");
   expect(errors).toEqual([]);
 });
 
@@ -517,7 +541,7 @@ test("purchases, ranking and audit pages render from the server shapes", async (
   await expect(page.locator("#confirmDialog")).toContainText("막히는 빌드: Android 빌드 2 (판 한 사람 8)");
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect(page.locator("#tenkeyConfigMessage")).toContainText("저장했습니다");
-  expect((await calls(page, "config.set")).at(-1).params.config).toEqual({ min_version_code: 3, latest_version_code: 3, min_build_ios: 0, latest_build_ios: 0 });
+  expect((await calls(page, "config.set")).at(-1).params.config).toEqual({ min_version_code: 3, latest_version_code: 3, min_build_ios: 0, latest_build_ios: 0, offline_open: false });
   expect(errors).toEqual([]);
 });
 
@@ -796,18 +820,24 @@ test("플레이어 page (owner 2026-11-24): app players first, the web demo play
   await expect(rows.first()).toBeVisible();
   await expect(page.locator('#tenkeyPlayersTable td[data-label="플랫폼"]', { hasText: "웹" })).toHaveCount(0);
   await expect(page.locator("#tenkeyPlayerPlatform option[value=web]")).toHaveCount(0);
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_itch]")).toHaveCount(1);
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_nekoland]")).toHaveCount(1);
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_gamepix]")).toHaveCount(1);
   await page.locator('[data-tk-plist="web"]').click();
   await expect.poll(async () => (await calls(page, "players.list")).at(-1)?.params.platform).toBe("web");
   await expect(page.locator("#tenkeyPlayerListTitle")).toHaveText("웹 데모 플레이어");
   await expect(page.locator("#tenkeyPlayerListNote")).toContainText("데모 플레이어");
-  await expect(page.locator("#tenkeyPlayerPlatformField")).toBeHidden();
+  await expect(page.locator("#tenkeyPlayerPlatformField")).toBeVisible();
   await expect(rows.first().locator('td[data-label="플랫폼"]')).toContainText("웹");
+  await page.locator("#tenkeyPlayerPlatform").selectOption("web_itch");
+  await page.locator("#tenkeyPlayerSearchForm button[type=submit]").click();
+  await expect.poll(async () => (await calls(page, "players.list")).at(-1)?.params.platform).toBe("web_itch");
   await page.locator('[data-tk-plist="app"]').click();
   await expect(page.locator("#tenkeyPlayerPlatformField")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("플레이어 상세: first actions from the server list, platform with its source, age state", async ({ page }) => {
+test("플레이어 상세: first actions from the server list, platform with its source, age state; finalized web account hides mobile ad-free controls", async ({ page }) => {
   const MOCK = stub(`(b)=>{
     if(b.action!=="players.facts")return undefined;
     return {ok:true,platform:{value:"web_itch",source:"run"},age_state:"not_asked",client_info:null,balance_runs:[],
@@ -823,5 +853,91 @@ test("플레이어 상세: first actions from the server list, platform with its
   await expect(detail).toContainText("접속한 날 수");
   await expect(detail).toContainText("웹 · itch.io (판 기록 기준)");
   await expect(detail).toContainText("수집 안 함 · 웹은 나이를 묻지 않음");
+  await expect(page.locator("#tenkeyAdFreeForm")).toHaveCount(0);
+  await expect(detail).not.toContainText("광고 상태");
+  await expect(detail.locator('.tk-unlock-row[data-step="demo_full"]')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config switches & free_sale, mobile ad-free & 1.0.3 player details, 21-lang mail, analytics live panels", async ({ page }) => {
+  const errors = await open(page, "#/tenkey-ranking");
+  await page.locator("#tenkeyBoardCustom").fill("legacy");
+  await page.locator("#tenkeyBoardForm button[type=submit]").click();
+  await expect.poll(async () => (await calls(page, "ranking.board")).at(-1)?.params.board).toBe("legacy");
+  await page.locator('[data-tk-rank-tab="hard"]').click();
+  await expect.poll(async () => (await calls(page, "ranking.board")).at(-1)?.params).toMatchObject({ board: "legacy", mode: "hard" });
+  await page.locator('[data-tk-rank-tab="race"]').click();
+  await expect(page.locator("#tenkeyRaceTable tr")).toHaveCount(2);
+  await expect(page.locator("#tenkeyRaceTable")).toContainText("1:34.321");
+  await expect(page.locator("#tenkeyRaceTable")).toContainText("180");
+
+  // Config: free_sale + switches.set + audit summary
+  await page.evaluate(() => { window.location.hash = "#/tenkey-config"; });
+  await page.locator('#tenkeyFreeSaleForm [name="freeSale"]').check();
+  await page.locator('#tenkeyFreeSaleForm [name="reason"]').fill("1.0.3 무료 이벤트");
+  await page.locator("#tenkeyFreeSaleForm button[type=submit]").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect.poll(async () => (await calls(page, "free_sale.set")).length).toBe(1);
+  await expect(page.locator("#tenkeyFreeSaleState")).toContainText("켜짐");
+  await page.locator('#tenkeySwitchesForm [name="hard_open"]').check();
+  await page.locator('#tenkeySwitchesForm [name="reason"]').fill("하드 공개");
+  await page.locator("#tenkeySwitchesForm button[type=submit]").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect.poll(async () => (await calls(page, "switches.set")).at(-1)?.params.switches).toEqual({
+    race_open: true, hard_open: true, hard_sale_open: false, iap_open: true,
+  });
+
+  // Mobile player detail: 1.0.3 metrics + mobile ad-free toggle
+  await page.evaluate(() => { window.location.hash = "#/tenkey-players/a1111111-1111-4111-8111-111111111111"; });
+  const detail = page.locator("#tenkeyPlayerDetail");
+  await expect(detail).toContainText("1:34.321");
+  await expect(detail).toContainText("2 / 3장");
+  await expect(detail).toContainText("9 / 30일");
+  await expect(detail).toContainText("케이스 · 아노다이징 네이비");
+  await expect(detail).toContainText("일반 3회 미스 · 고급 7회 미스");
+  const adForm = page.locator("#tenkeyAdFreeForm");
+  await expect(adForm).toBeVisible();
+  await adForm.locator('[name="reason"]').fill("광고 테스트");
+  await adForm.locator("button[type=submit]").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect.poll(async () => (await calls(page, "player.ad_free")).at(-1)?.params).toMatchObject({ ad_free: false });
+
+  // Audit summary renders all 1.0.3 actions cleanly
+  await page.evaluate(() => { window.location.hash = "#/tenkey-audit"; });
+  await expect(page.locator("#tenkeyAuditList")).toContainText("모바일 무료 세일 변경");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("전역 기능 스위치 변경");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("플레이어 광고 제거 권한 변경");
+
+  // Mail: extra 19 languages auto-translate & send
+  await page.evaluate(() => { window.location.hash = "#/tenkey-mail"; });
+  await fakeGoogle(page, () => "ok");
+  await page.locator('#tenkeyMailForm [name="target"]').fill("딸깍덕");
+  await page.locator('#tenkeyMailForm [name="titleKo"]').fill("레이싱 오픈 선물");
+  await page.locator('#tenkeyMailForm [name="bodyKo"]').fill("선물을 드립니다.");
+  await page.locator('#tenkeyMailForm [name="reason"]').fill("오픈 기념");
+  await page.locator("#tenkeyMailMoreLangs > summary").click();
+  await page.locator("#tenkeyMailAutoTranslate").click();
+  await expect(page.locator('#tenkeyMailExtraGrid [data-mail-tr-lang="ja"][data-mail-tr-field="title"]')).toHaveValue("[ja] 레이싱 오픈 선물");
+  await expect(page.locator('#tenkeyMailExtraGrid [data-mail-tr-lang="nb"][data-mail-tr-field="title"]')).toHaveValue("[no] 레이싱 오픈 선물");
+  await page.locator('#tenkeyMailForm button[type="submit"]').click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect.poll(async () => (await calls(page, "mail.send")).length).toBe(1);
+  expect(Object.keys((await calls(page, "mail.send"))[0].params.title_i18n).length).toBe(21);
+
+  // Analytics 1.0.3 panels: locale_roi, vip_funnel + gacha_funnel pity/encore, and race.board unknown_action fallback
+  const LIVE_STATS = `\n(()=>{const real=window.ConsoleAPI.postProject;window.ConsoleAPI.postProject=async(pj,fn,b)=>{const r=await real(pj,fn,b);if(fn==="tenkey-admin"&&b.action==="overview.get"&&r?.data){r.data.locale_roi=[{locale:"tr",dau:120,d1:42,d7:18,payers:6,arpu:1.45,crashes:1}];}if(fn==="tenkey-console-stats"&&b.action==="economy.get"&&r?.data){r.data.vip_funnel={starter_buyers:50,vip_buyers:15,active_subs:12,completed_30d:2,claim_curve:[{day:1,claims:15,rate:100}]};r.data.gacha_funnel={open_1:30,open_10:70,free:20,gem:80,basic:60,rare:40,pity_hits:5,encore_hits:2};}return r;};})();`;
+  const errors2 = await open(page, "#/tenkey-overview", LIVE_STATS);
+  await page.locator("#tenkeyOverviewMore summary").click();
+  await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("1.0.3 라이브");
+  await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("튀르키예어");
+  await page.evaluate(() => { window.location.hash = "#/tenkey-economy"; });
+  await expect(page.locator("#tenkeyEconVipGacha")).toContainText("1.0.3 라이브");
+  await expect(page.locator("#tenkeyEconVipGacha")).toContainText("천장 발동 5회");
+  await expect(page.locator("#tenkeyEconVipGacha")).toContainText("앙코르 2회");
+
+  // Graceful fallback when Track 10A race.board is not deployed yet
+  const errors3 = await open(page, "#/tenkey-ranking", "window.__mockNoRaceBoard=true;");
+  await page.locator('[data-tk-rank-tab="race"]').click();
+  await expect(page.locator("#tenkeyRaceTable")).toContainText("아직 배포되지 않았습니다");
+  expect([...errors, ...errors2, ...errors3]).toEqual([]);
 });

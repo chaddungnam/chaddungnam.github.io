@@ -345,7 +345,26 @@ test("1.0.3 console panels render safely on 1.0.2 payloads and expand cleanly wi
   assert.match(byId("tenkeyBalanceRace103").innerHTML, /1\.0\.3 라이브[\s\S]*\+12%p[\s\S]*38\.5%[\s\S]*5\.4/);
 
   const metaNames = new Set((T.balanceDialMeta || []).map((m) => m.name));
-  for (const knob of ["drift_speed_base", "drift_speed_top", "drift_straight_mult", "drift_snap_burst_sec", "drift_drain_wear_x", "late_lv10_hp_mult", "late_lv10_tempo_mult", "brink_enabled", "prd_enabled"]) {
+  for (const knob of ["drift_speed_base", "drift_speed_top", "drift_straight_mult", "drift_snap_burst_sec", "drift_snap_mult", "drift_drain_wear_x", "late_lv10_hp_mult", "late_lv10_tempo_mult", "hit_wear", "ovc_from_lv", "brink_enabled", "prd_enabled"]) {
     assert.ok(metaNames.has(knob), `balanceDialMeta exposes ${knob}`);
   }
+});
+
+test("1.0.3 catalog SKUs, board names, race time formatting, legend_racer title, and pity/encore breakdown", () => {
+  const { window } = pageFixture(async () => ({ ok: true, data: SERVER_CONFIG }));
+  vm.runInNewContext(source("tenkey-titles.js"), { window, document: { getElementById: () => node() } });
+  const T = window.ConsoleTenkey;
+  const skus = [
+    "tk_race_mode", "tk_vip_attendance", "tk_starter_7d", "tk_lv5_pack", "tk_lv10_pack", "tk_lv15_pack", "tk_remove_ads",
+    "tk_skin_race_black_red", "tk_skin_race_clear", "tk_skin_race_ultra_clear", "tk_skin_race_aluminum", "tk_skin_race_steel", "tk_skin_race_duck_yellow",
+    "tk_cos_case_anodized_navy", "tk_cos_case_brushed_brass", "tk_cos_kc_retro_beige", "tk_cos_kc_cobalt_abs", "tk_cos_kc_jelly_ice", "tk_cos_kc_amber_resin",
+    "tk_cos_sw_clicky_blue", "tk_cos_sw_thock_linear", "tk_cos_sw_silent_linear", "tk_cos_sw_bump_tactile", "tk_cos_sw_jade_clicky",
+    "tk_cos_jw_gold_frame", "tk_cos_jw_emerald", "tk_cos_jw_ruby", "tk_cos_jw_holo",
+  ];
+  for (const sku of skus) assert.notEqual(T.fmt.productName(sku), sku, `localized SKU name for ${sku}`);
+  assert.equal(T.fmt.boardName("legacy"), "레거시 랭킹");
+  assert.equal(T.fmt.boardName("m2026-11"), "2026년 11월 시즌");
+  assert.equal(T.fmt.boardName("q2026-4"), "2026년 4분기 시즌");
+  assert.equal(T.fmt.raceMs(94321), "1:34.321");
+  assert.equal(T.titleInfo("legend_racer").name, "전설의 레이서");
 });

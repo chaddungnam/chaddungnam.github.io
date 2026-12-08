@@ -4,9 +4,9 @@
 // of the admin writes (notices, bans, force-update settings).
 (function attachConsoleTenkeyMore(root) {
   const T = root.ConsoleTenkey;
-  const { esc, num, time, duration, pct, platformName, productName, boardName } = T.fmt;
+  const { esc, num, time, duration, raceMs, pct, platformName, productName, boardName } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { purchases: { bound: false, q: {}, unit: "day", money: null }, ranking: { bound: false }, audit: { bound: false } };
+  const state = { purchases: { bound: false, q: {}, unit: "day", money: null }, ranking: { bound: false, tab: "normal" }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
   // Money per purchase (owner 2026-11-24 night: country store, amount, expected net, totals by day / week / month): tenkey-console-stats
   // money.get (it also fills the store numbers of new purchases). Country names in Korean from the browser.
   const regionName = (() => { try { const d = new Intl.DisplayNames(["ko"], { type: "region" }); return (c) => (c ? `${d.of(c) || c}` : "—"); } catch (_e) { return (c) => c || "—"; } })();
@@ -135,6 +135,15 @@
 
   // ── 랭킹 ──
   const boardLabel = boardName;
+  const RACE_FORMS = { tenkey: "텐키 그대로", drift: "DRIFT", robot: "로봇" };
+  const MODULE_NAMES = {
+    rn_ceramic: "세라믹축", rn_overclock: "오버클럭 칩", rn_mouse: "고급마우스", rn_spring: "윤활 스프링",
+    rn_battery: "대용량 배터리", rn_charger: "고속 충전기", rn_housing: "알루미늄 하우징", rn_bt: "블루투스 수신기",
+    rn_wifi: "와이파이", rn_signal: "수상한 2.4G 신호", rn_heatsink: "방열판", rn_goldjack: "금도금잭",
+    rn_gpu: "그래픽카드", rn_stabilizer: "스테빌라이저", rn_cable: "꼬임 케이블", rn_fan: "쿨링팬",
+    rn_ram: "램", rn_ssd: "M.2 SSD", rn_psu: "파워 서플라이", rn_powerbank: "보조배터리",
+    rn_surge: "멀티탭", rn_ups: "UPS 전원", rn_socket: "핫스왑 소켓", rn_solder: "납땜 인두",
+  };
 
   // 칭호 · 플랫폼 · 빌드 (owner 2026-11-25: "랭킹보드에 있는 유저에 대해서 칭호장착 여부나 aos인지 ios인지 빌드가 뭔지"), from
   // admin_board_v2: the equipped title (none = 장착 안 함) with how many it holds; the platform and build of the run behind this
@@ -170,15 +179,19 @@
   async function loadBoard() {
     T.setMessage("tenkeyBoardMessage", "랭킹을 불러오는 중입니다...");
     const select = byId("tenkeyBoardSelect");
+    const customInput = byId("tenkeyBoardCustom");
     try {
-      const board = select.value || "week";
-      const result = await T.call("ranking.board", { board, limit: Number(byId("tenkeyBoardLimit").value) });
+      const custom = (customInput?.value || "").trim();
+      const board = custom || select.value || "week";
+      const mode = state.ranking.tab === "hard" ? "hard" : undefined;
+      const result = await T.call("ranking.board", { board, ...(mode ? { mode } : {}), limit: Number(byId("tenkeyBoardLimit").value) });
       const d = result.data;
       const keep = select.value;
       select.innerHTML = ['<option value="week">이번 시즌</option>', '<option value="all">전체 기간</option>',
         ...(d.boards || []).filter((b) => b !== "all" && !(board === "week" && b === d.board)).map((b) => `<option value="${esc(b)}">${esc(boardLabel(b))}</option>`)].join("");
-      select.value = keep;
-      byId("tenkeyBoardTitle").textContent = `랭킹 보드 · ${boardLabel(board === "week" && d.board ? d.board : board)}`;
+      if (!custom && Array.from(select.options).some((o) => o.value === keep)) select.value = keep;
+      const modeTag = state.ranking.tab === "hard" ? "하드" : "노멀";
+      byId("tenkeyBoardTitle").textContent = `${modeTag} 랭킹 보드 · ${boardLabel(board === "week" && d.board ? d.board : board)}`;
       byId("tenkeyBoardTotal").textContent = `순위 반영 ${num(d.total)}명`;
       byId("tenkeyBoardMeta").textContent = `보드 ${d.board} · 점수 규칙 ${d.current_rules}${d.ends ? ` · 시즌 끝 ${time(d.ends)}` : ""}. 앱에 보이는 순위 그대로입니다. 정지된 플레이어와 옛 점수 규칙의 기록은 순위 없이 흐리게 보입니다.`;
       byId("tenkeyBoardTable").innerHTML = (d.rows || []).length ? d.rows.map(boardRow).join("") : '<tr><td colspan="9" class="empty-panel">이 보드에는 아직 기록이 없습니다.</td></tr>';
@@ -188,16 +201,195 @@
     }
   }
 
+  function raceRow(r) {
+    const hidden = r.eligible === false || r.banned === true || r.excluded === true;
+    const status = r.banned ? ["정지", "risk"] : hidden ? ["제외", "quiet"] : ["순위 반영", "good"];
+    const name = r.nickname || r.name || "(이름 없음)";
+    const pid = r.player_id || r.account_id;
+    const titleLabel = r.title_id ? (T.titleInfo ? T.titleInfo(r.title_id).name : r.title_id) : "";
+    const sub = [r.public_id, titleLabel, r.provider === "crazygames" ? "CrazyGames 로그인" : "앱 계정"].filter(Boolean).join(" · ");
+    const partsVal = r.parts ?? r.race_parts;
+    return `<tr${hidden ? ' class="is-dim"' : ""}><td class="tk-num" data-label="순위"><strong>${r.rank ? esc(num(r.rank)) : "—"}</strong></td>
+      <td data-label="플레이어">${playerLink(pid, name)}<span class="tk-sub">${esc(sub)}</span></td>
+      <td class="tk-num" data-label="최고 기록"><strong>${esc(raceMs(r.best_ms))}</strong></td>
+      <td data-label="형태">${esc(RACE_FORMS[r.form] || r.form || "—")}</td>
+      <td class="tk-num" data-label="부품">${esc(num(partsVal))}</td>
+      <td data-label="플랫폼">${esc(platformName(r.platform))}</td>
+      <td data-label="기록 시각">${esc(time(r.achieved_at))}</td>
+      <td data-label="상태"><span class="tk-badge" data-tone="${status[1]}">${esc(status[0])}</span></td></tr>`;
+  }
+
+  async function loadRaceBoard() {
+    T.setMessage("tenkeyBoardMessage", "레이싱 랭킹을 불러오는 중입니다...");
+    const select = byId("tenkeyRaceSeason");
+    const customInput = byId("tenkeyRaceSeasonCustom");
+    try {
+      const custom = (customInput?.value || "").trim();
+      const season = custom || select?.value || "week";
+      const limit = Number(byId("tenkeyRaceLimit")?.value || 50);
+      const result = await T.call("race.board", { season, limit });
+      const d = result.data || {};
+      const rows = Array.isArray(d.rows) ? d.rows : Array.isArray(d) ? d : [];
+      if (select) {
+        const keep = select.value || "week";
+        const seasons = (Array.isArray(d.seasons) ? d.seasons : []).filter((s) => s && s !== "week");
+        select.innerHTML = ['<option value="week">현재 레이싱 시즌</option>',
+          ...seasons.map((s) => `<option value="${esc(s)}">${esc(boardLabel(s))}</option>`)].join("");
+        if (!custom && Array.from(select.options).some((o) => o.value === keep)) select.value = keep;
+      }
+      const activeSeason = d.season || season;
+      const endsAt = d.ends_at || d.ends;
+      byId("tenkeyRaceTitle").textContent = `레이싱 보드 · ${boardLabel(activeSeason)}`;
+      byId("tenkeyRaceTotal").textContent = `순위 반영 ${num(d.total ?? rows.length)}명`;
+      byId("tenkeyRaceMeta").textContent = `시즌 ${activeSeason}${endsAt ? ` · 시즌 마감 ${time(endsAt)}` : ""} · 최단 완주 시간(m:ss.mmm) 순위입니다.`;
+      byId("tenkeyRaceTable").innerHTML = rows.length ? rows.map(raceRow).join("") : '<tr><td colspan="8" class="empty-panel">이 레이싱 시즌에는 아직 완주 기록이 없습니다.</td></tr>';
+      T.setMessage("tenkeyBoardMessage", "");
+    } catch (error) {
+      if (error?.message === "unknown_action") {
+        byId("tenkeyRaceTable").innerHTML = '<tr><td colspan="8" class="empty-panel">서버에 레이싱 랭킹 기능이 아직 배포되지 않았습니다.</td></tr>';
+        T.setMessage("tenkeyBoardMessage", "서버에 레이싱 랭킹(race.board)이 아직 배포되지 않았습니다.", true);
+        return;
+      }
+      T.report("tenkeyBoardMessage", error);
+    }
+  }
+
+  function syncRankingTab() {
+    const isRace = state.ranking.tab === "race";
+    document.querySelectorAll("[data-tk-rank-tab]").forEach((btn) => {
+      const on = btn.dataset.tkRankTab === state.ranking.tab;
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    if (byId("tenkeyBoardForm")) byId("tenkeyBoardForm").hidden = isRace;
+    if (byId("tenkeyBoardPanel")) byId("tenkeyBoardPanel").hidden = isRace;
+    if (byId("tenkeyRaceForm")) byId("tenkeyRaceForm").hidden = !isRace;
+    if (byId("tenkeyRacePanel")) byId("tenkeyRacePanel").hidden = !isRace;
+  }
+
   function mountRanking() {
     if (!state.ranking.bound) {
       state.ranking.bound = true;
       byId("tenkeyBoardForm").addEventListener("submit", (event) => { event.preventDefault(); loadBoard(); });
+      byId("tenkeyBoardSelect")?.addEventListener("change", () => {
+        if (byId("tenkeyBoardCustom")) byId("tenkeyBoardCustom").value = "";
+      });
+      byId("tenkeyRankingView")?.addEventListener("click", (event) => {
+        const pick = event.target.closest("[data-tk-board-pick]");
+        if (!pick) return;
+        const val = pick.dataset.tkBoardPick;
+        const custom = byId("tenkeyBoardCustom"), sel = byId("tenkeyBoardSelect");
+        if (val === "week" || val === "all") {
+          if (sel) sel.value = val;
+          if (custom) custom.value = "";
+        } else if (custom) {
+          custom.value = val;
+        }
+        loadBoard();
+      });
+      byId("tenkeyRaceForm")?.addEventListener("submit", (event) => { event.preventDefault(); loadRaceBoard(); });
+      byId("tenkeyRaceSeason")?.addEventListener("change", () => {
+        if (byId("tenkeyRaceSeasonCustom")) byId("tenkeyRaceSeasonCustom").value = "";
+      });
+      document.querySelectorAll("[data-tk-rank-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.ranking.tab = btn.dataset.tkRankTab;
+          syncRankingTab();
+          if (state.ranking.tab === "race") loadRaceBoard();
+          else loadBoard();
+        });
+      });
     }
-    loadBoard();
+    syncRankingTab();
+    if (state.ranking.tab === "race") loadRaceBoard();
+    else loadBoard();
+  }
+
+  // ── 레어 뽑기 서버 방송 (UR / SSR 피드) ──
+  function rareDrawRow(r) {
+    const itemId = r.item_id || r.item || "";
+    const rarity = String(r.rarity || r.tier || (String(r.source_kind || r.src || "").toUpperCase().includes("UR") ? "UR" : "SSR")).toUpperCase();
+    const nick = r.nickname || r.nick || r.name || "(이름 없음)";
+    const src = r.source_kind || r.src || "box";
+    const modName = MODULE_NAMES[itemId] || productName(itemId);
+    const id = r.id;
+    const pid = r.player_id || r.user_id;
+    const live = r.live !== false;
+    return `<tr${live ? "" : ' class="is-dim"'} data-rare-draw-id="${esc(id)}">
+      <td data-label="등급"><span class="tk-badge" data-tone="${rarity === "UR" ? "risk" : "watch"}">${esc(rarity)}</span></td>
+      <td data-label="모듈">${esc(modName)}<span class="tk-sub">${esc(itemId)}</span></td>
+      <td data-label="출처">${esc(src)}</td>
+      <td data-label="플레이어">${pid ? playerLink(pid, nick) : esc(nick)}</td>
+      <td data-label="시각">${esc(time(r.created_at || r.ts))}</td>
+      <td data-label="관리">${live ? `<button type="button" class="tk-mini is-danger" data-rare-draw-delete="${esc(id)}">방송 내리기</button>` : '<span class="tk-badge" data-tone="quiet">내려짐</span>'}</td></tr>`;
+  }
+
+  async function loadRareDraws() {
+    const tbody = byId("tenkeyRareDrawsTable");
+    if (!tbody) return;
+    T.setMessage("tenkeyRareDrawsMessage", "서버 방송 목록을 불러오는 중입니다...");
+    try {
+      const limit = Number(byId("tenkeyRareDrawsLimit")?.value || 50);
+      const result = await T.call("rare_draws.list", { limit });
+      const d = result.data || {};
+      const rows = Array.isArray(d) ? d : Array.isArray(d.rows) ? d.rows : [];
+      state.rareDraws.rows = rows;
+      const liveText = d.live_count != null ? ` (노출 ${num(d.live_count)})` : "";
+      byId("tenkeyRareDrawsTotal").textContent = `${num(d.total ?? rows.length)}건${liveText}`;
+      tbody.innerHTML = rows.length ? rows.map(rareDrawRow).join("") : '<tr><td colspan="6" class="empty-panel">아직 서버에 올라온 UR/SSR 방송이 없습니다.</td></tr>';
+      T.setMessage("tenkeyRareDrawsMessage", "부적절한 닉네임이나 오류 방송은 ‘방송 내리기’로 피드에서 즉시 내릴 수 있습니다.");
+    } catch (error) {
+      if (error?.message === "unknown_action") {
+        byId("tenkeyRareDrawsTotal").textContent = "대기";
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-panel">서버에 레어 뽑기 방송 목록(rare_draws.list)이 아직 배포되지 않았습니다.</td></tr>';
+        T.setMessage("tenkeyRareDrawsMessage", "");
+        return;
+      }
+      T.report("tenkeyRareDrawsMessage", error);
+    }
+  }
+
+  function mountRareDraws() {
+    if (!state.rareDraws.bound) {
+      state.rareDraws.bound = true;
+      byId("tenkeyRareDrawsRefresh")?.addEventListener("click", loadRareDraws);
+      byId("tenkeyRareDrawsLimit")?.addEventListener("change", loadRareDraws);
+      byId("tenkeyRareDrawsTable")?.addEventListener("click", async (event) => {
+        const btn = event.target.closest("[data-rare-draw-delete]");
+        if (!btn) return;
+        const rawId = btn.dataset.rareDrawDelete;
+        const row = state.rareDraws.rows.find((x) => String(x.id) === String(rawId));
+        const id = row?.id ?? ( /^\d+$/.test(rawId) ? Number(rawId) : rawId );
+        const nick = row?.nickname || row?.nick || row?.name || "";
+        const item = MODULE_NAMES[row?.item_id || row?.item] || row?.item_id || row?.item || "";
+        const reason = await T.askReason("레어 뽑기 서버 방송 내리기", `${nick} · ${item}\n게임 내 전광판 방송 목록에서 내립니다.\n사유를 감사 기록에 남깁니다.`);
+        if (!reason) return;
+        btn.disabled = true;
+        try {
+          await T.call("rare_draws.delete", { id, reason }, btn);
+          await loadRareDraws();
+          T.setMessage("tenkeyRareDrawsMessage", "서버 방송 목록에서 내렸습니다.");
+        } catch (error) {
+          T.report("tenkeyRareDrawsMessage", error);
+          btn.disabled = false;
+        }
+      });
+    }
+    loadRareDraws();
   }
 
   // ── 감사 기록 ──
-  const ACTION_NAMES = { "players.ban": "플레이어 정지 / 해제", "unlocks.set": "해금 단계 변경", "unlocks.upto": "해금 여기까지 켜기", "unlocks.many": "기본 탭 (1~6) 한 번에 변경", "checkpoint.set": "체크포인트 변경", "god.set": "무적 모드 켜기 / 끄기", "review.set": "검수 모드 끄기 / 권한 회수", "notices.save": "공지 저장", "notices.end": "공지 종료", "notices.delete": "공지 삭제", "config.set": "강제 업데이트 번호 변경", "knobs.set": "밸런스 조정값 변경", "community.set": "유튜브 소통 링크 변경", "players.rename": "닉네임 변경", "mail.send": "메일 보내기", "mail.cancel": "미수령 메일 취소", "titles.grant": "칭호 부여", "titles.revoke": "칭호 회수", "issues.mark": "이슈 처리 상태 변경" };
+  const ACTION_NAMES = {
+    "players.ban": "플레이어 정지 / 해제", "unlocks.set": "해금 단계 변경", "unlocks.upto": "해금 여기까지 켜기",
+    "unlocks.many": "기본 탭 (1~6) 한 번에 변경", "checkpoint.set": "체크포인트 변경", "god.set": "무적 모드 켜기 / 끄기",
+    "review.set": "검수 모드 끄기 / 권한 회수", "notices.save": "공지 저장", "notices.end": "공지 종료",
+    "notices.delete": "공지 삭제", "config.set": "강제 업데이트 번호 변경", "knobs.set": "밸런스 조정값 변경",
+    "knobs103.set": "1.0.3 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
+    "player.ad_free": "플레이어 광고 제거 권한 변경", "switches.set": "전역 기능 스위치 변경",
+    "rare_draws.delete": "레어 뽑기 서버 방송 내리기", "race.board": "레이싱 랭킹 조회",
+    "community.set": "유튜브 소통 링크 변경", "players.rename": "닉네임 변경",
+    "mail.send": "메일 보내기", "mail.cancel": "미수령 메일 취소", "titles.grant": "칭호 부여",
+    "titles.revoke": "칭호 회수", "issues.mark": "이슈 처리 상태 변경",
+  };
   function auditSummary(a) {
     const p = a.params || {};
     if (a.action === "notices.save") return p.notice?.title_en ? `${p.notice?.title_ko || ""} / ${p.notice.title_en}` : `${p.notice?.title_ko || ""}${p.notice?.translations ? " (자동 번역 포함)" : ""}`;
@@ -209,7 +401,12 @@
     if (a.action === "god.set") return `무적 ${p.on ? "켜짐" : "꺼짐"} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "review.set") return `검수 ${p.on ? "켜짐" : "꺼짐 · 권한 회수"} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "config.set") return JSON.stringify(p.config || {});
-    if (a.action === "knobs.set") return JSON.stringify(p.knobs || {});
+    if (a.action === "knobs.set" || a.action === "knobs103.set") return JSON.stringify(p.knobs || {});
+    if (a.action === "free_sale.set") return `무료 세일 ${p.on ? "켜짐" : "꺼짐"}`;
+    if (a.action === "player.ad_free") return `광고 제거 ${p.ad_free ? "부여" : "회수"} · ${String(p.player_id || "").slice(0, 8)}`;
+    if (a.action === "switches.set") return Object.entries(p.switches || {}).map(([k, v]) => `${k}=${v ? "on" : "off"}`).join(", ");
+    if (a.action === "rare_draws.delete") return `방송 #${p.id ?? "?"}`;
+    if (a.action === "race.board") return `시즌 ${p.season || "week"}`;
     if (a.action === "community.set") return p.url || "(비움: 기본 하우스덕 채널)";
     if (a.action === "players.rename") return `${p.nickname || ""} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "mail.send") return `${p.all ? "전체 계정" : `대상 ${p.target || "?"}`} · ${p.title_i18n?.ko || ""}`;
@@ -251,5 +448,6 @@
 
   T.mountPurchases = mountPurchases;
   T.mountRanking = mountRanking;
+  T.mountRareDraws = mountRareDraws;
   T.mountAudit = mountAudit;
 })(window);

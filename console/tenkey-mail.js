@@ -2,7 +2,9 @@
 (function attachConsoleTenkeyMail(root) {
   const T = root.ConsoleTenkey;
   const { esc, num } = T.fmt;
-  const state = { bound: false, rows: [] };
+  const EXTRA_LANGS = T.tr.LANGS.filter(([lang]) => lang !== "en");
+  const LANG_NAME = Object.fromEntries(T.tr.LANGS);
+  const state = { bound: false, rows: [], busyTr: false };
   const byId = (id) => document.getElementById(id);
   const LABELS = { gems: "젬", scrap: "부품", parts: "고급부품", basic_box: "기본 상자", rare_box: "고급 상자", rename_ticket: "닉네임 변경권" };
   const LIMITS = { gems: 1_000_000, scrap: 1_000_000, parts: 100_000, basic_box: 100, rare_box: 100, rename_ticket: 50 };
@@ -31,14 +33,38 @@
     return Array.from(byId("tenkeyMailAttachments").querySelectorAll("[data-mail-attachment]"))
       .map((row) => ({ kind: row.querySelector('[name="kind"]').value, amount: Number(row.querySelector('[name="amount"]').value) }));
   }
+  function extraField(lang, field) {
+    return byId("tenkeyMailExtraGrid")?.querySelector(`[data-mail-tr-lang="${lang}"][data-mail-tr-field="${field}"]`);
+  }
+
+  function renderExtraLangInputs() {
+    const host = byId("tenkeyMailExtraGrid");
+    if (!host) return;
+    host.innerHTML = EXTRA_LANGS.map(([lang, name]) => `
+      <div class="tenkey-mail-locale" data-mail-locale="${esc(lang)}">
+        <div class="tenkey-card-head"><strong>${esc(name)} <code>${esc(lang)}</code></strong><button type="button" class="tenkey-tr-clear" data-mail-clear="${esc(lang)}">비우기</button></div>
+        <label>제목 (${esc(name)})<input type="text" maxlength="120" data-mail-tr-lang="${esc(lang)}" data-mail-tr-field="title"></label>
+        <label>본문 (${esc(name)})<textarea maxlength="800" rows="3" data-mail-tr-lang="${esc(lang)}" data-mail-tr-field="body"></textarea></label>
+      </div>`).join("");
+  }
+
   function renderPreview() {
     const f = byId("tenkeyMailForm").elements;
     const audience = f.audience.value === "all" ? "전체 계정" : (f.target.value.trim() || "받는 사람");
     const rewards = attachmentData().filter((item) => item.amount > 0).map((item) => `${LABELS[item.kind]} ${num(item.amount)}`).join(" · ") || "첨부 보상 없음";
     const expires = f.expiresAt.value ? `${f.expiresAt.value.replace("T", " ")} KST` : "만료 시각 미입력";
+    const filledExtra = EXTRA_LANGS.filter(([lang]) => extraField(lang, "title")?.value.trim() && extraField(lang, "body")?.value.trim());
+    const extraCount = (f.titleEn.value.trim() && f.bodyEn.value.trim() ? 1 : 0) + filledExtra.length;
+    const status = byId("tenkeyMailTrStatus");
+    if (status) status.textContent = state.busyTr ? "한국어로 번역하는 중입니다…" : `${1 + extraCount} / 21 언어 입력 (필수: 한국어·영어)`;
+    const extraCards = filledExtra.slice(0, 6).map(([lang, name]) =>
+      `<article class="mail-preview-card"><small>${esc(name)} (${esc(lang)}) · ${esc(rewards)}</small><strong>${esc(extraField(lang, "title").value.trim())}</strong><span>${esc(extraField(lang, "body").value.trim())}</span></article>`
+    ).join("");
+    const moreNote = filledExtra.length > 6 ? `<p class="tk-sub">외 ${filledExtra.length - 6}개 확장 언어도 함께 발송됩니다.</p>` : "";
     byId("tenkeyMailPreview").innerHTML = `
       <article class="mail-preview-card"><small>한국어 · ${esc(audience)} · ${esc(expires)}</small><strong>${esc(f.titleKo.value || "메일 제목")}</strong><span>${esc(f.bodyKo.value || "메일 본문")}</span><small>${esc(rewards)}</small></article>
-      <article class="mail-preview-card"><small>English · other device languages fall back to English</small><strong>${esc(f.titleEn.value || "Mail title")}</strong><span>${esc(f.bodyEn.value || "Mail body")}</span><small>${esc(rewards)}</small></article>`;
+      <article class="mail-preview-card"><small>English · 미입력 언어의 기기는 영어로 표시</small><strong>${esc(f.titleEn.value || "Mail title")}</strong><span>${esc(f.bodyEn.value || "Mail body")}</span><small>${esc(rewards)}</small></article>
+      ${extraCards}${moreNote}`;
   }
   function syncAudience() {
     const f = byId("tenkeyMailForm").elements;
@@ -104,12 +130,73 @@
     if (!expiresAt || new Date(expiresAt).getTime() <= Date.now() || new Date(expiresAt).getTime() > Date.now() + 30 * 24 * 60 * 60 * 1000) {
       T.setMessage("tenkeyMailFormMessage", "만료 시각은 현재부터 30일 이내로 설정해 주세요.", true); return null;
     }
+    const title_i18n = { ko: f.titleKo.value.trim(), en: f.titleEn.value.trim() };
+    const body_i18n = { ko: f.bodyKo.value.trim(), en: f.bodyEn.value.trim() };
+    for (const [lang, name] of EXTRA_LANGS) {
+      const t = (extraField(lang, "title")?.value || "").trim();
+      const b = (extraField(lang, "body")?.value || "").trim();
+      if ((t && !b) || (!t && b)) {
+        T.setMessage("tenkeyMailFormMessage", `${name} 메일의 제목과 본문을 모두 입력하거나 비워 주세요.`, true);
+        return null;
+      }
+      if (t && b) { title_i18n[lang] = t; body_i18n[lang] = b; }
+    }
     return {
       target, all,
-      title_i18n: { ko: f.titleKo.value.trim(), en: f.titleEn.value.trim() },
-      body_i18n: { ko: f.bodyKo.value.trim(), en: f.bodyEn.value.trim() },
+      title_i18n, body_i18n,
       attachments, expires_at: expiresAt, reason: f.reason.value.trim(),
     };
+  }
+  async function autoTranslateExtra() {
+    const f = byId("tenkeyMailForm").elements;
+    const title = f.titleKo.value.trim(), body = f.bodyKo.value.trim();
+    if (!title || !body) {
+      T.setMessage("tenkeyMailFormMessage", "자동 번역하려면 먼저 한국어 제목과 본문을 입력해 주세요.", true);
+      return;
+    }
+    const todo = [];
+    if (!f.titleEn.value.trim() || !f.bodyEn.value.trim()) todo.push("en");
+    for (const [lang] of EXTRA_LANGS) {
+      if (!extraField(lang, "title")?.value.trim() || !extraField(lang, "body")?.value.trim()) todo.push(lang);
+    }
+    if (!todo.length) {
+      T.setMessage("tenkeyMailFormMessage", "비어 있는 번역 칸이 없습니다.");
+      return;
+    }
+    state.busyTr = true;
+    const btn = byId("tenkeyMailAutoTranslate");
+    if (btn) btn.disabled = true;
+    renderPreview();
+    T.setMessage("tenkeyMailFormMessage", "");
+    try {
+      const got = await T.tr.browserTranslate({ title, body }, todo, { maxTitle: 120, maxBody: 800 });
+      if (got.en && (!f.titleEn.value.trim() || !f.bodyEn.value.trim())) {
+        f.titleEn.value = got.en.title;
+        f.bodyEn.value = got.en.body;
+      }
+      for (const [lang] of EXTRA_LANGS) {
+        if (!got[lang]) continue;
+        const tf = extraField(lang, "title"), bf = extraField(lang, "body");
+        if (tf && bf && (!tf.value.trim() || !bf.value.trim())) {
+          tf.value = got[lang].title;
+          bf.value = got[lang].body;
+        }
+      }
+      const filledCount = Object.keys(got).length;
+      T.setMessage("tenkeyMailFormMessage", filledCount ? `${filledCount}개 언어 초안을 채웠습니다.` : "자동 번역을 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.", !filledCount);
+    } finally {
+      state.busyTr = false;
+      if (btn) btn.disabled = false;
+      renderPreview();
+    }
+  }
+  function clearExtraLangs() {
+    for (const [lang] of EXTRA_LANGS) {
+      const tf = extraField(lang, "title"), bf = extraField(lang, "body");
+      if (tf) tf.value = "";
+      if (bf) bf.value = "";
+    }
+    renderPreview();
   }
   async function submit(event) {
     event.preventDefault();
@@ -118,8 +205,9 @@
     const params = collect();
     if (!params) return;
     const target = params.all ? "전체 계정" : params.target;
+    const langTotal = Object.keys(params.title_i18n).length;
     const summary = params.attachments.map((item) => `${LABELS[item.kind]} ${num(item.amount)}`).join(" · ") || "첨부 없음";
-    if (!await root.ConsoleApp.confirmChange("10KEY 메일 발송", `${target}에게 ${summary}을(를) 보냅니다. 발송 후 수령한 보상은 회수할 수 없습니다.`)) return;
+    if (!await root.ConsoleApp.confirmChange("10KEY 메일 발송", `${target}에게 ${summary}을(를) 보냅니다 (${langTotal}개 언어). 발송 후 수령한 보상은 회수할 수 없습니다.`)) return;
     const button = form.querySelector('[type="submit"]');
     button.disabled = true;
     T.setMessage("tenkeyMailFormMessage", "메일을 발송하고 있습니다...");
@@ -128,6 +216,7 @@
       T.setMessage("tenkeyMailFormMessage", `${num(result.data?.recipient_count)}개 계정에 발송했습니다. (메일 ${num(result.data?.id)})`);
       form.elements.titleKo.value = ""; form.elements.titleEn.value = "";
       form.elements.bodyKo.value = ""; form.elements.bodyEn.value = ""; form.elements.reason.value = "";
+      clearExtraLangs();
       setDefaultExpiry(); renderPreview(); await load();
     } catch (error) { T.report("tenkeyMailFormMessage", error); }
     finally { button.disabled = false; }
@@ -145,6 +234,7 @@
   function mountMail() {
     if (!state.bound) {
       state.bound = true;
+      renderExtraLangInputs();
       const form = byId("tenkeyMailForm");
       form.addEventListener("submit", submit);
       form.addEventListener("input", renderPreview);
@@ -152,11 +242,21 @@
         if (event.target.name === "audience") syncAudience();
         else { if (event.target.name === "kind") updateKindOptions(); renderPreview(); }
       });
+      byId("tenkeyMailAutoTranslate")?.addEventListener("click", autoTranslateExtra);
+      byId("tenkeyMailClearExtra")?.addEventListener("click", clearExtraLangs);
+      byId("tenkeyMailExtraGrid")?.addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-mail-clear]");
+        if (!btn) return;
+        const lang = btn.dataset.mailClear;
+        const tf = extraField(lang, "title"), bf = extraField(lang, "body");
+        if (tf) tf.value = "";
+        if (bf) bf.value = "";
+        renderPreview();
+      });
       byId("tenkeyMailAddAttachment").addEventListener("click", addAttachment);
       byId("tenkeyMailAttachments").addEventListener("click", (event) => {
         const button = event.target.closest("[data-mail-remove]");
         if (!button) return;
-        const rows = byId("tenkeyMailAttachments");
         button.closest("[data-mail-attachment]").remove();
         updateKindOptions();
         renderPreview();
@@ -170,4 +270,5 @@
     load();
   }
   root.ConsoleTenkey.mountMail = mountMail;
+  void LANG_NAME;
 })(window);

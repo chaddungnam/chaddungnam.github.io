@@ -88,7 +88,7 @@ test("기본 탭 (1~6): one row, one switch sets the six steps in one call, mixe
   await page.evaluate((id) => window.ConsoleAPI.postProject("houseduck", "tenkey-admin", { action: "unlocks.set", params: { player_id: id, step: "quests", state: "off", reason: "setup" } }), A1);
   await page.evaluate((id) => { window.location.hash = `#/tenkey-players/${id}`; }, A1);
   const list = page.locator("ol.tk-unlock-list");
-  await expect(list.locator(".tk-unlock-row")).toHaveCount(12);  // 기본 탭 + steps 7-17
+  await expect(list.locator(".tk-unlock-row")).toHaveCount(14);  // 기본 탭 + steps 7-19 (+race, demo_full)
   for (const id of ["tab_research", "tab_ranking", "quests", "tab_shop", "tab_modules", "home_friends"]) await expect(list.locator(`[data-step="${id}"]`)).toHaveCount(0);
   const basic = list.locator('[data-step="basic"]');
   await expect(basic.locator(".tk-unlock-no")).toHaveText("1~6");

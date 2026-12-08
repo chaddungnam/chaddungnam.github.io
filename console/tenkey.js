@@ -37,6 +37,11 @@
     invalid_title_id: "칭호를 선택해 주세요.",
     title_not_found: "칭호 목록이 바뀌었습니다. 새로고침해 주세요.",
     invalid_on: "켜기 / 끄기 값 형식이 맞지 않습니다.",
+    invalid_ad_free: "광고 제거 설정 값 형식이 맞지 않습니다.",
+    invalid_switches: "전역 기능 스위치 형식이 맞지 않습니다.",
+    invalid_switch: "스위치 이름 또는 값 형식이 맞지 않습니다.",
+    invalid_rare_draw_id: "레어 뽑기 방송 번호 형식이 맞지 않습니다.",
+    invalid_season: "시즌 키 형식을 확인해 주세요 (예: week 또는 w2026-12-07).",
     no_review_account: "이 계정은 검수 모드를 쓴 적이 없습니다.",
     invalid_banned: "정지 값 형식이 맞지 않습니다.",
     invalid_nickname: "새 닉네임을 입력해 주세요.",
@@ -117,10 +122,67 @@
     web: "웹 (공통)", web_nekoland: "웹 · 네코랜드", web_gamepix: "웹 · GamePix", web_crazygames: "웹 · CrazyGames", crazygames: "웹 · CrazyGames", web_itch: "웹 · itch.io",
     mobile: "모름", unknown: "모름", supabase: "앱 계정", nekoland: "네코랜드" };
   // Store product ids as the owner knows them (owner 2026-11-12: raw ids like tk_gems_450 told nothing). Unknown ids stay as they are.
-  const PRODUCT_NAMES = { tk_transformer: "로봇 팩", tk_transformer_offer: "로봇 팩 (할인)", tk_starter_pack: "초반 돌파 패키지", tk_hard_mode: "하드 모드 해금", tk_hard_pack: "하드 팩", tk_hard_pack_offer: "하드 팩 (첫 주 할인)" };
+  const PRODUCT_NAMES = {
+    tk_transformer: "로봇 팩", tk_transformer_offer: "로봇 팩 (할인)",
+    tk_starter_pack: "초반 돌파 패키지", tk_starter_7d: "7일 스타터 패키지",
+    tk_lv5_pack: "Lv 5 돌파 패키지", tk_lv10_pack: "Lv 10 돌파 패키지", tk_lv15_pack: "Lv 15 돌파 패키지",
+    tk_hard_mode: "하드 모드 해금", tk_hard_pack: "하드 팩", tk_hard_pack_offer: "하드 팩 (첫 주 할인)",
+    tk_race_mode: "레이싱 모드 해금", tk_vip_attendance: "부티크 보석출석", tk_remove_ads: "광고 제거", tk_revive_pass: "리바이브 패스",
+    tk_skin_race_black_red: "레이스 스킨 · 블랙 레드", tk_skin_race_clear: "레이스 스킨 · 프로스트 클리어",
+    tk_skin_race_ultra_clear: "레이스 스킨 · 울트라 클리어", tk_skin_race_aluminum: "레이스 스킨 · 브러시드 알루미늄",
+    tk_skin_race_steel: "레이스 스킨 · 다크 스틸", tk_skin_race_duck_yellow: "레이스 스킨 · 하우스덕 옐로우",
+    tk_cos_case_anodized_navy: "케이스 · 아노다이징 네이비", tk_cos_case_brushed_brass: "케이스 · 브러시드 황동",
+    tk_cos_kc_retro_beige: "키캡 · 레트로 터미널", tk_cos_kc_cobalt_abs: "키캡 · 코발트 골드",
+    tk_cos_kc_jelly_ice: "키캡 · 아이스 레진", tk_cos_kc_amber_resin: "키캡 · 앰버 레진",
+    tk_cos_sw_clicky_blue: "스위치 · 블루 클릭", tk_cos_sw_thock_linear: "스위치 · 딥 톡 리니어",
+    tk_cos_sw_silent_linear: "스위치 · 사일런트 댐프", tk_cos_sw_bump_tactile: "스위치 · 라운드 택타일",
+    tk_cos_sw_jade_clicky: "스위치 · 제이드 클릭바",
+    tk_cos_jw_gold_frame: "보석 · 골드 베젤", tk_cos_jw_emerald: "보석 · 에메랄드 인레이",
+    tk_cos_jw_ruby: "보석 · 루비 코어", tk_cos_jw_holo: "보석 · 홀로 프리즘",
+  };
+  const COSMETIC_ALIASES = {
+    case_anodized_navy: "tk_cos_case_anodized_navy", case_brushed_brass: "tk_cos_case_brushed_brass",
+    kc_retro_beige: "tk_cos_kc_retro_beige", kc_cobalt_abs: "tk_cos_kc_cobalt_abs",
+    kc_jelly_ice: "tk_cos_kc_jelly_ice", kc_amber_resin: "tk_cos_kc_amber_resin",
+    sw_clicky_blue: "tk_cos_sw_clicky_blue", sw_thock_linear: "tk_cos_sw_thock_linear",
+    sw_silent_linear: "tk_cos_sw_silent_linear", sw_bump_tactile: "tk_cos_sw_bump_tactile", sw_jade_clicky: "tk_cos_sw_jade_clicky",
+    jw_gold_frame: "tk_cos_jw_gold_frame", jw_emerald: "tk_cos_jw_emerald", jw_ruby: "tk_cos_jw_ruby", jw_holo: "tk_cos_jw_holo",
+    black_red: "tk_skin_race_black_red", clear: "tk_skin_race_clear", ultra_clear: "tk_skin_race_ultra_clear",
+    aluminum: "tk_skin_race_aluminum", steel: "tk_skin_race_steel", duck_yellow: "tk_skin_race_duck_yellow",
+    race_black_red: "tk_skin_race_black_red", race_clear: "tk_skin_race_clear", race_ultra_clear: "tk_skin_race_ultra_clear",
+    race_aluminum: "tk_skin_race_aluminum", race_steel: "tk_skin_race_steel", race_duck_yellow: "tk_skin_race_duck_yellow",
+  };
   const productName = (id) => { const g = /^tk_gems_(\d+)$/.exec(String(id || "")); return g ? `젬 ${g[1]}개` : PRODUCT_NAMES[id] || String(id || "—"); };
-  // Board keys: "all", "week" (= the running season) and "q2026-4" (a quarter season; the server key still says week). Owner 2026-11-12.
-  const boardName = (board) => { const q = /^q(\d{4})-(\d)$/.exec(String(board || "")); return board === "legacy" ? "레거시 랭킹" : board === "all" ? "전체 기간" : board === "week" ? "이번 시즌" : q ? `${q[1]}년 ${q[2]}분기 시즌` : /^w\d/.test(String(board)) ? `${String(board).slice(1)} 시작 주` : String(board || "—"); };
+  const cosmeticName = (id) => {
+    const raw = String(id || "");
+    if (!raw) return "—";
+    if (PRODUCT_NAMES[raw]) return PRODUCT_NAMES[raw];
+    if (PRODUCT_NAMES[`tk_${raw}`]) return PRODUCT_NAMES[`tk_${raw}`];
+    if (COSMETIC_ALIASES[raw]) return PRODUCT_NAMES[COSMETIC_ALIASES[raw]];
+    const stripped = raw.replace(/^cos_/, "");
+    return PRODUCT_NAMES[`tk_cos_${stripped}`] || PRODUCT_NAMES[COSMETIC_ALIASES[stripped]] || raw;
+  };
+  const raceMs = (ms) => {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n < 0) return "—";
+    const total = Math.round(n);
+    const min = Math.floor(total / 60000);
+    const sec = Math.floor((total % 60000) / 1000);
+    const rem = total % 1000;
+    return `${min}:${String(sec).padStart(2, "0")}.${String(rem).padStart(3, "0")}`;
+  };
+  // Board keys: "all", "week" (= the running season), "legacy", "mYYYY-MM" and "q2026-4".
+  const boardName = (board) => {
+    const q = /^q(\d{4})-(\d)$/.exec(String(board || ""));
+    const m = /^m(\d{4})-(\d{2})$/.exec(String(board || ""));
+    return board === "legacy" ? "레거시 랭킹"
+      : board === "all" ? "전체 기간"
+      : board === "week" ? "이번 시즌"
+      : q ? `${q[1]}년 ${q[2]}분기 시즌`
+      : m ? `${m[1]}년 ${Number(m[2])}월 시즌`
+      : /^w\d/.test(String(board)) ? `${String(board).slice(1)} 시작 주`
+      : String(board || "—");
+  };
   const platformName = (value) => PLATFORM_NAMES[String(value || "").toLowerCase()] || String(value || "—");
 
   function setMessage(id, value, error = false) {
@@ -277,13 +339,111 @@
       : `App Store에 나오면 저절로 바뀝니다${links.ios_checked_at ? ` · 마지막 확인 ${time(links.ios_checked_at)} (아직 없음)` : ""}.`;
   }
 
+  const SWITCH_KEYS = [
+    ["race_open", "레이싱 모드 공개 (race_open)"],
+    ["hard_open", "하드 모드 플레이 공개 (hard_open)"],
+    ["hard_sale_open", "하드 모드 상점 판매 (hard_sale_open)"],
+    ["iap_open", "인앱 결제 활성화 (iap_open)"],
+  ];
+
   function fillForm(config) {
     const fields = byId("tenkeyConfigForm").elements;
     fields.minVersionCode.value = config.min_version_code ?? 0;
     fields.minBuildIos.value = config.min_build_ios ?? 0;
     fields.offlineOpen.checked = config.offline_open === true;
+    const freeSaleForm = byId("tenkeyFreeSaleForm");
+    const freeBadge = byId("tenkeyFreeSaleState");
+    const freeOn = config.free_sale === true;
+    if (freeSaleForm?.elements?.freeSale) freeSaleForm.elements.freeSale.checked = freeOn;
+    if (freeBadge) {
+      if (config.free_sale === undefined) {
+        freeBadge.dataset.tone = "quiet";
+        freeBadge.textContent = "미수신 (서버 1.0.3 대기)";
+      } else {
+        freeBadge.dataset.tone = freeOn ? "risk" : "good";
+        freeBadge.textContent = freeOn ? "켜짐 (신규 모바일 계정 광고 ON)" : "꺼짐 (유료 앱 · 광고 OFF)";
+      }
+    }
+    const swForm = byId("tenkeySwitchesForm");
+    const swBag = config.switches && typeof config.switches === "object" ? config.switches : config;
+    if (swForm) {
+      SWITCH_KEYS.forEach(([key]) => {
+        const val = swBag[key];
+        if (swForm.elements?.[key]) swForm.elements[key].checked = val === true;
+        const badge = typeof swForm.querySelector === "function" ? swForm.querySelector(`[data-switch-state="${key}"]`) : null;
+        if (badge) {
+          badge.dataset.tone = val === undefined ? "quiet" : val === true ? "good" : "watch";
+          badge.textContent = val === undefined ? "미수신" : val === true ? "켜짐" : "꺼짐";
+        }
+      });
+    }
     renderLinks(config);
     renderBuilds();
+  }
+
+  async function submitFreeSale(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finishRequest = root.ConsoleUiState.beginRequest(form);
+    if (!finishRequest) return;
+    try {
+      if (!form.reportValidity()) return;
+      const on = Boolean(form.elements.freeSale.checked);
+      const reason = String(form.elements.reason.value ?? "").trim();
+      if (!reason) {
+        setMessage("tenkeyFreeSaleMessage", errorText({ message: "reason_required" }), true);
+        return;
+      }
+      const desc = on
+        ? "모바일 무료 세일을 켭니다.\n세일 중 새로 만드는 모바일 계정만 광고가 켜지며, 기존 계정은 광고 없음으로 유지됩니다."
+        : "모바일 무료 세일을 끕니다.\n이후 새로 만드는 모바일 계정은 광고 없음(paid_app)으로 시작합니다.";
+      if (!await root.ConsoleApp.confirmChange("모바일 무료 세일 변경", `${desc}\n사유: ${reason}`)) return;
+      setMessage("tenkeyFreeSaleMessage", "적용하는 중입니다...");
+      const result = await call("free_sale.set", { on, reason }, form);
+      state.config = { ...(state.config || {}), free_sale: Boolean(result.data?.free_sale ?? on) };
+      fillForm(state.config);
+      form.elements.reason.value = "";
+      setMessage("tenkeyFreeSaleMessage", on ? "모바일 무료 세일을 켰습니다." : "모바일 무료 세일을 껐습니다.");
+    } catch (error) {
+      report("tenkeyFreeSaleMessage", error);
+    } finally {
+      finishRequest();
+    }
+  }
+
+  async function submitSwitches(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finishRequest = root.ConsoleUiState.beginRequest(form);
+    if (!finishRequest) return;
+    try {
+      if (!form.reportValidity()) return;
+      const reason = String(form.elements.reason.value ?? "").trim();
+      if (!reason) {
+        setMessage("tenkeySwitchesMessage", errorText({ message: "reason_required" }), true);
+        return;
+      }
+      const switches = {};
+      SWITCH_KEYS.forEach(([key]) => { switches[key] = Boolean(form.elements[key]?.checked); });
+      const prevBag = state.config?.switches && typeof state.config.switches === "object" ? state.config.switches : state.config || {};
+      const lines = SWITCH_KEYS.map(([key, label]) => {
+        const before = prevBag[key];
+        const word = (v) => (v === undefined ? "미수신" : v ? "켜짐" : "꺼짐");
+        return `${label}: ${word(before)} → ${switches[key] ? "켜짐" : "꺼짐"}`;
+      });
+      if (!await root.ConsoleApp.confirmChange("전역 기능 스위치 변경", [...lines, `사유: ${reason}`].join("\n"))) return;
+      setMessage("tenkeySwitchesMessage", "전역 스위치를 저장하는 중입니다...");
+      const result = await call("switches.set", { switches, reason }, form);
+      const nextSwitches = result.data?.switches || switches;
+      state.config = { ...(state.config || {}), ...(result.data?.config || {}), ...nextSwitches, switches: nextSwitches };
+      fillForm(state.config);
+      form.elements.reason.value = "";
+      setMessage("tenkeySwitchesMessage", result.data?.changed === false ? "이미 같은 설정입니다." : "전역 스위치를 저장했습니다. 다음에 앱을 켤 때 반영됩니다.");
+    } catch (error) {
+      report("tenkeySwitchesMessage", error);
+    } finally {
+      finishRequest();
+    }
   }
 
   async function loadConfig() {
@@ -336,13 +496,75 @@
       const form = byId("tenkeyConfigForm");
       form.addEventListener("submit", submitConfig);
       form.addEventListener("input", (event) => { if (NUMBER_FIELDS.includes(event.target?.name)) renderBuilds(); });
+      byId("tenkeyFreeSaleForm")?.addEventListener("submit", submitFreeSale);
+      byId("tenkeySwitchesForm")?.addEventListener("submit", submitSwitches);
     }
     loadConfig();
+  }
+
+  // Shared 21-language notice/mail translation definitions & browser Google Translate helper.
+  const CORE_LANGS = [
+    ["en", "영어"], ["ja", "일본어"], ["de", "독일어"], ["zh_TW", "중국어(번체)"],
+    ["fr", "프랑스어"], ["es", "스페인어"], ["pt", "포르투갈어"],
+  ];
+  const PACK_LANGS = [
+    ["zh_CN", "중국어(간체)"], ["it", "이탈리아어"], ["nl", "네덜란드어"], ["pl", "폴란드어"],
+    ["tr", "튀르키예어"], ["ru", "러시아어"], ["uk", "우크라이나어"], ["sv", "스웨덴어"],
+    ["nb", "노르웨이어(보크몰)"], ["id", "인도네시아어"], ["vi", "베트남어"], ["th", "태국어"], ["ar", "아랍어"],
+  ];
+  const ALL_TR_LANGS = [...CORE_LANGS, ...PACK_LANGS];
+  const GTX_URL = "https://translate.googleapis.com/translate_a/single";
+  const GTX_TARGET = {
+    en: "en", ja: "ja", de: "de", zh_TW: "zh-TW", fr: "fr", es: "es", pt: "pt",
+    zh_CN: "zh-CN", it: "it", nl: "nl", pl: "pl", tr: "tr", ru: "ru", uk: "uk",
+    sv: "sv", nb: "no", id: "id", vi: "vi", th: "th", ar: "ar",
+  };
+  const GAME_NAME = {
+    en: "10key Survival", ja: "ポチサバイバー", de: "Klick-Survival", zh_TW: "咔噠求生",
+    fr: "Clic Survie", es: "Clic Survival", pt: "Clique Survival", zh_CN: "咔哒求生",
+    it: "10key Survival", nl: "10key Survival", pl: "10key Survival", tr: "10key Survival",
+    ru: "10key Survival", uk: "10key Survival", sv: "10key Survival", nb: "10key Survival",
+    id: "10key Survival", vi: "10key Survival", th: "10key Survival", ar: "10key Survival",
+  };
+  const GAME_TOKEN = "TKZQ";
+  const trLines = (text) => String(text || "").replace(/\r\n?/g, "\n").split("\n");
+  const trShape = (text) => trLines(text).map((line) => (line.trim() ? "t" : "b")).join("");
+  const trPause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  async function browserTranslateOne(source, lang, maxTitleLen = 300, maxBodyLen = 8000) {
+    const tl = GTX_TARGET[lang];
+    if (!tl) return null;
+    for (const delay of [0, 500, 1500]) {
+      if (delay) await trPause(delay);
+      try {
+        const response = await fetch(GTX_URL, {
+          method: "POST", credentials: "omit", signal: AbortSignal.timeout(15000),
+          body: new URLSearchParams({ client: "gtx", sl: "ko", tl, dt: "t", q: source }),
+        });
+        const data = await response.json();
+        const parts = response.ok && Array.isArray(data?.[0]) ? data[0] : [];
+        const out = parts.map((part) => (Array.isArray(part) && typeof part[0] === "string" ? part[0] : "")).join("").replaceAll(GAME_TOKEN, GAME_NAME[lang] || "10key Survival");
+        if (!out || trShape(out) !== trShape(source)) continue;
+        const [first, ...rest] = trLines(out);
+        const text = { title: first.trim(), body: rest.join("\n").trim() };
+        if (text.title && text.body && text.title.length <= maxTitleLen && text.body.length <= maxBodyLen) return text;
+      } catch { /* next retry */ }
+    }
+    return null;
+  }
+
+  async function browserTranslate({ title, body }, langs, limits = {}) {
+    const source = `${title}\n${trLines(body).join("\n")}`.replace(/딸깍\s*서바이벌/g, GAME_TOKEN).replace(/하우스\s*덕/g, "House Duck");
+    const maxT = limits.maxTitle || 300;
+    const maxB = limits.maxBody || 8000;
+    const done = await Promise.all(langs.map(async (lang) => [lang, await browserTranslateOne(source, lang, maxT, maxB)]));
+    return Object.fromEntries(done.filter(([, text]) => text));
   }
 
   root.ConsoleTenkey = {
     mountConfig, validate,
     call, stats, report, setMessage, errorText, pager, askReason,
-    fmt: { esc, num, time, shortTime, dayText, duration, bytes, pct, platformName, productName, boardName },
+    tr: { CORE_LANGS, PACK_LANGS, LANGS: ALL_TR_LANGS, browserTranslate },
+    fmt: { esc, num, time, shortTime, dayText, duration, raceMs, bytes, pct, platformName, productName, cosmeticName, boardName },
   };
 })(window);

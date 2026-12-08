@@ -15,7 +15,8 @@
   const { esc, num, duration, pct, time } = T.fmt;
   const byId = (id) => document.getElementById(id);
   // bounds: undefined = not read yet, null = a server without the table (dials hidden, a save never sends tune).
-  const state = { bound: false, q: { days: 7, build: "", mode: "", platform: "app" }, bounds: undefined, tune: {} };
+  // target: "102" = live 1.0.2 (balance / knobs.set), "103" = isolated 1.0.3 (balance_103 / knobs103.set).
+  const state = { bound: false, q: { days: 7, build: "", mode: "", platform: "app" }, bounds: undefined, tune: {}, target: "102", knobsByTarget: { "102": null, "103": null } };
   const KNOBS = ["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"];
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
   // Which builds read the dials (one line for the panel); groups read outside a run say so in their heading.
@@ -25,14 +26,17 @@
   // out of the line by itself once its server row exists.
   const TUNE_SLOTS = { "보상": [["gem_run_cap", "판당 젬 상한"], ["gem_run_cap_open", "하드 해금 뒤 판당 젬 상한"], ["gem_best", "최고 기록 젬"], ["gem_day_cap", "하루 판 젬 상한"], ["gem_daily", "일일 무료 젬"], ["prd_enabled", "비과금 인런 PRD"]] };
   const BALANCE_DIAL_META = [
-    { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.06, since: "1.0.3" },
-    { name: "drift_speed_top", group: "DRIFT", label: "DRIFT 최고 속도 배율", min: 1.2, max: 1.7, step: 0.01, int: false, default: 1.28, since: "1.0.3" },
-    { name: "drift_straight_mult", group: "DRIFT", label: "DRIFT 직진 타격 배율", min: 0.8, max: 3.0, step: 0.05, int: false, default: 1.65, since: "1.0.3" },
-    { name: "drift_snap_burst_sec", group: "DRIFT", label: "90° 스냅 서지 지속(초)", min: 0.2, max: 1.5, step: 0.05, int: false, default: 0.65, since: "1.0.3" },
-    { name: "drift_drain_wear_x", group: "DRIFT", label: "DRIFT 내구·배터리 소모 비중", min: 0.4, max: 1.2, step: 0.05, int: false, default: 0.80, since: "1.0.3" },
-    { name: "late_lv10_hp_mult", group: "압박", label: "Lv 10–14+ 키캡 내구 배율", min: 1.0, max: 2.5, step: 0.05, int: false, default: 1.45, since: "1.0.3" },
-    { name: "late_lv10_tempo_mult", group: "압박", label: "Lv 10–14+ 위협 템포 배율", min: 1.0, max: 2.0, step: 0.05, int: false, default: 1.22, since: "1.0.3" },
+    { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.02, since: "1.0.3" },
+    { name: "drift_speed_top", group: "DRIFT", label: "DRIFT 최고 속도 배율", min: 1.15, max: 1.7, step: 0.01, int: false, default: 1.15, since: "1.0.3" },
+    { name: "drift_straight_mult", group: "DRIFT", label: "DRIFT 직진 타격 배율", min: 0.8, max: 3.0, step: 0.05, int: false, default: 1.05, since: "1.0.3" },
+    { name: "drift_snap_burst_sec", group: "DRIFT", label: "90° 스냅 서지 지속(초)", min: 0.2, max: 1.5, step: 0.02, int: false, default: 0.48, since: "1.0.3" },
+    { name: "drift_snap_mult", group: "DRIFT", label: "DRIFT 스냅 서지 절단 배율", min: 1.2, max: 6.0, step: 0.05, int: false, default: 1.55, since: "1.0.3" },
+    { name: "drift_drain_wear_x", group: "DRIFT", label: "DRIFT 내구·배터리 소모 비중", min: 0.4, max: 1.2, step: 0.05, int: false, default: 0.95, since: "1.0.3" },
+    { name: "late_lv10_hp_mult", group: "압박", label: "Lv 10–14+ 키캡 내구 배율", min: 1.0, max: 2.5, step: 0.02, int: false, default: 1.52, since: "1.0.3" },
+    { name: "late_lv10_tempo_mult", group: "압박", label: "Lv 10–14+ 위협 템포 배율", min: 1.0, max: 2.0, step: 0.02, int: false, default: 1.28, since: "1.0.3" },
+    { name: "hit_wear", group: "압박", label: "노멀·DRIFT 타격당 기본 내구 마모", min: 0.02, max: 0.12, step: 0.002, int: false, default: 0.056, since: "1.0.3" },
     { name: "brink_enabled", group: "압박", label: "빈사 생존 버퍼 (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
+    { name: "ovc_from_lv", group: "오버클럭", label: "오버클럭 키가 처음 나오는 레벨", min: 1, max: 5, step: 1, int: true, default: 3, since: "1.0.3" },
     { name: "prd_enabled", group: "보상", label: "비과금 인런 PRD (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
   ];
   const DIAL_META_BY_NAME = Object.fromEntries(BALANCE_DIAL_META.map((m) => [m.name, m]));
@@ -387,7 +391,37 @@
     }
   }
 
-  // ── 서버 밸런스 조정값 ──
+  // ── 서버 밸런스 조정값 (1.0.2 라이브 / 1.0.3 신규 격리 전환) ──
+  const targetLabel = (t) => (t === "103" ? "1.0.3 (신규)" : "1.0.2 (라이브)");
+  function renderTargetBar() {
+    const bar = byId("tenkeyKnobTargetBar");
+    if (!bar) return;
+    const has103 = state.knobsByTarget["103"] != null;
+    const verText = (b) => {
+      if (!b) return "미연결";
+      const v = Number(b.ver || 0);
+      return v > 0 ? `v${v}` : "기본값";
+    };
+    bar.querySelectorAll("[data-knob-target]").forEach((btn) => {
+      const t = btn.getAttribute("data-knob-target");
+      const active = state.target === t;
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.className = active ? "primary-button" : "ghost-button";
+      btn.disabled = t === "103" && !has103;
+      btn.textContent = `${targetLabel(t)} · ${verText(state.knobsByTarget[t])}`;
+    });
+    const note = byId("tenkeyKnobTargetNote");
+    if (note) {
+      note.textContent = state.target === "103"
+        ? "지금 선택: 1.0.3 (신규) — 1.0.3 빌드에만 따로 적용됩니다. 라이브 1.0.2 값은 그대로 유지됩니다."
+        : has103
+          ? "지금 선택: 1.0.2 (라이브) — 현재 출시된 1.0.2 앱에 적용됩니다. 1.0.3 값은 건드리지 않습니다."
+          : "지금 선택: 1.0.2 (라이브) — 서버에 1.0.3 격리 표가 없어 1.0.2 값만 표시합니다.";
+    }
+    const submitBtn = byId("tenkeyKnobForm")?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.textContent = state.target === "103" ? "1.0.3 조정값 저장" : "조정값 저장";
+  }
+
   // b = the server's "balance" ({ver, the four, tune?}); bounds = config.get "balance_bounds" (undefined = keep the last read).
   function fillKnobs(b, bounds) {
     const form = byId("tenkeyKnobForm");
@@ -395,11 +429,21 @@
     for (const k of KNOBS) form.elements[k].value = Number(b?.[k] ?? 1).toFixed(2);
     state.tune = Number(b?.ver) > 0 && b?.tune && typeof b.tune === "object" ? b.tune : {};
     state.hadTune = Object.keys(state.tune).length > 0;
+    renderTargetBar();
     renderTune();
     const ver = Number(b?.ver || 0);
+    const prefix = state.target === "103" ? "[1.0.3 신규] " : "";
     byId("tenkeyKnobVersion").textContent = ver > 0
-      ? `지금 조정값 ${ver}번 · ${time(b.updated_at)}${b.updated_by ? ` · ${b.updated_by}` : ""}`
-      : "아직 바꾼 적 없음: 모두 게임에 들어 있는 값 (1.00)";
+      ? `${prefix}지금 조정값 ${ver}번 · ${time(b.updated_at)}${b.updated_by ? ` · ${b.updated_by}` : ""}`
+      : `${prefix}아직 바꾼 적 없음: 모두 게임에 들어 있는 값 (1.00)`;
+  }
+
+  function selectTarget(next) {
+    if (next !== "102" && next !== "103") return;
+    if (next === "103" && !state.knobsByTarget["103"]) return;
+    state.target = next;
+    fillKnobs(state.knobsByTarget[next]);
+    T.setMessage("tenkeyKnobMessage", "");
   }
 
   function previewDial(m) {
@@ -458,7 +502,10 @@
   async function loadKnobs() {
     try {
       const data = (await T.call("config.get", {})).data;
-      fillKnobs(data?.balance, data?.balance_bounds ?? null);
+      state.knobsByTarget["102"] = data?.balance ?? null;
+      state.knobsByTarget["103"] = data?.balance_103 ?? null;
+      if (state.target === "103" && !state.knobsByTarget["103"]) state.target = "102";
+      fillKnobs(state.knobsByTarget[state.target], data?.balance_bounds ?? null);
       T.setMessage("tenkeyKnobMessage", "");
     } catch (error) {
       T.report("tenkeyKnobMessage", error);
@@ -500,13 +547,23 @@
       }
       if (state.bounds && (Object.keys(tune).length || state.hadTune)) knobs.tune = tune;
       if (state.hadTune && !Object.keys(tune).length) lines.push("세부 조정값 모두 해제: 코드 기본값 사용");
-      if (!await root.ConsoleApp.confirmChange("10KEY 밸런스 조정값 변경", [...lines, "스토어 앱이 다음에 켤 때 받아 그다음 판부터 씁니다.", `변경 이유: ${reason}`].join("\n"))) return;
+      const is103 = state.target === "103";
+      const confirmTitle = is103 ? "10KEY 1.0.3 (신규) 밸런스 조정값 변경" : "10KEY 밸런스 조정값 변경";
+      const confirmScope = is103
+        ? "1.0.3 빌드 앱이 다음에 켤 때 받아 그다음 판부터 씁니다 (라이브 1.0.2 값은 그대로 유지)."
+        : "스토어 앱이 다음에 켤 때 받아 그다음 판부터 씁니다.";
+      if (!await root.ConsoleApp.confirmChange(confirmTitle, [...lines, confirmScope, `변경 이유: ${reason}`].join("\n"))) return;
       T.setMessage("tenkeyKnobMessage", "저장하는 중입니다...");
-      const result = await T.call("knobs.set", { knobs, reason }, form);
+      const result = await T.call(is103 ? "knobs103.set" : "knobs.set", { knobs, reason }, form);
       const d = result.data || {};
-      fillKnobs({ ...d.balance, updated_at: new Date().toISOString() });
+      const saved = { ...d.balance, updated_at: new Date().toISOString() };
+      state.knobsByTarget[state.target] = saved;
+      fillKnobs(saved);
       form.elements.reason.value = "";
-      T.setMessage("tenkeyKnobMessage", d.unchanged ? "지금 값과 같아서 그대로 두었습니다." : `조정값 ${d.balance?.ver}번으로 저장했습니다. 스토어 앱은 다음에 켤 때 받아 그다음 판부터 씁니다.`);
+      const prefix = is103 ? "[1.0.3 신규] " : "";
+      T.setMessage("tenkeyKnobMessage", d.unchanged
+        ? `${prefix}지금 값과 같아서 그대로 두었습니다.`
+        : `${prefix}조정값 ${d.balance?.ver}번으로 저장했습니다. ${is103 ? "1.0.3 앱은" : "스토어 앱은"} 다음에 켤 때 받아 그다음 판부터 씁니다.`);
     } catch (error) {
       T.report("tenkeyKnobMessage", error);
     } finally {
@@ -518,7 +575,17 @@
     if (!state.bound) {
       state.bound = true;
       const form = byId("tenkeyKnobForm");
+      byId("tenkeyKnobVersion").insertAdjacentHTML("beforebegin",
+        '<div id="tenkeyKnobTargetBar" class="form-pair" role="group" aria-label="밸런스 버전 선택">'
+        + '<button type="button" class="primary-button" data-knob-target="102" aria-pressed="true">1.0.2 (라이브)</button>'
+        + '<button type="button" class="ghost-button" data-knob-target="103" aria-pressed="false" disabled>1.0.3 (신규)</button>'
+        + '</div><p id="tenkeyKnobTargetNote" class="impact-note"></p>');
+      byId("tenkeyKnobTargetBar").addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-knob-target]");
+        if (btn && !btn.disabled) selectTarget(btn.getAttribute("data-knob-target"));
+      });
       form.elements.reason.closest("label").insertAdjacentHTML("beforebegin", '<details id="tenkeyTunePanel"></details>');
+      renderTargetBar();
       renderTune();
       for (const [id, what, tbl] of KEEP_LINES) {
         const box = byId(id)?.closest(".panel");

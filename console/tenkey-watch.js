@@ -16,6 +16,15 @@
 
   // ── tags: one pure function, used by the players list, the player page and the watch page ──
   const GOD_TITLE = "무적 모드: 이 계정의 판은 기록·보상이 반영되지 않음";
+  function overrideState(info, step) {
+    if (!info || typeof info !== "object") return "";
+    if (info[step] === "on" || info[step] === "off") return info[step];
+    for (const bag of [info.unlocks, info.unlock_overrides, info.overrides]) {
+      const val = bag && typeof bag === "object" ? bag[step] : "";
+      if (val === "on" || val === "off") return val;
+    }
+    return "";
+  }
   function tagList(info) {
     const i = info || {};
     const tags = [];
@@ -24,6 +33,10 @@
     if (i.god_mode) tags.push({ key: "god", label: "[무적]", tone: "risk", title: GOD_TITLE });
     if (i.rank_normal) tags.push({ key: "top_normal", label: "[TOP10 일반]", tone: "watch", title: `이번 시즌 일반 랭킹 ${i.rank_normal}위` });
     if (i.rank_hard) tags.push({ key: "top_hard", label: "[TOP10 하드]", tone: "watch", title: `이번 시즌 하드 랭킹 ${i.rank_hard}위` });
+    const demoFull = overrideState(i, "demo_full");
+    if (demoFull) tags.push({ key: "demo_full", label: demoFull === "on" ? "[웹 풀버전]" : "[웹 데모 잠금]", tone: demoFull === "on" ? "good" : "quiet", title: `demo_full 해금 예외: ${demoFull === "on" ? "웹 데모 제한 해제" : "강제 잠금"}` });
+    const race = overrideState(i, "race");
+    if (race) tags.push({ key: "race", label: race === "on" ? "[레이싱 켜짐]" : "[레이싱 꺼짐]", tone: race === "on" ? "watch" : "quiet", title: `race 해금 예외: ${race === "on" ? "강제 켜짐" : "강제 꺼짐"}` });
     return tags;
   }
   const badgeMarkup = (tag) => ` <span class="tk-badge tk-watch-tag" data-tone="${tag.tone}" data-tag="${tag.key}" title="${esc(tag.title)}">${esc(tag.label)}</span>`;
@@ -50,16 +63,26 @@
   const tagsFor = (id, row) => tagsMarkup(infoFor(id, row));
 
   // ── 감시 page ──
+  const hasOverride = (r) => Boolean(overrideState(r, "demo_full") || overrideState(r, "race"));
   const FILTERS = [
     ["all", "전체", () => true],
     ["review", "검수", (r) => r.review_mode || r.review_granted],
     ["god", "무적", (r) => r.god_mode],
     ["top", "TOP10", (r) => r.rank_normal || r.rank_hard],
+    ["override", "해금 예외", hasOverride],
   ];
   const filterOf = (key) => FILTERS.find((f) => f[0] === key) || FILTERS[0];
   const modeName = (mode) => (mode === "hard" ? "하드" : "일반");
   const best = (b) => (b && b.score != null ? `${num(b.score)} · Lv ${esc(b.level)}` : "—");
   const rankText = (r) => `일반 ${r.rank_normal ? `${r.rank_normal}위` : "—"} · 하드 ${r.rank_hard ? `${r.rank_hard}위` : "—"}`;
+  function overrideCell(r) {
+    const items = [];
+    const demoFull = overrideState(r, "demo_full");
+    const race = overrideState(r, "race");
+    if (demoFull) items.push(`<span class="tk-badge" data-tone="${demoFull === "on" ? "good" : "quiet"}">demo_full ${demoFull === "on" ? "켜짐" : "꺼짐"}</span>`);
+    if (race) items.push(`<span class="tk-badge" data-tone="${race === "on" ? "watch" : "quiet"}">race ${race === "on" ? "켜짐" : "꺼짐"}</span>`);
+    return items.length ? items.join(" ") : "—";
+  }
 
   function runsMarkup(r) {
     const runs = r.runs || [];
@@ -88,7 +111,8 @@
       <td data-label="최고 점수 (일반)" class="tk-num">${best(r.best_normal)}</td>
       <td data-label="최고 점수 (하드)" class="tk-num">${best(r.best_hard)}</td>
       <td data-label="이번 시즌 순위">${esc(rankText(r))}</td>
-      <td data-label="처리" class="tk-watch-actions">${actions}</td></tr>${open ? `<tr class="tk-watch-runs" data-watch-detail="${esc(r.id)}"><td colspan="7"><strong>최근 판 (최대 10)</strong>${runsMarkup(r)}</td></tr>` : ""}`;
+      <td data-label="해금 예외">${overrideCell(r)}</td>
+      <td data-label="처리" class="tk-watch-actions">${actions}</td></tr>${open ? `<tr class="tk-watch-runs" data-watch-detail="${esc(r.id)}"><td colspan="8"><strong>최근 판 (최대 10)</strong>${runsMarkup(r)}</td></tr>` : ""}`;
   }
 
   function render() {
@@ -101,7 +125,7 @@
       button.querySelector("b").textContent = num(count(button.dataset.watchFilter));
     });
     byId("tenkeyWatchTotal").textContent = `${num(rows.length)}명`;
-    byId("tenkeyWatchTable").innerHTML = rows.length ? rows.map(rowMarkup).join("") : '<tr><td colspan="7" class="empty-panel">조건에 맞는 감시 대상이 없습니다.</td></tr>';
+    byId("tenkeyWatchTable").innerHTML = rows.length ? rows.map(rowMarkup).join("") : '<tr><td colspan="8" class="empty-panel">조건에 맞는 감시 대상이 없습니다.</td></tr>';
   }
 
   async function reload(force = true) {

@@ -94,6 +94,18 @@
     const pct10 = gSum > 0 ? Math.round((100 - pct1) * 10) / 10 : null;
     const gFree = gacha?.free ?? null;
     const gGem = gacha?.gem ?? null;
+    const pityTotal = gacha?.pity_hits ?? gacha?.hard_pity_hits ?? null;
+    const softPity = gacha?.soft_pity_hits ?? null;
+    const encoreHits = gacha?.encore_hits ?? null;
+    const fakeoutHits = gacha?.fakeout_hits ?? null;
+    const pityBits = [
+      pityTotal != null ? `천장 발동 ${num(pityTotal)}회` : "",
+      softPity != null ? `소프트 천장 ${num(softPity)}회` : "",
+      encoreHits != null ? `앙코르 ${num(encoreHits)}회` : "",
+      fakeoutHits != null ? `페이크아웃 ${num(fakeoutHits)}회` : "",
+      gacha?.avg_basic_misses != null ? `일반 평균 스택 ${num(gacha.avg_basic_misses)}` : "",
+      gacha?.avg_rare_misses != null ? `고급 평균 스택 ${num(gacha.avg_rare_misses)}` : "",
+    ].filter(Boolean);
 
     const kpi = (label, value, note, tone = "neutral") =>
       `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
@@ -106,7 +118,7 @@
       kpi("뽑기 1회 : 10회 비율", pct1 != null ? `${pct1}% : ${pct10}%` : "—",
         gSum > 0 ? `1회 ${num(g1)} · 10회 ${num(g10)}번` : "gacha_open 퍼널 대기", gSum > 0 ? "watch" : "quiet"),
       kpi("뽑기 재원 (무료 : 보석)", gFree != null && gGem != null ? `${num(gFree)} : ${num(gGem)}` : (boxLedger > 0 ? `${num(boxLedger)}건` : "—"),
-        gFree != null ? `일반 ${num(gacha?.basic ?? 0)} · 고급 ${num(gacha?.rare ?? 0)}` : (boxLedger > 0 ? "장부 기준 상자 소비/획득 합계" : "1.0.3 대기"), "neutral"),
+        gFree != null ? `일반 ${num(gacha?.basic ?? 0)} · 고급 ${num(gacha?.rare ?? 0)}${gacha?.parts != null ? ` · 조각 ${num(gacha.parts)}` : ""}` : (boxLedger > 0 ? "장부 기준 상자 소비/획득 합계" : "1.0.3 대기"), "neutral"),
     ].join("");
 
     const curveHtml = curve.length
@@ -122,7 +134,7 @@
 
     const gachaHtml = gSum > 0
       ? `<div class="tk-gacha-bar" role="img" aria-label="1회 ${esc(pct1)}% · 10회 ${esc(pct10)}%"><span class="is-1x" style="width:${pct1}%"></span><span class="is-10x" style="width:${pct10}%"></span></div>
-         <p class="tk-sub">1회 뽑기 ${esc(num(g1))}회 (${esc(pct1)}%) · 10회 뽑기 ${esc(num(g10))}회 (${esc(pct10)}%)</p>`
+         <p class="tk-sub">1회 뽑기 ${esc(num(g1))}회 (${esc(pct1)}%) · 10회 뽑기 ${esc(num(g10))}회 (${esc(pct10)}%)</p>${pityBits.length ? `<p class="tk-sub">천장 · 앙코르: ${esc(pityBits.join(" · "))}</p>` : ""}`
       : `<p class="empty-panel">1회 vs 10회 뽑기 비율은 1.0.3 퍼널(gacha_open) 집계 후 표시됩니다.${boxLedger > 0 ? ` (현재 장부상 상자 기록 ${esc(num(boxLedger))}건)` : ""}</p>`;
 
     host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">1.0.3 BM &amp; GACHA FUNNEL</p><h2 id="tenkeyEconVipTitle">VIP 보석 출석 · 뽑기 퍼널 (1.0.3)</h2><small>스타터 구매자의 VIP 30일 패스 전환, 일차별 수령 잔존 곡선, 1회·10회 뽑기 비중을 봅니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "1.0.3 라이브" : "1.0.3 대기"}</span></div>
