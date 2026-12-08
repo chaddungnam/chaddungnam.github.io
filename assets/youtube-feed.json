@@ -1,21 +1,21 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-07T08:00:26.000Z",
+  "updated": "2026-12-07T23:00:35.000Z",
   "videos": [
+    {
+      "videoId": "VNQAxRuXXMI",
+      "title": "게임하다 \"방금 개잘했다\" 싶을 때의 진실",
+      "published": "2026-12-07T23:00:35.000Z"
+    },
+    {
+      "videoId": "wSYjl72Aiyk",
+      "title": "바이브코딩으로 돈벌기 어려운 이유",
+      "published": "2026-12-07T13:30:25.000Z"
+    },
     {
       "videoId": "JxQO5GAzuKE",
       "title": "1인 게임 개발자들, 지금당장 '이것' 체크하세요",
       "published": "2026-12-07T08:00:26.000Z"
-    },
-    {
-      "videoId": "ktPAL2-QFyY",
-      "title": "5점만점이었던 내 게임이...?",
-      "published": "2026-12-06T08:30:32.000Z"
-    },
-    {
-      "videoId": "TMKAGBcbDbo",
-      "title": "초보 1인 게임개발자가 놓치는 부분은 무엇일까?",
-      "published": "2026-12-03T11:30:23.000Z"
     }
   ]
 }
