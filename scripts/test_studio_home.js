@@ -207,7 +207,7 @@ const expectedOpenGraph = {
 };
 
 const expectedDescriptions = {
-  "index.html": "딸깍 서바이벌(10key Survival)과 Quirky Ball을",
+  "index.html": "의문의 한국인이 만드는 도파민 드리븐 아케이드 게임 스튜디오",
   "index_en.html": "10key Survival and Quirky Ball",
   "index_de.html": "10key Survival und Quirky Ball",
   "index_ja.html": "10key SurvivalとQuirky Ball",
