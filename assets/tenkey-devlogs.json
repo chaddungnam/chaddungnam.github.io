@@ -1,8 +1,12 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-09T01:56:43.994Z",
+  "updated": "2026-12-09T15:31:27.940Z",
   "videos": [
+    {
+      "videoId": "SaadDNI58cY",
+      "title": "후.. 생각보다 어렵네요 [1인게임 개발일지]"
+    },
     {
       "videoId": "cqDJ8PVjuwY",
       "title": "잘나가는 게임은 '이것'을 챙깁니다"
@@ -21,11 +25,7 @@
     },
     {
       "videoId": "KQL2ljT4IoE",
-      "title": "아니 슬롯바운드는 되고, 왜 나는 안될까? [1인게임개발]"
-    },
-    {
-      "videoId": "4CmI9K4w5wA",
-      "title": "1인 게임개발일지 - '기획 의도'의 중요성"
+      "title": "슬롯바운드는 정말 재능에 의한 결과물일까?"
     }
   ]
 }

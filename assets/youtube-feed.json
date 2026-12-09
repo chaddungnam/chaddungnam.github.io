@@ -1,21 +1,21 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-08T23:00:22.000Z",
+  "updated": "2026-12-09T11:30:23.000Z",
   "videos": [
+    {
+      "videoId": "PGhlVZP0bi8",
+      "title": "스팀 등록비 인상 논란?",
+      "published": "2026-12-09T11:30:23.000Z"
+    },
+    {
+      "videoId": "SaadDNI58cY",
+      "title": "후.. 생각보다 어렵네요 [1인게임 개발일지]",
+      "published": "2026-12-09T08:38:43.000Z"
+    },
     {
       "videoId": "Jj0Mh7BV-NU",
       "title": "니 게임은 절대 카피 안당한다 ㅋㅋ",
       "published": "2026-12-08T23:00:22.000Z"
-    },
-    {
-      "videoId": "cqDJ8PVjuwY",
-      "title": "잘나가는 게임은 '이것'을 챙깁니다",
-      "published": "2026-12-08T11:30:18.000Z"
-    },
-    {
-      "videoId": "FeCbJYZklK0",
-      "title": "바이브코딩으로 만든 게임 3초 만에 삭제당한다고?",
-      "published": "2026-12-08T08:30:16.000Z"
     }
   ]
 }
