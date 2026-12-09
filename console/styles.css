@@ -1196,6 +1196,7 @@ body::before { content: none; }
 .tk-badge[data-tone="watch"] { color: #dec07d; background: var(--gold-soft); }
 .tk-badge[data-tone="quiet"] { color: var(--ink-soft); background: #262626; }
 .tk-badge[data-tone="risk"] { color: #e8aca6; background: var(--coral-soft); }
+.tk-badge[data-tone="dummy"], .tk-dummy-chip { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; color: #7dd3fc; background: rgba(56, 189, 248, .15); border: 1px dashed rgba(125, 211, 252, .58); border-radius: 6px; font-weight: 700; letter-spacing: .02em; vertical-align: middle; }
 .console-auth-recovery { display: grid; gap: 10px; margin: 10px 0; }
 .console-auth-recovery p { margin: 0; }
 .tenkey-toolbar { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
@@ -1785,4 +1786,17 @@ a.tk-glance-note { color: #e8aca6; text-decoration: underline; text-underline-of
 .tk-qbars { display: inline-flex; align-items: flex-end; gap: 1px; height: 18px; }
 .tk-qbars i { display: block; width: 3px; background: #3a3835; border-radius: 1px 1px 0 0; }
 .tk-qbars i.is-on { background: #dec07d; }
+
+/* 더미 랭킹 (owner 2026-12-09) */
+.tk-board-head-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tk-dummy-panel { margin: 12px 0 14px; padding: 14px 16px; background: #20242d; border: 1px dashed rgba(125, 211, 252, .4); border-radius: 10px; }
+.tk-dummy-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.tk-dummy-head h3 { margin: 0; font-size: 15px; }
+.tk-dummy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.tk-dummy-checks { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 10px 0 4px; }
+.tk-dummy-row-actions { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 5px; }
+.tk-dummy-row-actions .tk-mini { white-space: nowrap; }
+#tenkeyBoardPanel .table-scroll th, #tenkeyBoardPanel .table-scroll td { padding-left: 10px; padding-right: 10px; }
+#tenkeyBoardPanel .table-scroll td[data-label="플랫폼 · 빌드"] .tk-sub { white-space: normal; }
+tr.is-dummy-row > td:first-child { box-shadow: inset 3px 0 0 rgba(56, 189, 248, .6); }
 

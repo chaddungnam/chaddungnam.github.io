@@ -64,6 +64,14 @@
     invalid_group: "묶는 기준을 확인해 주세요.",
     invalid_filter: "필터 값을 확인해 주세요.",
     invalid_board: "보드 이름을 확인해 주세요.",
+    invalid_name: "닉네임은 1~32자로 입력해 주세요.",
+    invalid_score: "점수는 0 이상의 정수로 입력해 주세요.",
+    invalid_face: "스킨을 선택해 주세요 (기본 텐키 · 드리프트 키 · 골드 키 · 로봇 스킨).",
+    invalid_level: "레벨은 1~99 사이 정수로 입력해 주세요.",
+    invalid_time_ms: "플레이 시간은 0 이상의 정수로 입력해 주세요.",
+    invalid_depth: "깊이는 0 이상의 정수로 입력해 주세요.",
+    invalid_cleared: "클리어 여부 형식이 맞지 않습니다.",
+    not_dummy: "더미 항목이 아니라 수정하거나 삭제할 수 없습니다 (실제 플레이어는 보호됩니다).",
     // 이슈함 처리 상태 (tenkey-admin issues.mark, fw8)
     invalid_source: "이슈 종류(크래시·앱 이상·1대1 문의)가 맞지 않습니다. 목록을 다시 불러와 주세요.",
     invalid_status: "상태는 열림·확인함·고침 가운데 하나를 골라 주세요.",
@@ -184,6 +192,9 @@
       : String(board || "—");
   };
   const platformName = (value) => PLATFORM_NAMES[String(value || "").toLowerCase()] || String(value || "—");
+  const DUMMY_FACES = { tenkey: "기본 텐키", drift_key: "드리프트 키", gold_key: "골드 키", robot: "로봇 스킨" };
+  const faceName = (face) => DUMMY_FACES[String(face || "")] || String(face || "—");
+  const dummyChip = () => '<span class="tk-badge tk-dummy-chip" data-tone="dummy" title="운영자가 등록한 랭킹 더미 (통계·시즌 칭호 제외)">[더미]</span>';
 
   function setMessage(id, value, error = false) {
     const el = byId(id);
@@ -213,7 +224,7 @@
   // The server answers validation failures as HTTP 200 with data.ok === false: re-throw as an Error
   // whose message is the server code, so every caller has one catch path.
   function unwrap(result) {
-    if (result?.data?.ok === false) throw new Error(result.data.error || "rpc_failed");
+    if (result?.data?.ok === false) throw new Error(result.data.error || result.data.err || "rpc_failed");
     return result;
   }
   // A write gets a fresh request_id, reused only when the exact same payload is retried from the
@@ -566,6 +577,6 @@
     mountConfig, validate,
     call, stats, report, setMessage, errorText, pager, askReason,
     tr: { CORE_LANGS, PACK_LANGS, LANGS: ALL_TR_LANGS, browserTranslate },
-    fmt: { esc, num, time, shortTime, dayText, duration, raceMs, bytes, pct, platformName, productName, cosmeticName, boardName },
+    fmt: { esc, num, time, shortTime, dayText, duration, raceMs, bytes, pct, platformName, productName, cosmeticName, boardName, faceName, dummyChip, DUMMY_FACES },
   };
 })(window);

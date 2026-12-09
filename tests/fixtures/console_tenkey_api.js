@@ -64,6 +64,7 @@
     { id: "e5555555-5555-4555-8555-555555555555", name: "초보오리", nickname: "초보오리", provider: "supabase", platform: "mobile", created_at: "2026-10-23T06:20:00+00:00", last_seen_at: "2026-10-23T06:20:00+00:00", best_score: null, best_level: null, banned: false, age_band: 18, runs_stored: 0 },
     { id: "f6666666-6666-4666-8666-666666666666", name: "창문덕", nickname: "창문덕", provider: "supabase", platform: "windows", created_at: "2026-10-24T10:00:00+00:00", last_seen_at: "2026-10-24T12:00:00+00:00", best_score: 30500, best_level: 7, banned: false, age_band: 18, runs_stored: 2 },
     { id: "a7777777-7777-4777-8777-777777777777", name: "사과덕", nickname: "사과덕", provider: "supabase", platform: "macos", created_at: "2026-10-24T11:00:00+00:00", last_seen_at: "2026-10-24T13:00:00+00:00", best_score: 12000, best_level: 5, banned: false, age_band: 18, runs_stored: 1 },
+    { id: "99999999-9999-4999-8999-999999999999", name: "China", nickname: null, provider: null, platform: "unknown", is_dummy: true, dummy_face: "robot", created_at: "2026-12-09T10:00:00+00:00", last_seen_at: "2026-12-09T10:00:00+00:00", best_score: 3500000, best_level: 30, time_ms: 1420000, depth: 185, cleared: true, banned: false, age_band: null, age_state: "not_asked", runs_stored: 0 },
   ];
   // Hard-mode round (2026-11-08): the v2 answer of players.get carries unlocks {step: 'on'|'off'} (missing = auto), god_mode, hard_ready,
   // best_hard_level; unlocks.set / unlocks.upto / god.set change them for the page's life (steps in the order of hard_mode.md section 1).
@@ -77,12 +78,17 @@
   const adFreeState = {};
   const detailFor = (id) => {
     const p = PLAYERS.find((x) => x.id === id) || PLAYERS[0];
-    const hasSupabase = p.provider === "supabase";
-    const isWeb = String(p.platform || "").startsWith("web") || p.provider === "crazygames";
+    const isDummy = Boolean(p.is_dummy);
+    const hasSupabase = !isDummy && p.provider === "supabase";
+    const isWeb = !isDummy && (String(p.platform || "").startsWith("web") || p.provider === "crazygames");
     const mobile = hasSupabase && !isWeb;
     const adFree = adFreeState[p.id] ?? true;
     return {
       ok: true,
+      is_dummy: isDummy,
+      dummy_face: p.dummy_face || "",
+      dummy_depth: p.depth ?? 185,
+      dummy_cleared: p.cleared !== false,
       ad_free: adFree,
       ad_free_source: adFree ? (isWeb ? "web" : "paid_app") : "free_sale",
       race_best: mobile && p.best_score ? { best_ms: 94321, form: "drift", parts: 180, season: "w2026-12-07" } : null,
@@ -96,12 +102,12 @@
       unlocks: { ...unlockOf(p.id).unlocks }, god_mode: unlockOf(p.id).god, hard_ready: !!p.best_level && p.best_level >= 14, best_hard_level: p.best_level >= 14 ? 3 : 0,
       ...(window.__mockNoCheckpoint ? {} : { checkpoint: { ...unlockOf(p.id).checkpoint }, checkpoint_best: { classic: p.best_level || 0, hard: p.best_level >= 14 ? 3 : 0 } }),
       suspects: guardOf(p.id), rank_hold: !p.banned && guardOf(p.id).some((s) => s.kind === "gem" && !s.released) ? "gem" : "",
-      player: { id: p.id, name: p.name, avatar_url: "", created_at: p.created_at, last_seen_at: p.last_seen_at, banned: p.banned, bug_user: !!p.bug_user, cap_hits: p.cap_hits || [] },
-      identities: [{ provider: p.provider, subject: hasSupabase ? p.id.replace(/^./, "f") : "cg-user-77", login: hasSupabase ? p.id.replace(/^./, "f") : null, created_at: p.created_at }],
+      player: { id: p.id, name: p.name, avatar_url: "", created_at: p.created_at, last_seen_at: p.last_seen_at, banned: p.banned, is_dummy: isDummy, dummy_face: p.dummy_face || "", bug_user: !!p.bug_user, cap_hits: p.cap_hits || [] },
+      identities: isDummy ? [] : [{ provider: p.provider, subject: hasSupabase ? p.id.replace(/^./, "f") : "cg-user-77", login: hasSupabase ? p.id.replace(/^./, "f") : null, created_at: p.created_at }],
       account: hasSupabase ? { nickname: p.nickname, age_band: p.age_band, terms_version: "2026-10-20", consented_at: p.created_at, created_at: p.created_at, renamed_at: null, rename_count: 1 } : null,
-      rank: { week_board: "w2026-10-19", all: p.banned || !p.best_score ? null : 3, week: p.banned || !p.best_score ? null : 2 },
-      bests: p.best_score ? [{ board: "all", score: p.best_score, level: p.best_level, time_ms: 612000, achieved_at: "2026-10-22T10:00:00+00:00", rules: 1 }, { board: "w2026-10-19", score: p.best_score, level: p.best_level, time_ms: 612000, achieved_at: "2026-10-22T10:00:00+00:00", rules: 1 }] : [],
-      runs: p.best_score ? [
+      rank: { week_board: "q2026-4", all: p.banned || !p.best_score ? null : isDummy ? 1 : 3, week: p.banned || !p.best_score ? null : isDummy ? 1 : 2 },
+      bests: p.best_score ? [{ board: "all", score: p.best_score, level: p.best_level, time_ms: p.time_ms ?? 612000, achieved_at: "2026-12-09T10:00:00+00:00", rules: 1 }, { board: "q2026-4", score: p.best_score, level: p.best_level, time_ms: p.time_ms ?? 612000, achieved_at: "2026-12-09T10:00:00+00:00", rules: 1 }] : [],
+      runs: !isDummy && p.best_score ? [
         { id: "r1", score: p.best_score, level: p.best_level, time_ms: 612000, depth: 480, scrap: 5230, combo: 77, skills: 9, cause: "battery", build: "1.0.0 (2)", platform: p.platform === "web" ? "web_crazygames" : p.platform, flag: "", created_at: "2026-10-22T10:00:00+00:00" },
         { id: "r2", score: p.banned ? 9990000 : 40100, level: 3, time_ms: 4000, depth: 4, scrap: 12, combo: 2, skills: 0, cause: "battery", build: "1.0.0 (2)", platform: p.platform, flag: p.banned ? "score" : "", created_at: "2026-10-21T10:00:00+00:00" },
       ] : [],
@@ -131,12 +137,21 @@
     { id: "p4", created_at: "2026-10-20T10:00:00+00:00", platform: "android", product_id: "tk_gems_60", state: "sandbox", order_tail: "—", refunded_at: null, refund_reason_category: null, login_short: "f9999999", player_id: null, name: null },
   ];
 
-  const boardRows = Array.from({ length: 12 }, (_, i) => ({ rank: i + 1, player_id: PLAYERS[i % 3].id, name: ["딸깍덕", "KeyMaster", "cg_player_77"][i % 3] + (i > 2 ? ` ${i}` : ""), provider: i % 3 === 2 ? "crazygames" : "supabase",
-    score: 184200 - i * 11300, level: 14 - Math.floor(i / 2), time_ms: 612000 - i * 21000, achieved_at: `2026-10-${22 - (i % 5)}T10:00:00+00:00`, rules: 1, banned: false, eligible: true,
-    // admin_board_v2 (11-25): equipped title, titles owned, record run and newest run platform / build
-    title_id: i === 0 ? "robot_pilot" : null, titles_owned: i === 0 ? 2 : 1, rec_platform: i % 2 ? "ios" : "android", rec_version: "1.0.0", rec_build: i % 2 ? 22 : 23,
-    now_platform: i === 0 ? "android" : i % 2 ? "ios" : "android", now_version: i === 0 ? "1.0.1" : "1.0.0", now_build: i === 0 ? 24 : i % 2 ? 22 : 23, now_at: "2026-11-25T10:00:00+00:00" }))
-    .concat([{ rank: null, player_id: PLAYERS[3].id, name: "의심스러운덕", provider: "supabase", score: 9990000, level: 40, time_ms: 4000, achieved_at: "2026-10-21T10:00:00+00:00", rules: 1, banned: true, eligible: false }]);
+  const boardRows = [
+    { rank: 1, player_id: "99999999-9999-4999-8999-999999999999", name: "China", provider: null, score: 3500000, level: 30, time_ms: 1420000, depth: 185, cleared: true, achieved_at: "2026-12-09T10:00:00+00:00", rules: 1, banned: false, eligible: true, is_dummy: true, dummy_face: "robot", title_id: null, titles_owned: 0 },
+    ...Array.from({ length: 12 }, (_, i) => ({ rank: i + 2, player_id: PLAYERS[i % 3].id, name: ["딸깍덕", "KeyMaster", "cg_player_77"][i % 3] + (i > 2 ? ` ${i}` : ""), provider: i % 3 === 2 ? "crazygames" : "supabase",
+      score: 184200 - i * 11300, level: 14 - Math.floor(i / 2), time_ms: 612000 - i * 21000, achieved_at: `2026-10-${22 - (i % 5)}T10:00:00+00:00`, rules: 1, banned: false, eligible: true, is_dummy: false, dummy_face: "",
+      // admin_board_v2 (11-25): equipped title, titles owned, record run and newest run platform / build
+      title_id: i === 0 ? "robot_pilot" : null, titles_owned: i === 0 ? 2 : 1, rec_platform: i % 2 ? "ios" : "android", rec_version: "1.0.0", rec_build: i % 2 ? 22 : 23,
+      now_platform: i === 0 ? "android" : i % 2 ? "ios" : "android", now_version: i === 0 ? "1.0.1" : "1.0.0", now_build: i === 0 ? 24 : i % 2 ? 22 : 23, now_at: "2026-11-25T10:00:00+00:00" })),
+    { rank: null, player_id: PLAYERS[3].id, name: "의심스러운덕", provider: "supabase", score: 9990000, level: 40, time_ms: 4000, achieved_at: "2026-10-21T10:00:00+00:00", rules: 1, banned: true, eligible: false, is_dummy: false, dummy_face: "" },
+  ];
+  const reRankBoard = () => {
+    boardRows.sort((a, b) => Number(b.eligible) - Number(a.eligible) || Number(b.score) - Number(a.score));
+    let r = 1;
+    for (const row of boardRows) row.rank = row.eligible ? r++ : null;
+  };
+  let dummySeq = 1;
 
   let audit = [
     { id: 3, at: "2026-10-23T09:00:00+00:00", admin_email: "ops@houseduck.in", action: "notices.save", params: { reason: "점검 예약", notice: { title_ko: "점검 안내", title_en: "Maintenance" } }, result: { ok: true } },
@@ -258,10 +273,15 @@
       }
       case "players.list": {
         const q = String(p.query || "").toLowerCase();
-        // 'app' (2026-11-24, tenkey-console-stats / admin_players_list_v3) = every player that is not a web build
+        // 'app' (2026-11-24, tenkey-console-stats / admin_players_list_v3) = every real player that is not a web build; 'dummy' = operator dummies only
         const isWeb = (x) => String(x.platform || "").startsWith("web") || x.provider === "crazygames";
-        const rows = PLAYERS.filter((x) => (!q || x.name.toLowerCase().includes(q) || x.id.startsWith(q)) && (!p.platform || x.platform === p.platform
-          || (p.platform === "web" && isWeb(x)) || (p.platform === "app" && !isWeb(x))));
+        const rows = PLAYERS.filter((x) => {
+          if (q && !x.name.toLowerCase().includes(q) && !x.id.startsWith(q)) return false;
+          if (!p.platform || p.platform === "all") return true;
+          if (p.platform === "dummy") return Boolean(x.is_dummy);
+          if (x.is_dummy) return false;
+          return x.platform === p.platform || (p.platform === "web" && isWeb(x)) || (p.platform === "app" && !isWeb(x));
+        });
         return { ok: true, total: rows.length, rows: rows.map((x) => ({ ...x, god_mode: unlockOf(x.id).god, tags: [...new Set(guardOf(x.id).filter((g) => !g.released).map((g) => g.kind))].sort() })) };
       }
       case "players.get": return detailFor(p.player_id);
@@ -350,7 +370,55 @@
         return { ok: true, total: rows.length, rows, summary: { total: 4, granted: 2, sandbox: 1, refunded: 1, android: 3, ios: 1, by_product: [{ product: "tk_gems_200", n: 1 }, { product: "tk_revive_pass", n: 1 }],
           gems: { granted_range: 260, spent_range: 85, granted_all: 320, spent_all: 140, wallets: 3, revive_pass_owners: 1 } } };
       }
-      case "ranking.board": return { ok: true, board: p.board === "week" ? "w2026-10-19" : (p.board || "w2026-10-19"), kind: p.board === "all" ? "all" : "week", ends: p.board === "all" || p.board === "legacy" ? null : "2026-10-26T09:00:00+00:00", current_rules: 1, total: 12, rows: boardRows.slice(0, p.limit || 50), boards: ["all", "w2026-10-19", "w2026-10-12", "m2026-11", "q2026-4", "legacy"] };
+      case "ranking.board": return { ok: true, board: p.board === "week" ? "q2026-4" : (p.board || "q2026-4"), kind: p.board === "all" ? "all" : "week", ends: p.board === "all" || p.board === "legacy" ? null : "2027-01-01T09:00:00+00:00", current_rules: 1, total: boardRows.filter((r) => r.eligible).length, rows: boardRows.slice(0, p.limit || 50), boards: ["all", "q2026-4", "legacy"] };
+      case "ranking.dummy_save": {
+        const now = new Date().toISOString();
+        let pid = p.player_id || null;
+        if (pid) {
+          const existing = PLAYERS.find((x) => x.id === pid);
+          if (!existing || !existing.is_dummy) return { ok: false, err: "not_dummy", error: "not_dummy" };
+          Object.assign(existing, {
+            name: p.name, best_score: Number(p.score), best_level: Number(p.level ?? 30),
+            time_ms: Number(p.time_ms ?? 1420000), depth: Number(p.depth ?? 185),
+            cleared: p.cleared !== false, dummy_face: p.face || "robot", banned: Boolean(p.banned), last_seen_at: now,
+          });
+          const br = boardRows.find((r) => r.player_id === pid);
+          if (br) {
+            Object.assign(br, {
+              name: p.name, score: Number(p.score), level: Number(p.level ?? 30),
+              time_ms: Number(p.time_ms ?? 1420000), depth: Number(p.depth ?? 185),
+              cleared: p.cleared !== false, dummy_face: p.face || "robot", banned: Boolean(p.banned), eligible: !p.banned, achieved_at: now,
+            });
+          }
+        } else {
+          pid = `88888888-8888-4888-8888-${String(dummySeq++).padStart(12, "0")}`;
+          PLAYERS.push({
+            id: pid, name: p.name, nickname: null, provider: null, platform: "unknown", is_dummy: true, dummy_face: p.face || "robot",
+            created_at: now, last_seen_at: now, best_score: Number(p.score), best_level: Number(p.level ?? 30),
+            time_ms: Number(p.time_ms ?? 1420000), depth: Number(p.depth ?? 185), cleared: p.cleared !== false,
+            banned: Boolean(p.banned), age_band: null, age_state: "not_asked", runs_stored: 0,
+          });
+          boardRows.push({
+            rank: null, player_id: pid, name: p.name, provider: null, score: Number(p.score), level: Number(p.level ?? 30),
+            time_ms: Number(p.time_ms ?? 1420000), depth: Number(p.depth ?? 185), cleared: p.cleared !== false,
+            achieved_at: now, rules: 1, banned: Boolean(p.banned), eligible: !p.banned, is_dummy: true, dummy_face: p.face || "robot",
+            title_id: null, titles_owned: 0,
+          });
+        }
+        reRankBoard();
+        logAudit(action, p);
+        return { ok: true, changed: true, player_id: pid, name: p.name, score: Number(p.score), face: p.face || "robot" };
+      }
+      case "ranking.dummy_delete": {
+        const idxP = PLAYERS.findIndex((x) => x.id === p.player_id && x.is_dummy);
+        if (idxP < 0) return { ok: false, err: "not_dummy", error: "not_dummy" };
+        PLAYERS.splice(idxP, 1);
+        const idxB = boardRows.findIndex((r) => r.player_id === p.player_id);
+        if (idxB >= 0) boardRows.splice(idxB, 1);
+        reRankBoard();
+        logAudit(action, p);
+        return { ok: true, changed: true, player_id: p.player_id };
+      }
       case "race.board": {
         if (window.__mockNoRaceBoard) throw Object.assign(new Error("unknown_action"), { status: 400 });
         return { ok: true, season: p.season === "week" ? "w2026-12-07" : (p.season || "w2026-12-07"), seasons: ["w2026-12-07", "w2026-11-30"], ends_at: "2026-12-14T00:00:00+00:00", total: raceRows.length, rows: raceRows.slice(0, p.limit || 50) };

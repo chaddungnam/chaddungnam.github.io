@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://frepunpqswciugwoyvxo.supabase.co" crossorigin>
   <link rel="preconnect" href="https://bbgwvpwzkyudbtcgrbtm.supabase.co" crossorigin>
   <link rel="stylesheet" href="base.css?v=20261124-ui2">
-  <link rel="stylesheet" href="styles.css?v=20261208-103">
+  <link rel="stylesheet" href="styles.css?v=20261209-dummy">
   <link rel="stylesheet" href="../assets/notice-links.css?v=20260909-1">
-  <link rel="stylesheet" href="theme.css?v=20261209-kpi">
+  <link rel="stylesheet" href="theme.css?v=20261209-dummy">
 </head>
 <body>
   <a id="skipLink" class="skip-link" href="#loginPanel">본문으로 건너뛰기</a>
@@ -536,7 +536,7 @@
       </section>
 
       <section id="tenkeyPlayersView" class="route-view" data-route="tenkey-players" hidden>
-        <div class="tk-retention-tabs tk-player-lists" role="group" aria-label="플레이어 목록"><button type="button" data-tk-plist="app" aria-pressed="true">앱 플레이어</button><button type="button" data-tk-plist="web" aria-pressed="false">웹 데모 플레이어</button></div>
+        <div class="tk-retention-tabs tk-player-lists" role="group" aria-label="플레이어 목록"><button type="button" data-tk-plist="app" aria-pressed="true">앱 플레이어</button><button type="button" data-tk-plist="web" aria-pressed="false">웹 데모 플레이어</button><button type="button" data-tk-plist="dummy" aria-pressed="false">더미</button></div>
         <form id="tenkeyPlayerSearchForm" class="panel admin-toolbar tenkey-toolbar" role="search">
           <label>플레이어 검색<input id="tenkeyPlayerSearch" type="search" maxlength="100" placeholder="닉네임 · 플레이어 ID · 로그인 ID"></label>
           <label id="tenkeyPlayerPlatformField">플랫폼<select id="tenkeyPlayerPlatform"><option value="">앱 전체</option><option value="android">Android</option><option value="ios">iOS</option><option value="web_itch">웹 · itch.io</option><option value="web_nekoland">웹 · 네코랜드</option><option value="web_gamepix">웹 · GamePix</option><option value="unknown">모름</option></select></label>
@@ -706,7 +706,27 @@
           <button class="primary-button" type="submit">조회</button>
         </form>
         <section id="tenkeyBoardPanel" class="panel">
-          <div class="panel-heading"><div><p class="eyebrow">RANKING BOARD</p><h2 id="tenkeyBoardTitle">랭킹 보드</h2><small id="tenkeyBoardMeta">앱에 보이는 순위 그대로입니다. 정지된 플레이어와 옛 점수 규칙의 기록은 순위 없이 아래에 흐리게 보입니다.</small></div><span id="tenkeyBoardTotal" class="panel-total">—</span></div>
+          <div class="panel-heading"><div><p class="eyebrow">RANKING BOARD</p><h2 id="tenkeyBoardTitle">랭킹 보드</h2><small id="tenkeyBoardMeta">앱에 보이는 순위 그대로입니다. 정지된 플레이어와 옛 점수 규칙의 기록은 순위 없이 아래에 흐리게 보입니다.</small></div><div class="tk-board-head-actions"><button id="tenkeyDummyAddBtn" class="secondary-button" type="button">+ 더미 추가</button><span id="tenkeyBoardTotal" class="panel-total">—</span></div></div>
+          <form id="tenkeyDummyForm" class="admin-form tk-dummy-panel" hidden>
+            <input type="hidden" name="player_id" value="">
+            <div class="tk-dummy-head"><div><p class="eyebrow">DUMMY RANKING</p><h3 id="tenkeyDummyFormTitle">더미 랭킹 추가</h3></div><button id="tenkeyDummyCancelBtn" type="button" class="tk-mini">닫기</button></div>
+            <p class="tk-sub">운영자가 등록한 랭킹 더미입니다. 이번 시즌과 전체 기간 보드에 함께 반영되며, 통계·DAU·시즌 칭호 정산에서는 자동으로 제외됩니다.</p>
+            <div class="tk-dummy-grid">
+              <label>닉네임<input name="name" type="text" maxlength="32" required placeholder="예: China" autocomplete="off"></label>
+              <label>점수<input name="score" type="number" min="0" step="1" required placeholder="예: 3500000"></label>
+              <label>장착 스킨<select name="face"><option value="robot" selected>로봇 스킨</option><option value="gold_key">골드 키</option><option value="drift_key">드리프트 키</option><option value="tenkey">기본 텐키</option></select></label>
+              <label>레벨 (1~99)<input name="level" type="number" min="1" max="99" step="1" required value="30"></label>
+              <label>플레이 시간 (초)<input name="time_sec" type="number" min="0" max="86400" step="1" required value="1420"></label>
+              <label>깊이 (m)<input name="depth" type="number" min="0" max="1000000" step="1" required value="185"></label>
+            </div>
+            <div class="tk-dummy-checks">
+              <label class="check-label"><input name="cleared" type="checkbox" checked>완주(클리어)</label>
+              <label class="check-label"><input name="banned" type="checkbox">랭킹 숨김</label>
+            </div>
+            <label>사유 (감사 기록용)<input name="reason" type="text" maxlength="300" required placeholder="예: 유저 경쟁심 자극용 더미 랭킹 등록"></label>
+            <p id="tenkeyDummyFormMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+            <div class="tk-actions"><button id="tenkeyDummySubmitBtn" class="primary-button" type="submit">더미 저장</button></div>
+          </form>
           <div class="table-scroll"><table><thead><tr><th class="tk-num">순위</th><th>플레이어</th><th>칭호</th><th>플랫폼 · 빌드</th><th class="tk-num">점수</th><th class="tk-num">레벨</th><th>시간</th><th>기록 시각</th><th>상태</th></tr></thead><tbody id="tenkeyBoardTable"></tbody></table></div>
         </section>
         <form id="tenkeyRaceForm" class="panel admin-toolbar tenkey-toolbar" role="search" hidden>
@@ -1203,19 +1223,19 @@
   <script src="../assets/notice-links.js?v=20261007-hx" defer></script>
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
-  <script src="tenkey.js?v=20261208-103" defer></script>
+  <script src="tenkey.js?v=20261209-dummy" defer></script>
   <script src="tenkey-overview.js?v=20261209-kpi" defer></script>
   <script src="tenkey-unlocks.js?v=20261209-kpi" defer></script>
-  <script src="tenkey-watch.js?v=20261208-103" defer></script>
+  <script src="tenkey-watch.js?v=20261209-dummy" defer></script>
   <script src="tenkey-signals.js?v=20261118-link" defer></script>
-  <script src="tenkey-players.js?v=20261209-kpi" defer></script>
+  <script src="tenkey-players.js?v=20261209-dummy" defer></script>
   <script src="tenkey-retention.js?v=20261209-kpi" defer></script>
   <script src="tenkey-titles.js?v=20261208-103" defer></script>
   <script src="tenkey-crashes.js?v=20261124-build" defer></script>
   <script src="tenkey-reports.js?v=20261124-links2" defer></script>
   <script src="tenkey-mail.js?v=20261208-103" defer></script>
   <script src="tenkey-notices.js?v=20261208-103" defer></script>
-  <script src="tenkey-more.js?v=20261208-103" defer></script>
+  <script src="tenkey-more.js?v=20261209-dummy" defer></script>
   <script src="tenkey-balance.js?v=20261209-kpi" defer></script>
   <script src="tenkey-keep.js?v=20261120-cqa" defer></script>
   <script src="tenkey-issues.js?v=20261124-flip" defer></script>

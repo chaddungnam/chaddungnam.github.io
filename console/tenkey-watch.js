@@ -28,6 +28,10 @@
   function tagList(info) {
     const i = info || {};
     const tags = [];
+    if (i.is_dummy) {
+      const faceLabel = T.fmt?.faceName ? T.fmt.faceName(i.dummy_face) : (i.dummy_face || "스킨 미지정");
+      tags.push({ key: "dummy", label: "[더미]", tone: "dummy", title: `운영자 더미 (${faceLabel}) · 통계·시즌 칭호 제외` });
+    }
     if (i.review_mode) tags.push({ key: "review", label: "[검수]", tone: "review", title: "검수 모드 켜짐: iOS 심사관용 계정. 모든 단계·상품이 열려 있고, 판은 랭킹·통계에 반영되지 않음" });
     else if (i.review_granted) tags.push({ key: "review_off", label: "[검수 꺼짐]", tone: "quiet", title: "검수 코드를 입력해 권한을 받은 계정. 지금은 꺼져 있음 (앱에서 다시 켤 수 있음)" });
     if (i.god_mode) tags.push({ key: "god", label: "[무적]", tone: "risk", title: GOD_TITLE });
@@ -39,7 +43,7 @@
     if (race) tags.push({ key: "race", label: race === "on" ? "[레이싱 켜짐]" : "[레이싱 꺼짐]", tone: race === "on" ? "watch" : "quiet", title: `race 해금 예외: ${race === "on" ? "강제 켜짐" : "강제 꺼짐"}` });
     return tags;
   }
-  const badgeMarkup = (tag) => ` <span class="tk-badge tk-watch-tag" data-tone="${tag.tone}" data-tag="${tag.key}" title="${esc(tag.title)}">${esc(tag.label)}</span>`;
+  const badgeMarkup = (tag) => ` <span class="tk-badge ${tag.key === "dummy" ? "tk-dummy-chip" : "tk-watch-tag"}" data-tone="${tag.tone}" data-tag="${tag.key}" title="${esc(tag.title)}">${esc(tag.label)}</span>`;
   const tagsMarkup = (info) => tagList(info).map(badgeMarkup).join("");
 
   // ── the watch list (cached one minute; a failing server just means no extra tags, the god tag still comes from the list) ──

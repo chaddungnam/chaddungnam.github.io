@@ -176,6 +176,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tk-badge[data-tone="good"] { color: var(--hd-green) !important; background: var(--hd-green-tint) !important; }
 .tk-badge[data-tone="risk"], .tk-badge[data-tone="bad"] { color: var(--hd-red) !important; background: var(--hd-red-tint) !important; }
 .tk-badge[data-tone="watch"], .tk-badge[data-tone="warn"] { color: var(--hd-yellow) !important; background: var(--hd-yellow-tint) !important; }
+.tk-badge[data-tone="review"] { color: #c7b8ff !important; background: rgba(154, 130, 255, .16) !important; }
+.tk-badge[data-tone="dummy"], .tk-dummy-chip { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px !important; color: #7dd3fc !important; background: rgba(56, 189, 248, .15) !important; border: 1px dashed rgba(125, 211, 252, .58) !important; border-radius: 6px !important; font-weight: 700 !important; letter-spacing: .02em; vertical-align: middle; }
 
 /* ── overview (10key 한눈 요약 / Quirky Ball 분석) ── */
 .tk-glance { margin-bottom: 10px; }
@@ -414,3 +416,12 @@ a.tk-badge { text-decoration: none; }
   .tk-growth-drawer-actions { width: 100%; }
   .tk-growth-drawer-actions button { flex: 1 1 auto; }
 }
+
+/* 더미 랭킹 (owner 2026-12-09) */
+.tk-dummy-panel { background: var(--hd-s2) !important; border: 1px dashed rgba(125, 211, 252, .42) !important; border-radius: var(--hd-radius) !important; }
+.tk-dummy-panel input:not([type="checkbox"]), .tk-dummy-panel select { width: 100%; box-sizing: border-box; }
+.tk-dummy-row-actions { display: flex; flex-wrap: nowrap; gap: 4px; margin-top: 5px; }
+.tk-dummy-row-actions .tk-mini { min-height: 24px; padding: 2px 7px !important; font-size: 11.5px !important; white-space: nowrap; }
+#tenkeyBoardPanel .table-scroll th, #tenkeyBoardPanel .table-scroll td { padding-left: 9px !important; padding-right: 9px !important; }
+#tenkeyBoardPanel .table-scroll td[data-label="플랫폼 · 빌드"] .tk-sub { white-space: normal; }
+tr.is-dummy-row > td:first-child { box-shadow: inset 3px 0 0 rgba(56, 189, 248, .65); }

@@ -504,15 +504,22 @@ test("purchases, ranking and audit pages render from the server shapes", async (
   await expect(page.locator("#tenkeyGemFacts")).toContainText("리바이브 패스 보유");
   await shot(page, "purchases");
   await page.evaluate(() => { window.location.hash = "#/tenkey-ranking"; });
-  await expect(page.locator("#tenkeyBoardTable tr")).toHaveCount(13);
+  await expect(page.locator("#tenkeyBoardTable tr")).toHaveCount(14);
   await expect(page.locator("#tenkeyBoardTable tr.is-dim")).toHaveCount(1);
+  // 더미 랭킹 (owner 2026-12-09): China 3.5M with [더미] chip + Robot skin
+  const dummyRow = page.locator("#tenkeyBoardTable tr").first();
+  await expect(dummyRow.locator(".tk-dummy-chip")).toHaveText("[더미]");
+  await expect(dummyRow.locator(".tk-dummy-chip")).toHaveAttribute("data-tone", "dummy");
+  await expect(dummyRow).toContainText("China");
+  await expect(dummyRow).toContainText("3,500,000");
+  await expect(dummyRow).toContainText("로봇 스킨");
   // 칭호 · 플랫폼 · 빌드 (owner 2026-11-25, admin_board_v2)
-  const first = page.locator("#tenkeyBoardTable tr").first();
+  const first = page.locator("#tenkeyBoardTable tr").nth(1);
   await expect(first.locator('td[data-label="칭호"]')).toContainText("로봇 파일럿");
   await expect(first.locator('td[data-label="칭호"]')).toContainText("장착 중 · 보유 2개");
   await expect(first.locator('td[data-label="플랫폼 · 빌드"]')).toContainText("Android · 1.0.0 (23)");
   await expect(first.locator('td[data-label="플랫폼 · 빌드"]')).toContainText("최근 판 Android · 1.0.1 (24)");
-  const second = page.locator("#tenkeyBoardTable tr").nth(1);
+  const second = page.locator("#tenkeyBoardTable tr").nth(2);
   await expect(second.locator('td[data-label="칭호"]')).toContainText("장착 안 함 · 보유 1개");
   await expect(second.locator('td[data-label="플랫폼 · 빌드"]')).toContainText("iOS · 1.0.0 (22)");
   await expect(second.locator('td[data-label="플랫폼 · 빌드"]')).toContainText("이 기록의 판 기준");
@@ -1005,5 +1012,67 @@ test("overview (owner 2026-12-09): PUR/CPI/ROAS/AIO/AEO KPI cards, plain Korean 
   await expect(roas.locator(".tk-kpi-chip")).toHaveText("측정 전");
   await expect(aio.locator(".tk-kpi-chip")).toHaveText("측정 전");
   await expect(aeo.locator(".tk-kpi-chip")).toHaveText("측정 전");
+  expect(errors).toEqual([]);
+});
+
+test("더미 랭킹 (owner 2026-12-09): [더미] chip, inline CRUD on ranking board, dummy players tab & detail editor", async ({ page }) => {
+  const errors = await open(page, "#/tenkey-ranking");
+
+  // 1. China 3.5M Robot dummy appears #1 with [더미] chip
+  const chinaRow = page.locator('#tenkeyBoardTable tr[data-board-player="99999999-9999-4999-8999-999999999999"]');
+  await expect(chinaRow).toBeVisible();
+  await expect(chinaRow.locator(".tk-dummy-chip")).toHaveText("[더미]");
+  await expect(chinaRow).toContainText("3,500,000");
+  await expect(chinaRow).toContainText("로봇 스킨");
+
+  // 2. Create a new dummy via "+ 더미 추가"
+  await page.locator("#tenkeyDummyAddBtn").click();
+  await expect(page.locator("#tenkeyDummyForm")).toBeVisible();
+  await page.locator('#tenkeyDummyForm [name="name"]').fill("KoreaBot");
+  await page.locator('#tenkeyDummyForm [name="score"]').fill("4200000");
+  await page.locator('#tenkeyDummyForm [name="face"]').selectOption("gold_key");
+  await page.locator('#tenkeyDummyForm [name="reason"]').fill("테스트 더미 추가");
+  await page.locator("#tenkeyDummySubmitBtn").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect(page.locator("#tenkeyBoardTable tr").first()).toContainText("KoreaBot");
+  await expect(page.locator("#tenkeyBoardTable tr").first().locator(".tk-dummy-chip")).toHaveText("[더미]");
+  await expect(page.locator("#tenkeyBoardTable tr").first()).toContainText("골드 키");
+
+  // 3. Edit dummy inline
+  await page.locator("#tenkeyBoardTable tr").first().locator("[data-dummy-edit]").click();
+  await expect(page.locator("#tenkeyDummyForm")).toBeVisible();
+  await page.locator('#tenkeyDummyForm [name="score"]').fill("2500000");
+  await page.locator('#tenkeyDummyForm [name="reason"]').fill("점수 하향 조정");
+  await page.locator("#tenkeyDummySubmitBtn").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect(page.locator("#tenkeyBoardTable tr").first()).toContainText("China");
+
+  // 4. Delete newly created dummy inline
+  const botRow = page.locator("#tenkeyBoardTable tr", { hasText: "KoreaBot" });
+  await botRow.locator("[data-dummy-delete]").click();
+  await page.locator("#tenkeyReasonInput").fill("테스트 더미 정리");
+  await page.locator('#tenkeyReasonDialog button[value="confirm"]').click();
+  await expect(page.locator("#tenkeyBoardTable tr", { hasText: "KoreaBot" })).toHaveCount(0);
+
+  // 5. Audit log shows Korean labels for ranking.dummy_save & ranking.dummy_delete
+  await page.evaluate(() => { window.location.hash = "#/tenkey-audit"; });
+  await expect(page.locator("#tenkeyAuditList")).toContainText("더미 랭킹 저장");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("더미 랭킹 삭제");
+
+  // 6. Players view "더미" tab & dummy detail page
+  await page.evaluate(() => { window.location.hash = "#/tenkey-players"; });
+  await expect(page.locator("#tenkeyPlayersTable tr", { hasText: "China" })).toHaveCount(0); // excluded from app list
+  await page.locator('[data-tk-plist="dummy"]').click();
+  await expect.poll(async () => (await calls(page, "players.list")).at(-1)?.params.platform).toBe("dummy");
+  await expect(page.locator("#tenkeyPlayerListTitle")).toHaveText("더미 플레이어");
+  await expect(page.locator("#tenkeyPlayerPlatformField")).toBeHidden();
+  await expect(page.locator("#tenkeyPlayersTable tr")).toHaveCount(1);
+  await expect(page.locator("#tenkeyPlayersTable .tk-dummy-chip")).toHaveText("[더미]");
+  await page.locator("#tenkeyPlayersTable a.player-identity-link").click();
+  await expect(page.locator("#tenkeyPlayerDetail .tk-dummy-chip")).toHaveText("[더미]");
+  await expect(page.locator("#tenkeyDummyDetailForm")).toBeVisible();
+  await expect(page.locator("#tenkeyRenameForm")).toHaveCount(0);
+  await expect(page.locator("#tenkeyAdFreeForm")).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });

@@ -4,9 +4,9 @@
 // of the admin writes (notices, bans, force-update settings).
 (function attachConsoleTenkeyMore(root) {
   const T = root.ConsoleTenkey;
-  const { esc, num, time, duration, raceMs, pct, platformName, productName, boardName } = T.fmt;
+  const { esc, num, time, duration, raceMs, pct, platformName, productName, boardName, faceName, dummyChip } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { purchases: { bound: false, q: {}, unit: "day", money: null }, ranking: { bound: false, tab: "normal" }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
+  const state = { purchases: { bound: false, q: {}, unit: "day", money: null }, ranking: { bound: false, tab: "normal", rows: [] }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
   // Money per purchase (owner 2026-11-24 night: country store, amount, expected net, totals by day / week / month): tenkey-console-stats
   // money.get (it also fills the store numbers of new purchases). Country names in Korean from the browser.
   const regionName = (() => { try { const d = new Intl.DisplayNames(["ko"], { type: "region" }); return (c) => (c ? `${d.of(c) || c}` : "—"); } catch (_e) { return (c) => c || "—"; } })();
@@ -166,14 +166,92 @@
   }
 
   function boardRow(r) {
+    const isDummy = Boolean(r.is_dummy);
     const hidden = !r.eligible;
-    const status = r.banned ? ["정지", "risk"] : hidden ? ["옛 점수 규칙", "quiet"] : ["순위 반영", "good"];
-    return `<tr${hidden ? ' class="is-dim"' : ""}><td class="tk-num" data-label="순위"><strong>${r.rank ? esc(num(r.rank)) : "—"}</strong></td>
-      <td data-label="플레이어">${playerLink(r.player_id, r.name)}<span class="tk-sub">${esc(r.provider === "crazygames" ? "CrazyGames 로그인" : "앱 게스트 계정")}</span></td>
-      <td data-label="칭호">${boardTitle(r)}</td><td data-label="플랫폼 · 빌드">${boardBuild(r)}</td>
+    const status = r.banned ? [isDummy ? "숨김" : "정지", "risk"] : hidden ? ["옛 점수 규칙", "quiet"] : ["순위 반영", "good"];
+    const rowClasses = [hidden ? "is-dim" : "", isDummy ? "is-dummy-row" : ""].filter(Boolean).join(" ");
+    const skinLabel = faceName(r.dummy_face || "robot");
+    const playerSub = isDummy
+      ? `운영자 더미 · ${skinLabel}`
+      : (r.provider === "crazygames" ? "CrazyGames 로그인" : "앱 게스트 계정");
+    const titleCell = isDummy ? '<span class="tk-sub">시즌 칭호 제외</span>' : boardTitle(r);
+    const platformCell = isDummy
+      ? `${esc(skinLabel)}<span class="tk-sub">장착 스킨${r.depth != null ? ` · 깊이 ${esc(num(r.depth))}m` : ""}${r.cleared ? " · 클리어" : ""}</span>`
+      : boardBuild(r);
+    const dummyActions = isDummy
+      ? `<div class="tk-dummy-row-actions"><button type="button" class="tk-mini" data-dummy-edit="${esc(r.player_id)}">수정</button><button type="button" class="tk-mini" data-dummy-toggle="${esc(r.player_id)}">${r.banned ? "노출" : "숨김"}</button><button type="button" class="tk-mini is-danger" data-dummy-delete="${esc(r.player_id)}">삭제</button></div>`
+      : "";
+    return `<tr${rowClasses ? ` class="${rowClasses}"` : ""} data-board-player="${esc(r.player_id)}"><td class="tk-num" data-label="순위"><strong>${r.rank ? esc(num(r.rank)) : "—"}</strong></td>
+      <td data-label="플레이어">${playerLink(r.player_id, r.name)}${isDummy ? ` ${dummyChip()}` : ""}<span class="tk-sub">${esc(playerSub)}</span></td>
+      <td data-label="칭호">${titleCell}</td><td data-label="플랫폼 · 빌드">${platformCell}</td>
       <td class="tk-num" data-label="점수">${esc(num(r.score))}</td><td class="tk-num" data-label="레벨">${esc(r.level)}</td>
       <td data-label="시간">${esc(duration(r.time_ms))}</td><td data-label="기록 시각">${esc(time(r.achieved_at))}</td>
-      <td data-label="상태"><span class="tk-badge" data-tone="${status[1]}">${esc(status[0])}</span></td></tr>`;
+      <td data-label="상태"><span class="tk-badge" data-tone="${status[1]}">${esc(status[0])}</span>${dummyActions}</td></tr>`;
+  }
+
+  function openDummyForm(row = null) {
+    const form = byId("tenkeyDummyForm");
+    if (!form) return;
+    form.hidden = false;
+    form.elements.player_id.value = row?.player_id || "";
+    form.elements.name.value = row?.name || "";
+    form.elements.score.value = row?.score != null ? String(row.score) : "";
+    form.elements.face.value = row?.dummy_face || "robot";
+    form.elements.level.value = row?.level != null ? String(row.level) : "30";
+    form.elements.time_sec.value = row?.time_ms != null ? String(Math.round(Number(row.time_ms) / 1000)) : "1420";
+    form.elements.depth.value = row?.depth != null ? String(row.depth) : "185";
+    form.elements.cleared.checked = row ? row.cleared !== false : true;
+    form.elements.banned.checked = Boolean(row?.banned);
+    form.elements.reason.value = "";
+    if (byId("tenkeyDummyFormTitle")) byId("tenkeyDummyFormTitle").textContent = row ? `더미 수정 · ${row.name}` : "더미 랭킹 추가";
+    if (byId("tenkeyDummySubmitBtn")) byId("tenkeyDummySubmitBtn").textContent = row ? "수정 저장" : "더미 저장";
+    T.setMessage("tenkeyDummyFormMessage", "");
+    form.elements.name.focus();
+  }
+
+  function closeDummyForm() {
+    const form = byId("tenkeyDummyForm");
+    if (!form) return;
+    form.hidden = true;
+    form.reset();
+    form.elements.player_id.value = "";
+    T.setMessage("tenkeyDummyFormMessage", "");
+  }
+
+  async function submitDummyForm(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finish = root.ConsoleUiState.beginRequest(form);
+    if (!finish) return;
+    try {
+      if (!form.reportValidity()) return;
+      const playerId = form.elements.player_id.value.trim() || null;
+      const name = form.elements.name.value.trim();
+      const score = Number(form.elements.score.value);
+      const face = form.elements.face.value;
+      const level = Number(form.elements.level.value);
+      const timeSec = Number(form.elements.time_sec.value);
+      const depth = Number(form.elements.depth.value);
+      const cleared = Boolean(form.elements.cleared.checked);
+      const banned = Boolean(form.elements.banned.checked);
+      const reason = form.elements.reason.value.trim();
+      const payload = {
+        ...(playerId ? { player_id: playerId } : {}),
+        name, score, face, level, time_ms: Math.round(timeSec * 1000), depth, cleared, banned, reason,
+      };
+      const title = playerId ? "더미 랭킹 수정" : "더미 랭킹 추가";
+      const summary = `${name} · ${num(score)}점 · ${faceName(face)} · Lv ${level}${banned ? " (숨김)" : ""}\n이번 시즌과 전체 기간 보드에 즉시 반영됩니다.\n사유: ${reason}`;
+      if (!await root.ConsoleApp.confirmChange(title, summary)) return;
+      T.setMessage("tenkeyDummyFormMessage", "더미를 저장하는 중입니다...");
+      await T.call("ranking.dummy_save", payload, form);
+      closeDummyForm();
+      await loadBoard();
+      T.setMessage("tenkeyBoardMessage", playerId ? `더미 ${name} 설정을 저장했습니다.` : `더미 ${name}을(를) 랭킹에 추가했습니다.`);
+    } catch (error) {
+      T.report("tenkeyDummyFormMessage", error);
+    } finally {
+      finish();
+    }
   }
 
   async function loadBoard() {
@@ -186,6 +264,7 @@
       const mode = state.ranking.tab === "hard" ? "hard" : undefined;
       const result = await T.call("ranking.board", { board, ...(mode ? { mode } : {}), limit: Number(byId("tenkeyBoardLimit").value) });
       const d = result.data;
+      state.ranking.rows = d.rows || [];
       const keep = select.value;
       select.innerHTML = ['<option value="week">이번 시즌</option>', '<option value="all">전체 기간</option>',
         ...(d.boards || []).filter((b) => b !== "all" && !(board === "week" && b === d.board)).map((b) => `<option value="${esc(b)}">${esc(boardLabel(b))}</option>`)].join("");
@@ -194,7 +273,7 @@
       byId("tenkeyBoardTitle").textContent = `${modeTag} 랭킹 보드 · ${boardLabel(board === "week" && d.board ? d.board : board)}`;
       byId("tenkeyBoardTotal").textContent = `순위 반영 ${num(d.total)}명`;
       byId("tenkeyBoardMeta").textContent = `보드 ${d.board} · 점수 규칙 ${d.current_rules}${d.ends ? ` · 시즌 끝 ${time(d.ends)}` : ""}. 앱에 보이는 순위 그대로입니다. 정지된 플레이어와 옛 점수 규칙의 기록은 순위 없이 흐리게 보입니다.`;
-      byId("tenkeyBoardTable").innerHTML = (d.rows || []).length ? d.rows.map(boardRow).join("") : '<tr><td colspan="9" class="empty-panel">이 보드에는 아직 기록이 없습니다.</td></tr>';
+      byId("tenkeyBoardTable").innerHTML = state.ranking.rows.length ? state.ranking.rows.map(boardRow).join("") : '<tr><td colspan="9" class="empty-panel">이 보드에는 아직 기록이 없습니다.</td></tr>';
       T.setMessage("tenkeyBoardMessage", "");
     } catch (error) {
       T.report("tenkeyBoardMessage", error);
@@ -256,12 +335,15 @@
 
   function syncRankingTab() {
     const isRace = state.ranking.tab === "race";
+    const isNormal = state.ranking.tab === "normal";
     document.querySelectorAll("[data-tk-rank-tab]").forEach((btn) => {
       const on = btn.dataset.tkRankTab === state.ranking.tab;
       btn.setAttribute("aria-pressed", String(on));
     });
     if (byId("tenkeyBoardForm")) byId("tenkeyBoardForm").hidden = isRace;
     if (byId("tenkeyBoardPanel")) byId("tenkeyBoardPanel").hidden = isRace;
+    if (byId("tenkeyDummyAddBtn")) byId("tenkeyDummyAddBtn").hidden = !isNormal;
+    if (!isNormal) closeDummyForm();
     if (byId("tenkeyRaceForm")) byId("tenkeyRaceForm").hidden = !isRace;
     if (byId("tenkeyRacePanel")) byId("tenkeyRacePanel").hidden = !isRace;
   }
@@ -272,6 +354,63 @@
       byId("tenkeyBoardForm").addEventListener("submit", (event) => { event.preventDefault(); loadBoard(); });
       byId("tenkeyBoardSelect")?.addEventListener("change", () => {
         if (byId("tenkeyBoardCustom")) byId("tenkeyBoardCustom").value = "";
+      });
+      byId("tenkeyDummyAddBtn")?.addEventListener("click", () => openDummyForm(null));
+      byId("tenkeyDummyCancelBtn")?.addEventListener("click", closeDummyForm);
+      byId("tenkeyDummyForm")?.addEventListener("submit", submitDummyForm);
+      byId("tenkeyBoardTable")?.addEventListener("click", async (event) => {
+        const editBtn = event.target.closest("[data-dummy-edit]");
+        if (editBtn) {
+          const row = state.ranking.rows.find((x) => String(x.player_id) === String(editBtn.dataset.dummyEdit));
+          if (row) openDummyForm(row);
+          return;
+        }
+        const toggleBtn = event.target.closest("[data-dummy-toggle]");
+        if (toggleBtn) {
+          const row = state.ranking.rows.find((x) => String(x.player_id) === String(toggleBtn.dataset.dummyToggle));
+          if (!row) return;
+          const nextBanned = !row.banned;
+          const reason = await T.askReason(nextBanned ? "더미 숨김" : "더미 노출", `${row.name} (${num(row.score)}점)\n${nextBanned ? "랭킹 보드에서 숨깁니다." : "랭킹 보드에 다시 노출합니다."}\n사유를 감사 기록에 남깁니다.`);
+          if (!reason) return;
+          toggleBtn.disabled = true;
+          try {
+            await T.call("ranking.dummy_save", {
+              player_id: row.player_id,
+              name: row.name,
+              score: Number(row.score),
+              face: row.dummy_face || "robot",
+              level: Number(row.level || 30),
+              time_ms: Number(row.time_ms ?? 1420000),
+              depth: Number(row.depth ?? 185),
+              cleared: row.cleared !== false,
+              banned: nextBanned,
+              reason,
+            }, toggleBtn);
+            await loadBoard();
+            T.setMessage("tenkeyBoardMessage", nextBanned ? `더미 ${row.name}을(를) 랭킹에서 숨겼습니다.` : `더미 ${row.name}을(를) 랭킹에 다시 노출했습니다.`);
+          } catch (error) {
+            T.report("tenkeyBoardMessage", error);
+            toggleBtn.disabled = false;
+          }
+          return;
+        }
+        const delBtn = event.target.closest("[data-dummy-delete]");
+        if (delBtn) {
+          const row = state.ranking.rows.find((x) => String(x.player_id) === String(delBtn.dataset.dummyDelete));
+          if (!row) return;
+          const reason = await T.askReason("더미 삭제", `${row.name} (${num(row.score)}점)\n더미 항목을 모든 보드에서 제거합니다 (실제 플레이어는 영향을 받지 않습니다).\n사유를 감사 기록에 남깁니다.`);
+          if (!reason) return;
+          delBtn.disabled = true;
+          try {
+            await T.call("ranking.dummy_delete", { player_id: row.player_id, reason }, delBtn);
+            if (byId("tenkeyDummyForm")?.elements?.player_id?.value === row.player_id) closeDummyForm();
+            await loadBoard();
+            T.setMessage("tenkeyBoardMessage", `더미 ${row.name}을(를) 삭제했습니다.`);
+          } catch (error) {
+            T.report("tenkeyBoardMessage", error);
+            delBtn.disabled = false;
+          }
+        }
       });
       byId("tenkeyRankingView")?.addEventListener("click", (event) => {
         const pick = event.target.closest("[data-tk-board-pick]");
@@ -386,6 +525,7 @@
     "knobs103.set": "1.0.3 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
     "player.ad_free": "플레이어 광고 제거 권한 변경", "switches.set": "전역 기능 스위치 변경",
     "rare_draws.delete": "레어 뽑기 서버 방송 내리기", "race.board": "레이싱 랭킹 조회",
+    "ranking.dummy_save": "더미 랭킹 저장", "ranking.dummy_delete": "더미 랭킹 삭제",
     "community.set": "유튜브 소통 링크 변경", "players.rename": "닉네임 변경",
     "mail.send": "메일 보내기", "mail.cancel": "미수령 메일 취소", "titles.grant": "칭호 부여",
     "titles.revoke": "칭호 회수", "issues.mark": "이슈 처리 상태 변경",
@@ -406,6 +546,8 @@
     if (a.action === "player.ad_free") return `광고 제거 ${p.ad_free ? "부여" : "회수"} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "switches.set") return Object.entries(p.switches || {}).map(([k, v]) => `${k}=${v ? "on" : "off"}`).join(", ");
     if (a.action === "rare_draws.delete") return `방송 #${p.id ?? "?"}`;
+    if (a.action === "ranking.dummy_save") return `${p.name || "(이름 없음)"} · ${num(p.score)}점 · ${faceName(p.face)}${p.banned ? " (숨김)" : ""}`;
+    if (a.action === "ranking.dummy_delete") return `더미 ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "race.board") return `시즌 ${p.season || "week"}`;
     if (a.action === "community.set") return p.url || "(비움: 기본 하우스덕 채널)";
     if (a.action === "players.rename") return `${p.nickname || ""} · ${String(p.player_id || "").slice(0, 8)}`;
