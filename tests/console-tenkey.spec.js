@@ -884,7 +884,7 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await page.locator("#tenkeySwitchesForm button[type=submit]").click();
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect.poll(async () => (await calls(page, "switches.set")).at(-1)?.params.switches).toEqual({
-    race_open: true, hard_open: true, hard_sale_open: false, iap_open: true,
+    race_open_103: true, race_open: false, hard_open: true, hard_sale_open: false, iap_open: true,
   });
 
   // Mobile player detail: 1.0.3 metrics + mobile ad-free toggle

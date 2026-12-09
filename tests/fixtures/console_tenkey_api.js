@@ -144,8 +144,8 @@
     { id: 1, at: "2026-10-22T09:00:00+00:00", admin_email: "ops@houseduck.in", action: "config.set", params: { reason: "1.0.0 배포", config: { min_version_code: 1, latest_version_code: 2 } }, result: { ok: true } },
   ];
   let config = { min_version_code: 1, latest_version_code: 2, min_build_ios: 0, latest_build_ios: 0, offline_open: false, free_sale: false,
-    switches: { race_open: true, hard_open: false, hard_sale_open: false, iap_open: true },
-    race_open: true, hard_open: false, hard_sale_open: false, iap_open: true,
+    switches: { race_open_103: true, race_open: false, hard_open: false, hard_sale_open: false, iap_open: true },
+    race_open_103: true, race_open: false, hard_open: false, hard_sale_open: false, iap_open: true,
     store_url_android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", store_url_ios: "https://testflight.apple.com/join/EXAMPLE00", updated_at: "2026-10-22T09:00:00+00:00", community_url: "",
     outside_links: { youtube: "https://www.youtube.com/@Sergeant_Houseduck", instagram: "https://www.instagram.com/sergeant_houseduck/",
       x: "https://x.com/houseduckin", threads: "https://www.threads.com/@sergeant_houseduck", community: "" },

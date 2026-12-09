@@ -127,7 +127,7 @@
     tk_starter_pack: "초반 돌파 패키지", tk_starter_7d: "7일 스타터 패키지",
     tk_lv5_pack: "Lv 5 돌파 패키지", tk_lv10_pack: "Lv 10 돌파 패키지", tk_lv15_pack: "Lv 15 돌파 패키지",
     tk_hard_mode: "하드 모드 해금", tk_hard_pack: "하드 팩", tk_hard_pack_offer: "하드 팩 (첫 주 할인)",
-    tk_race_mode: "레이싱 모드 해금", tk_vip_attendance: "부티크 보석출석", tk_remove_ads: "광고 제거", tk_revive_pass: "리바이브 패스",
+    tk_race_mode: "미니게임: 레이싱 모드 해금", tk_vip_attendance: "부티크 보석출석", tk_remove_ads: "광고 제거", tk_revive_pass: "리바이브 패스",
     tk_skin_race_black_red: "레이스 스킨 · 블랙 레드", tk_skin_race_clear: "레이스 스킨 · 프로스트 클리어",
     tk_skin_race_ultra_clear: "레이스 스킨 · 울트라 클리어", tk_skin_race_aluminum: "레이스 스킨 · 브러시드 알루미늄",
     tk_skin_race_steel: "레이스 스킨 · 다크 스틸", tk_skin_race_duck_yellow: "레이스 스킨 · 하우스덕 옐로우",
@@ -340,7 +340,8 @@
   }
 
   const SWITCH_KEYS = [
-    ["race_open", "레이싱 모드 공개 (race_open)"],
+    ["race_open_103", "1.0.3 레이싱 모드 정식 공개 (race_open_103)"],
+    ["race_open", "1.0.2 구버전 레이싱 공개 (race_open)"],
     ["hard_open", "하드 모드 플레이 공개 (hard_open)"],
     ["hard_sale_open", "하드 모드 상점 판매 (hard_sale_open)"],
     ["iap_open", "인앱 결제 활성화 (iap_open)"],
