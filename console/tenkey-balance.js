@@ -229,7 +229,8 @@
     const has103 = hasRace || hasCmp;
 
     const lift = race?.lift || race || {};
-    const fmtPct = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) > 0 && Number(v) <= 1 ? Number(v) * 100 : Number(v)).toFixed(1)}%`);
+    const fmtPct = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${Number(v).toFixed(1)}%`);
+    const fmtRatio = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) > 0 && Number(v) <= 1 ? Number(v) * 100 : Number(v)).toFixed(1)}%`);
     const liftDiff = (a, b) => {
       if (a == null || b == null || !Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) return "1.0.3 레이싱 대기";
       const va = Number(a) > 0 && Number(a) <= 1 ? Number(a) * 100 : Number(a);
@@ -241,13 +242,13 @@
       `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
 
     const raceKpis = [
-      kpi("D1 재방문 (레이싱 vs 미플레이)", lift.racer_d1 != null ? `${fmtPct(lift.racer_d1)} / ${fmtPct(lift.non_racer_d1)}` : "—",
+      kpi("D1 재방문 (레이싱 vs 미플레이)", lift.racer_d1 != null ? `${fmtRatio(lift.racer_d1)} / ${fmtRatio(lift.non_racer_d1)}` : "—",
         liftDiff(lift.racer_d1, lift.non_racer_d1), lift.racer_d1 != null ? "good" : "quiet"),
-      kpi("D7 재방문 (레이싱 vs 미플레이)", lift.racer_d7 != null ? `${fmtPct(lift.racer_d7)} / ${fmtPct(lift.non_racer_d7)}` : "—",
+      kpi("D7 재방문 (레이싱 vs 미플레이)", lift.racer_d7 != null ? `${fmtRatio(lift.racer_d7)} / ${fmtRatio(lift.non_racer_d7)}` : "—",
         liftDiff(lift.racer_d7, lift.non_racer_d7), lift.racer_d7 != null ? "good" : "quiet"),
-      kpi("오버클럭 가동 비중", race?.overclock_pct != null || race?.overclock_share != null ? fmtPct(race.overclock_pct ?? race.overclock_share) : "—",
+      kpi("오버클럭 가동 비중", race?.overclock_pct != null ? fmtPct(race.overclock_pct) : race?.overclock_share != null ? fmtRatio(race.overclock_share) : "—",
         race?.runs != null ? `무료 티켓 ${num(race.free_runs || 0)} · 보석 ${num(race.gem_runs || 0)}` : "티켓 vs 보석 입장 대기", "watch"),
-      kpi("트랙 완주율", race?.finish_rate != null ? fmtPct(race.finish_rate) : "—",
+      kpi("트랙 완주율", race?.finish_rate != null ? fmtRatio(race.finish_rate) : "—",
         race?.runs != null ? `레이싱 ${num(race.runs)}판` : "1.0.3 레이싱 대기", "neutral"),
     ].join("");
 

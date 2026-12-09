@@ -941,3 +941,69 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await expect(page.locator("#tenkeyRaceTable")).toContainText("아직 배포되지 않았습니다");
   expect([...errors, ...errors2, ...errors3]).toEqual([]);
 });
+
+test("overview (owner 2026-12-09): PUR/CPI/ROAS/AIO/AEO KPI cards, plain Korean copy, status chips, and localStorage persistence", async ({ page }) => {
+  const errors = await open(page);
+  const grid = page.locator("#tenkeyGrowthGrid");
+  const cards = grid.locator(".tk-growth-card");
+  await expect(cards).toHaveCount(5);
+
+  // Default state: PUR computed live from overview data; CPI/ROAS/AIO/AEO honestly show 측정 전
+  const pur = grid.locator('[data-kpi="pur"]');
+  const cpi = grid.locator('[data-kpi="cpi"]');
+  const roas = grid.locator('[data-kpi="roas"]');
+  const aio = grid.locator('[data-kpi="aio"]');
+  const aeo = grid.locator('[data-kpi="aeo"]');
+
+  await expect(pur.locator(".tk-growth-code")).toHaveText("PUR");
+  await expect(pur.locator(".tk-growth-explain")).toContainText("유료로 결제한 사람 비율");
+  await expect(pur.locator(".tk-growth-value")).toContainText("%");
+  await expect(pur.locator(".tk-kpi-chip")).toHaveText("보통");
+
+  for (const [card, code] of [[cpi, "CPI"], [roas, "ROAS"], [aio, "AIO"], [aeo, "AEO"]]) {
+    await expect(card.locator(".tk-growth-code")).toHaveText(code);
+    await expect(card.locator(".tk-kpi-chip")).toHaveText("측정 전");
+    await expect(card.locator(".tk-growth-bench")).toContainText("기준:");
+  }
+
+  // Open collapsible drawer, enter synthetic values, apply & verify live CPI + ROAS (against fixture €400 gross) + AIO + AEO
+  await page.locator("#tenkeyGrowthInputToggle").click();
+  await expect(page.locator("#tenkeyGrowthDrawer")).toBeVisible();
+  await page.locator("#tkGrowthAdSpend").fill("200");
+  await page.locator("#tkGrowthAdInstalls").fill("160");
+  await page.locator("#tkGrowthAioChecked").fill("10");
+  await page.locator("#tkGrowthAioCited").fill("4");
+  await page.locator("#tkGrowthAeoChecked").fill("10");
+  await page.locator("#tkGrowthAeoCited").fill("2");
+  await page.locator('#tenkeyGrowthDrawer button[type="submit"]').click();
+
+  await expect(cpi.locator(".tk-growth-value")).toHaveText("€1.25");
+  await expect(cpi.locator(".tk-kpi-chip")).toHaveText("좋음");
+  await expect(roas.locator(".tk-growth-value")).toHaveText("200%");
+  await expect(roas.locator(".tk-kpi-chip")).toHaveText("좋음");
+  await expect(aio.locator(".tk-growth-value")).toHaveText("40.0%");
+  await expect(aio.locator(".tk-kpi-chip")).toHaveText("좋음");
+  await expect(aeo.locator(".tk-growth-value")).toHaveText("20.0%");
+  await expect(aeo.locator(".tk-kpi-chip")).toHaveText("보통");
+
+  // Reload and confirm localStorage persistence keeps computed chips & values
+  await page.reload();
+  await page.locator("#projectTenkey").click();
+  await expect(cpi.locator(".tk-growth-value")).toHaveText("€1.25");
+  await expect(roas.locator(".tk-growth-value")).toHaveText("200%");
+  await expect(aio.locator(".tk-growth-value")).toHaveText("40.0%");
+  await expect(aeo.locator(".tk-growth-value")).toHaveText("20.0%");
+
+  // Zero horizontal overflow check
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  // Reset restores 측정 전 cleanly
+  await page.locator("#tenkeyGrowthInputToggle").click();
+  await page.locator("#tenkeyGrowthReset").click();
+  await expect(cpi.locator(".tk-kpi-chip")).toHaveText("측정 전");
+  await expect(roas.locator(".tk-kpi-chip")).toHaveText("측정 전");
+  await expect(aio.locator(".tk-kpi-chip")).toHaveText("측정 전");
+  await expect(aeo.locator(".tk-kpi-chip")).toHaveText("측정 전");
+  expect(errors).toEqual([]);
+});

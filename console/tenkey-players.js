@@ -18,7 +18,7 @@
     ["web_gamepix", "웹 · GamePix"],
     ["unknown", "모름"],
   ];
-  const state = { bound: false, list: "app", query: "", platform: "", country: "", sort: "last_seen_at", direction: "desc", detail: null };
+  const state = { bound: false, list: "app", query: "", platform: "", country: "", sort: "last_seen_at", direction: "desc", detail: null, detailReq: 0 };
   const LIST_NOTE = {
     app: null,
     web: "웹 빌드(itch.io · Nekoland · GamePix · CrazyGames)에서 들어온 데모 플레이어입니다. 참고용으로 따로 둡니다. 판 기록은 상세에서 앱 플레이어와 똑같이 볼 수 있습니다. 웹은 나이를 묻지 않습니다.",
@@ -465,6 +465,7 @@
   }
 
   async function loadDetail(id) {
+    const req = ++state.detailReq;
     T.setMessage("tenkeyPlayerMessage", "플레이어를 불러오는 중입니다...");
     try {
       const [result, extra] = await Promise.all([
@@ -472,6 +473,7 @@
         T.call("players.facts", { player_id: id }),
         T.watch.load(true),
       ]);
+      if (req !== state.detailReq) return;
       state.detail = { ...result.data, ...extra.data };
       byId("tenkeyPlayerDetail").innerHTML = detailMarkup(state.detail);
       byId("tenkeyBanForm").addEventListener("submit", submitBan);
@@ -480,8 +482,10 @@
       byId("tenkeyAdFreeForm")?.addEventListener("submit", submitAdFree);
       if (byId("tenkeyPlayerUnlocks")) T.unlocks.bind({ player: state.detail.player, data: () => state.detail, reload: reloadKeepScroll });
       await Promise.all([loadPlayerTitles(state.detail.player), T.signals?.load(state.detail.player)]);
+      if (req !== state.detailReq) return;
       T.setMessage("tenkeyPlayerMessage", "");
     } catch (error) {
+      if (req !== state.detailReq) return;
       byId("tenkeyPlayerDetail").innerHTML = "";
       T.report("tenkeyPlayerMessage", error);
     }

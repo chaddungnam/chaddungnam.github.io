@@ -49,7 +49,7 @@
   // Steps 1-6 as one row (the server keeps one row per step; one call sets all six).
   const BASIC = STEPS.slice(0, 6).map((s) => s.id);
   const BASIC_OPENS = "UPGRADE · RANKING · SHOP · MODULES 탭, 퀘스트 창, 홈 FRIENDS 버튼을 한 번에 엶 / 닫음";
-  const BASIC_RULE = "SHOP은 처음부터 · UPGRADE는 1판 후 · RANKING과 퀘스트는 2판 후 (퀘스트는 계정 필요) · MODULES와 FRIENDS는 4판 후 (모듈 상자를 샀으면 MODULES는 바로; FRIENDS는 로그인 필요). 14세 미만 · 상자 금지 지역 · 웹 데모는 MODULES가 켜짐으로도 안 열림";
+  const BASIC_RULE = "SHOP은 처음부터 · UPGRADE는 1판 후 · RANKING과 퀘스트는 2판 후 (퀘스트는 계정 필요) · MODULES와 FRIENDS는 4판 후 (모듈 상자를 샀으면 MODULES는 바로; FRIENDS는 로그인 필요). 14세 미만 · 상자 금지 지역은 MODULES가 켜짐으로도 안 열림 (웹 데모·GamePix는 기기 저장으로 열림)";
   const STEP_IDS = STEPS.map((s) => s.id);
   const stateName = (s) => (STATES.find((x) => x[0] === s) || STATES[0])[1];
 

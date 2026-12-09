@@ -368,3 +368,79 @@ test("1.0.3 catalog SKUs, board names, race time formatting, legend_racer title,
   assert.equal(T.fmt.raceMs(94321), "1:34.321");
   assert.equal(T.titleInfo("legend_racer").name, "전설의 레이서");
 });
+
+test("growth KPIs (PUR/CPI/ROAS/AIO/AEO) compute live values, status chips, and audit regression fixes", () => {
+  const elements = new Map();
+  const byId = (id) => {
+    if (!elements.has(id)) elements.set(id, node({ innerHTML: "", closest: () => null }));
+    return elements.get(id);
+  };
+  const window = {
+    ConsoleTenkey: {
+      fmt: {
+        esc: (v) => String(v ?? ""), num: (v) => String(v ?? "0"), bytes: (v) => `${v || 0} B`,
+        pct: (n, d) => (d > 0 ? `${Math.round(n / d * 100)}%` : "0%"),
+        duration: (ms) => `${Math.round((ms || 0) / 1000)}s`, time: (v) => String(v || "—"),
+      },
+      fillKeep() {}, setMessage() {}, report() {}, call: async () => ({ data: {} }), stats: async () => ({}),
+    },
+    ConsoleModel: model,
+  };
+  const context = { window, document: { getElementById: byId, querySelectorAll: () => [] } };
+  vm.runInNewContext(source("tenkey-overview.js"), context);
+  vm.runInNewContext(source("tenkey-balance.js"), context);
+  const T = window.ConsoleTenkey;
+
+  // 1) Zero-data / unentered inputs -> honest 측정 전 chips
+  const emptyItems = T.computeGrowthMetrics({ totals: { purchases_30d: 0 }, active: { d30: 0 }, server: { seen: { d30: 0 } }, series: [] }, {
+    dau: null, store: null, money: null, web: null, platform: "",
+    inputs: { adSpendEur: "", adInstalls: "", customRevenueEur: "", aioChecked: "", aioCited: "", aeoChecked: "", aeoCited: "" },
+  });
+  assert.equal(emptyItems.length, 5);
+  assert.deepEqual(plain(emptyItems.map((x) => x.code)), ["PUR", "CPI", "ROAS", "AIO", "AEO"]);
+  assert.ok(emptyItems.every((x) => x.status === "pending" && x.statusLabel === "측정 전"));
+
+  // 2) Live synthetic calculation & threshold boundaries
+  const mockMoney = { unit: "month", periods: [{ period: "2099-01-01", app_gross_eur: 300, app_net_eur: 210, iap_gross_eur: 100, iap_net_eur: 70 }] };
+  const goodItems = T.renderGrowthKpis(
+    { locale_roi: [{ locale: "ko", users: 200, payers: 8 }], totals: { purchases_30d: 8 }, active: { d30: 200 }, series: [] },
+    { money: mockMoney, store: { totals: { google_app: 50, apple_app: 0 } }, inputs: { adSpendEur: "200", adInstalls: "160", customRevenueEur: "", aioChecked: "10", aioCited: "4", aeoChecked: "10", aeoCited: "3" } }
+  );
+  const byCode = Object.fromEntries(goodItems.map((x) => [x.code, x]));
+  assert.equal(byCode.PUR.value, "4.0%"); assert.equal(byCode.PUR.status, "good"); assert.equal(byCode.PUR.statusLabel, "좋음");
+  assert.equal(byCode.CPI.value, "€1.25"); assert.equal(byCode.CPI.status, "good");
+  assert.equal(byCode.ROAS.value, "200%"); assert.equal(byCode.ROAS.status, "good");
+  assert.equal(byCode.AIO.value, "40.0%"); assert.equal(byCode.AIO.status, "good");
+  assert.equal(byCode.AEO.value, "30.0%"); assert.equal(byCode.AEO.status, "good");
+  const html = byId("tenkeyGrowthGrid").innerHTML;
+  assert.match(html, /PUR[\s\S]*과금 전환율[\s\S]*좋음/);
+  assert.match(html, /CPI[\s\S]*설치당 광고비[\s\S]*ROAS[\s\S]*AIO[\s\S]*AEO/);
+
+  // 3) Warn (보통) & Bad (주의) boundaries + cited > checked clamping
+  const warnBad = Object.fromEntries(T.computeGrowthMetrics(
+    { totals: { purchases_30d: 2 }, active: { d30: 400 }, series: [] },
+    { money: mockMoney, inputs: { adSpendEur: "500", adInstalls: "100", customRevenueEur: "", aioChecked: "10", aioCited: "2", aeoChecked: "20", aeoCited: "1" } }
+  ).map((x) => [x.code, x]));
+  assert.equal(warnBad.PUR.value, "0.5%"); assert.equal(warnBad.PUR.status, "bad"); assert.equal(warnBad.PUR.statusLabel, "주의");
+  assert.equal(warnBad.CPI.value, "€5.00"); assert.equal(warnBad.CPI.status, "bad");
+  assert.equal(warnBad.ROAS.value, "80.0%"); assert.equal(warnBad.ROAS.status, "bad");
+  assert.equal(warnBad.AIO.value, "20.0%"); assert.equal(warnBad.AIO.status, "warn"); assert.equal(warnBad.AIO.statusLabel, "보통");
+  assert.equal(warnBad.AEO.value, "5.0%"); assert.equal(warnBad.AEO.status, "bad");
+
+  // 4) Regression: *_pct values between 0.1 and 1.0 must NOT be multiplied by 100
+  T.renderLocaleRoi({ locale_roi: [{ locale: "ko", users: 200, dau: 200, d1_pct: 42.0, d7_pct: 12.5, paying_pct: 0.5, revenue_eur: 100, crash_pct: 0.8 }] });
+  const roiHtml = byId("tenkeyOverviewLocaleRoi").innerHTML;
+  assert.match(roiHtml, /0\.5%/, "paying_pct 0.5 stays 0.5% (not 50.0%)");
+  assert.match(roiHtml, /0\.8%/, "crash_pct 0.8 stays 0.8% (not 80.0%)");
+  assert.doesNotMatch(roiHtml, /50\.0%|80\.0%/);
+  assert.match(roiHtml, /€0\.50/, "revenue_eur fallback calculates ARPU");
+
+  T.renderBalanceRace103({
+    racing: { racer_d1: 0.4, non_racer_d1: 0.3, runs: 50, overclock_pct: 0.5, finish_rate: 0.6 },
+    version_compare: [{ app_version: "1.0.3", runs: 50, lv10_14_reach_pct: 0.9, avg_end_lv: 9.5, brink_saves: 2 }],
+  });
+  const balHtml = byId("tenkeyBalanceRace103").innerHTML;
+  assert.match(balHtml, /0\.5%/, "overclock_pct 0.5 stays 0.5%");
+  assert.match(balHtml, /0\.9%/, "lv10_14_reach_pct 0.9 stays 0.9%");
+  assert.doesNotMatch(balHtml, /50\.0%|90\.0%/);
+});

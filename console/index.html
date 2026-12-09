@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="base.css?v=20261124-ui2">
   <link rel="stylesheet" href="styles.css?v=20261208-103">
   <link rel="stylesheet" href="../assets/notice-links.css?v=20260909-1">
-  <link rel="stylesheet" href="theme.css?v=20261130-103ux">
+  <link rel="stylesheet" href="theme.css?v=20261209-kpi">
 </head>
 <body>
   <a id="skipLink" class="skip-link" href="#loginPanel">본문으로 건너뛰기</a>
@@ -481,6 +481,44 @@
           <section class="tk-glance is-dau" aria-labelledby="tenkeyDauTitle">
             <div class="tk-glance-head"><h3 id="tenkeyDauTitle">최근 7일 DAU</h3><small>그날 모바일 플레이어(계정, Android + iOS) ÷ 그날까지 모바일 앱에서 들어온 계정</small></div>
             <ol id="tenkeyDauWeek" class="tk-dau-week" aria-live="polite"></ol>
+          </section>
+          <section id="tenkeyOverviewGrowth" class="tk-glance tk-growth" aria-labelledby="tenkeyGrowthTitle">
+            <div class="tk-glance-head">
+              <h3 id="tenkeyGrowthTitle">성장 · 마케팅 · AI 검색 핵심 지표</h3>
+              <small>PUR · CPI · ROAS · AIO · AEO · 각 지표 뜻과 좋음/보통/주의 기준을 칩으로 한눈에</small>
+              <div class="tk-growth-head-actions">
+                <button id="tenkeyGrowthInputToggle" class="secondary-button tk-growth-toggle" type="button" aria-expanded="false" aria-controls="tenkeyGrowthDrawer">광고비 · AI 검색 입력</button>
+              </div>
+            </div>
+            <form id="tenkeyGrowthDrawer" class="tk-growth-drawer" hidden>
+              <div class="tk-growth-drawer-grid">
+                <fieldset class="tk-growth-group">
+                  <legend>광고 입력 (CPI · ROAS 계산용)</legend>
+                  <div class="tk-growth-fields">
+                    <label>광고비 (€)<input id="tkGrowthAdSpend" name="adSpendEur" type="number" min="0" step="0.01" inputmode="decimal" placeholder="예: 120.00"></label>
+                    <label>광고 설치 수 (건)<input id="tkGrowthAdInstalls" name="adInstalls" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 100"></label>
+                    <label>기간 매출 (€, 선택)<input id="tkGrowthCustomRev" name="customRevenueEur" type="number" min="0" step="0.01" inputmode="decimal" placeholder="비우면 실매출 자동"></label>
+                  </div>
+                </fieldset>
+                <fieldset class="tk-growth-group">
+                  <legend>AI 검색 점검 입력 (AIO · AEO 계산용)</legend>
+                  <div class="tk-growth-fields is-4">
+                    <label>AIO 점검 쿼리 수<input id="tkGrowthAioChecked" name="aioChecked" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 10"></label>
+                    <label>AIO 노출·인용 수<input id="tkGrowthAioCited" name="aioCited" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 4"></label>
+                    <label>AEO 점검 질문 수<input id="tkGrowthAeoChecked" name="aeoChecked" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 10"></label>
+                    <label>AEO 추천·정확 설명 수<input id="tkGrowthAeoCited" name="aeoCited" type="number" min="0" step="1" inputmode="numeric" placeholder="예: 5"></label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="tk-growth-drawer-foot">
+                <p id="tenkeyGrowthDrawerStatus" class="tk-sub" role="status">이 브라우저(localStorage)에만 저장되며 서버·공개 저장소로 전송되지 않습니다.</p>
+                <div class="tk-growth-drawer-actions">
+                  <button id="tenkeyGrowthReset" class="secondary-button" type="button">초기화</button>
+                  <button class="primary-button" type="submit">적용 · 로컬 저장</button>
+                </div>
+              </div>
+            </form>
+            <div id="tenkeyGrowthGrid" class="tk-growth-grid" aria-live="polite"></div>
           </section>
           <div id="tenkeyOverviewCharts" class="ov-charts tk-main-chart"></div>
           <section id="tenkeyOverviewLocaleRoi" class="ov-card is-wide tk-locale-roi" aria-labelledby="tenkeyLocaleRoiTitle"></section>
@@ -1166,19 +1204,19 @@
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
   <script src="tenkey.js?v=20261208-103" defer></script>
-  <script src="tenkey-overview.js?v=20261130-103roi" defer></script>
-  <script src="tenkey-unlocks.js?v=20261119-cpcon" defer></script>
+  <script src="tenkey-overview.js?v=20261209-kpi" defer></script>
+  <script src="tenkey-unlocks.js?v=20261209-kpi" defer></script>
   <script src="tenkey-watch.js?v=20261208-103" defer></script>
   <script src="tenkey-signals.js?v=20261118-link" defer></script>
-  <script src="tenkey-players.js?v=20261208-103" defer></script>
-  <script src="tenkey-retention.js?v=20261112-audit" defer></script>
+  <script src="tenkey-players.js?v=20261209-kpi" defer></script>
+  <script src="tenkey-retention.js?v=20261209-kpi" defer></script>
   <script src="tenkey-titles.js?v=20261208-103" defer></script>
   <script src="tenkey-crashes.js?v=20261124-build" defer></script>
   <script src="tenkey-reports.js?v=20261124-links2" defer></script>
   <script src="tenkey-mail.js?v=20261208-103" defer></script>
   <script src="tenkey-notices.js?v=20261208-103" defer></script>
   <script src="tenkey-more.js?v=20261208-103" defer></script>
-  <script src="tenkey-balance.js?v=20261208-103" defer></script>
+  <script src="tenkey-balance.js?v=20261209-kpi" defer></script>
   <script src="tenkey-keep.js?v=20261120-cqa" defer></script>
   <script src="tenkey-issues.js?v=20261124-flip" defer></script>
   <script src="tenkey-economy.js?v=20261208-103" defer></script>
@@ -1198,6 +1236,6 @@
   <script src="cs.js?v=20261020-noai" defer></script>
   <script src="lab.js?v=20261005-reports" defer></script>
   <script src="liveops.js" defer></script>
-  <script src="app.js?v=20261208-103" defer></script>
+  <script src="app.js?v=20261209-kpi" defer></script>
 </body>
 </html>
