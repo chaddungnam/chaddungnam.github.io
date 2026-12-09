@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("../10key/assets/fonts")
+FONTS = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "10key/assets/fonts"
 OUT = ROOT / "assets/media/share"
 GOLD, DARK, INK = (255, 210, 63), (20, 19, 24), (236, 230, 214)
 CARDS = {

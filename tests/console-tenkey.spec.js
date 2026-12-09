@@ -281,17 +281,17 @@ test("구매·젬 (owner 2026-11-24 night): country store, amount, expected net 
 test("재무 · 세금 (owner 2026-11-28/29): revenue first (settlement, else 10key estimate), 순이익 ticked = costs off + receipts, Gmail pull, CSV", async ({ page }) => {
   const errors = await open(page, "#/tenkey-tax");
   await expect(page.locator("#pageTitle")).toHaveText("재무 · 세금");
-  // revenue by default: Nov from the settlements (250 + 170; the Nov estimate is not added), Oct from the estimate (3.00)
+  // revenue by default: Sep from mock settlements (250 + 170; the Sep estimate is not added), Aug from the mock estimate (80)
   await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("매출");
   await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("€500.00");
   await expect(page.locator("#tenkeyTaxSummary")).not.toContainText("순이익");
-  await expect(page.locator("#tenkeyTaxRev tr", { hasText: "2026-11" })).toContainText("€420.00");
-  await expect(page.locator("#tenkeyTaxRev tr", { hasText: "2026-10" })).toContainText("정산 전 추정");
+  await expect(page.locator("#tenkeyTaxRev tr", { hasText: "2026-09" })).toContainText("€420.00");
+  await expect(page.locator("#tenkeyTaxRev tr", { hasText: "2026-08" })).toContainText("정산 전 추정");
   await expect(page.locator("#tenkeyTaxRev tr").last()).toContainText("2026-08");
   await expect(page.locator("#tenkeyTaxRevHead")).not.toContainText("순이익");
   await expect(page.locator("#tenkeyTaxStores")).toContainText("공개 후 연결");
   await expect(page.locator("#tenkeyTaxExpensePanel")).toBeHidden();
-  // 순이익 ticked: costs (the fixed Claude plan included) come off, the receipts show
+  // 순이익 ticked: costs (the fixed mock plan included) come off, the receipts show
   await page.locator("#tenkeyTaxNetToggle").check();
   await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("순이익");
   await expect(page.locator("#tenkeyTaxSummary article").first()).toContainText("€-100.00");
@@ -302,7 +302,7 @@ test("재무 · 세금 (owner 2026-11-28/29): revenue first (settlement, else 10
   await expect(page.locator("#tenkeyTaxExpenses tr")).toHaveCount(2);
   await expect(page.locator('#tenkeyTaxExpenses tr[data-id="11"] [data-tk-tax-fixed]')).toBeChecked();
   await expect(page.locator("#tenkeyTaxFixedCount")).toContainText("고정지출 1건");
-  await expect(page.locator("#tenkeyTaxSince")).toHaveValue("2026-11-21");
+  await expect(page.locator("#tenkeyTaxSince")).toHaveValue("2026-09-07");
   // a missing amount typed in, a row marked personal, the fixed mark changed by hand
   const ads = page.locator('#tenkeyTaxExpenses tr[data-id="12"]');
   await ads.locator("[data-tk-tax-amount]").fill("24.5");
@@ -323,14 +323,14 @@ test("재무 · 세금 (owner 2026-11-28/29): revenue first (settlement, else 10
     window.__gmailQuery = null;
     window.GmailAPI.authorize = async () => true;
     window.GmailAPI.searchMessages = async (q) => { window.__gmailQuery = q; return { messages: Object.keys(mails).map((id) => ({ id })) }; };
-    window.GmailAPI.getMessage = async (id) => ({ id, internalDate: String(Date.parse("2026-11-26T10:00:00Z")),
+    window.GmailAPI.getMessage = async (id) => ({ id, internalDate: String(Date.parse("2026-09-26T10:00:00Z")),
       payload: { mimeType: "text/plain", headers: [{ name: "From", value: mails[id].from }, { name: "Subject", value: mails[id].subject }], body: { data: enc(mails[id].text) } } });
   });
   await page.locator("#tenkeyTaxPull").click();
   await expect.poll(async () => (await calls(page, "tax.expenses.put")).length).toBe(1);
   const put = (await calls(page, "tax.expenses.put"))[0].params;
-  expect(put.rows.map((r) => [r.vendor, r.amount, r.currency, r.paid_on])).toEqual([["Resend", 20, "USD", "2026-11-26"]]);
-  expect(await page.evaluate(() => window.__gmailQuery)).toContain("after:2026/11/21");
+  expect(put.rows.map((r) => [r.vendor, r.amount, r.currency, r.paid_on])).toEqual([["Resend", 20, "USD", "2026-09-26"]]);
+  expect(await page.evaluate(() => window.__gmailQuery)).toContain("after:2026/09/07");
   await expect(page.locator("#tenkeyTaxMessage")).toContainText("영수증 1건");
   // CSV
   const dl = page.waitForEvent("download");
@@ -612,19 +612,19 @@ test("overview (owner 2026-11-24 launch): the default view counts DAU on the mob
   const store = page.locator("#tenkeyOverviewCharts .tk-store-card");
   await expect(store.locator("h3")).toContainText("앱 판매 (스토어 보고서 + 예상");
   // owner 2026-11-25: 확정 = the store reports only; 예상 = settled days' sales + new nicknames on the days not settled yet.
-  // Play: settled 5..3 days back (2 sold), 2 days back pending (3 sold so far, 4 new Android) -> 4, yesterday 1 new -> 1: 7
+  // Play: settled 5..3 days back (20 sold), 2 days back pending (30 sold so far, 40 new Android) -> 40, yesterday 10 new -> 10: 70
   const g = store.locator('[data-store="google"]');
-  await expect(g.locator(".tk-store-est")).toHaveText("7건");
-  await expect(g).toContainText("확정 5건 · ");
+  await expect(g.locator(".tk-store-est")).toHaveText("70건");
+  await expect(g).toContainText("확정 50건 · ");
   await expect(g).toContainText("까지 보고서");
-  await expect(g).toContainText("보고서 대기 · 그동안 새 Android 유저 5명");
-  await expect(g).toContainText("출시 후 새 Android 유저 7명 (닉네임 기준)");
-  // App Store: no key, nothing settled: the estimate is the new iOS nicknames (1 + 2 + 3)
+  await expect(g).toContainText("보고서 대기 · 그동안 새 Android 유저 50명");
+  await expect(g).toContainText("출시 후 새 Android 유저 70명 (닉네임 기준)");
+  // App Store: no key, nothing settled: the estimate is the new iOS nicknames (10 + 20 + 30)
   const a = store.locator('[data-store="apple"]');
-  await expect(a.locator(".tk-store-est")).toHaveText("6건");
+  await expect(a.locator(".tk-store-est")).toHaveText("60건");
   await expect(a).toContainText("App Store Connect API 키");
-  await expect(store.locator('[data-store="all"] .tk-store-est')).toHaveText("13건");
-  await expect(store.locator('[data-store="all"]')).toContainText("확정 5건 · 새 유저 13명");
+  await expect(store.locator('[data-store="all"] .tk-store-est')).toHaveText("130건");
+  await expect(store.locator('[data-store="all"]')).toContainText("확정 50건 · 새 유저 130명");
   await expect(store).toContainText("예상 (보고서 대기)");
   await expect(store.locator(".ov-col")).toHaveCount(7);
   await expect(week.nth(2).locator(".tk-glance-label")).toHaveText("인앱 결제");

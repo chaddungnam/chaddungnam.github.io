@@ -196,25 +196,25 @@
             mobile_launch: on ? 4 : 0, mobile_tester: on ? 3 : 7, players_launch: on ? 5 + (2 - k) * 3 : 0, u3_launch: on ? 4 : 0, u7_launch: on ? 4 : 0,
             web_gamepix: 1, web_nekoland: 2, visits_itch: 15 + i, visits_gamepix: 0, visits_nekoland: 3,
             new_itch: 3, back_itch: 1, new_app: 2, back_app: 1, new_other: 0, back_other: 0 }; }) }; }
-      // money per purchase and totals (2026-11-25): the first fixture purchase has Google's own revenue, the second an estimate
+      // money per purchase and totals (synthetic dummy data): first fixture purchase uses store-reported revenue, second uses estimate
       case "money.get": { const unit = p.unit || "day";
         const items = {}; const firstIds = ["p1", "p2"];
         if (firstIds[0]) items[firstIds[0]] = { store: "android", country: "KR", currency: "KRW", price: 10000, tax: 1000, dev_revenue: 7000, fx_eur: 0.001, price_eur: 10, net_eur: 7, net_source: "store", vat_rate: null, fee_rate: null };
         if (firstIds[1]) items[firstIds[1]] = { store: "ios", country: "JP", currency: "JPY", price: 1000, fx_eur: 0.01, price_eur: 10, net_eur: 8, net_source: "estimate", vat_rate: 0.1, fee_rate: 0.15 };
         return { unit, fee_rate: 0.15, items, periods: [
-          { period: "2026-11-25", iap_count: 2, iap_gross_eur: 100, iap_net_eur: 70, iap_unpriced: 0, app_units: 20, app_gross_eur: 200, app_net_eur: 140, by_store: null },
-          { period: "2026-11-24", iap_count: 0, iap_gross_eur: 0, iap_net_eur: 0, iap_unpriced: 0, app_units: 1, app_gross_eur: 2.99, app_net_eur: 2.1, by_store: null },
-          { period: "2026-11-23", iap_count: 0, iap_gross_eur: 0, iap_net_eur: 0, iap_unpriced: 0, app_units: 0, app_gross_eur: 0, app_net_eur: 0, by_store: null }] }; }
-      // tax ledger (2026-11-28): one Apple month, two receipts (one without an amount), the Gmail pull saves what it is given
-      case "tax.ledger": return { year: p.year || 2026, last_gmail_on: "2026-11-24",
-        income: [{ store: "apple", month: "2026-11", app: "tenkey", currency: "EUR", units: 3, gross: 0, fee: 0, tax: 0, net: 250, net_eur: 250, eur_source: "store", paid_eur: null, paid_on: null },
-          { store: "google", month: "2026-11", app: "com.houseduck.tenkeysurvival", currency: "EUR", units: 2, gross: 200, fee: -30, tax: 0, net: 170, net_eur: 170, eur_source: "store", paid_eur: null, paid_on: null }],
-        expenses: [{ id: 11, paid_on: "2026-11-23", vendor: "Anthropic (Claude)", vendor_entity: "Anthropic Ireland, Limited", vendor_country: "IE", what: "Example Pro Plan", amount: 600, currency: "EUR", eur: 600, eur_source: "receipt",
+          { period: "2099-01-03", iap_count: 10, iap_gross_eur: 100, iap_net_eur: 70, iap_unpriced: 0, app_units: 20, app_gross_eur: 200, app_net_eur: 140, by_store: null },
+          { period: "2099-01-02", iap_count: 0, iap_gross_eur: 0, iap_net_eur: 0, iap_unpriced: 0, app_units: 10, app_gross_eur: 100, app_net_eur: 70, by_store: null },
+          { period: "2020-01-01", iap_count: 0, iap_gross_eur: 0, iap_net_eur: 0, iap_unpriced: 0, app_units: 0, app_gross_eur: 0, app_net_eur: 0, by_store: null }] }; }
+      // tax ledger (synthetic dummy data): settled mock month, estimated mock month, two mock receipts (one missing amount)
+      case "tax.ledger": return { year: p.year || 2026, last_gmail_on: "2026-09-10",
+        income: [{ store: "apple", month: "2026-09", app: "tenkey-mock", currency: "EUR", units: 100, gross: 0, fee: 0, tax: 0, net: 250, net_eur: 250, eur_source: "store", paid_eur: null, paid_on: null },
+          { store: "google", month: "2026-09", app: "com.example.mockapp", currency: "EUR", units: 50, gross: 200, fee: -30, tax: 0, net: 170, net_eur: 170, eur_source: "store", paid_eur: null, paid_on: null }],
+        expenses: [{ id: 11, paid_on: "2026-09-15", vendor: "Mock AI Vendor", vendor_entity: "Mock AI Ltd.", vendor_country: "IE", what: "Example Pro Plan", amount: 600, currency: "EUR", eur: 600, eur_source: "receipt",
             vat_amount: null, vat_rate: null, reverse_charge: null, invoice_no: "MOCK-0001", category: "ai_tools", business: true, source: "gmail", has_pdf: true, note: "" },
-          { id: 12, paid_on: "2026-11-02", vendor: "Google Ads", vendor_entity: "", vendor_country: "IE", what: "Google Ads monthly invoice", amount: null, currency: "EUR", eur: null, eur_source: "",
+          { id: 12, paid_on: "2026-09-02", vendor: "Mock Ads", vendor_entity: "", vendor_country: "IE", what: "Mock Ads monthly invoice", amount: null, currency: "EUR", eur: null, eur_source: "",
             vat_amount: null, vat_rate: null, reverse_charge: null, invoice_no: "", category: "ads", business: true, source: "gmail", has_pdf: false, note: "금액이 메일에 없음" }],
         live: [{ month: "2026-08", store: "google", kind: "app", n: 10, gross_eur: 100, net_eur: 80 }, { month: "2026-09", store: "google", kind: "app", n: 20, gross_eur: 200, net_eur: 160 }],
-        sync: [{ store: "google", ok: true, note: "", tried_at: "2026-11-28T10:00:00Z" }, { store: "apple", ok: true, note: "", tried_at: "2026-11-28T10:00:00Z" }], files: [] };
+        sync: [{ store: "google", ok: true, note: "", tried_at: "2026-09-20T10:00:00Z" }, { store: "apple", ok: true, note: "", tried_at: "2026-09-20T10:00:00Z" }], files: [] };
       case "tax.expenses.put": return { rows: (p.rows || []).length };
       case "tax.expense.set": return { ok: true, id: p.id };
       // economy flow (2026-11-25): two days, gems grow faster than they go
@@ -237,14 +237,14 @@
         checked: 120, countries: [{ country: "KR", reviews: 1, average: 2, unanswered: 1, last_at: "2026-11-24T10:00:00Z", stores: ["apple"] }, { country: "lang:ko", reviews: 1, average: 5, unanswered: 0, last_at: "2026-11-23T10:00:00Z", stores: ["google"] }],
         reviews: [{ store: "apple", review_id: "r1", rating: 2, title: "어려워요", body: "튜토리얼이 너무 빨라요", territory: "KOR", lang: "", author: "a", created_at: "2026-11-24T10:00:00Z", app_version: "", reply: "", replied_at: null },
           { store: "google", review_id: "g1", rating: 5, title: "", body: "딸깍 소리 최고", territory: "", lang: "ko", author: "b", created_at: "2026-11-23T10:00:00Z", app_version: "1.0.0", reply: "감사합니다", replied_at: "2026-11-23T12:00:00Z" }] };
-      // the stores' reports (2026-11-24): Play connected with two days of sales, App Store waiting for its API key
+      // the stores' reports (synthetic dummy data): Play connected with two days of mock sales, App Store waiting for its API key
       case "store.get": return { sync: [{ store: "apple", ok: false, note: "apple_not_configured", tried_at: new Date().toISOString(), synced_at: null },
           { store: "google", ok: true, note: "files: sales/salesreport_209901.zip", tried_at: new Date().toISOString(), synced_at: new Date().toISOString() }],
         // store days are the stores' own (Pacific) days counted back from the real today, like the page's chart
         days: [{ day: new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10), store: "google", app_units: 30, app_refunds: 0, iap_units: 10 },
           { day: new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10), store: "google", app_units: 20, app_refunds: 0, iap_units: 0 }],
         totals: { google_app: 50, apple_app: 0 }, money: [], installs: [], countries: [{ country: "KR", units: 50 }],
-        // store.get v2 (2026-11-25): launch 5 days back, Play settled up to 3 days back, new nicknames per day (Android / iOS)
+        // store.get v2: launch 5 days back, Play settled up to 3 days back, synthetic new nicknames per day (Android / iOS)
         launch_pt: new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10),
         report_days: [5, 4, 3].map((n) => ({ store: "google", day: new Date(Date.now() - n * 86400000).toISOString().slice(0, 10), final: true }))
           .concat([{ store: "google", day: new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10), final: false }]),

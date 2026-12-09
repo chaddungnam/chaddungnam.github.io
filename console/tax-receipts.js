@@ -33,8 +33,7 @@
     [/apple\.com|apple/i, "Apple", "other", null],
     [/amazon\./i, "Amazon", "other", null],
   ];
-  // Clearly personal or not a charge: never written down.
-  // Personal telecom, consumer subscriptions, and login alerts are skipped.
+  // Clearly personal or not a charge: never written down (personal telecom, consumer subscriptions, login alerts).
   const SKIP = /ktmmobile|kt ?m ?모바일|kt엠모바일|youtube[^\n]{0,40}(membership|멤버십|mitgliedschaft)|shop-apotheke|knuspr|eventbrite|newsletter|webinar|steam guard|새로운 기기로 로그인|new login|password|verify your email|이메일 인증/i;
   const RECEIPT = /receipt|invoice|rechnung|quittung|beleg|영수증|청구|결제|zahlung|payment|bestell|order confirmation|your order|purchase|charged|billing|statement|refund|erstattung|환불|kaufbestätigung/i;
   const REFUND = /refund|rückerstattung|erstattung|환불|credited back|zurückerstattet/i;
