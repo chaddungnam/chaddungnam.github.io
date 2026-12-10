@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-09T23:00:13.000Z",
+  "updated": "2026-12-10T11:30:25.000Z",
   "videos": [
+    {
+      "videoId": "vK4xbXTEgSU",
+      "title": "유저들이 대기업 ai게임을 욕하는 근본적인 이유",
+      "published": "2026-12-10T11:30:25.000Z"
+    },
     {
       "videoId": "JQahL5cMFvI",
       "title": "스팀 2시간 쌀먹충 방어법",
@@ -11,11 +16,6 @@
       "videoId": "PGhlVZP0bi8",
       "title": "스팀 등록비 인상 논란?",
       "published": "2026-12-09T11:30:23.000Z"
-    },
-    {
-      "videoId": "SaadDNI58cY",
-      "title": "후.. 생각보다 어렵네요 [1인게임 개발일지]",
-      "published": "2026-12-09T08:38:43.000Z"
     }
   ]
 }
