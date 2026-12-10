@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-09T11:30:23.000Z",
+  "updated": "2026-12-09T23:00:13.000Z",
   "videos": [
+    {
+      "videoId": "JQahL5cMFvI",
+      "title": "스팀 2시간 쌀먹충 방어법",
+      "published": "2026-12-09T23:00:13.000Z"
+    },
     {
       "videoId": "PGhlVZP0bi8",
       "title": "스팀 등록비 인상 논란?",
@@ -11,11 +16,6 @@
       "videoId": "SaadDNI58cY",
       "title": "후.. 생각보다 어렵네요 [1인게임 개발일지]",
       "published": "2026-12-09T08:38:43.000Z"
-    },
-    {
-      "videoId": "Jj0Mh7BV-NU",
-      "title": "니 게임은 절대 카피 안당한다 ㅋㅋ",
-      "published": "2026-12-08T23:00:22.000Z"
     }
   ]
 }
