@@ -1,11 +1,11 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-11T05:58:34.602Z",
+  "updated": "2026-12-11T18:42:29.287Z",
   "videos": [
     {
       "videoId": "SaadDNI58cY",
-      "title": "내 게임을 카피할 수 없는 이유 [원조맛집은 다르다]"
+      "title": "출시 이후부터 시작입니다. [1인게임 개발일지]"
     },
     {
       "videoId": "cqDJ8PVjuwY",
@@ -25,7 +25,7 @@
     },
     {
       "videoId": "KQL2ljT4IoE",
-      "title": "슬롯바운드는 정말 재능에 의한 결과물일까?"
+      "title": "아니 슬롯바운드는 되고, 왜 나는 안될까? [1인게임개발]"
     }
   ]
 }
