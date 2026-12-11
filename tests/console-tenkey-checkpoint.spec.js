@@ -30,54 +30,62 @@ const confirmReason = async (page, text) => {
 test("checkpoint rows: the start now, a change with a reason goes to checkpoint.set and shows, 자동 sends null", async ({ page }) => {
   const errors = await open(page, `#/tenkey-players/${A1}`);
   const classic = page.locator('.tk-cp-row[data-cp="classic"]');
-  const hard = page.locator('.tk-cp-row[data-cp="hard"]');
-  await expect(classic).toContainText("지금: 레벨 8부터 (자동 · 최고 Lv 14)");
-  await expect(hard).toContainText("지금: 레벨 1부터 (자동 · 최고 Lv 3)");
+  await expect(page.locator('.tk-cp-row[data-cp="hard"]')).toHaveCount(0);
+  await expect(classic).toContainText("지금: 레벨 1부터 (일반 기본 · 클라이언트 체크포인트 숨김 · 최고 Lv 14)");
   await expect(classic.locator('[data-state="auto"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("#tenkeyPlayerUnlocks")).toContainText('"체크포인트!" 띠');
+  await expect(page.locator("#tenkeyPlayerUnlocks")).toContainText("검수·테스트 시작 레벨");
   await clipShot(page, "checkpoint_rows");
 
   // a cancelled dialog sends nothing
-  await classic.locator('[data-state="15"]').click();
+  await classic.locator('[data-state="14"]').click();
   await page.locator('#tenkeyReasonDialog button[value="cancel"]').click();
   expect(await calls(page, "checkpoint.set")).toEqual([]);
 
-  await classic.locator('[data-state="15"]').click();
-  await expect(page.locator("#tenkeyReasonBody")).toContainText("일반 모드 체크포인트: 자동 → 레벨 15부터");
-  await confirmReason(page, "Lv 15 보스 테스트");
-  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 15부터 (콘솔 설정 · 최고 Lv 14)");
-  await expect(page.locator('.tk-cp-row[data-cp="classic"] [data-state="15"]')).toHaveAttribute("aria-pressed", "true");
+  await classic.locator('[data-state="14"]').click();
+  await expect(page.locator("#tenkeyReasonBody")).toContainText("일반 모드 검수 시작 레벨: 자동 (Lv 1) → Lv 14 (로봇 직전)");
+  await confirmReason(page, "Lv 14 로봇 검수");
+  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 14부터 (검수·테스트 설정 · 무적 칩에 Lv14 표시 · 최고 Lv 14)");
+  await expect(page.locator('.tk-cp-row[data-cp="classic"] [data-state="14"]')).toHaveAttribute("aria-pressed", "true");
   let set = await calls(page, "checkpoint.set");
   expect(set.length).toBe(1);
-  expect(set[0].params).toEqual({ player_id: A1, mode: "classic", level: 15, reason: "Lv 15 보스 테스트" });
+  expect(set[0].params).toEqual({ player_id: A1, mode: "classic", level: 14, reason: "Lv 14 로봇 검수" });
   expect(set[0].request_id).toBeTruthy();
 
-  await page.locator('.tk-cp-row[data-cp="hard"] [data-state="8"]').click();
-  await confirmReason(page, "하드 8 테스트");
-  await expect(page.locator('.tk-cp-row[data-cp="hard"]')).toContainText("지금: 레벨 8부터 (콘솔 설정 · 최고 Lv 3)");
+  await page.locator('.tk-cp-row[data-cp="classic"] [data-state="7"]').click();
+  await confirmReason(page, "Lv 7 드리프트 검수");
+  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 7부터 (검수·테스트 설정 · 무적 칩에 Lv7 표시 · 최고 Lv 14)");
+
+  // custom level 1..30 input works
+  await page.locator('[data-cp-input="classic"]').fill("22");
+  await page.locator('[data-cp-apply="classic"]').click();
+  await confirmReason(page, "Lv 22 직접 검수");
+  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 22부터 (검수·테스트 설정 · 무적 칩에 Lv22 표시 · 최고 Lv 14)");
+
   await page.locator('.tk-cp-row[data-cp="classic"] [data-state="auto"]').click();
   await confirmReason(page, "되돌림");
-  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 8부터 (자동 · 최고 Lv 14)");
+  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 1부터 (일반 기본 · 클라이언트 체크포인트 숨김 · 최고 Lv 14)");
   set = await calls(page, "checkpoint.set");
-  expect(set.map((c) => [c.params.mode, c.params.level])).toEqual([["classic", 15], ["hard", 8], ["classic", null]]);
+  expect(set.map((c) => [c.params.mode, c.params.level])).toEqual([["classic", 14], ["classic", 7], ["classic", 22], ["classic", null]]);
   // pressing the choice already on sends nothing
-  await page.locator('.tk-cp-row[data-cp="hard"] [data-state="8"]').click();
+  await page.locator('.tk-cp-row[data-cp="classic"] [data-state="auto"]').click();
   await expect(page.locator("#tenkeyReasonDialog")).not.toBeVisible();
-  expect((await calls(page, "checkpoint.set")).length).toBe(3);
+  expect((await calls(page, "checkpoint.set")).length).toBe(4);
   await clipShot(page, "checkpoint_rows_set");
 
   // the audit page names the change in words
   await page.evaluate(() => { window.location.hash = "#/tenkey-audit"; });
   await expect(page.locator("#tenkeyAuditList")).toContainText("체크포인트 변경");
-  await expect(page.locator("#tenkeyAuditList")).toContainText("하드 → 레벨 8부터");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("일반 → 레벨 14부터");
   expect(errors).toEqual([]);
 });
 
 test("old server (no checkpoint key): the rows show the auto start, the switches are off with a note", async ({ page }) => {
   const errors = await open(page, `#/tenkey-players/${A1}`, "window.__mockNoCheckpoint=true;");
-  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 8부터 (자동 · 최고 Lv 14)");
-  await expect(page.locator(".tk-cp-row .tk-seg")).toHaveCount(8);
+  await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 1부터 (일반 기본 · 클라이언트 체크포인트 숨김 · 최고 Lv 14)");
+  await expect(page.locator(".tk-cp-row .tk-seg")).toHaveCount(5);
   for (const seg of await page.locator(".tk-cp-row .tk-seg").all()) await expect(seg).toBeDisabled();
+  await expect(page.locator('[data-cp-input="classic"]')).toBeDisabled();
+  await expect(page.locator('[data-cp-apply="classic"]')).toBeDisabled();
   await expect(page.locator("#tenkeyPlayerUnlocks")).toContainText("서버 반영 전이라 아직 바꿀 수 없습니다");
   expect(errors).toEqual([]);
 });
@@ -137,7 +145,7 @@ test("기본 탭 (1~6) on a tenkey-admin without unlocks.many: six unlocks.set c
 test("the panel fits the phone and desktop width: no row wider than the panel", async ({ page }) => {
   const errors = await open(page, `#/tenkey-players/${A1}`);
   const panel = page.locator("#tenkeyPlayerUnlocks");
-  await expect(panel.locator(".tk-cp-row")).toHaveCount(2);
+  await expect(panel.locator(".tk-cp-row")).toHaveCount(1);
   const over = await panel.evaluate((host) => {
     const edge = host.getBoundingClientRect().right + 1;
     return [...host.querySelectorAll(".tk-unlock-row, .tk-segs")].filter((el) => el.getBoundingClientRect().right > edge).map((el) => el.className);

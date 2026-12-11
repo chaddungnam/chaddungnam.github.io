@@ -313,7 +313,7 @@
       }
       case "checkpoint.set": {
         if (window.__mockNoCheckpoint) throw new Error("unknown_action");
-        if (!["classic", "hard"].includes(p.mode) || !(p.level === null || [1, 8, 15].includes(p.level)) || !p.reason) return { ok: false, error: "invalid_request" };
+        if (!["classic", "hard"].includes(p.mode) || !(p.level === null || (Number.isInteger(p.level) && p.level >= 1 && p.level <= 30)) || !p.reason) return { ok: false, error: "invalid_request" };
         const c = unlockOf(p.player_id).checkpoint, before = c[p.mode] ?? null;
         if (p.level === null) delete c[p.mode]; else c[p.mode] = p.level;
         if (before !== p.level) logAudit(action, p);

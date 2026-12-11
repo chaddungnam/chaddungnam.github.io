@@ -16,10 +16,9 @@
 
   const HARD_SHOW_LEVEL = 7;   // HardMode.PEEK_LEVEL in the game (8 until 2026-11-16: the locked card shows once the normal best level REACHED Lv 7)
   const HARD_PACK_LEVEL = 5;   // HardMode.PACK_LEVEL: best hard level that shows the breakthrough pack
-  const CHECKPOINT_LEVELS = [8, 15];  // Checkpoint.LEVELS in the game: a best level of 8 starts at 8, of 15 at 15
   const STATES = [["auto", "자동"], ["on", "켜짐"], ["off", "꺼짐"]];
-  const CP_CHOICES = [["auto", "자동"], ["1", "레벨 1부터"], ["8", "레벨 8부터"], ["15", "레벨 15부터"]];
-  const CP_MODES = [["classic", "일반 모드"], ["hard", "하드 모드"]];
+  const CP_CHOICES = [["auto", "자동 (Lv 1)"], ["7", "Lv 7 (드리프트 직전)"], ["8", "Lv 8"], ["14", "Lv 14 (로봇 직전)"], ["15", "Lv 15"]];
+  const CP_MODES = [["classic", "일반 모드"]];
 
   // id, name, what the player sees when it is open, when the game opens it. `answer(info)` = the rule's answer now, when the console can know it.
   const STEPS = [
@@ -43,8 +42,8 @@
     { id: "hard_ranking", name: "하드 랭킹", opens: "RANKING 위에 [NORMAL] [HARD] 줄이 생겨 하드 순위를 봄", rule: "하드 플레이가 열린 계정이면 열림 (앱만)" },
     { id: "hard_sale", name: "하드 구매 카드", opens: "SHOP에 하드 모드 해금 카드가 보임 (누르면 소개 화면과 보석 299 / 결제 키)", rule: "서버 하드 판매 스위치가 켜지면 보임 (지금 꺼짐). 이미 산 계정은 늘 보임" },
     { id: "shop_test", name: "상점 테스트", opens: "판매 중인 팩 카드가 레벨과 상관없이 다 보이고, 할인이 있는 팩은 정가 키와 할인가 키가 둘 다 보임 (정가 구매 테스트용, 앱만)", rule: "기본 꺼짐. 심사 중인 빌드(서버 review_build_ios / _android)와 관리자 실험 모드 계정은 저절로 켜짐" },
-    { id: "race", name: "미니게임: 레이싱 모드 (1.0.3 정식)", opens: "앱 홈 2쪽에 미니게임: 레이싱 모드 입구가 보임. 1.0.3부터 보석 100으로 바로 해금 가능", rule: "1.0.3은 기본 공개(race_open_103 켜짐), 1.0.2는 기본 꺼짐(race_open). 켜짐은 이 계정만 표시, 꺼짐은 1.0.3 정식 공개 중에도 숨김. 보유한 해금 권한은 유지됨" },
-    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 8 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇·체크포인트)을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 8 제한). 켜짐으로 둔 계정만 웹 데모에서 풀 일반 모드로 전환 (하드·레이싱·결제는 웹 미포함)", noUpto: true },
+    { id: "race", name: "미니게임: 레이싱 모드 (1.0.3 정식)", opens: "홈 좌측 하단에 오버클럭 Race 미니게임 입구가 보임. 1.0.3부터 보석 100으로 바로 해금 가능", rule: "1.0.3은 기본 공개(race_open_103 켜짐), 1.0.2는 기본 꺼짐(race_open). 켜짐은 이 계정만 표시, 꺼짐은 1.0.3 정식 공개 중에도 숨김. 보유한 해금 권한은 유지됨" },
+    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 8 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇)을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 8 제한). 켜짐으로 둔 계정만 웹 데모에서 풀 일반 모드로 전환 (하드·결제는 웹 미포함)", noUpto: true },
   ];
   // Steps 1-6 as one row (the server keeps one row per step; one call sets all six).
   const BASIC = STEPS.slice(0, 6).map((s) => s.id);
@@ -53,8 +52,11 @@
   const STEP_IDS = STEPS.map((s) => s.id);
   const stateName = (s) => (STATES.find((x) => x[0] === s) || STATES[0])[1];
 
-  // The start level a best level gives (Checkpoint.level_for): 1, 8 or 15.
-  const levelFor = (best) => CHECKPOINT_LEVELS.reduce((out, n) => (best >= n ? n : out), 1);
+  const cpLabel = (v) => {
+    if (v === "auto") return "자동 (Lv 1)";
+    const hit = CP_CHOICES.find((c) => c[0] === String(v));
+    return hit ? hit[1] : `레벨 ${v}부터`;
+  };
 
   // players.get v2 answer -> what the panel needs. Missing keys (old server) = all auto, god off, checkpoint read-only.
   function read(d) {
@@ -68,7 +70,10 @@
     const cpBest = d.checkpoint_best && typeof d.checkpoint_best === "object" ? d.checkpoint_best : {};
     const checkpoint = {};
     const best = { classic: Number(cpBest.classic ?? bestLevel ?? 0) || 0, hard: Number(cpBest.hard ?? hard ?? 0) || 0 };
-    CP_MODES.forEach(([mode]) => { const n = Number(cpRaw[mode]); checkpoint[mode] = [1, 8, 15].includes(n) ? String(n) : "auto"; });
+    CP_MODES.forEach(([mode]) => {
+      const n = Number(cpRaw[mode]);
+      checkpoint[mode] = Number.isInteger(n) && n >= 1 && n <= 30 ? String(n) : "auto";
+    });
     return {
       unlocks,
       god: Boolean(d.god_mode ?? d.player?.god_mode),
@@ -112,21 +117,24 @@
         + (step.noUpto ? "" : `<button type="button" class="warning-button tk-upto" data-unlock-upto="${step.id}">여기까지 켜기</button>`) });
   }
 
-  // "지금: 레벨 8부터 (자동 · 최고 Lv 12)"
   function cpNow(info, mode) {
     const best = info.cpBest[mode];
     const set = info.checkpoint[mode];
-    const start = set === "auto" ? levelFor(best) : Number(set);
-    return `지금: 레벨 ${start}부터 (${set === "auto" ? "자동" : "콘솔 설정"} · 최고 Lv ${best})`;
+    const start = set === "auto" ? 1 : Number(set);
+    if (set === "auto" || start <= 1) return `지금: 레벨 1부터 (일반 기본 · 클라이언트 체크포인트 숨김 · 최고 Lv ${best})`;
+    return `지금: 레벨 ${start}부터 (검수·테스트 설정 · 무적 칩에 Lv${start} 표시 · 최고 Lv ${best})`;
   }
 
   function cpRow([mode, name], info) {
     const cur = info.checkpoint[mode];
-    const rule = `${mode === "hard" ? "하드 판" : "일반 판"} 최고 레벨이 8 이상이면 레벨 8부터, 15 이상이면 레벨 15부터 · ${cpNow(info, mode)}`;
-    return `<li class="tk-unlock-row tk-cp-row" data-cp="${mode}" data-current="${cur === "auto" ? "auto" : "on"}">
+    const customVal = cur !== "auto" && Number(cur) >= 1 ? cur : "";
+    const rule = `일반 유저는 항상 레벨 1부터 시작(클라이언트 비노출) · ${cpNow(info, mode)}`;
+    return `<li class="tk-unlock-row tk-cp-row" data-cp="${mode}" data-current="${cur === "auto" || cur === "1" ? "auto" : "on"}">
       <div class="tk-unlock-text"><span><strong>${esc(name)}</strong></span>
-        <span class="tk-unlock-rule">자동 규칙: ${esc(rule)}</span></div>
-      <div class="tk-unlock-ctl">${segs(`data-cp-set="${mode}"`, cur, CP_CHOICES, `${name} 체크포인트`, !info.cpLive)}</div></li>`;
+        <span class="tk-unlock-rule">${esc(rule)}</span></div>
+      <div class="tk-unlock-ctl tk-cp-ctl">${segs(`data-cp-set="${mode}"`, cur, CP_CHOICES, `${name} 검수 시작 레벨`, !info.cpLive)}
+        <div class="tk-cp-custom"><input type="number" min="1" max="30" step="1" class="tk-cp-input" data-cp-input="${mode}" value="${esc(customVal)}" placeholder="1~30" aria-label="${esc(name)} 직접 레벨 입력"${info.cpLive ? "" : " disabled"}>
+        <button type="button" class="tk-mini" data-cp-apply="${mode}"${info.cpLive ? "" : " disabled"}>적용</button></div></div></li>`;
   }
 
   function panelMarkup(d, player) {
@@ -139,14 +147,14 @@
       <form id="tenkeyGodForm" class="admin-form impact-form impact-form-critical tk-god-form" data-god="${info.god}">
         <p class="eyebrow">INVINCIBLE · 무적 모드</p>
         <label class="tk-switch"><input type="checkbox" role="switch" name="on" ${info.god ? "checked" : ""}><span class="tk-switch-track" aria-hidden="true"></span><strong>무적 모드 <span id="tenkeyGodState">${info.god ? "켜짐" : "꺼짐"}</span></strong></label>
-        <p class="impact-note">켜면 이 계정의 일반·하드 판 모두 생명이 1 아래로 내려가지 않아 판이 끝나지 않습니다(일시정지 → 나가기로 끝냄). 대신 랭킹 · 젬 · 부품 · 경험치 · 퀘스트 · 기록은 서버에 반영되지 않습니다. 앱 화면에는 빨간 [무적] 표시가 뜹니다. 다음 판부터 적용됩니다.</p>
+        <p class="impact-note">켜면 이 계정의 일반·하드·레이싱 판 모두 생명이 1 아래로 내려가지 않으며, 인게임 상단 빨간 [무적 ON/OFF] 칩을 눌러 무적 보호를 껐다 켤 수 있습니다(로봇 파손·자연 종료 확인 가능). 랭킹 · 감사랭킹 · 젬 · 부품 · 경험치 · 퀘스트 · 기록은 반영되지 않습니다. 검수 시작 레벨을 설정해 두면 [무적 · LvN]으로 함께 표시됩니다. 다음 판부터 적용됩니다.</p>
         <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="예: 하드 모드 보스전 테스트"></label>
         <p id="tenkeyGodMessage" class="dashboard-message" role="status" aria-live="polite"></p>
         <div class="tk-actions"><button class="danger-button" type="submit" id="tenkeyGodApply" disabled>${info.god ? "무적 모드 끄기" : "무적 모드 켜기"}</button></div>
       </form>
       ${T.watch.reviewPanelMarkup(player)}
-      <h4 class="tk-unlock-head" id="tenkeyCheckpointHead">체크포인트 (판 시작 레벨)</h4>
-      <p class="tk-sub">판을 몇 레벨에서 시작할지 정합니다. 자동 = 그 모드 최고 레벨로 정함. 레벨 8 · 15부터 시작하는 판은 시작할 때 "체크포인트!" 띠가 뜹니다. 다음 판부터 적용되고, 웹 데모 빌드는 늘 레벨 1부터입니다.${info.cpLive ? "" : " (서버 반영 전이라 아직 바꿀 수 없습니다.)"}</p>
+      <h4 class="tk-unlock-head" id="tenkeyCheckpointHead">검수·테스트 시작 레벨 (체크포인트)</h4>
+      <p class="tk-sub">라이브 체크포인트 기능은 종료되어 일반 유저에게는 보이지 않고 항상 레벨 1부터 시작합니다. 검수·테스트 시 Lv 7(드리프트 직전) · Lv 14(로봇 직전) 또는 1~30 원하는 레벨에서 바로 시작할 수 있으며, 무적 모드 활성 시 상단 빨간 [무적] 칩에 설정 레벨이 표시됩니다. 다음 판부터 적용되고, 일반 웹 데모(demo_full 꺼짐)는 레벨 1부터입니다.${info.cpLive ? "" : " (서버 반영 전이라 아직 바꿀 수 없습니다.)"}</p>
       <ul class="tk-unlock-list" aria-labelledby="tenkeyCheckpointHead">${CP_MODES.map((m) => cpRow(m, info)).join("")}</ul>
       <h4 class="tk-unlock-head">해금 단계 (플레이어가 만나는 순서) <span class="tk-sub">${esc(hardFacts)}</span></h4>
       <p class="tk-sub">자동 = 게임의 원래 규칙을 따름 (기본값). 켜짐 = 조건과 상관없이 엶. 꺼짐 = 조건을 채웠어도 닫음. 회색 글씨는 게임 규칙입니다. 관리자 실험 모드 계정은 모든 단계가 켜짐으로 동작합니다.</p>
@@ -205,17 +213,29 @@
       });
     }));
 
-    host.querySelectorAll("[data-cp-set]").forEach((button) => button.addEventListener("click", async () => {
-      const mode = button.dataset.cpSet;
-      const value = button.dataset.state;
+    async function applyCheckpoint(mode, value) {
       const now = info();
       if (!now.cpLive || now.checkpoint[mode] === value) return;
       const name = CP_MODES.find((m) => m[0] === mode)[1];
-      const label = (v) => (CP_CHOICES.find((c) => c[0] === v) || CP_CHOICES[0])[1];
-      const reason = await T.askReason("체크포인트 변경", `${who}\n${name} 체크포인트: ${label(now.checkpoint[mode])} → ${label(value)}\n다음 판부터 적용됩니다. 사유를 감사 기록에 남깁니다.`);
+      const reason = await T.askReason("체크포인트 변경", `${who}\n${name} 검수 시작 레벨: ${cpLabel(now.checkpoint[mode])} → ${cpLabel(value)}\n다음 판부터 적용됩니다. 사유를 감사 기록에 남깁니다.`);
       if (!reason) return;
-      await write(`${name} 체크포인트: ${label(value)}(으)로 바꿨습니다.`,
+      await write(`${name} 검수 시작 레벨: ${cpLabel(value)}(으)로 바꿨습니다.`,
         () => T.call("checkpoint.set", { player_id: player.id, mode, level: value === "auto" ? null : Number(value), reason }, host));
+    }
+
+    host.querySelectorAll("[data-cp-set]").forEach((button) => button.addEventListener("click", () => {
+      applyCheckpoint(button.dataset.cpSet, button.dataset.state);
+    }));
+
+    host.querySelectorAll("[data-cp-apply]").forEach((button) => button.addEventListener("click", () => {
+      const mode = button.dataset.cpApply;
+      const input = host.querySelector(`[data-cp-input="${mode}"]`);
+      const n = Number((input?.value || "").trim());
+      if (!Number.isInteger(n) || n < 1 || n > 30) {
+        T.setMessage("tenkeyUnlockMessage", "시작 레벨은 1~30 사이의 정수로 입력해 주세요.", true);
+        return;
+      }
+      applyCheckpoint(mode, String(n));
     }));
 
     host.querySelectorAll("[data-unlock-upto]").forEach((button) => button.addEventListener("click", async () => {

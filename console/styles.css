@@ -1769,6 +1769,9 @@ a.tk-glance-note { color: #e8aca6; text-decoration: underline; text-underline-of
 /* owner 2026-11-19: "기본 탭 (1~6)" as one row (its marker reads 1~6) and the checkpoint rows (no number) */
 .tk-unlock-no[data-wide] { width: auto; border-radius: 8px; font-size: 12px; letter-spacing: -.3px; }
 .tk-cp-row { grid-template-columns: minmax(0, 1fr) auto; }
+.tk-cp-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tk-cp-custom { display: inline-flex; align-items: center; gap: 4px; }
+.tk-cp-input { width: 64px; min-height: 30px; padding: 3px 6px; text-align: center; }
 @media(max-width:700px) { .tk-unlock-row { grid-template-columns: 24px minmax(0, 1fr); } .tk-unlock-ctl { grid-column: 1 / -1; justify-content: flex-start; }
   .tk-cp-row { grid-template-columns: minmax(0, 1fr); } .tk-cp-row .tk-seg { padding: 0 9px; } }
 
