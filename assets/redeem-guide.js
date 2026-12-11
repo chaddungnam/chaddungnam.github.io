@@ -1,652 +1,693 @@
-(function (root) {
+/* House Duck promo code guide (/redeem/)
+   - Supports ?lang=ko|ja|en, automatic browser language selection, and ?platform=ios|android
+   - Keeps Steam dimmed as Coming Soon and compiles support@houseduck.in inquiry drafts cleanly without inline scripts. */
+
+(function () {
   "use strict";
 
-  var SUPPORTED = ["ko", "ja", "en"];
-  var PLATFORMS = ["ios", "android", "steam"];
+  var SUPPORT_EMAIL = "support@houseduck.in";
+  var LANGS = ["ko", "ja", "en"];
+  var PLATFORMS = ["ios", "android"];
 
   var COPY = {
     ko: {
-      pageTitle: "프로모션 코드 사용 가이드 | House Duck",
-      metaDesc: "App Store(iOS), Google Play(Android), Steam(PC) 스토어 프로모션 코드 등록 방법과 오류 문의 안내.",
+      pageTitle: "프로모션 코드 사용 가이드 · House Duck",
       skip: "본문으로 바로가기",
+      navTenkey: "딸깍 서바이벌",
       navHome: "홈",
       navSupport: "고객지원",
-      navSupportHref: "/support/?lang=ko",
-      heroTitle: "스토어 프로모션 코드 사용 가이드",
-      heroLead: "이벤트나 메일로 받은 코드는 게임 안이 아니라 각 스토어에서 먼저 등록해야 무료로 다운로드됩니다.",
-      jumpTrouble: "오류 해결 · 문의하기 ↓",
-      tabIos: "iOS (App Store)",
-      tabAndroid: "Android (Google Play)",
-      tabSteam: "PC (Steam)",
-      iosBar: "코드를 받을 Apple 계정으로 App Store에 로그인되어 있는지 먼저 확인하세요.",
-      androidBar: "앱 메뉴를 찾기 번거로우면 웹 브라우저에서 바로 입력할 수 있어요.",
-      androidDirect: "play.google.com/redeem 열기 ↗",
-      steamBar: "브라우저에 Steam이 로그인되어 있다면 웹 등록 페이지에서 바로 입력할 수 있어요.",
-      steamDirect: "Steam 제품 등록 열기 ↗",
+      eyebrow: "HOUSE DUCK · PROMO CODE GUIDE",
+      heroTitle: "프로모션 코드 사용 방법",
+      heroLead: "게임 안에 코드 입력창이 없어도 당황하지 마세요. 사용 중인 스토어 앱에 코드를 넣으면 계정에 게임이 바로 등록됩니다.",
+      heroChipOne: "하우스덕 모든 게임 공용",
+      heroChipTwo: "iOS · Android 4단계 등록",
+      keypadLabel: "STORE REDEEM · 1U GUIDE",
+      pickLabel: "사용할 기기를 선택하세요",
+      pickSub: "기종에 따라 스토어 화면과 메뉴 위치가 다릅니다",
+      tabIosTitle: "App Store (iOS)",
+      tabIosSub: "iPhone · iPad",
+      tabAndroidTitle: "Google Play (Android)",
+      tabAndroidSub: "Android",
+      tabSteamTitle: "PC (Steam)",
+      soonBadge: "준비 중",
 
-      iosS1Title: "App Store 열고 프로필 누르기",
-      iosS1Desc: "iPhone이나 iPad에서 App Store 앱을 연 뒤 오른쪽 위 동그란 프로필 아이콘을 탭하세요.",
-      iosS2Title: "'기프트 카드 또는 코드 교환' 선택",
-      iosS2Desc: "계정 화면이 열리면 목록 위쪽의 '기프트 카드 또는 코드 교환'을 누르세요.",
-      iosS3Title: "'수동으로 코드 입력' 누르기",
-      iosS3Desc: "카메라 화면이 나오면 아래쪽의 '수동으로 코드 입력' 버튼을 탭하세요.",
-      iosS4Title: "코드 입력 후 '교환' 누르기",
-      iosS4Desc: "받은 코드를 빈칸 없이 붙여넣고 '교환'을 누르면 홈 화면에 게임이 자동 설치됩니다.",
+      iosHeading: "App Store (iPhone · iPad) 등록 절차",
+      iosIntro: "게임 앱을 먼저 열지 않고 App Store 앱 안에서 등록하면 자동으로 다운로드가 시작됩니다.",
+      iosQuickTitle: "미리 확인",
+      iosQuickBody: "유료 앱 프로모션 코드는 발급된 국가의 Apple ID와 스토어가 같아야 등록됩니다. 발급 후 약 28일 이내에 사용해 주세요.",
+      iosStep1Title: "App Store 열고 내 프로필 누르기",
+      iosStep1Body: "App Store 앱을 켜고 오른쪽 위에 있는 파란색 사람 모양 아이콘을 눌러 계정 화면을 엽니다.",
+      iosStep2Title: "‘기프트 카드 또는 코드 교환’ 고르기",
+      iosStep2Body: "아래에서 올라온 계정 창 위쪽에 있는 파란 글씨 ‘기프트 카드 또는 코드 교환’을 누릅니다.",
+      iosStep3Title: "‘수동으로 코드 입력’ 누르기",
+      iosStep3Body: "카메라 화면이 열리면 아래쪽에 있는 ‘수동으로 코드 입력’을 눌러 키보드를 띄웁니다.",
+      iosStep4Title: "코드 입력 후 ‘교환’ 누르기",
+      iosStep4Body: "받은 코드를 그대로 붙여넣고 파란 ‘교환’ 버튼을 누르면 계정에 등록되면서 게임이 내려받아집니다.",
 
-      iosUiToday: "투데이",
-      iosUiSearch: "앱, 게임 검색",
-      iosUiAccount: "계정",
-      iosUiPurchased: "구입 항목",
-      iosUiRedeemMenu: "기프트 카드 또는 코드 교환",
-      iosUiSubs: "구독",
-      iosUiCameraPrompt: "카메라로 카드 또는 코드 스캔",
-      iosUiManual: "수동으로 코드 입력",
-      iosUiCodeHeading: "코드 교환",
-      iosUiCodeCta: "교환",
-      iosUiDone: "홈 화면에 앱 설치 시작",
+      uiIosDate: "12월 11일 금요일",
+      uiIosToday: "투데이",
+      uiIosFeatured: "오늘의 게임",
+      uiIosGet: "받기",
+      uiIosTabToday: "투데이",
+      uiIosTabGames: "게임",
+      uiIosTabApps: "앱",
+      uiIosTabSearch: "검색",
+      uiIosAccount: "계정",
+      uiIosDone: "완료",
+      uiIosRedeemRow: "기프트 카드 또는 코드 교환",
+      uiIosAddFunds: "계정에 금액 추가",
+      uiIosPurchased: "구입 내역",
+      uiIosCancel: "취소",
+      uiIosCamTitle: "코드 교환",
+      uiIosCamHint: "기프트 카드를 프레임 안에 맞추세요",
+      uiIosManual: "수동으로 코드 입력",
+      uiIosBack: "뒤로",
+      uiIosEnterHeader: "코드 입력",
+      uiIosRedeemBtn: "교환",
+      uiIosDownloading: "자동 설치 중...",
 
-      aosS1Title: "Play 스토어 열고 프로필 누르기",
-      aosS1Desc: "Google Play 스토어 앱을 열고 오른쪽 위 프로필 아이콘을 탭하세요.",
-      aosS2Title: "'결제 및 정기 결제' 선택",
-      aosS2Desc: "계정 메뉴 목록에서 '결제 및 정기 결제' 항목을 누르세요.",
-      aosS3Title: "'코드 사용' 누르기",
-      aosS3Desc: "아래쪽에 보이는 '코드 사용' 항목을 선택하세요.",
-      aosS4Title: "코드 입력 후 무료 설치하기",
-      aosS4Desc: "프로모션 코드를 입력해 확인을 누르면 바로 무료 다운로드 버튼이 뜹니다.",
+      andHeading: "Google Play (Android) 등록 절차",
+      andIntro: "Play 스토어 오른쪽 위 프로필 아이콘에서 ‘결제 및 정기 결제’ → ‘코드 사용’으로 들어가면 바로 등록됩니다.",
+      andQuickTitle: "웹에서 바로 등록",
+      andQuickBody: "설치 화면에서 막히면 브라우저에서 play.google.com/redeem 에 로그인해 코드를 넣어도 휴대폰과 동기화됩니다.",
+      andDirectLink: "Google Play 웹 등록 페이지 열기 ↗",
+      andStep1Title: "Play 스토어 열고 내 프로필 누르기",
+      andStep1Body: "Google Play 스토어를 실행하고 검색창 옆 무지개 테두리 프로필 동그라미를 누릅니다.",
+      andStep2Title: "‘결제 및 정기 결제’ 누르기",
+      andStep2Body: "가운데에 뜬 Google 계정 메뉴에서 카드 아이콘 옆 ‘결제 및 정기 결제’를 고릅니다.",
+      andStep3Title: "‘코드 사용’ 선택하기",
+      andStep3Body: "목록 아래쪽 선물 상자 아이콘 옆에 있는 ‘코드 사용’을 눌러 입력 창을 엽니다.",
+      andStep4Title: "코드 입력 후 초록 ‘코드 사용’ 누르기",
+      andStep4Body: "아래 시트의 초록색 입력칸에 코드를 넣고 ‘코드 사용’ 버튼을 누르면 계정에 바로 등록됩니다.",
 
-      aosUiSearch: "Google Play 검색",
-      aosUiApps: "앱 및 기기 관리",
-      aosUiOffers: "알림 및 혜택",
-      aosUiPayMenu: "결제 및 정기 결제",
-      aosUiMethods: "결제 수단",
-      aosUiSubs: "정기 결제",
-      aosUiRedeemItem: "코드 사용",
-      aosUiCodeHeading: "프로모션 코드 등록",
-      aosUiCodeCta: "코드 사용",
-      aosUiDone: "무료 설치 준비 완료",
+      uiAndSearch: "앱 및 게임 검색",
+      uiAndForYou: "추천",
+      uiAndCharts: "인기 차트",
+      uiAndCategories: "카테고리",
+      uiAndCategoryTag: "액션 · 인디 · 4.8★",
+      uiAndNavGames: "게임",
+      uiAndNavApps: "앱",
+      uiAndNavSearch: "검색",
+      uiAndNavBooks: "도서",
+      uiAndManageApps: "앱 및 기기 관리",
+      uiAndPayments: "결제 및 정기 결제",
+      uiAndProtect: "Play 프로텍트",
+      uiAndMethods: "결제 수단",
+      uiAndSubs: "정기 결제",
+      uiAndHistory: "예산 및 내역",
+      uiAndRedeemMenu: "코드 사용",
+      uiAndRedeemTitle: "코드 사용",
+      uiAndEnterCode: "코드 입력",
+      uiAndAcctNote: "player@gmail.com 계정에 등록",
+      uiAndRedeemBtn: "코드 사용",
 
-      stmS1Title: "'+ 게임 추가' 또는 '게임' 클릭",
-      stmS1Desc: "Steam 클라이언트 왼쪽 아래 '+ 게임 추가'나 위쪽 메뉴 '게임'을 누르세요.",
-      stmS2Title: "'Steam에 제품 등록...' 선택",
-      stmS2Desc: "펼쳐진 목록에서 'Steam에 제품 등록...'을 고른 뒤 안내에 따라 다음을 누르세요.",
-      stmS3Title: "제품 코드 입력 후 설치하기",
-      stmS3Desc: "하이픈(-)을 포함한 제품 코드를 그대로 넣고 완료하면 라이브러리에 게임이 추가됩니다.",
+      compareHeading: "스토어별 주의사항 한눈에 보기",
+      compareIosTitle: "App Store (iOS)",
+      compareIos1: "코드당 1회만 등록 가능 (재사용 불가)",
+      compareIos2: "유효기간이 짧습니다 (보통 발급 후 약 28일)",
+      compareIos3: "코드가 발급된 국가와 Apple ID 국가가 같아야 함",
+      compareIos4: "오류 시 국가 불일치·기간 만료 여부가 가장 잦습니다",
+      compareAndTitle: "Google Play (Android)",
+      compareAnd1: "앱과 웹(play.google.com/redeem) 모두 지원",
+      compareAnd2: "결제 프로필 국가·계정 로그인 상태 확인 필요",
+      compareAnd3: "‘이미 사용됨’이면 같은 기기의 다른 Google 계정 확인",
+      compareAnd4: "등록 후 설치가 늦으면 Play 스토어를 재실행하세요",
+      compareSteamTitle: "PC (Steam) · 준비 중",
+      compareSteam1: "Steam 출시와 키 등록 가이드는 준비 중입니다",
+      compareSteam2: "모바일(iOS·Android) 코드는 Steam에서 쓸 수 없습니다",
+      compareSteam3: "모든 하우스덕 게임은 인게임 코드 입력칸이 없습니다",
+      compareSteam4: "등록 실패 화면을 캡처해 아래로 보내면 확인해 드립니다",
 
-      stmUiBarGames: "게임",
-      stmUiBarFriends: "친구",
-      stmUiLib: "라이브러리",
-      stmUiAddGame: "+ 게임 추가",
-      stmUiActivateMenu: "Steam에 제품 등록...",
-      stmUiAddNonSteam: "비 Steam 게임 추가",
-      stmUiNext: "다음",
-      stmUiDone: "라이브러리 추가 완료",
+      inquiryHeading: "코드가 등록되지 않나요?",
+      inquiryLead: "특히 App Store(iOS)는 국가 제한이나 짧은 유효기간 때문에 막히는 일이 많습니다. 아래에서 상황을 고르면 개발자 이메일(support@houseduck.in)로 보낼 문장을 바로 만들어 드립니다.",
+      labelPlatform: "스토어 / 기종",
+      labelGame: "게임 이름",
+      labelSymptom: "발생한 문제",
+      labelNote: "추가 메모 (선택 · 사용 국가 또는 받으신 곳, 오류 스크린샷은 메일에 첨부해 주세요)",
+      notePlaceholder: "예: 일본 앱스토어 계정 사용 중 / 이벤트로 받음",
+      optIos: "App Store (iOS)",
+      optAndroid: "Google Play (Android)",
+      optSteamSoon: "PC (Steam · 준비 중)",
+      optTenkey: "딸깍 서바이벌 (10key Survival)",
+      optOtherGame: "기타 하우스덕 게임",
+      symUsed: "‘이미 사용된 코드’라고 뜸",
+      symRegion: "‘국가 또는 스토어가 맞지 않음’ 오류 (iOS 잦음)",
+      symExpired: "유효기간 만료 / 잘못된 코드",
+      symDownload: "등록은 됐는데 다운로드가 안 됨",
+      symOther: "기타 오류",
+      btnOpenMail: "메일 앱으로 문의 보내기",
+      btnCopyDraft: "문의 내용 복사하기",
+      draftToggle: "생성된 문의 메일 미리보기",
+      statusMailOpened: "메일 작성 창을 열었습니다. 오류 화면 스크린샷을 꼭 첨부해 주세요.",
+      statusCopied: "문의 내용을 복사했습니다. 메일에 붙여넣어 보내 주세요.",
+      statusCopyFail: "자동 복사가 안 되면 아래 미리보기를 직접 복사해 주세요.",
 
-      compareTitle: "코드가 안 될 때 스토어별 차이 확인",
-      compareLead: "같은 게임 코드라도 iOS와 Android의 만료 규칙이 다릅니다. 아래 원인을 먼저 확인해 보세요.",
-      compareIosTitle: "iOS (App Store)",
-      compareIos1: "새 앱 버전이 출시되면 그 전날 부로 이전 버전 미사용 코드가 모두 자동 만료됩니다. (Android와 달리 업데이트에 영향을 받습니다)",
-      compareIos2: "유효기간이 발급일로부터 28일(태평양 표준시 23:59) 또는 다음 버전 출시 전날 중 빠른 날로 짧습니다.",
-      compareIos3: "Apple 정책상 프로모션 코드로 받은 앱은 App Store 평점·리뷰를 작성할 수 없습니다.",
-      compareIos4: "업데이트나 기한 때문에 만료 오류가 뜬다면 아래 양식으로 문의해 주세요. 확인 후 새 코드 또는 대안을 안내해 드립니다.",
-      compareAosTitle: "Android (Google Play)",
-      compareAos1: "한 번 발급된 코드는 정해진 프로모션 종료일(최대 1년)까지 앱이 업데이트되어도 계속 유효합니다.",
-      compareAos2: "휴대폰에 Google 계정이 2개 이상이면 다른 계정이 선택되어 지역 불일치가 날 수 있으니 프로필 아이콘에서 계정을 확인하세요.",
-      compareAos3: "모바일 메뉴가 안 보이면 브라우저에서 play.google.com/redeem 페이지를 열어 등록하는 편이 빠릅니다.",
-      compareCommonTitle: "Steam · 공통 안내",
-      compareCom1: "받은 코드는 게임 안 설정창이 아니라 반드시 스토어(App Store, Google Play, Steam)에서 입력해야 합니다.",
-      compareCom2: "배포 대상 국가와 본인 스토어 계정의 국가 설정이 다르면 등록할 수 없습니다.",
-      compareCom3: "모든 코드는 1인 1회용이며, 유료 거래나 재판매로 구한 코드는 지원하지 않습니다.",
+      mailSubjectPrefix: "[프로모션 코드 문의]",
+      mailIntro: "안녕하세요, 하우스덕 프로모션 코드 등록 중 문제가 생겨 문의드립니다.",
+      mailPlatformLabel: "스토어",
+      mailGameLabel: "게임",
+      mailSymptomLabel: "증상",
+      mailNoteLabel: "메모",
+      mailClosing: "(코드 끝 4자리나 받은 곳, 오류 화면 스크린샷을 함께 첨부해 주세요.)",
 
-      formTitle: "문제가 해결되지 않나요? 문의 양식",
-      formLead: "특히 iOS는 앱 업데이트 때문에 미사용 코드가 중간에 끊길 수 있습니다. 아래 항목을 채워 메일 앱을 열면 확인 후 도와드릴게요.",
-      lblPlatform: "스토어 / 기기",
-      lblGame: "게임 이름 (선택)",
-      phGame: "예: 딸깍 서바이벌 / 10key Survival",
-      lblSymptom: "어떤 문제가 있나요?",
-      lblNote: "받은 코드 일부 · 오류 문구",
-      phNote: "화면에 나온 오류 문구나 기기명, 받은 코드 앞 4자리 정도를 적어 주세요.",
-      safetyNote: "Apple·Google·Steam 비밀번호나 결제 카드 번호는 절대 적지 마세요.",
-      optIos: "iOS (App Store)",
-      optAndroid: "Android (Google Play)",
-      optSteam: "PC (Steam)",
-      symptoms: [
-        "코드 만료 또는 iOS 업데이트 후 사용 불가 오류",
-        "이미 사용된 코드라는 문구가 뜸",
-        "스토어 국가 또는 계정 지역 불일치 오류",
-        "입력 메뉴가 안 보이거나 설치가 진행되지 않음",
-        "기타 문의",
-      ],
-      btnMail: "메일 앱으로 문의 보내기",
-      btnCopy: "양식 텍스트 복사",
-      statusPreview: "메일 앱이 열립니다. 이 페이지에서 바로 전송되지는 않으니 내용을 보고 보내 주세요.",
-      statusCopied: "양식을 복사했습니다. 메일 앱에 붙여넣고 오류 스크린샷이 있다면 함께 보내 주세요.",
-      statusFallback: "아래 미리보기 텍스트를 직접 복사해 support@houseduck.in 으로 보내 주세요.",
-      mailSubjectPrefix: "[House Duck 프로모션 코드 문의]",
-      mailLabels: { store: "스토어", game: "게임 이름", symptom: "증상", note: "메모" },
-      footerLegalTerms: "이용약관",
-      footerTermsHref: "/terms/ko.html",
+      footerTenkey: "딸깍 서바이벌",
       footerPrivacy: "개인정보처리방침",
-      footerPrivacyHref: "/privacy/ko.html",
-      footerSupport: "고객지원",
+      footerTerms: "이용약관",
+      footerSupport: "고객지원"
     },
 
     ja: {
-      pageTitle: "プロモーションコードの使い方 | House Duck",
-      metaDesc: "App Store(iOS)・Google Play(Android)・Steam(PC)でのプロモーションコード引き換え手順とエラー時の連絡フォーム。",
+      pageTitle: "プロモーションコード引換ガイド · House Duck",
       skip: "本文へ移動",
+      navTenkey: "ポチサバイバー",
       navHome: "ホーム",
       navSupport: "サポート",
-      navSupportHref: "/support/#japanese",
+      eyebrow: "HOUSE DUCK · PROMO CODE GUIDE",
       heroTitle: "プロモーションコードの使い方",
-      heroLead: "ゲーム内の設定画面には入力欄がありません。先に各ストアから引き換えてください。",
-      jumpTrouble: "エラーが出たとき・お問い合わせ ↓",
-      tabIos: "iOS (App Store)",
-      tabAndroid: "Android (Google Play)",
-      tabSteam: "PC (Steam)",
-      iosBar: "引き換えたいApple AccountでApp Storeにサインインしておきます。",
-      androidBar: "スマホの画面でメニューを探すのが面倒なら、ブラウザ版が早いです。",
-      androidDirect: "play.google.com/redeem を開く ↗",
-      steamBar: "ブラウザでSteamにログイン済みなら、製品登録ページからそのまま入力できます。",
-      steamDirect: "Steam 製品登録ページを開く ↗",
+      heroLead: "ゲーム内にコード入力欄はありません。お使いのストアアプリで引き換えると、アカウントへゲームが追加されます。",
+      heroChipOne: "House Duck全タイトル共通",
+      heroChipTwo: "iOS・Android 4ステップ登録",
+      keypadLabel: "STORE REDEEM · 1U GUIDE",
+      pickLabel: "ご利用の端末を選んでください",
+      pickSub: "機種によってストアの画面やメニューの位置が変わります",
+      tabIosTitle: "App Store (iOS)",
+      tabIosSub: "iPhone・iPad",
+      tabAndroidTitle: "Google Play (Android)",
+      tabAndroidSub: "Android",
+      tabSteamTitle: "PC (Steam)",
+      soonBadge: "準備中",
 
-      iosS1Title: "App Storeを開いてアイコンをタップ",
-      iosS1Desc: "App Storeを開いたら、右上の丸いプロフィールアイコンをタップ。",
-      iosS2Title: "「コードを使う」をタップ",
-      iosS2Desc: "アカウント画面の上の方にある「コードを使う」を選びます。",
-      iosS3Title: "「手動でコードを入力」を選ぶ",
-      iosS3Desc: "カメラが起動したら、画面下にある「手動でコードを入力」をタップしてください。",
-      iosS4Title: "コードを貼って「コードを使う」",
-      iosS4Desc: "受け取った文字列をそのまま入れて確定すればOK。ホーム画面へ自動でダウンロードが始まります。",
+      iosHeading: "App Store（iPhone・iPad）登録手順",
+      iosIntro: "ゲームを開く前に App Store アプリ側で登録を済ませると、自動でダウンロードが始まります。",
+      iosQuickTitle: "事前の確認",
+      iosQuickBody: "App Storeのプロモコードは、発行国と同じ国・地域のApple IDでのみ有効。発行から約28日が期限です。",
+      iosStep1Title: "App Store を開いてプロフィールをタップ",
+      iosStep1Body: "App Store を立ち上げ、右上にある青い人型アイコンからアカウント画面を開きます。",
+      iosStep2Title: "「ギフトカードまたはコードを使う」を選ぶ",
+      iosStep2Body: "下から開くアカウント画面の上部で「ギフトカードまたはコードを使う」を選択。",
+      iosStep3Title: "「キーボードで入力」を選ぶ",
+      iosStep3Body: "カメラ画面が出たら、下の「キーボードで入力」をタップして文字入力欄へ切り替えます。",
+      iosStep4Title: "コードを入れて「コードを使う」をタップ",
+      iosStep4Body: "受け取ったコードを貼り付けて青い「コードを使う」を押せば、そのままダウンロード開始。",
 
-      iosUiToday: "Today",
-      iosUiSearch: "アプリ・ゲームを検索",
-      iosUiAccount: "アカウント",
-      iosUiPurchased: "アプリ",
-      iosUiRedeemMenu: "コードを使う",
-      iosUiSubs: "サブスクリプション",
-      iosUiCameraPrompt: "カメラでカードを読み取る",
-      iosUiManual: "手動でコードを入力",
-      iosUiCodeHeading: "コードを入力",
-      iosUiCodeCta: "コードを使う",
-      iosUiDone: "ダウンロード開始",
+      uiIosDate: "12月11日 金曜日",
+      uiIosToday: "Today",
+      uiIosFeatured: "今日のゲーム",
+      uiIosGet: "入手",
+      uiIosTabToday: "Today",
+      uiIosTabGames: "ゲーム",
+      uiIosTabApps: "App",
+      uiIosTabSearch: "検索",
+      uiIosAccount: "アカウント",
+      uiIosDone: "完了",
+      uiIosRedeemRow: "ギフトカードまたはコードを使う",
+      uiIosAddFunds: "アカウントに入金",
+      uiIosPurchased: "購入済み",
+      uiIosCancel: "キャンセル",
+      uiIosCamTitle: "コードを使う",
+      uiIosCamHint: "枠内にギフトカードを合わせてください",
+      uiIosManual: "キーボードで入力",
+      uiIosBack: "戻る",
+      uiIosEnterHeader: "コードを入力",
+      uiIosRedeemBtn: "コードを使う",
+      uiIosDownloading: "自動インストール中...",
 
-      aosS1Title: "Playストアを開いてアイコンをタップ",
-      aosS1Desc: "Google Play ストアアプリを開いたら右上のプロフィールアイコンをタップ。",
-      aosS2Title: "「お支払いと定期購入」を開く",
-      aosS2Desc: "開いたメニューから「お支払いと定期購入」を選びます。",
-      aosS3Title: "「コードを利用」を選択",
-      aosS3Desc: "一覧にある「コードを利用」をタップしてください。",
-      aosS4Title: "コード入力後、無料でインストール",
-      aosS4Desc: "コードを入れて確定するだけで大丈夫です。そのまま無料でインストールが始まります。",
+      andHeading: "Google Play（Android）登録手順",
+      andIntro: "Playストア右上のプロフィール丸アイコンから「お支払いと定期購入」→「コードの利用」へ進む流れです。",
+      andQuickTitle: "ブラウザからの直接登録",
+      andQuickBody: "端末の画面でうまく進まない場合は、Webの play.google.com/redeem へログインしてコードを入力する方法もあります。",
+      andDirectLink: "Google Play Web引換ページを開く ↗",
+      andStep1Title: "Playストアを開いてプロフィールをタップ",
+      andStep1Body: "Google Play ストアを開き、検索バー右端の4色枠プロフィールアイコンを押します。",
+      andStep2Title: "「お支払いと定期購入」をタップ",
+      andStep2Body: "中央に開くGoogleアカウントメニューから「お支払いと定期購入」を選択。",
+      andStep3Title: "「コードの利用」を選ぶ",
+      andStep3Body: "一覧の下部にあるプレゼント箱アイコン「コードの利用」をタップします。",
+      andStep4Title: "コードを入れて緑のボタンをタップ",
+      andStep4Body: "下部シートの緑枠にコードを貼り付け、「コードの利用」を押せば登録完了。",
 
-      aosUiSearch: "アプリやゲームを検索",
-      aosUiApps: "アプリとデバイスの管理",
-      aosUiOffers: "通知と特典",
-      aosUiPayMenu: "お支払いと定期購入",
-      aosUiMethods: "お支払い方法",
-      aosUiSubs: "定期購入",
-      aosUiRedeemItem: "コードを利用",
-      aosUiCodeHeading: "コードを利用",
-      aosUiCodeCta: "コードを利用",
-      aosUiDone: "無料インストール可能",
+      uiAndSearch: "アプリやゲームを検索",
+      uiAndForYou: "おすすめ",
+      uiAndCharts: "ランキング",
+      uiAndCategories: "カテゴリ",
+      uiAndCategoryTag: "アクション・インディー・4.8★",
+      uiAndNavGames: "ゲーム",
+      uiAndNavApps: "アプリ",
+      uiAndNavSearch: "検索",
+      uiAndNavBooks: "書籍",
+      uiAndManageApps: "アプリとデバイスの管理",
+      uiAndPayments: "お支払いと定期購入",
+      uiAndProtect: "Play プロテクト",
+      uiAndMethods: "お支払い方法",
+      uiAndSubs: "定期購入",
+      uiAndHistory: "予算と履歴",
+      uiAndRedeemMenu: "コードの利用",
+      uiAndRedeemTitle: "コードの利用",
+      uiAndEnterCode: "コードを入力",
+      uiAndAcctNote: "player@gmail.com に登録",
+      uiAndRedeemBtn: "コードの利用",
 
-      stmS1Title: "「+ ゲームを追加」または「ゲーム」",
-      stmS1Desc: "Steam左下の「+ ゲームを追加」か上部メニュー「ゲーム」をクリック。",
-      stmS2Title: "「Steamで製品を有効化する...」",
-      stmS2Desc: "開いたメニューから「Steamで製品を有効化する...」を選び、案内に従って次へ進みます。",
-      stmS3Title: "コードを入力してライブラリへ",
-      stmS3Desc: "ハイフン付きのまま入力して完了。ライブラリからいつでも起動できます。",
+      compareHeading: "ストアごとの注意点まとめ",
+      compareIosTitle: "App Store (iOS)",
+      compareIos1: "コードは1回限り有効（再使用不可）",
+      compareIos2: "有効期限が短めです（通常は発行後約28日）",
+      compareIos3: "発行国とApple IDの国設定が一致している必要があります",
+      compareIos4: "エラー時は国設定の違いか期限切れが最も多い原因です",
+      compareAndTitle: "Google Play (Android)",
+      compareAnd1: "アプリ版とWeb（play.google.com/redeem）の両方に対応",
+      compareAnd2: "お支払いプロファイルの国設定とログイン状態を確認してください",
+      compareAnd3: "「使用済み」と出る場合は別Googleアカウントも確認",
+      compareAnd4: "登録後に始まらないときはPlayストアを再起動してください",
+      compareSteamTitle: "PC (Steam) · 準備中",
+      compareSteam1: "Steam配信およびSteamキー登録ガイドは現在準備中です",
+      compareSteam2: "モバイル（iOS・Android）のコードはSteamで使えません",
+      compareSteam3: "House Duckの全タイトルにゲーム内のコード欄はありません",
+      compareSteam4: "エラー時は画面のスクリーンショットを添えてご連絡ください",
 
-      stmUiBarGames: "ゲーム",
-      stmUiBarFriends: "フレンド",
-      stmUiLib: "ライブラリ",
-      stmUiAddGame: "+ ゲームを追加",
-      stmUiActivateMenu: "Steamで製品を有効化する...",
-      stmUiAddNonSteam: "非Steamゲームを追加",
-      stmUiNext: "次へ",
-      stmUiDone: "ライブラリ追加完了",
+      inquiryHeading: "コードが使えないときは",
+      inquiryLead: "特に App Store（iOS）は国設定の違いや有効期限切れで止まりやすくなっています。下の項目を選ぶとサポートメール（support@houseduck.in）用の下書きがすぐ作れます。",
+      labelPlatform: "ストア / 機種",
+      labelGame: "タイトル",
+      labelSymptom: "発生した問題",
+      labelNote: "補足メモ（任意・ストアの国設定や入手経路、スクリーンショットはメールに添付してください）",
+      notePlaceholder: "例：日本のApp Storeを使用中 / イベント配布で入手",
+      optIos: "App Store (iOS)",
+      optAndroid: "Google Play (Android)",
+      optSteamSoon: "PC (Steam · 準備中)",
+      optTenkey: "ポチサバイバー (10key Survival)",
+      optOtherGame: "その他の House Duck タイトル",
+      symUsed: "「すでに使用済み」と表示される",
+      symRegion: "「国・地域が合わない」エラーが出る（iOSで多い）",
+      symExpired: "有効期限切れ / 無効なコード",
+      symDownload: "登録されたがダウンロードが始まらない",
+      symOther: "その他のエラー",
+      btnOpenMail: "メールアプリで問い合わせる",
+      btnCopyDraft: "文面をコピー",
+      draftToggle: "送信文面プレビュー",
+      statusMailOpened: "メール作成画面を開きました。エラー画面のスクリーンショットを添付してください。",
+      statusCopied: "文面をコピーしました。メールに貼り付けてお送りください。",
+      statusCopyFail: "自動コピーできない場合は下のプレビューを手動でコピーしてください。",
 
-      compareTitle: "エラーが出たときの注意点",
-      compareLead: "Google Playのコードは設定期限までアップデート後も使えますが、iOSのコードは期限や更新タイミングの制約が厳しめです。",
-      compareIosTitle: "iOS (App Store)",
-      compareIos1: "新しいアプリバージョンが配信されると、その前日で旧バージョンの未使用コードがすべて失効します。",
-      compareIos2: "有効期限は発行日から28日間（太平洋標準時23時59分）か次回アップデート前日の早い方です。",
-      compareIos3: "Appleの規約により、プロモーションコードで落としたアプリには評価やレビューを投稿できません。",
-      compareIos4: "更新タイミングや期限切れで使えない場合は、下のフォームからご連絡ください。状況を確認のうえ新しいコード等をご案内します。",
-      compareAosTitle: "Android (Google Play)",
-      compareAos1: "設定された終了日（最大1年）までは、途中でアプリのアップデートが入ってもコードは有効のまま残ります。",
-      compareAos2: "端末に複数のGoogleアカウントが入っている場合、別アカウントのまま開くと国・通貨エラーになりやすいため右上のアイコンから切り替えて試してください。",
-      compareAos3: "アプリ内の項目が見当たらないときはブラウザから play.google.com/redeem を開くのが確実です。",
-      compareCommonTitle: "Steam・共通の注意",
-      compareCom1: "コードはゲーム内の設定画面には入れられません。必ずストア側で登録します。",
-      compareCom2: "受け取ったアカウントの国設定と配信地域が一致していないと登録できません。",
-      compareCom3: "コードは1回限り有効です。転売や有償の取引で入手したものはサポート対象外です。",
+      mailSubjectPrefix: "[プロモコード問い合わせ]",
+      mailIntro: "House Duckのプロモーションコード登録時にエラーが出たためご連絡します。",
+      mailPlatformLabel: "ストア",
+      mailGameLabel: "タイトル",
+      mailSymptomLabel: "症状",
+      mailNoteLabel: "補足",
+      mailClosing: "（コード末尾4桁や入手経路、エラー画面のスクリーンショットを添えてお送りください。）",
 
-      formTitle: "解決しない場合のお問い合わせ",
-      formLead: "特にiOSではアプリ更新で未使用コードが途中で止まることがあります。以下を選んでメールアプリを開けば確認用の下書きが作れます。",
-      lblPlatform: "ストア / 環境",
-      lblGame: "ゲーム名（任意）",
-      phGame: "例: ポチサバイバー / 10key Survival",
-      lblSymptom: "起きた現象",
-      lblNote: "エラー文やコードの一部",
-      phNote: "表示されたエラー文、お使いの端末名、コードの先頭数文字などをご記入ください。",
-      safetyNote: "Apple・Google・Steamのパスワードやカード番号は絶対に入力しないでください。",
-      optIos: "iOS (App Store)",
-      optAndroid: "Android (Google Play)",
-      optSteam: "PC (Steam)",
-      symptoms: [
-        "有効期限切れ・iOSアップデートによる失効",
-        "すでに使用済みと表示される",
-        "国・地域の不一致エラーが出る",
-        "入力メニューが見つからない・ダウンロードできない",
-        "その他の問題",
-      ],
-      btnMail: "メールアプリで問い合わせる",
-      btnCopy: "入力内容をコピー",
-      statusPreview: "メールアプリを開きます。この画面から自動送信はされないため、確認してから送信してください。",
-      statusCopied: "内容をコピーしました。メールアプリへ貼り付け、エラー画面のスクリーンショットがあれば添えてお送りください。",
-      statusFallback: "下のテキストを手動でコピーして support@houseduck.in までお送りください。",
-      mailSubjectPrefix: "[House Duck プロモーションコード問い合わせ]",
-      mailLabels: { store: "ストア", game: "ゲーム名", symptom: "状況", note: "メモ" },
-      footerLegalTerms: "利用規約",
-      footerTermsHref: "/terms/en.html",
+      footerTenkey: "ポチサバイバー",
       footerPrivacy: "プライバシーポリシー",
-      footerPrivacyHref: "/privacy/en.html",
-      footerSupport: "サポート",
+      footerTerms: "利用規約",
+      footerSupport: "サポート"
     },
 
     en: {
-      pageTitle: "How to redeem a promo code | House Duck",
-      metaDesc: "Step-by-step promo code guide for App Store (iOS), Google Play (Android), and Steam (PC), plus support for expired iOS codes.",
+      pageTitle: "Promo Code Redemption Guide · House Duck",
       skip: "Skip to content",
+      navTenkey: "10key Survival",
       navHome: "Home",
       navSupport: "Support",
-      navSupportHref: "/support/#english",
-      heroTitle: "How to redeem your promo code",
-      heroLead: "Do not look for a coupon screen inside the game. Enter your code in App Store, Google Play, or Steam first.",
-      jumpTrouble: "Troubleshoot or contact support ↓",
-      tabIos: "iOS (App Store)",
-      tabAndroid: "Android (Google Play)",
-      tabSteam: "PC (Steam)",
-      iosBar: "Make sure you are signed in with your Apple Account in the App Store first.",
-      androidBar: "Prefer skipping phone menus? Redeem directly in your browser.",
-      androidDirect: "Open play.google.com/redeem ↗",
-      steamBar: "Already signed in on the web? You can register your Steam key in a browser.",
-      steamDirect: "Open Steam key activation ↗",
+      eyebrow: "HOUSE DUCK · PROMO CODE GUIDE",
+      heroTitle: "How to redeem a promo code",
+      heroLead: "Do not look for a code box inside the game. Enter your code in the App Store or Google Play app to add the game to your account.",
+      heroChipOne: "For all House Duck titles",
+      heroChipTwo: "iOS & Android 4-step guide",
+      keypadLabel: "STORE REDEEM · 1U GUIDE",
+      pickLabel: "Pick your device",
+      pickSub: "Menus and layout differ between Apple App Store and Google Play",
+      tabIosTitle: "App Store (iOS)",
+      tabIosSub: "iPhone · iPad",
+      tabAndroidTitle: "Google Play (Android)",
+      tabAndroidSub: "Android phones",
+      tabSteamTitle: "PC (Steam)",
+      soonBadge: "Coming soon",
 
-      iosS1Title: "Open App Store and tap your profile",
-      iosS1Desc: "Open the App Store app on your iPhone or iPad, then tap your account icon at the top right.",
-      iosS2Title: "Tap Redeem Code",
-      iosS2Desc: "When your account sheet opens, tap Redeem Code near the top.",
-      iosS3Title: "Choose Enter Code Manually",
-      iosS3Desc: "When the camera view pops up, tap Enter Code Manually near the bottom.",
-      iosS4Title: "Paste your code and tap Redeem",
-      iosS4Desc: "Enter the code without extra spaces and confirm. The game downloads straight to your Home Screen.",
+      iosHeading: "Redeem on App Store (iPhone & iPad)",
+      iosIntro: "Redeem inside the App Store app before opening the game. Once accepted, the app begins downloading automatically.",
+      iosQuickTitle: "Good to know",
+      iosQuickBody: "Paid iOS promo codes must match your Apple ID store country and typically expire about 28 days after generation.",
+      iosStep1Title: "Open App Store and tap your profile",
+      iosStep1Body: "Launch App Store and tap the blue profile circle in the top-right corner of the Today tab.",
+      iosStep2Title: "Tap 'Redeem Gift Card or Code'",
+      iosStep2Body: "On the gray Account sheet that slides up, tap the blue 'Redeem Gift Card or Code' row near the top.",
+      iosStep3Title: "Choose 'Enter Code Manually'",
+      iosStep3Body: "When the camera scanner appears, tap 'Enter Code Manually' at the bottom instead of scanning.",
+      iosStep4Title: "Type the code and tap 'Redeem'",
+      iosStep4Body: "Paste the full code and tap the solid blue 'Redeem' button to unlock and download the game.",
 
-      iosUiToday: "Today",
-      iosUiSearch: "Search Apps & Games",
-      iosUiAccount: "Account",
-      iosUiPurchased: "Apps",
-      iosUiRedeemMenu: "Redeem Code",
-      iosUiSubs: "Subscriptions",
-      iosUiCameraPrompt: "Use Camera to scan code",
-      iosUiManual: "Enter Code Manually",
-      iosUiCodeHeading: "Redeem Code",
-      iosUiCodeCta: "Redeem",
-      iosUiDone: "Downloading to Home Screen",
+      uiIosDate: "FRIDAY, DEC 11",
+      uiIosToday: "Today",
+      uiIosFeatured: "GAME OF THE DAY",
+      uiIosGet: "GET",
+      uiIosTabToday: "Today",
+      uiIosTabGames: "Games",
+      uiIosTabApps: "Apps",
+      uiIosTabSearch: "Search",
+      uiIosAccount: "Account",
+      uiIosDone: "Done",
+      uiIosRedeemRow: "Redeem Gift Card or Code",
+      uiIosAddFunds: "Add Funds to Account",
+      uiIosPurchased: "Purchased",
+      uiIosCancel: "Cancel",
+      uiIosCamTitle: "Redeem Code",
+      uiIosCamHint: "Align gift card within frame",
+      uiIosManual: "Enter Code Manually",
+      uiIosBack: "Back",
+      uiIosEnterHeader: "Enter Code",
+      uiIosRedeemBtn: "Redeem",
+      uiIosDownloading: "Downloading...",
 
-      aosS1Title: "Open Google Play and tap your profile",
-      aosS1Desc: "Open the Google Play Store app and tap your profile avatar in the top-right corner.",
-      aosS2Title: "Tap Payments & subscriptions",
-      aosS2Desc: "In the account sheet, tap Payments & subscriptions.",
-      aosS3Title: "Tap Redeem code",
-      aosS3Desc: "Select Redeem code at the bottom of the list.",
-      aosS4Title: "Enter code and install for free",
-      aosS4Desc: "Paste the code and tap Redeem. The free download starts from the store page.",
+      andHeading: "Redeem on Google Play (Android)",
+      andIntro: "Open your 4-color Google profile avatar, go to 'Payments & subscriptions', then tap 'Redeem code'.",
+      andQuickTitle: "Or redeem in a browser",
+      andQuickBody: "You can also sign into play.google.com/redeem from any browser and the game will sync right to your phone.",
+      andDirectLink: "Open Google Play web redeem ↗",
+      andStep1Title: "Open Play Store and tap your avatar",
+      andStep1Body: "Launch Google Play and tap the rainbow-ringed profile circle at the top-right next to the search bar.",
+      andStep2Title: "Tap 'Payments & subscriptions'",
+      andStep2Body: "In the centered Google Account card, select 'Payments & subscriptions' next to the card icon.",
+      andStep3Title: "Select 'Redeem code'",
+      andStep3Body: "Near the bottom of the list, tap 'Redeem code' next to the gift box icon.",
+      andStep4Title: "Paste the code and tap green 'Redeem'",
+      andStep4Body: "Enter your code in the green-outlined field on the bottom sheet and tap the pill-shaped 'Redeem' button.",
 
-      aosUiSearch: "Search Google Play",
-      aosUiApps: "Manage apps & device",
-      aosUiOffers: "Offers & notifications",
-      aosUiPayMenu: "Payments & subscriptions",
-      aosUiMethods: "Payment methods",
-      aosUiSubs: "Subscriptions",
-      aosUiRedeemItem: "Redeem code",
-      aosUiCodeHeading: "Redeem code",
-      aosUiCodeCta: "Redeem",
-      aosUiDone: "Ready to install",
+      uiAndSearch: "Search apps & games",
+      uiAndForYou: "For you",
+      uiAndCharts: "Top charts",
+      uiAndCategories: "Categories",
+      uiAndCategoryTag: "Action · Indie · 4.8★",
+      uiAndNavGames: "Games",
+      uiAndNavApps: "Apps",
+      uiAndNavSearch: "Search",
+      uiAndNavBooks: "Books",
+      uiAndManageApps: "Manage apps & device",
+      uiAndPayments: "Payments & subscriptions",
+      uiAndProtect: "Play Protect",
+      uiAndMethods: "Payment methods",
+      uiAndSubs: "Subscriptions",
+      uiAndHistory: "Budget & history",
+      uiAndRedeemMenu: "Redeem code",
+      uiAndRedeemTitle: "Redeem code",
+      uiAndEnterCode: "Enter code",
+      uiAndAcctNote: "Redeem to player@gmail.com",
+      uiAndRedeemBtn: "Redeem",
 
-      stmS1Title: "Click + Add a Game or Games",
-      stmS1Desc: "In the Steam desktop client, click + Add a Game at the bottom left or Games in the top menu.",
-      stmS2Title: "Select Activate a Product on Steam...",
-      stmS2Desc: "Choose Activate a Product on Steam... from the menu and click Next.",
-      stmS3Title: "Enter your product key and install",
-      stmS3Desc: "Paste the full key including hyphens, finish activation, and install from your Library.",
+      compareHeading: "Store rules at a glance",
+      compareIosTitle: "App Store (iOS)",
+      compareIos1: "Single-use only per code (cannot be transferred)",
+      compareIos2: "Short validity window (~28 days from generation)",
+      compareIos3: "Your Apple ID country must match the code region",
+      compareIos4: "Most failures are region mismatches or expired codes",
+      compareAndTitle: "Google Play (Android)",
+      compareAnd1: "Works in the Play Store app and at play.google.com/redeem",
+      compareAnd2: "Check Google payments profile country & signed-in account",
+      compareAnd3: "If 'Already redeemed', check other Google accounts on phone",
+      compareAnd4: "Restart Play Store if the download takes a moment to appear",
+      compareSteamTitle: "PC (Steam) · Coming soon",
+      compareSteam1: "Steam release and PC key guide are coming soon",
+      compareSteam2: "Mobile codes (iOS/Android) cannot be redeemed on Steam",
+      compareSteam3: "House Duck titles never use in-game promo code forms",
+      compareSteam4: "Send a screenshot below if a mobile code fails to redeem",
 
-      stmUiBarGames: "Games",
-      stmUiBarFriends: "Friends",
-      stmUiLib: "LIBRARY",
-      stmUiAddGame: "+ Add a Game",
-      stmUiActivateMenu: "Activate a Product on Steam...",
-      stmUiAddNonSteam: "Add a Non-Steam Game",
-      stmUiNext: "Next",
-      stmUiDone: "Added to your Library",
+      inquiryHeading: "Code not working?",
+      inquiryLead: "App Store codes in particular are picky about store country and expiration dates. Select what happened below to draft an email directly to support@houseduck.in.",
+      labelPlatform: "Store / device",
+      labelGame: "Game",
+      labelSymptom: "What went wrong?",
+      labelNote: "Extra details (optional · store country, where you got the code, attach screenshot in email)",
+      notePlaceholder: "Example: US App Store account / creator giveaway",
+      optIos: "App Store (iOS)",
+      optAndroid: "Google Play (Android)",
+      optSteamSoon: "PC (Steam · Coming soon)",
+      optTenkey: "10key Survival",
+      optOtherGame: "Other House Duck game",
+      symUsed: "Says 'Code already redeemed'",
+      symRegion: "'Wrong country or storefront' error (common on iOS)",
+      symExpired: "Code expired or invalid",
+      symDownload: "Redeemed OK, but download will not start",
+      symOther: "Other issue",
+      btnOpenMail: "Open email app",
+      btnCopyDraft: "Copy message",
+      draftToggle: "Preview email draft",
+      statusMailOpened: "Opened your email app. Please attach a screenshot of the error screen.",
+      statusCopied: "Copied the draft message to your clipboard.",
+      statusCopyFail: "Could not copy automatically. Copy the preview text below.",
 
-      compareTitle: "Store differences and common errors",
-      compareLead: "Google Play codes stay valid after app updates, while Apple expires unused codes on a much tighter schedule.",
-      compareIosTitle: "iOS (App Store)",
-      compareIos1: "Releasing a new app update expires all unredeemed App Store codes from the prior version the day before release.",
-      compareIos2: "Apple codes also expire 28 days after generation (11:59 P.M. PT), whichever comes sooner.",
-      compareIos3: "Under Apple rules, users who download an app with a promo code cannot post App Store ratings or reviews.",
-      compareIos4: "If your code says expired due to an update or timing gap, contact us below and we will check and help with a replacement.",
-      compareAosTitle: "Android (Google Play)",
-      compareAos1: "Once issued, Google Play codes keep working through app updates until the campaign end date (up to one year).",
-      compareAos2: "If multiple Google accounts are signed in on your phone, check the top-right avatar to make sure the store region matches.",
-      compareAos3: "If the phone menu looks different on your Android skin, use play.google.com/redeem in any browser.",
-      compareCommonTitle: "Steam and shared rules",
-      compareCom1: "Redeem inside the store client or app before opening the game. There is no coupon box inside our games.",
-      compareCom2: "Your store account country must match a region where the game is distributed.",
-      compareCom3: "Every code works once. Resold or traded codes are not eligible for support.",
+      mailSubjectPrefix: "[Promo Code Help]",
+      mailIntro: "Hi House Duck team, I hit an error while trying to redeem a promo code.",
+      mailPlatformLabel: "Store",
+      mailGameLabel: "Game",
+      mailSymptomLabel: "Issue",
+      mailNoteLabel: "Notes",
+      mailClosing: "(Please attach a screenshot of the error or the last 4 digits of your code before sending.)",
 
-      formTitle: "Code still not working? Contact support",
-      formLead: "iOS updates in particular can cut off unused codes early. Pick your store and issue below to prepare an email draft for House Duck support.",
-      lblPlatform: "Store / device",
-      lblGame: "Game title (optional)",
-      phGame: "Example: 10key Survival",
-      lblSymptom: "What went wrong?",
-      lblNote: "Error message or partial code",
-      phNote: "Share the error text on your screen, device model, and the first 4 characters of your code if you have it.",
-      safetyNote: "Never send your Apple, Google, or Steam password or payment card numbers.",
-      optIos: "iOS (App Store)",
-      optAndroid: "Android (Google Play)",
-      optSteam: "PC (Steam)",
-      symptoms: [
-        "Code shows expired (including after an iOS update)",
-        "Code says already redeemed",
-        "Store country or region mismatch error",
-        "Cannot find redeem menu or download failed",
-        "Other issue",
-      ],
-      btnMail: "Open email app",
-      btnCopy: "Copy inquiry text",
-      statusPreview: "Your email app will open. Nothing is sent automatically until you review and press send.",
-      statusCopied: "Inquiry text copied. Paste it into your email app and attach a screenshot of the error if helpful.",
-      statusFallback: "Copy the preview text below manually and email it to support@houseduck.in.",
-      mailSubjectPrefix: "[House Duck Promo Code Support]",
-      mailLabels: { store: "Store", game: "Game", symptom: "Issue", note: "Details" },
-      footerLegalTerms: "Terms",
-      footerTermsHref: "/terms/en.html",
-      footerPrivacy: "Privacy",
-      footerPrivacyHref: "/privacy/en.html",
-      footerSupport: "Support",
-    },
+      footerTenkey: "10key Survival",
+      footerPrivacy: "Privacy Policy",
+      footerTerms: "Terms",
+      footerSupport: "Support"
+    }
   };
 
+  var currentLang = "ko";
+  var currentPlatform = "ios";
+
   function normalizeLang(raw) {
-    var base = String(raw || "").toLowerCase().split("-")[0];
-    return SUPPORTED.indexOf(base) >= 0 ? base : "";
+    if (!raw) return null;
+    var s = String(raw).toLowerCase().trim();
+    if (s.indexOf("ko") === 0) return "ko";
+    if (s.indexOf("ja") === 0) return "ja";
+    if (s.indexOf("en") === 0) return "en";
+    return null;
   }
 
-  function detectLang(win) {
-    var search = new URLSearchParams(win.location.search || "");
-    var q = normalizeLang(search.get("lang"));
-    if (q) return q;
-    var h = normalizeLang(String(win.location.hash || "").replace(/^#/, ""));
-    if (h) return h;
-    var nav = win.navigator || {};
-    var list = Array.isArray(nav.languages) && nav.languages.length ? nav.languages : [nav.language || "en"];
-    for (var i = 0; i < list.length; i += 1) {
-      var match = normalizeLang(list[i]);
-      if (match) return match;
+  function detectInitialLang() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qLang = normalizeLang(params.get("lang"));
+      if (qLang) return qLang;
+    } catch (_err) {
+      /* ignore URLSearchParams error */
+    }
+    var candidates = [];
+    if (Array.isArray(navigator.languages)) {
+      candidates = candidates.concat(navigator.languages);
+    }
+    if (navigator.language) {
+      candidates.push(navigator.language);
+    }
+    for (var i = 0; i < candidates.length; i++) {
+      var mapped = normalizeLang(candidates[i]);
+      if (mapped) return mapped;
     }
     return "en";
   }
 
-  function detectPlatform(win) {
-    var search = new URLSearchParams(win.location.search || "");
-    var q = String(search.get("platform") || "").toLowerCase();
-    if (PLATFORMS.indexOf(q) >= 0) return q;
-    var h = String(win.location.hash || "").replace(/^#/, "").toLowerCase();
-    if (PLATFORMS.indexOf(h) >= 0) return h;
-    var ua = (win.navigator && win.navigator.userAgent) || "";
-    if (/Android/i.test(ua)) return "android";
-    if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  function detectInitialPlatform() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qp = String(params.get("platform") || "").toLowerCase().trim();
+      if (PLATFORMS.indexOf(qp) !== -1) return qp;
+    } catch (_err) {
+      /* ignore */
+    }
+    var ua = String(navigator.userAgent || "").toLowerCase();
+    if (ua.indexOf("android") !== -1) return "android";
     return "ios";
   }
 
-  function setActiveStep(panel, stepNum) {
-    if (!panel) return;
-    panel.querySelectorAll(".rd-step").forEach(function (card) {
-      card.classList.toggle("is-active", card.dataset.step === String(stepNum));
-    });
-  }
+  function applyLanguage(lang) {
+    if (LANGS.indexOf(lang) === -1) lang = "ko";
+    currentLang = lang;
+    var dict = COPY[lang];
+    document.documentElement.lang = lang;
+    document.title = dict.pageTitle;
 
-  function updateUrlParams(win, lang, platform) {
-    if (!win.history || !win.history.replaceState) return;
-    try {
-      var u = new URL(win.location.href);
-      u.searchParams.set("lang", lang);
-      u.searchParams.set("platform", platform);
-      win.history.replaceState(null, "", u.pathname + u.search + (u.hash || ""));
-    } catch (_err) {
-      // Ignore under restricted history environments.
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var key = el.getAttribute("data-i18n");
+      if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+        el.textContent = dict[key];
+      }
     }
-  }
 
-  function applyLocale(doc, lang) {
-    var t = COPY[lang] || COPY.en;
-    doc.documentElement.lang = lang;
-    doc.title = t.pageTitle;
-    var metaDesc = doc.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute("content", t.metaDesc);
-
-    doc.querySelectorAll("[data-i18n]").forEach(function (node) {
-      var key = node.getAttribute("data-i18n");
-      if (typeof t[key] === "string") node.textContent = t[key];
-    });
-
-    doc.querySelectorAll("[data-lang-target]").forEach(function (node) {
-      var key = node.getAttribute("data-lang-target");
-      if (typeof t[key] === "string") node.setAttribute("href", t[key]);
-    });
-
-    doc.querySelectorAll("[data-i18n-ph]").forEach(function (node) {
-      var key = node.getAttribute("data-i18n-ph");
-      if (typeof t[key] === "string") node.setAttribute("placeholder", t[key]);
-    });
-
-    doc.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang-btn") === lang));
-    });
-
-    var symptomSelect = doc.querySelector("#rd-symptom");
-    if (symptomSelect && Array.isArray(t.symptoms)) {
-      Array.from(symptomSelect.options).forEach(function (opt, idx) {
-        if (t.symptoms[idx]) {
-          opt.textContent = t.symptoms[idx];
-          opt.value = t.symptoms[idx];
-        }
-      });
+    var noteEl = document.getElementById("rd-note");
+    if (noteEl && dict.notePlaceholder) {
+      noteEl.placeholder = dict.notePlaceholder;
     }
+
+    var btns = document.querySelectorAll("[data-lang-target]");
+    for (var j = 0; j < btns.length; j++) {
+      var b = btns[j];
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang-target") === lang ? "true" : "false");
+    }
+
+    syncUrlParam("lang", lang);
+    updateDraft();
   }
 
-  function applyPlatform(doc, platform) {
-    doc.querySelectorAll(".rd-tab[data-platform]").forEach(function (tab) {
+  function setPlatform(platform) {
+    if (PLATFORMS.indexOf(platform) === -1) return;
+    currentPlatform = platform;
+
+    var tabs = document.querySelectorAll("[data-platform]");
+    for (var i = 0; i < tabs.length; i++) {
+      var tab = tabs[i];
+      if (tab.disabled) continue;
       var active = tab.getAttribute("data-platform") === platform;
-      tab.setAttribute("aria-selected", String(active));
-      tab.setAttribute("tabindex", active ? "0" : "-1");
-    });
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    }
 
-    doc.querySelectorAll(".rd-panel[data-platform-panel]").forEach(function (panel) {
-      var active = panel.getAttribute("data-platform-panel") === platform;
-      panel.hidden = !active;
-      if (active) setActiveStep(panel, "1");
-    });
+    var panels = document.querySelectorAll("[data-platform-panel]");
+    for (var j = 0; j < panels.length; j++) {
+      var panel = panels[j];
+      var show = panel.getAttribute("data-platform-panel") === platform;
+      panel.classList.toggle("is-active", show);
+      panel.hidden = !show;
+    }
 
-    var platSelect = doc.querySelector("#rd-platform");
-    if (platSelect && PLATFORMS.indexOf(platform) >= 0) {
+    var platSelect = document.getElementById("rd-platform");
+    if (platSelect && PLATFORMS.indexOf(platform) !== -1) {
       platSelect.value = platform;
     }
+
+    syncUrlParam("platform", platform);
+    updateDraft();
   }
 
-  function buildInquiryText(doc, lang) {
-    var t = COPY[lang] || COPY.en;
-    var platEl = doc.querySelector("#rd-platform");
-    var platLabel = platEl && platEl.selectedOptions && platEl.selectedOptions[0] ? platEl.selectedOptions[0].textContent : "";
-    var game = ((doc.querySelector("#rd-game") && doc.querySelector("#rd-game").value) || "").trim();
-    var symptom = (doc.querySelector("#rd-symptom") && doc.querySelector("#rd-symptom").value) || "";
-    var note = ((doc.querySelector("#rd-note") && doc.querySelector("#rd-note").value) || "").trim();
+  function syncUrlParam(key, val) {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.set(key, val);
+      window.history.replaceState(null, "", url.pathname + "?" + url.searchParams.toString() + url.hash);
+    } catch (_err) {
+      /* ignore */
+    }
+  }
 
+  function selectedText(selectEl) {
+    if (!selectEl || selectEl.selectedIndex < 0) return "";
+    return selectEl.options[selectEl.selectedIndex].textContent || "";
+  }
+
+  function buildDraftData() {
+    var dict = COPY[currentLang];
+    var platEl = document.getElementById("rd-platform");
+    var gameEl = document.getElementById("rd-game");
+    var symEl = document.getElementById("rd-symptom");
+    var noteEl = document.getElementById("rd-note");
+
+    var platText = selectedText(platEl);
+    var gameText = selectedText(gameEl);
+    var symText = selectedText(symEl);
+    var noteVal = noteEl ? noteEl.value.trim() : "";
+
+    var subject = dict.mailSubjectPrefix + " " + platText + " - " + symText;
     var lines = [
-      t.mailLabels.store + ": " + platLabel,
-      game ? t.mailLabels.game + ": " + game : "",
-      t.mailLabels.symptom + ": " + symptom,
+      dict.mailIntro,
       "",
-      t.mailLabels.note + ":",
-      note || "-",
-    ].filter(function (line, i) {
-      return i !== 1 || Boolean(line);
-    });
+      dict.mailPlatformLabel + ": " + platText,
+      dict.mailGameLabel + ": " + gameText,
+      dict.mailSymptomLabel + ": " + symText
+    ];
+    if (noteVal) {
+      lines.push(dict.mailNoteLabel + ": " + noteVal);
+    }
+    lines.push("", dict.mailClosing);
 
-    var subject = t.mailSubjectPrefix + (game ? " [" + game + "]" : "") + " " + platLabel;
     return {
       subject: subject,
-      body: lines.join("\n"),
+      body: lines.join("\n")
     };
   }
 
-  function init(doc, win) {
-    if (!doc || !win) return;
+  function updateDraft() {
+    var pre = document.getElementById("rd-draft-preview");
+    if (!pre) return;
+    var draft = buildDraftData();
+    pre.textContent = "To: " + SUPPORT_EMAIL + "\nSubject: " + draft.subject + "\n\n" + draft.body;
+  }
 
-    var currentLang = detectLang(win);
-    var currentPlatform = detectPlatform(win);
+  function showStatus(msg) {
+    var status = document.getElementById("rd-form-status");
+    if (status) {
+      status.textContent = msg;
+    }
+  }
 
-    applyLocale(doc, currentLang);
-    applyPlatform(doc, currentPlatform);
+  function init() {
+    var initLang = detectInitialLang();
+    var initPlatform = detectInitialPlatform();
 
-    doc.querySelectorAll("[data-current-year]").forEach(function (node) {
-      node.textContent = String(new Date().getFullYear());
-    });
-
-    doc.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var next = normalizeLang(btn.getAttribute("data-lang-btn")) || "en";
-        if (next === currentLang) return;
-        currentLang = next;
-        applyLocale(doc, currentLang);
-        updateUrlParams(win, currentLang, currentPlatform);
-      });
-    });
-
-    var tabs = Array.from(doc.querySelectorAll(".rd-tab[data-platform]"));
-    tabs.forEach(function (tab, idx) {
-      tab.addEventListener("click", function () {
-        currentPlatform = tab.getAttribute("data-platform") || "ios";
-        applyPlatform(doc, currentPlatform);
-        updateUrlParams(win, currentLang, currentPlatform);
-      });
-      tab.addEventListener("keydown", function (ev) {
-        if (ev.key !== "ArrowRight" && ev.key !== "ArrowLeft") return;
-        ev.preventDefault();
-        var nextIdx = (idx + (ev.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
-        tabs[nextIdx].focus();
-        tabs[nextIdx].click();
-      });
-    });
-
-    doc.querySelectorAll(".rd-step-focus").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var card = btn.closest(".rd-step");
-        var panel = btn.closest(".rd-panel");
-        if (card && panel) setActiveStep(panel, card.dataset.step);
-      });
-    });
-
-    var form = doc.querySelector("#rd-inquiry-form");
-    var mailBtn = doc.querySelector("#rd-open-mail");
-    var copyBtn = doc.querySelector("#rd-copy-draft");
-    var statusEl = doc.querySelector("#rd-form-status");
-    var draftEl = doc.querySelector("#rd-draft-preview");
-
-    if (form) {
-      form.addEventListener("submit", function (ev) {
-        ev.preventDefault();
+    var langBtns = document.querySelectorAll("[data-lang-target]");
+    for (var i = 0; i < langBtns.length; i++) {
+      langBtns[i].addEventListener("click", function (ev) {
+        applyLanguage(ev.currentTarget.getAttribute("data-lang-target"));
       });
     }
 
-    if (mailBtn) {
-      mailBtn.addEventListener("click", function () {
-        var t = COPY[currentLang] || COPY.en;
-        var msg = buildInquiryText(doc, currentLang);
-        var href = "mailto:support@houseduck.in?subject=" + encodeURIComponent(msg.subject) + "&body=" + encodeURIComponent(msg.body);
-        if (draftEl) {
-          draftEl.value = "To: support@houseduck.in\nSubject: " + msg.subject + "\n\n" + msg.body;
-          draftEl.hidden = false;
-        }
-        if (href.length > 1900) {
-          if (statusEl) statusEl.textContent = t.statusFallback;
-          if (draftEl) {
-            draftEl.focus();
-            draftEl.select();
-          }
-          return;
-        }
-        if (statusEl) statusEl.textContent = t.statusPreview;
-        win.location.href = href;
+    var tabs = document.querySelectorAll("[data-platform]");
+    for (var j = 0; j < tabs.length; j++) {
+      if (tabs[j].disabled) continue;
+      tabs[j].addEventListener("click", function (ev) {
+        setPlatform(ev.currentTarget.getAttribute("data-platform"));
       });
     }
 
+    var formFields = ["rd-platform", "rd-game", "rd-symptom", "rd-note"];
+    for (var k = 0; k < formFields.length; k++) {
+      var field = document.getElementById(formFields[k]);
+      if (field) {
+        field.addEventListener("change", updateDraft);
+        field.addEventListener("input", updateDraft);
+      }
+    }
+
+    var openMailBtn = document.getElementById("rd-open-mail");
+    if (openMailBtn) {
+      openMailBtn.addEventListener("click", function () {
+        var draft = buildDraftData();
+        var href =
+          "mailto:" +
+          SUPPORT_EMAIL +
+          "?subject=" +
+          encodeURIComponent(draft.subject) +
+          "&body=" +
+          encodeURIComponent(draft.body);
+        showStatus(COPY[currentLang].statusMailOpened);
+        window.location.href = href;
+      });
+    }
+
+    var copyBtn = document.getElementById("rd-copy-draft");
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
-        var t = COPY[currentLang] || COPY.en;
-        var msg = buildInquiryText(doc, currentLang);
-        var full = "To: support@houseduck.in\nSubject: " + msg.subject + "\n\n" + msg.body;
-        if (draftEl) {
-          draftEl.value = full;
-          draftEl.hidden = false;
-        }
-        if (win.navigator && win.navigator.clipboard && win.navigator.clipboard.writeText) {
-          win.navigator.clipboard.writeText(full).then(
-            function () {
-              if (statusEl) statusEl.textContent = t.statusCopied;
-            },
-            function () {
-              if (statusEl) statusEl.textContent = t.statusFallback;
-              if (draftEl) {
-                draftEl.focus();
-                draftEl.select();
-              }
-            }
-          );
+        var draft = buildDraftData();
+        var text = "To: " + SUPPORT_EMAIL + "\nSubject: " + draft.subject + "\n\n" + draft.body;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(text)
+            .then(function () {
+              showStatus(COPY[currentLang].statusCopied);
+            })
+            .catch(function () {
+              showStatus(COPY[currentLang].statusCopyFail);
+            });
         } else {
-          if (statusEl) statusEl.textContent = t.statusFallback;
-          if (draftEl) {
-            draftEl.focus();
-            draftEl.select();
-          }
+          showStatus(COPY[currentLang].statusCopyFail);
         }
       });
     }
+
+    applyLanguage(initLang);
+    setPlatform(initPlatform);
   }
 
-  var api = {
-    COPY: COPY,
-    detectLang: detectLang,
-    detectPlatform: detectPlatform,
-    buildInquiryText: buildInquiryText,
-    init: init,
-  };
-
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
-
-  if (root && root.document) {
-    if (root.document.readyState === "loading") {
-      root.document.addEventListener("DOMContentLoaded", function () {
-        init(root.document, root);
-      }, { once: true });
-    } else {
-      init(root.document, root);
-    }
-  }
-})(typeof window !== "undefined" ? window : null);
+})();

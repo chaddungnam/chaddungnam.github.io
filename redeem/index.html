@@ -3,34 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="theme-color" content="#111317">
-  <title>프로모션 코드 사용 가이드 | House Duck</title>
-  <meta name="description" content="App Store(iOS), Google Play(Android), Steam(PC) 스토어 프로모션 코드 등록 방법과 오류 문의 안내.">
-  <meta property="og:title" content="프로모션 코드 사용 가이드 | House Duck">
-  <meta property="og:description" content="App Store, Google Play, Steam 프로모션 코드 등록 방법 안내">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="House Duck">
-  <meta property="og:url" content="https://houseduck.in/redeem/">
-  <meta property="og:image" content="https://houseduck.in/assets/media/share/house-duck-share.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="House Duck">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#141414">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none';">
+  <title>프로모션 코드 사용 가이드 · House Duck</title>
+  <meta name="description" content="하우스덕(House Duck) 게임의 App Store(iOS), Google Play(Android) 프로모션 코드 등록 방법과 오류 문의 안내입니다.">
   <link rel="canonical" href="https://houseduck.in/redeem/">
-  <link rel="alternate" hreflang="ko" href="https://houseduck.in/redeem/?lang=ko">
-  <link rel="alternate" hreflang="ja" href="https://houseduck.in/redeem/?lang=ja">
-  <link rel="alternate" hreflang="en" href="https://houseduck.in/redeem/?lang=en">
-  <link rel="alternate" hreflang="x-default" href="https://houseduck.in/redeem/?lang=en">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/icons/duck-48.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/icons/duck-96.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/duck-apple-180.png">
   <link rel="manifest" href="/assets/icons/house-duck.webmanifest">
-  <link rel="stylesheet" href="/assets/site-fonts.css">
-  <link rel="stylesheet" href="/assets/redeem-guide.css?v=20261211-1">
-  <script defer src="/assets/redeem-guide.js?v=20261211-1"></script>
+  <meta property="og:site_name" content="House Duck">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="프로모션 코드 사용 가이드 · House Duck">
+  <meta property="og:description" content="App Store(iOS) · Google Play(Android) 프로모션 코드 등록 절차와 스토어별 주의사항 안내">
+  <meta property="og:url" content="https://houseduck.in/redeem/">
+  <meta property="og:image" content="https://houseduck.in/assets/media/share/house-duck-share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/site-fonts.css?v=20261202">
+  <link rel="stylesheet" href="/assets/redeem-guide.css?v=20261211-2">
+  <script src="/assets/redeem-guide.js?v=20261211-2" defer></script>
 </head>
 <body class="rd-body">
   <a class="rd-skip" href="#main-content" data-i18n="skip">본문으로 바로가기</a>
@@ -38,465 +30,787 @@
   <header class="rd-header">
     <div class="rd-wrap rd-header-inner">
       <a class="rd-brand" href="/" aria-label="House Duck">
-        <img class="rd-brand-duck" src="/assets/house-duck-logo-96.webp" width="96" height="96" alt="">
-        <img class="rd-brand-wordmark" src="/assets/house-duck-wordmark-360.webp" width="360" height="84" alt="House Duck">
+        <img class="rd-brand-duck" src="/assets/house-duck-logo-96.webp" width="38" height="38" alt="" decoding="async">
+        <img class="rd-brand-wordmark" src="/assets/house-duck-wordmark-360.webp" width="132" height="31" alt="House Duck" decoding="async">
       </a>
-      <nav class="rd-nav" aria-label="Navigation">
+
+      <nav class="rd-header-nav" aria-label="Primary">
         <div class="rd-nav-links">
+          <a href="/10key/" data-i18n="navTenkey">딸깍 서바이벌</a>
           <a href="/" data-i18n="navHome">홈</a>
-          <a href="/support/" data-i18n="navSupport" data-lang-target="navSupportHref">고객지원</a>
+          <a href="/support/" data-i18n="navSupport">고객지원</a>
         </div>
-        <div class="rd-lang-switch" role="group" aria-label="Language">
-          <button type="button" class="rd-lang-btn" data-lang-btn="ko" lang="ko" aria-pressed="true">한국어</button>
-          <button type="button" class="rd-lang-btn" data-lang-btn="ja" lang="ja" aria-pressed="false">日本語</button>
-          <button type="button" class="rd-lang-btn" data-lang-btn="en" lang="en" aria-pressed="false">EN</button>
+        <div class="rd-lang-switch" role="group" aria-label="Language" data-lang-switch>
+          <button type="button" class="rd-lang-btn" data-lang-target="ko" aria-pressed="true">한국어</button>
+          <button type="button" class="rd-lang-btn" data-lang-target="ja" aria-pressed="false">日本語</button>
+          <button type="button" class="rd-lang-btn" data-lang-target="en" aria-pressed="false">EN</button>
         </div>
       </nav>
     </div>
   </header>
 
   <main id="main-content" class="rd-wrap rd-main">
+    <!-- Hero Banner (10key dark PCB + tactile physical House Duck keycaps, copy fits all House Duck titles) -->
     <section class="rd-hero" aria-labelledby="rd-title">
-      <h1 id="rd-title" data-i18n="heroTitle">스토어 프로모션 코드 사용 가이드</h1>
-      <p class="rd-hero-lead" data-i18n="heroLead">이벤트나 메일로 받은 코드는 게임 안이 아니라 각 스토어에서 먼저 등록해야 무료로 다운로드됩니다.</p>
-    </section>
-
-    <div class="rd-store-bar">
-      <div class="rd-tablist" role="tablist" aria-label="Platform">
-        <button type="button" class="rd-tab" role="tab" id="tab-ios" aria-controls="panel-ios" aria-selected="true" data-platform="ios">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/></svg>
-          <span data-i18n="tabIos">iOS (App Store)</span>
-        </button>
-        <button type="button" class="rd-tab" role="tab" id="tab-android" aria-controls="panel-android" aria-selected="false" data-platform="android" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3.609 1.814L13.792 12 3.61 22.186a1.57 1.57 0 0 1-.464-1.127V2.941c0-.437.177-.834.463-1.127zm11.219 11.22l2.633 2.633-11.98 6.842c-.575.329-1.258.316-1.807-.03l11.154-9.445zm3.76-2.148l2.583 1.475c.869.497.869 1.751 0 2.248l-2.583 1.475-2.861-2.599 2.861-2.599zM5.481 1.491l11.98 6.842-2.633 2.633L3.674 1.521c.549-.346 1.232-.359 1.807-.03z"/></svg>
-          <span data-i18n="tabAndroid">Android (Google Play)</span>
-        </button>
-        <button type="button" class="rd-tab" role="tab" id="tab-steam" aria-controls="panel-steam" aria-selected="false" data-platform="steam" tabindex="-1">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
-          <span data-i18n="tabSteam">PC (Steam)</span>
-        </button>
-      </div>
-      <a class="rd-jump-trouble" href="#report-issue" data-i18n="jumpTrouble">오류 해결 · 문의하기 ↓</a>
-    </div>
-
-    <!-- iOS App Store Guide -->
-    <section class="rd-panel" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios" data-platform-panel="ios">
-      <div class="rd-panel-bar">
-        <p data-i18n="iosBar">코드를 받을 Apple 계정으로 App Store에 로그인되어 있는지 먼저 확인하세요.</p>
-      </div>
-      <ol class="rd-steps">
-        <li class="rd-step is-active" data-step="1">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">1</span>
-              <span class="rd-step-title" data-i18n="iosS1Title">App Store 열고 프로필 누르기</span>
+      <div class="rd-hero-grid">
+        <div class="rd-hero-copy">
+          <p class="rd-eyebrow" data-i18n="eyebrow">HOUSE DUCK · PROMO CODE GUIDE</p>
+          <h1 id="rd-title" data-i18n="heroTitle">프로모션 코드 사용 방법</h1>
+          <p class="rd-hero-lead" data-i18n="heroLead">게임 안에 코드 입력창이 없어도 당황하지 마세요. 사용 중인 스토어 앱에 코드를 넣으면 계정에 게임이 바로 등록됩니다.</p>
+          <div class="rd-hero-notes">
+            <span class="rd-note-chip">
+              <img src="/assets/house-duck-logo-96.webp" width="18" height="18" alt="" decoding="async">
+              <span data-i18n="heroChipOne">하우스덕 모든 게임 공용</span>
             </span>
-            <span class="rd-step-desc" data-i18n="iosS1Desc">iPhone이나 iPad에서 App Store 앱을 연 뒤 오른쪽 위 동그란 프로필 아이콘을 탭하세요.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-bar">
-              <span class="ui-bar-title" data-i18n="iosUiToday">투데이</span>
-              <span class="ui-avatar rd-hit">
-                HD
-                <svg class="rd-pointer rd-ptr-avatar" viewBox="0 0 64 52">
-                  <path d="M10 46 Q24 22 48 9" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M10 46 Q24 22 48 9" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="53,5 37,6 47,19" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </div>
-            <div class="ui-search-pill" data-i18n="iosUiSearch">앱, 게임 검색</div>
-            <div class="ui-cards-stub">
-              <div class="ui-stub-box tall"></div>
-              <div class="ui-stub-box"></div>
-            </div>
+            <span class="rd-note-chip" data-i18n="heroChipTwo">iOS · Android 4단계 등록</span>
           </div>
-        </li>
-
-        <li class="rd-step" data-step="2">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">2</span>
-              <span class="rd-step-title" data-i18n="iosS2Title">'기프트 카드 또는 코드 교환' 선택</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="iosS2Desc">계정 화면이 열리면 목록 위쪽의 '기프트 카드 또는 코드 교환'을 누르세요.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-sheet">
-              <div class="ui-sheet-head" data-i18n="iosUiAccount">계정</div>
-              <div class="ui-row is-dim"><span data-i18n="iosUiPurchased">구입 항목</span><span>›</span></div>
-              <div class="ui-row rd-hit">
-                <span data-i18n="iosUiRedeemMenu">기프트 카드 또는 코드 교환</span>
-                <span>›</span>
-                <svg class="rd-pointer rd-ptr-row" viewBox="0 0 64 38">
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="10,6 25,8 16,20" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="ui-row is-dim"><span data-i18n="iosUiSubs">구독</span><span>›</span></div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="3">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">3</span>
-              <span class="rd-step-title" data-i18n="iosS3Title">'수동으로 코드 입력' 누르기</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="iosS3Desc">카메라 화면이 나오면 아래쪽의 '수동으로 코드 입력' 버튼을 탭하세요.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-cam">
-              <span data-i18n="iosUiCodeHeading">코드 교환</span>
-              <div class="ui-cam-frame" data-i18n="iosUiCameraPrompt">카메라로 카드 또는 코드 스캔</div>
-              <div class="ui-manual-btn rd-hit">
-                <span data-i18n="iosUiManual">수동으로 코드 입력</span>
-                <svg class="rd-pointer rd-ptr-up" viewBox="0 0 64 46">
-                  <path d="M48 6 Q40 24 24 38" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M48 6 Q40 24 24 38" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="19,42 35,39 24,28" fill="#ffd23f" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="4">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">4</span>
-              <span class="rd-step-title" data-i18n="iosS4Title">코드 입력 후 '교환' 누르기</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="iosS4Desc">받은 코드를 빈칸 없이 붙여넣고 '교환'을 누르면 홈 화면에 게임이 자동 설치됩니다.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-sheet">
-              <div class="ui-sheet-head" data-i18n="iosUiCodeHeading">코드 교환</div>
-              <div class="ui-input-box">X9K4-LM82-PQ3A</div>
-              <div class="ui-cta-btn rd-hit">
-                <span data-i18n="iosUiCodeCta">교환</span>
-                <svg class="rd-pointer rd-ptr-cta" viewBox="0 0 64 38">
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="10,6 25,8 16,20" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="ui-ok-strip" data-i18n="iosUiDone">홈 화면에 앱 설치 시작</div>
-            </div>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- Android Google Play Guide -->
-    <section class="rd-panel" id="panel-android" role="tabpanel" aria-labelledby="tab-android" data-platform-panel="android" hidden>
-      <div class="rd-panel-bar">
-        <p data-i18n="androidBar">앱 메뉴를 찾기 번거로우면 웹 브라우저에서 바로 입력할 수 있어요.</p>
-        <a class="rd-direct-link" href="https://play.google.com/redeem" target="_blank" rel="noopener" data-i18n="androidDirect">play.google.com/redeem 열기 ↗</a>
-      </div>
-      <ol class="rd-steps">
-        <li class="rd-step is-active" data-step="1">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">1</span>
-              <span class="rd-step-title" data-i18n="aosS1Title">Play 스토어 열고 프로필 누르기</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="aosS1Desc">Google Play 스토어 앱을 열고 오른쪽 위 프로필 아이콘을 탭하세요.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-bar">
-              <span class="ui-search-pill" data-i18n="aosUiSearch">Google Play 검색</span>
-              <span class="ui-avatar is-play rd-hit">
-                HD
-                <svg class="rd-pointer rd-ptr-avatar" viewBox="0 0 64 52">
-                  <path d="M10 46 Q24 22 48 9" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M10 46 Q24 22 48 9" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="53,5 37,6 47,19" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </span>
-            </div>
-            <div class="ui-cards-stub">
-              <div class="ui-stub-box tall"></div>
-              <div class="ui-stub-box"></div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="2">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">2</span>
-              <span class="rd-step-title" data-i18n="aosS2Title">'결제 및 정기 결제' 선택</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="aosS2Desc">계정 메뉴 목록에서 '결제 및 정기 결제' 항목을 누르세요.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-sheet">
-              <div class="ui-sheet-head">Google</div>
-              <div class="ui-row is-dim"><span data-i18n="aosUiApps">앱 및 기기 관리</span><span>›</span></div>
-              <div class="ui-row is-dim"><span data-i18n="aosUiOffers">알림 및 혜택</span><span>›</span></div>
-              <div class="ui-row rd-hit">
-                <span data-i18n="aosUiPayMenu">결제 및 정기 결제</span>
-                <span>›</span>
-                <svg class="rd-pointer rd-ptr-row" viewBox="0 0 64 38">
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="10,6 25,8 16,20" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="3">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">3</span>
-              <span class="rd-step-title" data-i18n="aosS3Title">'코드 사용' 누르기</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="aosS3Desc">아래쪽에 보이는 '코드 사용' 항목을 선택하세요.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-sheet">
-              <div class="ui-sheet-head" data-i18n="aosUiPayMenu">결제 및 정기 결제</div>
-              <div class="ui-row is-dim"><span data-i18n="aosUiMethods">결제 수단</span><span>›</span></div>
-              <div class="ui-row is-dim"><span data-i18n="aosUiSubs">정기 결제</span><span>›</span></div>
-              <div class="ui-row rd-hit">
-                <span data-i18n="aosUiRedeemItem">코드 사용</span>
-                <span>›</span>
-                <svg class="rd-pointer rd-ptr-row" viewBox="0 0 64 38">
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="10,6 25,8 16,20" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="4">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">4</span>
-              <span class="rd-step-title" data-i18n="aosS4Title">코드 입력 후 무료 설치하기</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="aosS4Desc">프로모션 코드를 입력해 확인을 누르면 바로 무료 다운로드 버튼이 뜹니다.</span>
-          </button>
-          <div class="rd-screen" aria-hidden="true">
-            <div class="ui-sheet">
-              <div class="ui-sheet-head" data-i18n="aosUiCodeHeading">프로모션 코드 등록</div>
-              <div class="ui-input-box">ABCD1234EFGH</div>
-              <div class="ui-cta-btn is-play rd-hit">
-                <span data-i18n="aosUiCodeCta">코드 사용</span>
-                <svg class="rd-pointer rd-ptr-cta" viewBox="0 0 64 38">
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="10,6 25,8 16,20" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="ui-ok-strip" data-i18n="aosUiDone">무료 설치 준비 완료</div>
-            </div>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- PC Steam Guide -->
-    <section class="rd-panel" id="panel-steam" role="tabpanel" aria-labelledby="tab-steam" data-platform-panel="steam" hidden>
-      <div class="rd-panel-bar">
-        <p data-i18n="steamBar">브라우저에 Steam이 로그인되어 있다면 웹 등록 페이지에서 바로 입력할 수 있어요.</p>
-        <a class="rd-direct-link" href="https://store.steampowered.com/account/registerkey" target="_blank" rel="noopener" data-i18n="steamDirect">Steam 제품 등록 열기 ↗</a>
-      </div>
-      <ol class="rd-steps is-three">
-        <li class="rd-step is-active" data-step="1">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">1</span>
-              <span class="rd-step-title" data-i18n="stmS1Title">'+ 게임 추가' 또는 '게임' 클릭</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="stmS1Desc">Steam 클라이언트 왼쪽 아래 '+ 게임 추가'나 위쪽 메뉴 '게임'을 누르세요.</span>
-          </button>
-          <div class="rd-screen is-steam" aria-hidden="true">
-            <div class="ui-steam-top">
-              <span>Steam</span>
-              <span class="ui-steam-menu-btn rd-hit">
-                <span data-i18n="stmUiBarGames">게임</span>
-                <svg class="rd-pointer rd-ptr-steam-top" viewBox="0 0 64 46">
-                  <path d="M46 40 Q32 22 14 8" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M46 40 Q32 22 14 8" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="8,5 23,6 15,19" fill="#ffd23f" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </span>
-              <span data-i18n="stmUiBarFriends">친구</span>
-            </div>
-            <div class="ui-steam-body">
-              <span class="ui-sheet-head" data-i18n="stmUiLib">라이브러리</span>
-              <div class="ui-steam-add rd-hit">
-                <span data-i18n="stmUiAddGame">+ 게임 추가</span>
-                <svg class="rd-pointer rd-ptr-up-left" viewBox="0 0 64 46">
-                  <path d="M48 6 Q36 22 18 38" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                  <path d="M48 6 Q36 22 18 38" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round"/>
-                  <polygon points="12,42 29,39 18,28" fill="#ffd23f" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-              </div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="2">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">2</span>
-              <span class="rd-step-title" data-i18n="stmS2Title">'Steam에 제품 등록...' 선택</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="stmS2Desc">펼쳐진 목록에서 'Steam에 제품 등록...'을 고른 뒤 안내에 따라 다음을 누르세요.</span>
-          </button>
-          <div class="rd-screen is-steam" aria-hidden="true">
-            <div class="ui-steam-top">
-              <span data-i18n="stmUiBarGames">게임</span>
-            </div>
-            <div class="ui-steam-body">
-              <div class="ui-steam-popup">
-                <div class="ui-steam-item" data-i18n="stmUiAddNonSteam">비 Steam 게임 추가</div>
-                <div class="ui-steam-item rd-hit">
-                  <span data-i18n="stmUiActivateMenu">Steam에 제품 등록...</span>
-                  <svg class="rd-pointer rd-ptr-row" viewBox="0 0 64 38">
-                    <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                    <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ff4d42" stroke-width="3.6" stroke-linecap="round"/>
-                    <polygon points="10,6 25,8 16,20" fill="#ff4d42" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-              </div>
-              <div class="ui-steam-add" data-i18n="stmUiAddGame">+ 게임 추가</div>
-            </div>
-          </div>
-        </li>
-
-        <li class="rd-step" data-step="3">
-          <button type="button" class="rd-step-focus">
-            <span class="rd-step-head">
-              <span class="rd-step-num">3</span>
-              <span class="rd-step-title" data-i18n="stmS3Title">제품 코드 입력 후 설치하기</span>
-            </span>
-            <span class="rd-step-desc" data-i18n="stmS3Desc">하이픈(-)을 포함한 제품 코드를 그대로 넣고 완료하면 라이브러리에 게임이 추가됩니다.</span>
-          </button>
-          <div class="rd-screen is-steam" aria-hidden="true">
-            <div class="ui-steam-top"><span>Steam</span></div>
-            <div class="ui-steam-body">
-              <div class="ui-steam-modal">
-                <div class="ui-input-box">AAAAA-BBBBB-CCCCC</div>
-                <div class="ui-cta-btn is-steam rd-hit">
-                  <span data-i18n="stmUiNext">다음</span>
-                  <svg class="rd-pointer rd-ptr-cta" viewBox="0 0 64 38">
-                    <path d="M56 32 Q36 28 16 10" fill="none" stroke="#111317" stroke-width="7" stroke-linecap="round"/>
-                    <path d="M56 32 Q36 28 16 10" fill="none" stroke="#ffd23f" stroke-width="3.6" stroke-linecap="round"/>
-                    <polygon points="10,6 25,8 16,20" fill="#ffd23f" stroke="#111317" stroke-width="2" stroke-linejoin="round"/>
-                  </svg>
-                </div>
-              </div>
-              <div class="ui-ok-strip" data-i18n="stmUiDone">라이브러리 추가 완료</div>
-            </div>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- Store Comparison: Why iOS differs from Android -->
-    <section class="rd-section" id="store-compare" aria-labelledby="rd-compare-title">
-      <h2 id="rd-compare-title" data-i18n="compareTitle">코드가 안 될 때 스토어별 차이 확인</h2>
-      <p class="rd-section-sub" data-i18n="compareLead">같은 게임 코드라도 iOS와 Android의 만료 규칙이 다릅니다. 아래 원인을 먼저 확인해 보세요.</p>
-
-      <div class="rd-compare-grid">
-        <article class="rd-compare-col">
-          <h3 data-i18n="compareIosTitle">iOS (App Store)</h3>
-          <ul class="rd-compare-list">
-            <li data-i18n="compareIos1">새 앱 버전이 출시되면 그 전날 부로 이전 버전 미사용 코드가 모두 자동 만료됩니다. (Android와 달리 업데이트에 영향을 받습니다)</li>
-            <li data-i18n="compareIos2">유효기간이 발급일로부터 28일(태평양 표준시 23:59) 또는 다음 버전 출시 전날 중 빠른 날로 짧습니다.</li>
-            <li data-i18n="compareIos3">Apple 정책상 프로모션 코드로 받은 앱은 App Store 평점·리뷰를 작성할 수 없습니다.</li>
-            <li data-i18n="compareIos4">업데이트나 기한 때문에 만료 오류가 뜬다면 아래 양식으로 문의해 주세요. 확인 후 새 코드 또는 대안을 안내해 드립니다.</li>
-          </ul>
-        </article>
-
-        <article class="rd-compare-col is-android">
-          <h3 data-i18n="compareAosTitle">Android (Google Play)</h3>
-          <ul class="rd-compare-list">
-            <li data-i18n="compareAos1">한 번 발급된 코드는 정해진 프로모션 종료일(최대 1년)까지 앱이 업데이트되어도 계속 유효합니다.</li>
-            <li data-i18n="compareAos2">휴대폰에 Google 계정이 2개 이상이면 다른 계정이 선택되어 지역 불일치가 날 수 있으니 프로필 아이콘에서 계정을 확인하세요.</li>
-            <li data-i18n="compareAos3">모바일 메뉴가 안 보이면 브라우저에서 play.google.com/redeem 페이지를 열어 등록하는 편이 빠릅니다.</li>
-          </ul>
-        </article>
-
-        <article class="rd-compare-col is-common">
-          <h3 data-i18n="compareCommonTitle">Steam · 공통 안내</h3>
-          <ul class="rd-compare-list">
-            <li data-i18n="compareCom1">받은 코드는 게임 안 설정창이 아니라 반드시 스토어(App Store, Google Play, Steam)에서 입력해야 합니다.</li>
-            <li data-i18n="compareCom2">배포 대상 국가와 본인 스토어 계정의 국가 설정이 다르면 등록할 수 없습니다.</li>
-            <li data-i18n="compareCom3">모든 코드는 1인 1회용이며, 유료 거래나 재판매로 구한 코드는 지원하지 않습니다.</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <!-- Issue Reporting & Email Draft Form -->
-    <section class="rd-inquiry" id="report-issue" aria-labelledby="rd-form-title">
-      <h2 id="rd-form-title" data-i18n="formTitle">문제가 해결되지 않나요? 문의 양식</h2>
-      <p class="rd-inquiry-lead" data-i18n="formLead">특히 iOS는 앱 업데이트 때문에 미사용 코드가 중간에 끊길 수 있습니다. 아래 항목을 채워 메일 앱을 열면 확인 후 도와드릴게요.</p>
-
-      <form class="rd-form" id="rd-inquiry-form">
-        <label class="rd-field" for="rd-platform">
-          <span data-i18n="lblPlatform">스토어 / 기기</span>
-          <select id="rd-platform" name="platform">
-            <option value="ios" data-i18n="optIos">iOS (App Store)</option>
-            <option value="android" data-i18n="optAndroid">Android (Google Play)</option>
-            <option value="steam" data-i18n="optSteam">PC (Steam)</option>
-          </select>
-        </label>
-
-        <label class="rd-field" for="rd-game">
-          <span data-i18n="lblGame">게임 이름 (선택)</span>
-          <input id="rd-game" name="game" type="text" maxlength="80" placeholder="예: 딸깍 서바이벌 / 10key Survival" data-i18n-ph="phGame">
-        </label>
-
-        <label class="rd-field is-full" for="rd-symptom">
-          <span data-i18n="lblSymptom">어떤 문제가 있나요?</span>
-          <select id="rd-symptom" name="symptom">
-            <option value="expired">코드 만료 또는 iOS 업데이트 후 사용 불가 오류</option>
-            <option value="used">이미 사용된 코드라는 문구가 뜸</option>
-            <option value="region">스토어 국가 또는 계정 지역 불일치 오류</option>
-            <option value="menu">입력 메뉴가 안 보이거나 설치가 진행되지 않음</option>
-            <option value="other">기타 문의</option>
-          </select>
-        </label>
-
-        <p class="rd-safety-note" data-i18n="safetyNote">Apple·Google·Steam 비밀번호나 결제 카드 번호는 절대 적지 마세요.</p>
-
-        <label class="rd-field is-full" for="rd-note">
-          <span data-i18n="lblNote">받은 코드 일부 · 오류 문구</span>
-          <textarea id="rd-note" name="note" maxlength="800" placeholder="화면에 나온 오류 문구나 기기명, 받은 코드 앞 4자리 정도를 적어 주세요." data-i18n-ph="phNote"></textarea>
-        </label>
-
-        <div class="rd-form-footer">
-          <button type="button" class="rd-btn-primary" id="rd-open-mail" data-i18n="btnMail">메일 앱으로 문의 보내기</button>
-          <button type="button" class="rd-btn-secondary" id="rd-copy-draft" data-i18n="btnCopy">양식 텍스트 복사</button>
-          <a class="rd-mail-fallback" href="mailto:support@houseduck.in">support@houseduck.in</a>
         </div>
 
-        <p class="rd-form-status" id="rd-form-status" role="status" aria-live="polite"></p>
-        <textarea class="rd-draft-out" id="rd-draft-preview" readonly hidden aria-label="Email draft preview"></textarea>
+        <aside class="rd-hero-pad" aria-hidden="true">
+          <div class="rd-keypad-chassis">
+            <div class="rd-keypad-top">
+              <img class="rd-keypad-duck" src="/assets/house-duck-logo-96.webp" width="48" height="48" alt="" decoding="async">
+              <div class="rd-keypad-keys">
+                <div class="rd-keycap is-1u">
+                  <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+                  <img src="/assets/media/home/page-legend-1.webp" width="336" height="336" alt="" decoding="async">
+                </div>
+                <div class="rd-keycap is-1u">
+                  <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+                  <img src="/assets/media/home/page-legend-2.webp" width="336" height="336" alt="" decoding="async">
+                </div>
+                <div class="rd-keycap is-1u">
+                  <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+                  <img src="/assets/media/home/page-legend-3.webp" width="336" height="336" alt="" decoding="async">
+                </div>
+                <div class="rd-keycap is-tall">
+                  <img src="/assets/media/home/page-key-tall_intact.webp" width="336" height="536" alt="" decoding="async">
+                  <img src="/assets/media/home/page-legend-ent.webp" width="336" height="536" alt="" decoding="async">
+                </div>
+              </div>
+            </div>
+            <div class="rd-keypad-foot">
+              <span class="rd-led"></span>
+              <span class="rd-keypad-label" data-i18n="keypadLabel">STORE REDEEM · 1U GUIDE</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Store Selector Tabs (Steam dimmed as Coming Soon) -->
+    <section class="rd-store-bar" aria-labelledby="rd-pick-heading">
+      <div class="rd-store-head">
+        <h2 id="rd-pick-heading" class="rd-section-label" data-i18n="pickLabel">사용할 기기를 선택하세요</h2>
+        <span class="rd-section-sub" data-i18n="pickSub">기종에 따라 스토어 화면과 메뉴 위치가 다릅니다</span>
+      </div>
+
+      <div class="rd-tablist" role="tablist" aria-label="Platforms">
+        <button type="button" id="tab-ios" class="rd-tab is-active" role="tab" aria-selected="true" aria-controls="panel-ios" data-platform="ios">
+          <span class="rd-tab-face">
+            <span class="rd-tab-ico is-ios" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M16.36 1.64c0 1.14-.42 2.2-1.15 2.98-.82.88-2.06 1.44-3.17 1.35-.14-1.08.4-2.22 1.11-2.96.76-.8 2.13-1.42 3.21-1.37zm4.32 15.8c-.55 1.24-.81 1.79-1.51 2.89-.98 1.54-2.36 3.45-4.08 3.47-1.52.02-1.91-.99-3.98-.98-2.07.01-2.5.99-4.02.98-1.72-.02-3.03-1.73-4.01-3.27-2.76-4.29-3.05-9.33-1.35-11.98 1.21-1.88 3.12-2.98 4.92-2.98 1.83 0 2.98 1.01 4.49 1.01 1.46 0 2.35-1.01 4.48-1.01 1.61 0 3.31.88 4.52 2.4-3.98 2.18-3.33 7.86.54 9.47z"/></svg>
+            </span>
+            <span class="rd-tab-text">
+              <strong data-i18n="tabIosTitle">App Store (iOS)</strong>
+              <small data-i18n="tabIosSub">iPhone · iPad</small>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" id="tab-android" class="rd-tab" role="tab" aria-selected="false" aria-controls="panel-android" data-platform="android">
+          <span class="rd-tab-face">
+            <span class="rd-tab-ico is-android" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path fill="#00C853" d="M3.6 2.3c-.23.24-.37.6-.37 1.07v17.26c0 .47.14.83.37 1.07l.06.06L13.3 12.1v-.2L3.66 2.24z"/>
+                <path fill="#FFCA28" d="M16.52 15.32L13.3 12.1v-.2l3.22-3.22.07.04 3.81 2.17c1.09.62 1.09 1.63 0 2.25l-3.81 2.17z"/>
+                <path fill="#FF5252" d="M16.59 15.28L13.3 12 3.6 21.7c.36.38.95.42 1.62.04z"/>
+                <path fill="#29B6F6" d="M16.59 8.72L5.22 2.26c-.67-.38-1.26-.34-1.62.04L13.3 12z"/>
+              </svg>
+            </span>
+            <span class="rd-tab-text">
+              <strong data-i18n="tabAndroidTitle">Google Play (Android)</strong>
+              <small data-i18n="tabAndroidSub">갤럭시 · 안드로이드</small>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" id="tab-steam" class="rd-tab is-soon" role="tab" aria-selected="false" aria-disabled="true" disabled data-platform="steam">
+          <span class="rd-tab-face">
+            <span class="rd-tab-ico is-steam" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>
+            </span>
+            <span class="rd-tab-text">
+              <strong data-i18n="tabSteamTitle">PC (Steam)</strong>
+              <small class="rd-soon-pill" data-i18n="soonBadge">준비 중</small>
+            </span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- iOS App Store Panel -->
+    <section id="panel-ios" class="rd-panel is-active" role="tabpanel" aria-labelledby="tab-ios" data-platform-panel="ios">
+      <div class="rd-panel-head">
+        <div class="rd-panel-title-wrap">
+          <span class="rd-store-tag is-ios">App Store</span>
+          <h2 data-i18n="iosHeading">App Store (iPhone · iPad) 등록 절차</h2>
+          <p class="rd-panel-desc" data-i18n="iosIntro">게임 앱을 먼저 열지 않고 App Store 앱 안에서 등록하면 자동으로 다운로드가 시작됩니다.</p>
+        </div>
+        <div class="rd-quick-callout is-ios">
+          <strong data-i18n="iosQuickTitle">미리 확인</strong>
+          <p data-i18n="iosQuickBody">유료 앱 프로모션 코드는 발급된 국가의 Apple ID와 스토어가 같아야 등록됩니다. 발급 후 약 28일 이내에 사용해 주세요.</p>
+        </div>
+      </div>
+
+      <ol class="rd-steps">
+        <!-- iOS Step 1: Today Tab + Profile Silhouette -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-1.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="iosStep1Title">App Store 열고 내 프로필 누르기</h3>
+              <p data-i18n="iosStep1Body">App Store 앱을 켜고 오른쪽 위에 있는 파란색 사람 모양 아이콘을 눌러 계정 화면을 엽니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-ios">
+              <div class="ios-statusbar">
+                <span class="ios-time">9:41</span>
+                <span class="ios-island"><i></i></span>
+                <span class="ios-sys-icons">
+                  <span class="ios-bars"><i></i><i></i><i></i></span>
+                  <span class="ios-batt"></span>
+                </span>
+              </div>
+
+              <div class="ios-canvas is-white">
+                <div class="ios-today-top">
+                  <div>
+                    <span class="ios-date" data-i18n="uiIosDate">12월 11일 금요일</span>
+                    <strong class="ios-today-title" data-i18n="uiIosToday">투데이</strong>
+                  </div>
+                  <div class="rd-hit ios-avatar-hit">
+                    <span class="ios-avatar-btn">
+                      <svg viewBox="0 0 24 24" width="17" height="17"><circle cx="12" cy="8.5" r="3.6" fill="currentColor"/><path fill="currentColor" d="M5.4 19.2c1.2-3.1 3.7-4.7 6.6-4.7s5.4 1.6 6.6 4.7a9 9 0 0 1-13.2 0z"/></svg>
+                    </span>
+                    <span class="rd-ptr rd-ptr-ios-1">
+                      <svg viewBox="0 0 46 28" width="46" height="28">
+                        <path class="rd-ptr-halo" d="M3 16 Q 21 15 38 11 M 31 6 L 40 10.5 L 33.5 18.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke" d="M3 16 Q 21 15 38 11 M 31 6 L 40 10.5 L 33.5 18.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="ios-feature-card">
+                  <span class="ios-card-tag" data-i18n="uiIosFeatured">오늘의 게임</span>
+                  <div class="ios-card-art">
+                    <img src="/assets/media/tenkey-itch/cover.webp" width="630" height="500" alt="" decoding="async">
+                  </div>
+                  <div class="ios-card-foot">
+                    <strong>House Duck</strong>
+                    <span class="ios-card-pill" data-i18n="uiIosGet">받기</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ios-tabbar">
+                <span class="is-on" data-i18n="uiIosTabToday">투데이</span>
+                <span data-i18n="uiIosTabGames">게임</span>
+                <span data-i18n="uiIosTabApps">앱</span>
+                <span data-i18n="uiIosTabSearch">검색</span>
+              </div>
+              <div class="ios-home-bar"></div>
+            </div>
+          </figure>
+        </li>
+
+        <!-- iOS Step 2: Slide-up #f2f2f7 Sheet + Done + Inset Card -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-2.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="iosStep2Title">‘기프트 카드 또는 코드 교환’ 고르기</h3>
+              <p data-i18n="iosStep2Body">아래에서 올라온 계정 창 위쪽에 있는 파란 글씨 ‘기프트 카드 또는 코드 교환’을 누릅니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-ios">
+              <div class="ios-statusbar is-dim-top">
+                <span class="ios-time">9:41</span>
+                <span class="ios-island"><i></i></span>
+                <span class="ios-sys-icons">
+                  <span class="ios-bars"><i></i><i></i><i></i></span>
+                  <span class="ios-batt"></span>
+                </span>
+              </div>
+
+              <div class="ios-sheet">
+                <div class="ios-sheet-nav">
+                  <span class="ios-nav-spacer"></span>
+                  <strong class="ios-nav-title" data-i18n="uiIosAccount">계정</strong>
+                  <span class="ios-nav-done" data-i18n="uiIosDone">완료</span>
+                </div>
+
+                <div class="ios-group-card ios-id-card">
+                  <span class="ios-id-circle">H</span>
+                  <div class="ios-id-meta">
+                    <strong>House Duck Player</strong>
+                    <span>appleid@icloud.com</span>
+                  </div>
+                </div>
+
+                <div class="ios-group-card ios-inset-list">
+                  <div class="rd-hit ios-sheet-row is-target">
+                    <span class="ios-blue-link" data-i18n="uiIosRedeemRow">기프트 카드 또는 코드 교환</span>
+                    <span class="rd-ptr rd-ptr-ios-2">
+                      <svg viewBox="0 0 34 22" width="34" height="22">
+                        <path class="rd-ptr-halo" d="M31 11 L 7 11 M 13 5.5 L 5.5 11 L 13 16.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke" d="M31 11 L 7 11 M 13 5.5 L 5.5 11 L 13 16.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                  <div class="ios-sheet-divider"></div>
+                  <div class="ios-sheet-row">
+                    <span class="ios-blue-link is-muted" data-i18n="uiIosAddFunds">계정에 금액 추가</span>
+                  </div>
+                </div>
+
+                <div class="ios-group-card ios-inset-list is-faint">
+                  <div class="ios-sheet-row is-plain">
+                    <span data-i18n="uiIosPurchased">구입 내역</span>
+                    <span class="ios-chevron">›</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ios-home-bar"></div>
+            </div>
+          </figure>
+        </li>
+
+        <!-- iOS Step 3: Camera Viewfinder Brackets + Enter Code Manually -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-3.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="iosStep3Title">‘수동으로 코드 입력’ 누르기</h3>
+              <p data-i18n="iosStep3Body">카메라 화면이 열리면 아래쪽에 있는 ‘수동으로 코드 입력’을 눌러 키보드를 띄웁니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-ios">
+              <div class="ios-statusbar is-dark-top">
+                <span class="ios-time">9:41</span>
+                <span class="ios-island"><i></i></span>
+                <span class="ios-sys-icons">
+                  <span class="ios-bars"><i></i><i></i><i></i></span>
+                  <span class="ios-batt"></span>
+                </span>
+              </div>
+
+              <div class="ios-cam-canvas">
+                <div class="ios-cam-header">
+                  <span class="ios-cam-cancel" data-i18n="uiIosCancel">취소</span>
+                  <strong class="ios-cam-title" data-i18n="uiIosCamTitle">코드 교환</strong>
+                  <span class="ios-nav-spacer"></span>
+                </div>
+
+                <div class="ios-finder-wrap">
+                  <div class="ios-finder-box">
+                    <i class="is-tl"></i><i class="is-tr"></i>
+                    <i class="is-bl"></i><i class="is-br"></i>
+                    <span class="ios-finder-card">AAAA-BBBB-CCCC</span>
+                  </div>
+                  <p class="ios-finder-hint" data-i18n="uiIosCamHint">기프트 카드를 프레임 안에 맞추세요</p>
+                </div>
+
+                <div class="ios-manual-area">
+                  <div class="rd-hit ios-manual-hit">
+                    <span class="ios-manual-btn" data-i18n="uiIosManual">수동으로 코드 입력</span>
+                    <span class="rd-ptr rd-ptr-ios-3">
+                      <svg viewBox="0 0 28 34" width="28" height="34">
+                        <path class="rd-ptr-halo is-dark" d="M14 31 L 14 7 M 7.5 13.5 L 14 5 L 20.5 13.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke is-gold" d="M14 31 L 14 7 M 7.5 13.5 L 14 5 L 20.5 13.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="ios-home-bar is-light"></div>
+            </div>
+          </figure>
+        </li>
+
+        <!-- iOS Step 4: White Code Field + Apple Blue Redeem CTA + App Download -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-4.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="iosStep4Title">코드 입력 후 ‘교환’ 누르기</h3>
+              <p data-i18n="iosStep4Body">받은 코드를 그대로 붙여넣고 파란 ‘교환’ 버튼을 누르면 계정에 등록되면서 게임이 내려받아집니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-ios">
+              <div class="ios-statusbar is-dim-top">
+                <span class="ios-time">9:41</span>
+                <span class="ios-island"><i></i></span>
+                <span class="ios-sys-icons">
+                  <span class="ios-bars"><i></i><i></i><i></i></span>
+                  <span class="ios-batt"></span>
+                </span>
+              </div>
+
+              <div class="ios-sheet">
+                <div class="ios-sheet-nav">
+                  <span class="ios-nav-back">‹ <span data-i18n="uiIosBack">뒤로</span></span>
+                  <strong class="ios-nav-title" data-i18n="uiIosEnterHeader">코드 입력</strong>
+                  <span class="ios-nav-done" data-i18n="uiIosDone">완료</span>
+                </div>
+
+                <div class="ios-code-panel">
+                  <div class="ios-code-box">
+                    <code>N7X4K92MPQ8L</code>
+                  </div>
+                  <div class="rd-hit ios-redeem-hit">
+                    <span class="ios-cta-blue" data-i18n="uiIosRedeemBtn">교환</span>
+                    <span class="rd-ptr rd-ptr-ios-4">
+                      <svg viewBox="0 0 28 32" width="28" height="32">
+                        <path class="rd-ptr-halo" d="M14 29 L 14 7 M 7.5 13 L 14 5 L 20.5 13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke" d="M14 29 L 14 7 M 7.5 13 L 14 5 L 20.5 13" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="ios-install-row">
+                  <img class="ios-app-icon" src="/assets/house-duck-logo-96.webp" width="32" height="32" alt="" decoding="async">
+                  <div class="ios-app-info">
+                    <strong>House Duck Game</strong>
+                    <span data-i18n="uiIosDownloading">자동 설치 중...</span>
+                  </div>
+                  <span class="ios-ring-progress"><i></i></span>
+                </div>
+              </div>
+              <div class="ios-home-bar"></div>
+            </div>
+          </figure>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Android Google Play Panel -->
+    <section id="panel-android" class="rd-panel" role="tabpanel" aria-labelledby="tab-android" data-platform-panel="android" hidden>
+      <div class="rd-panel-head">
+        <div class="rd-panel-title-wrap">
+          <span class="rd-store-tag is-android">Google Play</span>
+          <h2 data-i18n="andHeading">Google Play (Android) 등록 절차</h2>
+          <p class="rd-panel-desc" data-i18n="andIntro">Play 스토어 오른쪽 위 프로필 아이콘에서 ‘결제 및 정기 결제’ → ‘코드 사용’으로 들어가면 바로 등록됩니다.</p>
+        </div>
+        <div class="rd-quick-callout is-android">
+          <strong data-i18n="andQuickTitle">웹에서 바로 등록</strong>
+          <p data-i18n="andQuickBody">설치 화면에서 막히면 브라우저에서 play.google.com/redeem 에 로그인해 코드를 넣어도 휴대폰과 동기화됩니다.</p>
+          <a class="rd-inline-link" href="https://play.google.com/redeem" target="_blank" rel="noopener noreferrer" data-i18n="andDirectLink">Google Play 웹 등록 페이지 열기 ↗</a>
+        </div>
+      </div>
+
+      <ol class="rd-steps">
+        <!-- Android Step 1: Material Search Bar + 4-color Google Avatar Ring -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-1.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="andStep1Title">Play 스토어 열고 내 프로필 누르기</h3>
+              <p data-i18n="andStep1Body">Google Play 스토어를 실행하고 검색창 옆 무지개 테두리 프로필 동그라미를 누릅니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-android">
+              <div class="and-statusbar">
+                <span class="and-time">12:30</span>
+                <span class="and-punch"></span>
+                <span class="and-sys-icons">
+                  <span class="and-signal">5G</span>
+                  <span class="and-batt"></span>
+                </span>
+              </div>
+
+              <div class="and-canvas">
+                <div class="and-topbar">
+                  <div class="and-search-pill">
+                    <svg viewBox="0 0 24 24" width="13" height="13"><path fill="#01875f" d="M4 3l14 9-14 9z"/></svg>
+                    <span data-i18n="uiAndSearch">앱 및 게임 검색</span>
+                  </div>
+                  <span class="and-bell" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="2" d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9zm-4.5 13a2 2 0 0 1-3 0"/></svg>
+                  </span>
+                  <div class="rd-hit and-avatar-hit">
+                    <span class="and-avatar-ring"><span>D</span></span>
+                    <span class="rd-ptr rd-ptr-and-1">
+                      <svg viewBox="0 0 34 34" width="34" height="34">
+                        <path class="rd-ptr-halo" d="M6 28 Q 16 18 23 8 M 15 9 L 24 6.5 L 25 16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke" d="M6 28 Q 16 18 23 8 M 15 9 L 24 6.5 L 25 16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="and-tabs-strip">
+                  <span class="is-on" data-i18n="uiAndForYou">추천</span>
+                  <span data-i18n="uiAndCharts">인기 차트</span>
+                  <span data-i18n="uiAndCategories">카테고리</span>
+                </div>
+
+                <div class="and-store-row">
+                  <img class="and-game-thumb" src="/assets/house-duck-logo-96.webp" width="36" height="36" alt="" decoding="async">
+                  <div class="and-game-meta">
+                    <strong>House Duck Game</strong>
+                    <span data-i18n="uiAndCategoryTag">액션 · 인디 · 4.8★</span>
+                  </div>
+                </div>
+                <div class="and-banner-box">
+                  <img src="/assets/media/tenkey-itch/banner.webp" width="960" height="300" alt="" decoding="async">
+                </div>
+              </div>
+
+              <div class="and-nav-bar">
+                <span class="is-on" data-i18n="uiAndNavGames">게임</span>
+                <span data-i18n="uiAndNavApps">앱</span>
+                <span data-i18n="uiAndNavSearch">검색</span>
+                <span data-i18n="uiAndNavBooks">도서</span>
+              </div>
+              <div class="and-gesture-bar"></div>
+            </div>
+          </figure>
+        </li>
+
+        <!-- Android Step 2: Centered #edf2fa Material Dialog + Payments & Subscriptions -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-2.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="andStep2Title">‘결제 및 정기 결제’ 누르기</h3>
+              <p data-i18n="andStep2Body">가운데에 뜬 Google 계정 메뉴에서 카드 아이콘 옆 ‘결제 및 정기 결제’를 고릅니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-android">
+              <div class="and-statusbar is-scrim">
+                <span class="and-time">12:30</span>
+                <span class="and-punch"></span>
+                <span class="and-sys-icons">
+                  <span class="and-signal">5G</span>
+                  <span class="and-batt"></span>
+                </span>
+              </div>
+
+              <div class="and-dialog-backdrop">
+                <div class="and-account-dialog">
+                  <div class="and-dlg-top">
+                    <span class="and-dlg-close">✕</span>
+                    <span class="and-google-word" aria-hidden="true">
+                      <b class="g-b">G</b><b class="g-r">o</b><b class="g-y">o</b><b class="g-b">g</b><b class="g-g">l</b><b class="g-r">e</b>
+                    </span>
+                    <span class="and-dlg-pad"></span>
+                  </div>
+
+                  <div class="and-dlg-card">
+                    <div class="and-acct-row">
+                      <span class="and-acct-circle">D</span>
+                      <div class="and-acct-meta">
+                        <strong>Duck Player</strong>
+                        <span>player@gmail.com</span>
+                      </div>
+                    </div>
+
+                    <div class="and-dlg-list">
+                      <div class="and-dlg-item is-faint">
+                        <svg viewBox="0 0 24 24" width="13" height="13"><rect x="3" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="3" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                        <span data-i18n="uiAndManageApps">앱 및 기기 관리</span>
+                      </div>
+
+                      <div class="rd-hit and-dlg-item is-target">
+                        <svg viewBox="0 0 24 24" width="13" height="13"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h20" stroke="currentColor" stroke-width="2"/></svg>
+                        <span data-i18n="uiAndPayments">결제 및 정기 결제</span>
+                        <span class="rd-ptr rd-ptr-and-2">
+                          <svg viewBox="0 0 34 22" width="34" height="22">
+                            <path class="rd-ptr-halo" d="M31 11 L 7 11 M 13 5.5 L 5.5 11 L 13 16.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path class="rd-ptr-stroke" d="M31 11 L 7 11 M 13 5.5 L 5.5 11 L 13 16.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                          </svg>
+                        </span>
+                      </div>
+
+                      <div class="and-dlg-item is-faint">
+                        <svg viewBox="0 0 24 24" width="13" height="13"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 2l7 3v6c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V5z"/></svg>
+                        <span data-i18n="uiAndProtect">Play 프로텍트</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="and-gesture-bar"></div>
+            </div>
+          </figure>
+        </li>
+
+        <!-- Android Step 3: Full-Screen White Play Submenu -> Redeem Code -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-3.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="andStep3Title">‘코드 사용’ 선택하기</h3>
+              <p data-i18n="andStep3Body">목록 아래쪽 선물 상자 아이콘 옆에 있는 ‘코드 사용’을 눌러 입력 창을 엽니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-android">
+              <div class="and-statusbar">
+                <span class="and-time">12:30</span>
+                <span class="and-punch"></span>
+                <span class="and-sys-icons">
+                  <span class="and-signal">5G</span>
+                  <span class="and-batt"></span>
+                </span>
+              </div>
+
+              <div class="and-canvas">
+                <div class="and-sub-header">
+                  <span class="and-back-arrow">←</span>
+                  <strong data-i18n="uiAndPayments">결제 및 정기 결제</strong>
+                </div>
+
+                <div class="and-sub-list">
+                  <div class="and-sub-row is-faint">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 10h20" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span data-i18n="uiAndMethods">결제 수단</span>
+                  </div>
+                  <div class="and-sub-row is-faint">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 12a8 8 0 0 1-13.7 5.6L4 15"/></svg>
+                    <span data-i18n="uiAndSubs">정기 결제</span>
+                  </div>
+                  <div class="and-sub-row is-faint">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>
+                    <span data-i18n="uiAndHistory">예산 및 내역</span>
+                  </div>
+
+                  <div class="rd-hit and-sub-row is-target">
+                    <svg viewBox="0 0 24 24" width="15" height="15"><rect x="3" y="8" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v13M3 12h18M7.5 8a2.5 2.5 0 1 1 4.5-1.5V8H7.5zm4.5-1.5A2.5 2.5 0 1 1 16.5 8H12V6.5z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                    <span data-i18n="uiAndRedeemMenu">코드 사용</span>
+                    <span class="rd-ptr rd-ptr-and-3">
+                      <svg viewBox="0 0 28 34" width="28" height="34">
+                        <path class="rd-ptr-halo" d="M14 31 L 14 7 M 7.5 13.5 L 14 5 L 20.5 13.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke" d="M14 31 L 14 7 M 7.5 13.5 L 14 5 L 20.5 13.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="and-gesture-bar"></div>
+            </div>
+          </figure>
+        </li>
+
+        <!-- Android Step 4: Play Modal Bottom Sheet + Outlined Green Input + Green Pill CTA -->
+        <li class="rd-step">
+          <div class="rd-step-meta">
+            <span class="rd-step-key" aria-hidden="true">
+              <img src="/assets/media/home/page-key-1u_intact.webp" width="336" height="336" alt="" decoding="async">
+              <img src="/assets/media/home/page-legend-4.webp" width="336" height="336" alt="" decoding="async">
+            </span>
+            <div>
+              <h3 data-i18n="andStep4Title">코드 입력 후 초록 ‘코드 사용’ 누르기</h3>
+              <p data-i18n="andStep4Body">아래 시트의 초록색 입력칸에 코드를 넣고 ‘코드 사용’ 버튼을 누르면 계정에 바로 등록됩니다.</p>
+            </div>
+          </div>
+
+          <figure class="rd-screen" aria-hidden="true">
+            <div class="rd-phone is-android">
+              <div class="and-statusbar is-scrim">
+                <span class="and-time">12:30</span>
+                <span class="and-punch"></span>
+                <span class="and-sys-icons">
+                  <span class="and-signal">5G</span>
+                  <span class="and-batt"></span>
+                </span>
+              </div>
+
+              <div class="and-sheet-backdrop">
+                <div class="and-bottom-sheet">
+                  <div class="and-sheet-brand">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><path fill="#01875f" d="M4 3l14 9-14 9z"/></svg>
+                    <span>Google Play</span>
+                  </div>
+                  <strong class="and-sheet-title" data-i18n="uiAndRedeemTitle">코드 사용</strong>
+
+                  <div class="and-outlined-field">
+                    <span class="and-field-label" data-i18n="uiAndEnterCode">코드 입력</span>
+                    <code>HD4X9K2MPLAY</code>
+                  </div>
+
+                  <p class="and-acct-confirm" data-i18n="uiAndAcctNote">player@gmail.com 계정에 등록</p>
+
+                  <div class="rd-hit and-cta-hit">
+                    <span class="and-pill-btn" data-i18n="uiAndRedeemBtn">코드 사용</span>
+                    <span class="rd-ptr rd-ptr-and-4">
+                      <svg viewBox="0 0 28 32" width="28" height="32">
+                        <path class="rd-ptr-halo" d="M14 3 L 14 24 M 7.5 18 L 14 26 L 20.5 18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path class="rd-ptr-stroke" d="M14 3 L 14 24 M 7.5 18 L 14 26 L 20.5 18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="and-gesture-bar"></div>
+            </div>
+          </figure>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Store Comparison Matrix -->
+    <section class="rd-compare" aria-labelledby="compare-heading">
+      <h2 id="compare-heading" class="rd-section-label" data-i18n="compareHeading">스토어별 주의사항 한눈에 보기</h2>
+      <div class="rd-compare-grid">
+        <article class="rd-compare-card is-ios">
+          <header>
+            <span class="rd-store-dot is-ios"></span>
+            <h3 data-i18n="compareIosTitle">App Store (iOS)</h3>
+          </header>
+          <ul>
+            <li data-i18n="compareIos1">코드당 1회만 등록 가능 (재사용 불가)</li>
+            <li data-i18n="compareIos2">유효기간이 짧습니다 (보통 발급 후 약 28일)</li>
+            <li data-i18n="compareIos3">코드가 발급된 국가와 Apple ID 국가가 같아야 함</li>
+            <li data-i18n="compareIos4">오류 시 국가 불일치·기간 만료 여부가 가장 잦습니다</li>
+          </ul>
+        </article>
+
+        <article class="rd-compare-card is-android">
+          <header>
+            <span class="rd-store-dot is-android"></span>
+            <h3 data-i18n="compareAndTitle">Google Play (Android)</h3>
+          </header>
+          <ul>
+            <li data-i18n="compareAnd1">앱과 웹(play.google.com/redeem) 모두 지원</li>
+            <li data-i18n="compareAnd2">결제 프로필 국가·계정 로그인 상태 확인 필요</li>
+            <li data-i18n="compareAnd3">‘이미 사용됨’이면 같은 기기의 다른 Google 계정 확인</li>
+            <li data-i18n="compareAnd4">등록 후 설치가 늦으면 Play 스토어를 재실행하세요</li>
+          </ul>
+        </article>
+
+        <article class="rd-compare-card is-soon">
+          <header>
+            <span class="rd-store-dot is-steam"></span>
+            <h3 data-i18n="compareSteamTitle">PC (Steam) · 준비 중</h3>
+          </header>
+          <ul>
+            <li data-i18n="compareSteam1">Steam 출시와 키 등록 가이드는 준비 중입니다</li>
+            <li data-i18n="compareSteam2">모바일(iOS·Android) 코드는 Steam에서 쓸 수 없습니다</li>
+            <li data-i18n="compareSteam3">모든 하우스덕 게임은 인게임 코드 입력칸이 없습니다</li>
+            <li data-i18n="compareSteam4">등록 실패 화면을 캡처해 아래로 보내면 확인해 드립니다</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Error / Issue Inquiry Composer -->
+    <section class="rd-inquiry" aria-labelledby="inquiry-heading">
+      <div class="rd-inquiry-head">
+        <h2 id="inquiry-heading" data-i18n="inquiryHeading">코드가 등록되지 않나요?</h2>
+        <p data-i18n="inquiryLead">특히 App Store(iOS)는 국가 제한이나 짧은 유효기간 때문에 막히는 일이 많습니다. 아래에서 상황을 고르면 개발자 이메일(support@houseduck.in)로 보낼 문장을 바로 만들어 드립니다.</p>
+      </div>
+
+      <form id="rd-inquiry-form" class="rd-form" novalidate>
+        <div class="rd-form-grid">
+          <label class="rd-field">
+            <span data-i18n="labelPlatform">스토어 / 기종</span>
+            <select id="rd-platform" name="platform">
+              <option value="ios" data-i18n="optIos">App Store (iOS)</option>
+              <option value="android" data-i18n="optAndroid">Google Play (Android)</option>
+              <option value="steam" disabled data-i18n="optSteamSoon">PC (Steam · 준비 중)</option>
+            </select>
+          </label>
+
+          <label class="rd-field">
+            <span data-i18n="labelGame">게임 이름</span>
+            <select id="rd-game" name="game">
+              <option value="10key Survival" data-i18n="optTenkey">딸깍 서바이벌 (10key Survival)</option>
+              <option value="Other House Duck title" data-i18n="optOtherGame">기타 하우스덕 게임</option>
+            </select>
+          </label>
+
+          <label class="rd-field">
+            <span data-i18n="labelSymptom">발생한 문제</span>
+            <select id="rd-symptom" name="symptom">
+              <option value="already-used" data-i18n="symUsed">‘이미 사용된 코드’라고 뜸</option>
+              <option value="region" data-i18n="symRegion">‘국가 또는 스토어가 맞지 않음’ 오류 (iOS 잦음)</option>
+              <option value="expired" data-i18n="symExpired">유효기간 만료 / 잘못된 코드</option>
+              <option value="not-downloaded" data-i18n="symDownload">등록은 됐는데 다운로드가 안 됨</option>
+              <option value="other" data-i18n="symOther">기타 오류</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="rd-field rd-field-full">
+          <span data-i18n="labelNote">추가 메모 (선택 · 사용 국가 또는 받으신 곳, 오류 스크린샷은 메일에 첨부해 주세요)</span>
+          <input type="text" id="rd-note" name="note" maxlength="160" placeholder="예: 일본 앱스토어 계정 사용 중 / 이벤트로 받음">
+        </label>
+
+        <div class="rd-form-actions">
+          <button type="button" id="rd-open-mail" class="rd-btn-primary">
+            <span class="rd-btn-face" data-i18n="btnOpenMail">메일 앱으로 문의 보내기</span>
+          </button>
+          <button type="button" id="rd-copy-draft" class="rd-btn-secondary">
+            <span class="rd-btn-face" data-i18n="btnCopyDraft">문의 내용 복사하기</span>
+          </button>
+          <span id="rd-form-status" class="rd-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <details class="rd-draft-box">
+          <summary data-i18n="draftToggle">생성된 문의 메일 미리보기</summary>
+          <pre id="rd-draft-preview" class="rd-draft-pre"></pre>
+        </details>
       </form>
     </section>
   </main>
 
   <footer class="rd-footer">
     <div class="rd-wrap rd-footer-inner">
-      <small>© <span data-current-year>2026</span> House Duck.</small>
-      <nav class="rd-footer-links" aria-label="Links">
-        <a href="/terms/ko.html" data-i18n="footerLegalTerms" data-lang-target="footerTermsHref">이용약관</a>
-        <a href="/privacy/ko.html" data-i18n="footerPrivacy" data-lang-target="footerPrivacyHref">개인정보처리방침</a>
-        <a href="/support/" data-i18n="footerSupport" data-lang-target="navSupportHref">고객지원</a>
-      </nav>
+      <p class="rd-footer-brand">© House Duck · <a href="mailto:support@houseduck.in">support@houseduck.in</a></p>
+      <div class="rd-footer-links">
+        <a href="/10key/" data-i18n="footerTenkey">딸깍 서바이벌</a>
+        <a href="/privacy/" data-i18n="footerPrivacy">개인정보처리방침</a>
+        <a href="/terms/" data-i18n="footerTerms">이용약관</a>
+        <a href="/support/" data-i18n="footerSupport">고객지원</a>
+      </div>
     </div>
   </footer>
 </body>
