@@ -61,19 +61,21 @@ test("every 10KEY page opens straight from its link when the project is picked, 
   expect(errors).toEqual([]);
 });
 
-test("overview (owner 2026-11-24 evening): no web filter and no web DAU; the web card shows today's signed-in players per portal (itch.io, Nekoland, GamePix)", async ({ page }) => {
+test("overview (owner 2026-11-24 + 2026-12-12 demo funnel): no web filter and no web DAU; the web card shows today's portal inflow, 7-day app conversion reference ratio, and current demo spec chips", async ({ page }) => {
   const errors = await open(page);
   await expect(page.locator("#tenkeyGlanceToday .tk-glance-card")).toHaveCount(4);
   await expect(page.locator('[data-tk-platform="web_itch"]')).toHaveCount(0);
   await expect(page.locator("[data-tk-platform]")).toHaveCount(3);
   const web = page.locator("#tenkeyOverviewCharts .tk-web-card");
-  await expect(web.locator("h3")).toHaveText("웹 · 오늘 들어온 사람");
+  await expect(web.locator("h3")).toHaveText("웹 데모 유입 · 앱 전환 현황");
   await expect(web.locator(".tk-web-tile dt")).toHaveText(["itch.io", "Nekoland", "GamePix"]);
   const want = await page.evaluate(() => window.ConsoleAPI.postProject("houseduck", "tenkey-console-stats", { action: "dau.get", params: { days: 90 } }).then((r) => r.data.days.slice(-2)));
   await expect(web.locator(".tk-web-tile").nth(0).locator("strong")).toHaveText(String(want[1].web_itch));
   await expect(web.locator(".tk-web-tile").nth(0)).toContainText(`페이지 열림 ${want[1].visits_itch}회 · 어제 ${want[0].web_itch}명`);
   await expect(web.locator(".tk-web-tile").nth(2)).not.toContainText("페이지 열림");  // GamePix sends no ping
-  await expect(web).not.toContainText("%");
+  await expect(web.locator(".tk-web-funnel-tile dt")).toHaveText(["7일 웹 데모 유입", "7일 앱 신규 설치", "7일 앱 판매", "참고 전환율"]);
+  await expect(web.locator(".tk-web-funnel-tile.is-ref")).toContainText("참고 비율");
+  await expect(web.locator(".tk-web-spec-chip")).toHaveText(["노말 Lv 3 컷", "레이싱 5판/일", "모듈 잠금", "오프라인 보상 OFF", "유료 상점 미리보기"]);
   expect(errors).toEqual([]);
 });
 

@@ -43,12 +43,12 @@
     { id: "hard_sale", name: "하드 구매 카드", opens: "SHOP에 하드 모드 해금 카드가 보임 (누르면 소개 화면과 보석 299 / 결제 키)", rule: "서버 하드 판매 스위치가 켜지면 보임 (지금 꺼짐). 이미 산 계정은 늘 보임" },
     { id: "shop_test", name: "상점 테스트", opens: "판매 중인 팩 카드가 레벨과 상관없이 다 보이고, 할인이 있는 팩은 정가 키와 할인가 키가 둘 다 보임 (정가 구매 테스트용, 앱만)", rule: "기본 꺼짐. 심사 중인 빌드(서버 review_build_ios / _android)와 관리자 실험 모드 계정은 저절로 켜짐" },
     { id: "race", name: "미니게임: 레이싱 모드 (1.0.3 정식)", opens: "홈 좌측 하단에 오버클럭 Race 미니게임 입구가 보임. 1.0.3부터 보석 100으로 바로 해금 가능", rule: "1.0.3은 기본 공개(race_open_103 켜짐), 1.0.2는 기본 꺼짐(race_open). 켜짐은 이 계정만 표시, 꺼짐은 1.0.3 정식 공개 중에도 숨김. 보유한 해금 권한은 유지됨" },
-    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 8 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇)을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 8 제한). 켜짐으로 둔 계정만 웹 데모에서 풀 일반 모드로 전환 (하드·결제는 웹 미포함)", noUpto: true },
+    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 3 제한·모듈 잠금·레이싱 5판 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇)과 레이싱 풀기능을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 3 제한·모듈 잠금·레이싱 5판/일). 켜짐으로 둔 계정만 웹 데모에서 풀버전으로 전환 (하드·결제는 웹 미포함)", noUpto: true },
   ];
   // Steps 1-6 as one row (the server keeps one row per step; one call sets all six).
   const BASIC = STEPS.slice(0, 6).map((s) => s.id);
   const BASIC_OPENS = "UPGRADE · RANKING · SHOP · MODULES 탭, 퀘스트 창, 홈 FRIENDS 버튼을 한 번에 엶 / 닫음";
-  const BASIC_RULE = "SHOP은 처음부터 · UPGRADE는 1판 후 · RANKING과 퀘스트는 2판 후 (퀘스트는 계정 필요) · MODULES와 FRIENDS는 4판 후 (모듈 상자를 샀으면 MODULES는 바로; FRIENDS는 로그인 필요). 14세 미만 · 상자 금지 지역은 MODULES가 켜짐으로도 안 열림 (웹 데모·GamePix는 기기 저장으로 열림)";
+  const BASIC_RULE = "SHOP은 처음부터 · UPGRADE는 1판 후 · RANKING과 퀘스트는 2판 후 (퀘스트는 계정 필요) · MODULES와 FRIENDS는 4판 후 (모듈 상자를 샀으면 MODULES는 바로; FRIENDS는 로그인 필요). 14세 미만 · 상자 금지 지역은 MODULES가 켜짐으로도 안 열림 (웹 데모는 잠금, GamePix는 기기 저장으로 열림)";
   const STEP_IDS = STEPS.map((s) => s.id);
   const stateName = (s) => (STATES.find((x) => x[0] === s) || STATES[0])[1];
 

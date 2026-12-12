@@ -76,7 +76,7 @@ test("age and combined analytics controls match the 2.0.0 client", () => {
     for (const [name, html] of [["privacy", privacy], ["terms", terms]]) {
       const text = html.replace(/<[^>]+>/g, " ");
       assert.match(text, checks.age, `${locale} ${name}: explain teen use`);
-      assert.match(html, name === "privacy" ? /datetime="2026-11-30"/ : /datetime="2026-11-04"/, `${locale} ${name}: current update date`);
+      assert.match(html, name === "privacy" ? /datetime="2026-12-12"/ : /datetime="2026-11-04"/, `${locale} ${name}: current update date`);
     }
     assert.match(privacy, /tutorial|튜토리얼|Tutorial|チュートリアル/, `${locale}: disclose tutorial-completion event`);
     assert.match(privacy, /Google Ads/, `${locale}: disclose Google Ads conversion measurement`);

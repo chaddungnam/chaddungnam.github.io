@@ -29,7 +29,7 @@
       <div>
         <p class="legal-kicker">HOUSE DUCK · 10key Survival</p>
         <h1 id="legal-title">提供割合</h1>
-        <p class="legal-date">ゲームバージョン 1.0.0 · 確率の基準日: 2026-11-08 · ゲーム内の表示と同じ</p>
+        <p class="legal-date">ゲームバージョン 1.0.0–1.0.2（配信中）· 1.0.3（アップデート）· 確率の基準日: 2026-12-12 · ゲーム内の表示と同じ</p>
       </div>
       <nav class="legal-language-links" aria-label="言語">
           <a href="ko.html">한국어</a>
@@ -48,8 +48,8 @@
         </div>
       </aside>
       <article class="legal-paper"><div data-legal-content>
-        <p>以下のモジュール開封の確率はゲーム内の ショップ &gt; モジュール &gt; 確率 と同じです。復活の確率は最後にあります。</p>
-  <h2 id="box-basic">ベーシックモジュール開封</h2>
+        <p>以下のモジュール開封の確率はゲーム内の ショップ &gt; モジュール &gt; 確率 と同じです。復活およびレーシングのアイテム箱確率は下にあります。</p>
+  <h2 id="box-basic">ベーシックモジュール開封 (1.0.0–1.0.2)</h2>
   <p>1箱 = かけら3個 + 下のどれか1つ</p>
   <div class="table-scroll is-compact" role="region" aria-label="確率表" tabindex="0">
     <table data-box="basic" data-odds-sum="100">
@@ -65,7 +65,7 @@
       </tbody>
     </table>
   </div>
-  <h2 id="box-rare">レアモジュール開封</h2>
+  <h2 id="box-rare">レアモジュール開封 (1.0.0–1.0.2)</h2>
   <p>1箱 = かけら3個 + 下のどれか1つ</p>
   <div class="table-scroll is-compact" role="region" aria-label="確率表" tabindex="0">
     <table data-box="rare" data-odds-sum="100">
@@ -83,6 +83,44 @@
         <p>等級モジュールはその等級分のかけらが一度に入り、少なくともその等級になります。</p>
         <p>各ランクへの追加かけら: N 2 · R 2 · SR 3 · SSR 5 · UR 8。UR後のかけらはパーツに変わります。</p>
 
+  <h2 id="box-103">モジュール開封 (1.0.3 · 確率補正 · 天井確定 · もう1回)</h2>
+  <p>1.0.3より、ベーシックおよびレアモジュール箱に確率補正（ソフト天井）、天井確定（ハード天井）、10%の「もう1回」ボーナスが適用されます。基本確率および補正・ボーナス込みの実質確率は以下のとおりです。</p>
+  <h3 id="box-basic-103">ベーシックモジュール開封 (1.0.3)</h3>
+  <p>1箱 = かけら3個 + 下のどれか1つ</p>
+  <div class="table-scroll is-compact" role="region" aria-label="1.0.3 ベーシック確率表" tabindex="0">
+    <table data-box="basic-103" data-odds-sum="100">
+      <thead><tr><th>代表結果</th><th>基本確率</th><th>実質確率</th></tr></thead>
+      <tbody>
+      <tr><td>かけら x2</td><td>62.00%</td><td>58.06%</td></tr>
+      <tr><td>Nモジュール</td><td>34.37%</td><td>32.80%</td></tr>
+      <tr><td>Rモジュール</td><td>1.50%</td><td>1.432%</td></tr>
+      <tr><td>SRモジュール</td><td>0.85%</td><td>5.716%</td></tr>
+      <tr><td>SSRモジュール</td><td>1.23%</td><td>1.919%</td></tr>
+      <tr><td>URモジュール</td><td>0.05%</td><td>0.0671%</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>100.00%</strong></td><td><strong>100.00%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="box-rare-103">レアモジュール開封 (1.0.3)</h3>
+  <p>1箱 = かけら3個 + 下のどれか1つ</p>
+  <div class="table-scroll is-compact" role="region" aria-label="1.0.3 レア確率表" tabindex="0">
+    <table data-box="rare-103" data-odds-sum="100">
+      <thead><tr><th>代表結果</th><th>基本確率</th><th>実質確率</th></tr></thead>
+      <tbody>
+      <tr><td>Rモジュール</td><td>78.10%</td><td>70.59%</td></tr>
+      <tr><td>SRモジュール</td><td>18.00%</td><td>17.12%</td></tr>
+      <tr><td>SSRモジュール</td><td>3.35%</td><td>11.34%</td></tr>
+      <tr><td>URモジュール</td><td>0.55%</td><td>0.9363%</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>100.00%</strong></td><td><strong>100.00%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>基本箱：6回連続でSR+が出ないと毎回確率が上がり、15回目でSR+確定（確定時 SR 90.00% · SSR 9.75% · UR 0.25%、SR+獲得でリセット）。</li>
+    <li>レア箱：5回連続でSSR+が出ないと毎回確率が上がり、10回目でSSR+確定（確定時 SSR 94.50% · UR 5.50%、SSR+獲得でリセット）。</li>
+    <li>もう1回：基本箱（かけら x2）・レア箱（R）獲得時、10%の確率で基本確率表のボーナス1回を追加（1箱最大1回、天井維持）。</li>
+  </ul>
+
   <h2 id="revive">復活（ジェム10個）</h2>
   <p>復活時のテンキーの耐久度は 60% / 70% / 80% / 90% / 100% のどれか1つにランダムで決まります。それぞれ20%の確率（平均80%）。</p>
   <div class="table-scroll is-compact" role="region" aria-label="確率表" tabindex="0">
@@ -94,6 +132,21 @@
       <tr><td>80%</td><td>20%</td></tr>
       <tr><td>90%</td><td>20%</td></tr>
       <tr><td>100%</td><td>20%</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>100%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="race-box">レーシングモード・アイテム箱 (1.0.3)</h2>
+  <p>レーシングコースのアイテム箱を取得すると、以下の確率で1つが発動します。すでにロボット形態中にロボット変身を引いた場合はハズレになります（ロボットパックの確率ボーナス対象外）。</p>
+  <div class="table-scroll is-compact" role="region" aria-label="レーシングアイテム箱確率表" tabindex="0">
+    <table data-odds="race-box" data-odds-sum="100">
+      <thead><tr><th>結果</th><th>確率</th></tr></thead>
+      <tbody>
+      <tr><td>ロボット変身</td><td>22%</td></tr>
+      <tr><td>耐久度回復</td><td>28%</td></tr>
+      <tr><td>レーザー充填</td><td>26%</td></tr>
+      <tr><td>ハズレ</td><td>24%</td></tr>
       <tr><td><strong>合計</strong></td><td><strong>100%</strong></td></tr>
       </tbody>
     </table>

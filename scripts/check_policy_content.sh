@@ -105,7 +105,7 @@ for locale in "${locales[@]}"; do
     printf 'Missing 10key Survival terms page: %s\n' "$tenkey_terms" >&2
     failed=1
   else
-    for token in 'support@houseduck\.in' 'Google Play' 'App Store' 'Nekoland' '327r' "/privacy/$tenkey_locale\.html#section-13" 'datetime="2026-11-30"'; do
+    for token in 'support@houseduck\.in' 'Google Play' 'App Store' 'Nekoland' '327r' "/privacy/$tenkey_locale\.html#section-13" 'datetime="2026-12-12"'; do
       if ! rg -q "$token" "$tenkey_terms"; then
         printf '10key Survival terms page misses %s: %s\n' "$token" "$tenkey_terms" >&2
         failed=1

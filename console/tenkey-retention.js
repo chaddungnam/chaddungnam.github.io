@@ -9,7 +9,7 @@
     run_2: "두 번째 판 시작", first_shop_visit: "첫 상점 방문", first_purchase: "첫 구매", first_module: "첫 모듈 보유",
     level_30: "Lv 30 도달", tab_tenkey: "10KEY 탭 열기", tab_shop: "상점 탭 열기", tab_modules: "모듈 탭 열기",
     tab_upgrade: "강화 탭 열기", tab_ranking: "랭킹 탭 열기",
-    level_5: "Lv 5 도달", level_8: "Lv 8 도달 (체험판 끝)", first_robot: "첫 로봇 변신", ranking_entry: "랭킹 등록",
+    level_3: "Lv 3 도달 (체험판 끝)", level_5: "Lv 5 도달", level_8: "Lv 8 도달", first_robot: "첫 로봇 변신", ranking_entry: "랭킹 등록",
   };
   T.milestoneName = (id) => MILESTONES[id] || id;
   const SCREEN = { title: "타이틀", home: "홈", shop: "상점", modules: "모듈", upgrade: "강화", ranking: "랭킹", run: "게임 중", result: "결과", settings: "설정" };

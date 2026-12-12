@@ -33,7 +33,7 @@ TEXT = {
         "10key-Survival-Logo mit dem Tenkey und der Maus auf einer 3D-Tastatur",
         "10key Survivalのロゴと、3Dキーボードの上のテンキとマウス"),
     "출시 준비 중": ("Coming soon", "Bald verfügbar", "近日配信予定"),
-    "화려한 모험, 그리고 ASMR": ("A dazzling adventure, and ASMR", "Ein funkelndes Abenteuer – und ASMR", "華やかな冒険、そしてASMR"),
+    "키보드와 함께하는 쾌감액션 ASMR!": ("Feel-good mechanical keyboard action ASMR!", "Befriedigende Tastatur-Action & ASMR!", "キーボードで味わう爽快アクションASMR！"),
     "부수는 키마다 실제로 녹음한 키보드 소리가 딸깍, 와장창 울려요. 살아 있는 텐키가 되어 끝없는 3D 키보드를 파고 내려가세요.": (
         "Every key you break clicks, clacks and shatters with real recorded keyboard sounds. Dig through an endless 3D keyboard as a living numpad.",
         "Jede Taste, die du zerschlägst, klickt, klackert und zerspringt mit echten aufgenommenen Tastaturgeräuschen. Grabe dich als lebendiger Ziffernblock durch eine endlose 3D-Tastatur.",
@@ -44,15 +44,19 @@ TEXT = {
         "Am Starttag schicken wir dir eine E-Mail mit dem Download-Link für iOS und Android.",
         "配信日に、iOS・Androidのダウンロードリンクをメールで1通お送りします。"),
     "유료 · 인앱 구매 있음": ("Paid app · In-app purchases", "Kostenpflichtig · In-App-Käufe", "有料 · アプリ内課金あり"),
-    "정식판은 Google Play·App Store 유료 앱이고, 게임 안에서 보석을 살 수 있어요(인앱 구매). itch.io는 무료 데모(레벨 8까지)예요.": (
-        "The full game is a paid app on Google Play and the App Store, with gems to buy in the game (in-app purchases). On itch.io it is a free demo (up to level 8).",
-        "Die Vollversion ist eine kostenpflichtige App bei Google Play und im App Store, mit Gems zum Kaufen im Spiel (In-App-Käufe). Auf itch.io gibt es eine kostenlose Demo (bis Level 8).",
-        "製品版はGoogle Play・App Storeの有料アプリで、ゲーム内でジェムを購入できます（アプリ内課金）。itch.ioでは無料デモ（レベル8まで）を遊べます。"),
+    "정식판은 Google Play·App Store 유료 앱이고, 게임 안에서 보석을 살 수 있어요(인앱 구매). itch.io는 무료 데모(노말 Lv 3 · 레이싱 하루 5판)예요.": (
+        "The full game is a paid app on Google Play and the App Store, with gems to buy in the game (in-app purchases). On itch.io it is a free demo (Normal Lv 1–3 · Racing 5 runs/day).",
+        "Die Vollversion ist eine kostenpflichtige App bei Google Play und im App Store, mit Gems zum Kaufen im Spiel (In-App-Käufe). Auf itch.io gibt es eine kostenlose Demo (Normal Lv 1–3 · Racing 5 Läufe/Tag).",
+        "製品版はGoogle Play・App Storeの有料アプリで、ゲーム内でジェムを購入できます（アプリ内課金）。itch.ioでは無料デモ（ノーマルLv3・レーシング1日5回）を遊べます。"),
     "사전예약하고 itch.io에서 데모 플레이": ("Pre-register to play the demo on itch.io", "Vorregistrieren und die Demo auf itch.io spielen", "事前登録してitch.ioでデモをプレイ"),
-    "사전예약을 마치면 itch.io 데모(레벨 8까지) 링크가 바로 떠요. PC 브라우저에서 플레이를 권장해요.": (
-        "Pre-register and the itch.io demo link (up to level 8) appears right away. Best played in a browser on a PC.",
-        "Nach der Vorregistrierung erscheint sofort der Link zur Demo auf itch.io (bis Level 8). Am besten im Browser am PC spielen.",
-        "事前登録が終わると、itch.ioのデモ（レベル8まで）のリンクがすぐに表示されます。PCのブラウザでのプレイをおすすめします。"),
+    "노말 Lv 3 · 레이싱 하루 5판 무료 데모예요. PC 브라우저에서 플레이를 권장해요.": (
+        "Free demo: Normal Lv 1–3 + Racing 5 runs/day. Best played in a browser on PC.",
+        "Kostenlose Demo: Normal Lv 1–3 + Racing 5 Läufe/Tag. Am besten im Browser am PC spielen.",
+        "ノーマルLv3＋レーシング1日5回の無料デモです。PCブラウザでのプレイをおすすめします。"),
+    "사전예약을 마치면 itch.io 데모(노말 Lv 3 · 레이싱 하루 5판) 링크가 바로 떠요. PC 브라우저에서 플레이를 권장해요.": (
+        "Pre-register and the itch.io demo link (Normal Lv 1–3 · Racing 5/day) appears right away. Best played in a browser on a PC.",
+        "Nach der Vorregistrierung erscheint sofort der Link zur Demo auf itch.io (Normal Lv 1–3 · Racing 5/Tag). Am besten im Browser am PC spielen.",
+        "事前登録が終わると、itch.ioのデモ（ノーマルLv3・レーシング1日5回）のリンクがすぐに表示されます。PCのブラウザでのプレイをおすすめします。"),
     # where to play (owner 2026-11-04): computer = the itch.io demo, best on a PC; phone = Google Play / App Store, coming soon
     "플레이 환경": ("Where to play", "Wo spielen", "プレイ環境"),
     "컴퓨터": ("Computer", "Computer", "パソコン"),

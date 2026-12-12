@@ -46,7 +46,7 @@ for (const locale of ["en", "ko", "de"]) {
   const changes = html.slice(html.indexOf('<h2 id="section-15">'));
   assert.match(changes, /^<h2 id="section-15">[^<]+<\/h2>\n<ul>\n?<li>/, `${locale}: section 15 is the change list`);
   assert.ok(changes.includes("(v4.0)"), `${locale}: the v4.0 milestone entry stays`);
-  assert.match(html, /legal-update[^]*<time datetime="2026-11-30">/, `${locale}: last updated 2026-11-30`);
+  assert.match(html, /legal-update[^]*<time datetime="2026-12-12">/, `${locale}: last updated 2026-12-12`);
   assert.ok(/Google Workspace ?\(Gmail\)[^<]*Google Identity Services/.test(html.slice(html.indexOf('id="section-4"'), html.indexOf('id="section-5"'))),
     `${locale}: section 4 lists Google Workspace and Google Identity Services`);
   const scope = html.slice(html.indexOf('id="section-1"'), html.indexOf('id="section-2"'));

@@ -193,17 +193,17 @@ assert.deepEqual(Object.keys(home).sort(), ["EASE", "applyLiveVersion", "bayerTh
 
 // ---------- the four home pages ----------
 const expectedCopy = {
-  "index.html": ["https://apps.apple.com/app/id6797996754", "딸깍 서바이벌", "출시 준비 중", "다른 장르의 게임에서 만나요", "동무와 멋진신세계", "화려한 모험, 그리고 ASMR", "사전예약하기", "사전예약하고 itch.io에서 데모 플레이"],
-  "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "Coming soon", "See you in a game of another genre", "Comrade and the Brave New World", "A dazzling adventure, and ASMR", "Pre-register", "Pre-register to play the demo on itch.io"],
-  "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "Bald verfügbar", "Wir sehen uns in einem Spiel eines anderen Genres", "Genosse und die schöne neue Welt", "Ein funkelndes Abenteuer – und ASMR", "Vorregistrieren", "Vorregistrieren und die Demo auf itch.io spielen"],
-  "index_ja.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "近日配信予定", "別のジャンルのゲームでまた会いましょう", "Comrade and the Brave New World", "華やかな冒険、そしてASMR", "事前登録する", "事前登録してitch.ioでデモをプレイ"],
+  "index.html": ["https://apps.apple.com/app/id6797996754", "딸깍 서바이벌", "출시 준비 중", "다른 장르의 게임에서 만나요", "동무와 멋진신세계", "키보드와 함께하는 쾌감액션 ASMR!", "사전예약하기", "사전예약하고 itch.io에서 데모 플레이"],
+  "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "Coming soon", "See you in a game of another genre", "Comrade and the Brave New World", "Feel-good mechanical keyboard action ASMR!", "Pre-register", "Pre-register to play the demo on itch.io"],
+  "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "Bald verfügbar", "Wir sehen uns in einem Spiel eines anderen Genres", "Genosse und die schöne neue Welt", "Befriedigende Tastatur-Action &amp; ASMR!", "Vorregistrieren", "Vorregistrieren und die Demo auf itch.io spielen"],
+  "index_ja.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "近日配信予定", "別のジャンルのゲームでまた会いましょう", "Comrade and the Brave New World", "キーボードで味わう爽快アクションASMR！", "事前登録する", "事前登録してitch.ioでデモをプレイ"],
 };
 
 const expectedOpenGraph = {
-  "index.html": ["House Duck — 독일의 1인 인디 게임 스튜디오", "신작 딸깍 서바이벌(10key Survival)은 iOS·Android에서 받을 수 있어요. 컴퓨터에서는 itch.io에서 데모(레벨 8까지)를 플레이할 수 있어요. Quirky Ball은 iOS와 Android에서 만나보세요.", "House Duck: 밤의 PC 책상과 노란 오리의 뒷모습"],
-  "index_en.html": ["House Duck — Independent Game Studio", "10key Survival is out on iOS and Android; on a computer, play the demo (up to level 8) on itch.io. Quirky Ball is out on iOS and Android.", "House Duck: a night desk with a PC and the back of a yellow duck"],
-  "index_de.html": ["House Duck — Unabhängiges Spielestudio in Deutschland", "10key Survival gibt es jetzt für iOS und Android; am Computer spielst du die Demo (bis Level 8) auf itch.io. Quirky Ball gibt es auf iOS und Android.", "House Duck: ein nächtlicher PC-Schreibtisch und ein gelber Entenrücken"],
-  "index_ja.html": ["House Duck — ドイツのインディーゲームスタジオ", "10key SurvivalはiOS・Androidで配信中。パソコンではitch.ioでデモ（レベル8まで）をプレイできます。Quirky BallはiOSとAndroidで遊べます。", "House Duck：夜のPCデスクと黄色いアヒルの後ろ姿"],
+  "index.html": ["House Duck — 독일의 1인 인디 게임 스튜디오", "신작 딸깍 서바이벌(10key Survival)은 iOS·Android에서 받을 수 있어요. 컴퓨터에서는 itch.io에서 데모(노말 Lv 3 · 레이싱 하루 5판)를 플레이할 수 있어요. Quirky Ball은 iOS와 Android에서 만나보세요.", "House Duck: 밤의 PC 책상과 노란 오리의 뒷모습"],
+  "index_en.html": ["House Duck — Independent Game Studio", "10key Survival is out on iOS and Android; on a computer, play the free demo (Normal Lv 1–3 · Racing 5/day) on itch.io. Quirky Ball is out on iOS and Android.", "House Duck: a night desk with a PC and the back of a yellow duck"],
+  "index_de.html": ["House Duck — Unabhängiges Spielestudio in Deutschland", "10key Survival gibt es jetzt für iOS und Android; am Computer spielst du die Demo (Normal Lv 1–3 · Racing 5/Tag) auf itch.io. Quirky Ball gibt es auf iOS und Android.", "House Duck: ein nächtlicher PC-Schreibtisch und ein gelber Entenrücken"],
+  "index_ja.html": ["House Duck — ドイツのインディーゲームスタジオ", "10key SurvivalはiOS・Androidで配信中。パソコンではitch.ioでデモ（ノーマルLv3・レーシング1日5回）をプレイできます。Quirky BallはiOSとAndroidで遊べます。", "House Duck：夜のPCデスクと黄色いアヒルの後ろ姿"],
 };
 
 const expectedDescriptions = {

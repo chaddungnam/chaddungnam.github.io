@@ -29,7 +29,7 @@
       <div>
         <p class="legal-kicker">HOUSE DUCK · 10key Survival</p>
         <h1 id="legal-title">機率資訊</h1>
-        <p class="legal-date">遊戲版本 1.0.0 · 機率基準日：2026-11-08 · 與遊戲內顯示相同</p>
+        <p class="legal-date">遊戲版本 1.0.0–1.0.2（現行）· 1.0.3（更新）· 機率基準日：2026-12-12 · 與遊戲內顯示相同</p>
       </div>
       <nav class="legal-language-links" aria-label="文件語言">
           <a href="ko.html">한국어</a>
@@ -48,8 +48,8 @@
         </div>
       </aside>
       <article class="legal-paper"><div data-legal-content>
-        <p>以下模組開箱機率與遊戲內 商店 &gt; 模組 &gt; 機率 相同。復活機率列於最後。</p>
-  <h2 id="box-basic">基本模組開箱</h2>
+        <p>以下模組開箱機率與遊戲內 商店 &gt; 模組 &gt; 機率 相同。復活與競速道具箱機率列於下方。</p>
+  <h2 id="box-basic">基本模組開箱 (1.0.0–1.0.2)</h2>
   <p>1 箱 = 3 個碎片 + 下列其一</p>
   <div class="table-scroll is-compact" role="region" aria-label="機率表" tabindex="0">
     <table data-box="basic" data-odds-sum="100">
@@ -65,7 +65,7 @@
       </tbody>
     </table>
   </div>
-  <h2 id="box-rare">稀有模組開箱</h2>
+  <h2 id="box-rare">稀有模組開箱 (1.0.0–1.0.2)</h2>
   <p>1 箱 = 3 個碎片 + 下列其一</p>
   <div class="table-scroll is-compact" role="region" aria-label="機率表" tabindex="0">
     <table data-box="rare" data-odds-sum="100">
@@ -83,6 +83,44 @@
         <p>等級模組會一次給予該等級的碎片，至少達到該等級。</p>
         <p>各級所需額外碎片：N 2 · R 2 · SR 3 · SSR 5 · UR 8。UR 之後的碎片會轉為零件。</p>
 
+  <h2 id="box-103">模組開箱 (1.0.3 · 機率遞增 · 確定保底 · 再來一次)</h2>
+  <p>自 1.0.3 起，基本與稀有模組箱套用機率遞增（軟保底）、確定保底（硬保底）與 10%「再來一次」加碼。基礎機率與含保底、加碼的綜合預期機率如下。</p>
+  <h3 id="box-basic-103">基本模組開箱 (1.0.3)</h3>
+  <p>1 箱 = 3 個碎片 + 下列其一</p>
+  <div class="table-scroll is-compact" role="region" aria-label="1.0.3 基本模組機率表" tabindex="0">
+    <table data-box="basic-103" data-odds-sum="100">
+      <thead><tr><th>代表結果</th><th>基礎機率</th><th>綜合預期機率</th></tr></thead>
+      <tbody>
+      <tr><td>碎片 x2</td><td>62.00%</td><td>58.06%</td></tr>
+      <tr><td>N 級模組</td><td>34.37%</td><td>32.80%</td></tr>
+      <tr><td>R 級模組</td><td>1.50%</td><td>1.432%</td></tr>
+      <tr><td>SR 級模組</td><td>0.85%</td><td>5.716%</td></tr>
+      <tr><td>SSR 級模組</td><td>1.23%</td><td>1.919%</td></tr>
+      <tr><td>UR 級模組</td><td>0.05%</td><td>0.0671%</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>100.00%</strong></td><td><strong>100.00%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="box-rare-103">稀有模組開箱 (1.0.3)</h3>
+  <p>1 箱 = 3 個碎片 + 下列其一</p>
+  <div class="table-scroll is-compact" role="region" aria-label="1.0.3 稀有模組機率表" tabindex="0">
+    <table data-box="rare-103" data-odds-sum="100">
+      <thead><tr><th>代表結果</th><th>基礎機率</th><th>綜合預期機率</th></tr></thead>
+      <tbody>
+      <tr><td>R 級模組</td><td>78.10%</td><td>70.59%</td></tr>
+      <tr><td>SR 級模組</td><td>18.00%</td><td>17.12%</td></tr>
+      <tr><td>SSR 級模組</td><td>3.35%</td><td>11.34%</td></tr>
+      <tr><td>UR 級模組</td><td>0.55%</td><td>0.9363%</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>100.00%</strong></td><td><strong>100.00%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>基本箱：連續 6 次未抽中 SR+ 起每次提升 SR+ 機率，第 15 抽必中 SR+（保底時 SR 90.00% · SSR 9.75% · UR 0.25%，抽中後重置）。</li>
+    <li>稀有箱：連續 5 次未抽中 SSR+ 起每次提升 SSR+ 機率，第 10 抽必中 SSR+（保底時 SSR 94.50% · UR 5.50%，抽中後重置）。</li>
+    <li>再來一次：基本箱抽到（碎片 x2）或稀有箱抽到（R）時，有 10% 機率依基礎機率表額外加抽 1 次（每箱最多 1 次，保底次數保留）。</li>
+  </ul>
+
   <h2 id="revive">復活（寶石10個）</h2>
   <p>復活時數字鍵盤的耐久度會隨機為 60% / 70% / 80% / 90% / 100% 其中之一。各 20% 機率（平均 80%）。</p>
   <div class="table-scroll is-compact" role="region" aria-label="機率表" tabindex="0">
@@ -94,6 +132,21 @@
       <tr><td>80%</td><td>20%</td></tr>
       <tr><td>90%</td><td>20%</td></tr>
       <tr><td>100%</td><td>20%</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>100%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="race-box">競速模式道具箱 (1.0.3)</h2>
+  <p>於競速賽道取得道具箱時，會依下列機率觸發其中一項效果。若已處於機器人形態時抽中機器人變身，則視為銘謝惠顧（不套用機器人禮包機率加成）。</p>
+  <div class="table-scroll is-compact" role="region" aria-label="競速道具箱機率表" tabindex="0">
+    <table data-odds="race-box" data-odds-sum="100">
+      <thead><tr><th>結果</th><th>機率</th></tr></thead>
+      <tbody>
+      <tr><td>機器人變身</td><td>22%</td></tr>
+      <tr><td>耐久度修復</td><td>28%</td></tr>
+      <tr><td>雷射充能</td><td>26%</td></tr>
+      <tr><td>銘謝惠顧</td><td>24%</td></tr>
       <tr><td><strong>合計</strong></td><td><strong>100%</strong></td></tr>
       </tbody>
     </table>

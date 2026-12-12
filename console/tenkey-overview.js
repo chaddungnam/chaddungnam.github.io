@@ -829,8 +829,10 @@
       const dauCols = stacked(dailyRows, DP, dailyRows.map((r) => tip(dayLabel(r.day), [["모바일 DAU", `${num(r.people)}명`], ...DP.map((d) => [d.label, `${num(r[d.key])}명`])])));
       dauHtml = `<article class="ov-card is-wide"><header class="ov-card-head"><h3>모바일 DAU Android · iOS (${state.period}일)</h3><span class="ov-legend">${DP.map((d) => swatch(d.color, d.label)).join("")}</span></header>
         <figure class="ov-figure" tabindex="0" aria-label="모바일 DAU Android, iOS"><div class="ov-plot has-y">${dauCols.plot}</div>${xAxis(dailyRows)}</figure></article>`;
-      // Web (owner 2026-11-24 evening: "웹은 itch뿐만 아니라 네코랜드도 있고, gamepix도 ... dau가 의미가 없어서 계산안하고 그냥 오늘
-      // 몇명들어왔는지 정도만"): per portal, today's signed-in players and page opens, yesterday beside it. No rate, no chart.
+      // Web demo inflow & app conversion reference card (owner 2026-11-24 + 2026-12-12 demo funnel):
+      // Keeps today's/yesterday's signed-in players and page opens per portal (itch.io, Nekoland, GamePix)
+      // alongside 7-day web demo inflow (itch + nekoland) vs 7-day app new installs / store sales and a
+      // clearly labelled cross-device reference conversion ratio + current web demo spec chips.
       const dRows = state.dau?.days || [];
       const dToday = dRows.at(-1) || {}, dYest = dRows.at(-2) || {};
       const PORTALS = [["itch.io", "web_itch", "visits_itch"], ["Nekoland", "web_nekoland", "visits_nekoland"], ["GamePix", "web_gamepix", "visits_gamepix"]];
@@ -839,10 +841,52 @@
         return `<div class="tk-web-tile"><dt>${esc(name)}</dt><dd><strong>${esc(num(dToday[acc] || 0))}</strong><span>명</span></dd>
           <p>${opens > 0 ? `페이지 열림 ${esc(num(opens))}회 · ` : ""}어제 ${esc(num(dYest[acc] || 0))}명</p></div>`;
       }).join("");
+      const d7Rows = dRows.slice(-7);
+      const demoAcc7 = d7Rows.reduce((t, r) => t + Number(r.web_itch || 0) + Number(r.web_nekoland || 0), 0);
+      const demoVisits7 = d7Rows.reduce((t, r) => t + Number(r.visits_itch || 0) + Number(r.visits_nekoland || 0), 0);
+      const demoRuns7 = sum(daily, "web_runs", 7);
+      const appNew7 = sum(daily, "app_new", 7);
+      const demoBase7 = demoAcc7 > 0 ? demoAcc7 : demoVisits7;
+      const refConv = demoBase7 > 0 ? Math.round((appNew7 / demoBase7) * 1000) / 10 : null;
+      let sales7Value = "—", sales7Sub = "스토어 보고서 미연동";
+      if (state.store) {
+        const ptEnd = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+        const pt7 = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(Date.UTC(ptEnd.getFullYear(), ptEnd.getMonth(), ptEnd.getDate() - i));
+          pt7.push(d.toISOString().slice(0, 10));
+        }
+        const pt7Set = new Set(pt7);
+        if (state.store.launch_pt) {
+          const E = storeEstimate(state.store);
+          let conf7 = 0, est7 = 0;
+          for (const d of pt7) {
+            const a = E.per.apple.byDay.get(d), g = E.per.google.byDay.get(d);
+            conf7 += (a?.c || 0) + (g?.c || 0);
+            est7 += (a ? a.c + a.extra : 0) + (g ? g.c + g.extra : 0);
+          }
+          sales7Value = `${num(est7)}건`;
+          sales7Sub = `확정 ${num(conf7)}건 · 스토어 7일 예상`;
+        } else {
+          const conf7 = (state.store.days || []).filter((r) => pt7Set.has(String(r.day))).reduce((t, r) => t + Number(r.app_units || 0), 0);
+          sales7Value = `${num(conf7)}건`;
+          sales7Sub = "스토어 보고서 7일 확정";
+        }
+      }
+      const demoSpecs = ["노말 Lv 3 컷", "레이싱 5판/일", "모듈 잠금", "오프라인 보상 OFF", "유료 상점 미리보기"];
+      const funnelHtml = `<dl class="tk-web-funnel" aria-label="7일 웹 데모 유입 및 앱 전환 참고 지표">
+        <div class="tk-web-funnel-tile"><dt>7일 웹 데모 유입</dt><dd><strong>${esc(num(demoAcc7))}</strong><span>명</span></dd><p>itch·네코랜드 · 열림 ${esc(num(demoVisits7))}회 · ${esc(num(demoRuns7))}판</p></div>
+        <div class="tk-web-funnel-tile"><dt>7일 앱 신규 설치</dt><dd><strong>${esc(num(appNew7))}</strong><span>명</span></dd><p>Android·iOS 첫 실행 (판매 수 아님)</p></div>
+        <div class="tk-web-funnel-tile"><dt>7일 앱 판매</dt><dd><strong>${esc(sales7Value)}</strong></dd><p>${esc(sales7Sub)}</p></div>
+        <div class="tk-web-funnel-tile is-ref"><dt>참고 전환율</dt><dd><strong>${esc(refConv === null ? "—" : `${refConv.toFixed(1)}%`)}</strong></dd><p>앱 신규 ÷ 웹 데모 유입 (기기 분리 참고 비율)</p></div>
+      </dl>`;
+      const specHtml = `<div class="tk-web-spec-strip" aria-label="현행 웹 데모 스펙"><span class="tk-web-spec-label">현행 웹 데모 스펙</span>${demoSpecs.map((s) => `<span class="tk-web-spec-chip">${esc(s)}</span>`).join("")}</div>`;
       itchHtml = `<article class="ov-card is-wide tk-web-card">
-        <header class="ov-card-head"><h3>웹 · 오늘 들어온 사람</h3><span class="ov-legend">참고용 · 모바일 숫자와 따로</span></header>
+        <header class="ov-card-head"><h3>웹 데모 유입 · 앱 전환 현황</h3><span class="ov-legend">참고용 · 모바일 숫자와 따로</span></header>
         <dl class="tk-web-tiles">${tiles}</dl>
-        <p class="overview-drill-note">로그인한 계정 수입니다 (베를린 날짜). 웹은 페이지를 열 때마다 새 익명 번호라 DAU나 비율은 내지 않습니다. GamePix는 접속 신호를 보내지 않아 계정만 셉니다.</p></article>`;
+        ${funnelHtml}
+        ${specHtml}
+        <p class="overview-drill-note">위 포털 타일은 오늘 로그인한 계정 수입니다 (베를린 날짜). 웹 데모→모바일 스토어는 기기가 달라 1:1 직접 추적이 불가능하므로 전환율은 최근 7일 합산 기준 참고 비율입니다. GamePix는 접속 신호를 보내지 않아 계정만 셉니다.</p></article>`;
     }
     const storeHtml = W ? storeCard(state.store, dailyRows.length) + reviewsCard(state.reviews) : "";
     byId("tenkeyOverviewCharts").innerHTML = `<article class="ov-card is-wide">

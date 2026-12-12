@@ -4,7 +4,7 @@
 // why runs end, how far DRIFT and the robot go, which level-up cards are taken and when, the mobs met, per day / build / knob
 // version, and from v4 the account-growth bands, level bands, offered vs picked cards, idle time and the run counters, with a
 // "여기 보기" mark where the reading guide (docs/server/tenkey_server.md 25) says to look. The device filter starts on 앱 (TK-482:
-// the web demo ends at Lv 8, so its runs never steer the main curve; they are listed apart). Keyed by a random install id.
+// the web demo ends at Lv 3, so its runs never steer the main curve; they are listed apart). Keyed by a random install id.
 // Below it the four server balance values (tenkey-admin config.get "balance" / knobs.set): store apps take them at launch
 // and use them from the next run; each save is a new version the runs above are split by.
 // The detailed dials (owner 11-25: "콘솔에도 반영수치 보여줄 수 있도록") come from the server's one table
@@ -112,7 +112,7 @@
     const mode = (m) => (d.modes || []).find((x) => x.mode === m);
     byId("tenkeyBalanceModes").textContent = `노멀 모드 ${num(mode("classic")?.runs || 0)}판 · ${mode("hard") ? `하드 모드 ${num(mode("hard").runs)}판` : "하드모드 판 없음"}`;
     const web = d.platforms.filter((p) => String(p.platform).startsWith("web")).reduce((n, p) => n + Number(p.runs || 0), 0);
-    byId("tenkeyBalanceWebApart").textContent = state.q.platform === "app" && web > 0 ? `웹 체험판 ${num(web)}판은 따로 셉니다: 이 표 아래 숫자에는 들어가지 않습니다 (체험판은 Lv 8에서 끝남).` : "";
+    byId("tenkeyBalanceWebApart").textContent = state.q.platform === "app" && web > 0 ? `웹 체험판 ${num(web)}판은 따로 셉니다: 이 표 아래 숫자에는 들어가지 않습니다 (체험판은 Lv 3에서 끝남).` : "";
   }
 
   // Crises met and the chance cards (GOLDEN FEVER / DRIFT / robot), from the run timeline the apps and the web demo send.

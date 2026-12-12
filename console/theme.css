@@ -48,7 +48,7 @@ a { color: var(--hd-accent-text); }
 ::selection { color: var(--hd-on-accent); background: var(--hd-accent); }
 * { scrollbar-color: #363b47 transparent; scrollbar-width: thin; }
 .eyebrow { letter-spacing: 0 !important; text-transform: none !important; }
-table, .tk-num, .tk-glance-value, .tk-glance-note, .tk-dau-day, .lab-facts dd, .purchase-summary strong, .operations-summary strong, .executive-card strong, .question-value, .ov-kpi, .ov-ytick, .ov-xaxis, .ov-status, .tk-web-tile dd, .bar-value, .pagination span { font-variant-numeric: tabular-nums; }
+table, .tk-num, .tk-glance-value, .tk-glance-note, .tk-dau-day, .lab-facts dd, .purchase-summary strong, .operations-summary strong, .executive-card strong, .question-value, .ov-kpi, .ov-ytick, .ov-xaxis, .ov-status, .tk-web-tile dd, .tk-web-funnel-tile dd, .bar-value, .pagination span { font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 .console-main button:not(:disabled):hover, .player-open-link:hover, .player-identity-link:hover, .console-sidebar nav a:hover { transform: none !important; }
 
@@ -119,7 +119,7 @@ table, .tk-num, .tk-glance-value, .tk-glance-note, .tk-dau-day, .lab-facts dd, .
 .panel-heading small, .panel > small, .panel-heading p { color: var(--hd-text-2) !important; font-size: 13px !important; line-height: 1.5; }
 .panel .eyebrow, .panel-heading .eyebrow, .ov-card .eyebrow, .executive-heading .eyebrow { display: none; }
 .panel-total, #analyticsView .panel-total { padding: 0; color: var(--hd-text-2) !important; background: transparent !important; border: 0; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.lab-facts > div, .tk-more-facts > div, .tk-web-tile { background: var(--hd-s2) !important; border: 1px solid rgba(255, 255, 255, .05) !important; border-radius: var(--hd-radius-s) !important; }
+.lab-facts > div, .tk-more-facts > div, .tk-web-tile, .tk-web-funnel-tile { background: var(--hd-s2) !important; border: 1px solid rgba(255, 255, 255, .05) !important; border-radius: var(--hd-radius-s) !important; }
 .lab-facts dt { color: var(--hd-text-2) !important; font-size: 12.5px !important; font-weight: 500; }
 .lab-facts dd { color: var(--hd-text) !important; font-size: 15px; font-weight: 600; }
 .overview-drill-note, .ov-wait, .impact-note, .tk-keep-line { color: var(--hd-text-2) !important; font-size: 13px !important; line-height: 1.55; }
@@ -213,7 +213,7 @@ a.tk-glance-note { color: var(--hd-red) !important; text-underline-offset: 3px; 
 .bar-fill { background: var(--hd-blue) !important; border-radius: 999px !important; }
 .bar-label, .bar-value { color: var(--hd-text-2) !important; font-size: 13px !important; }
 
-/* web portals today */
+/* web portals today + 7-day web demo -> app reference funnel */
 .tk-web-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 10px; }
 .tk-web-tile { padding: 12px 14px; }
 .tk-web-tile dt { color: var(--hd-text-2); font-size: 13px; font-weight: 500; }
@@ -221,6 +221,18 @@ a.tk-glance-note { color: var(--hd-red) !important; text-underline-offset: 3px; 
 .tk-web-tile dd strong { font-size: 24px; font-weight: 600; }
 .tk-web-tile dd span { margin-left: 3px; color: var(--hd-text-2); font-size: 13px; }
 .tk-web-tile p { margin: 4px 0 0; color: var(--hd-text-2); font-size: 13px; }
+.tk-web-funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.tk-web-funnel-tile { padding: 11px 13px; }
+.tk-web-funnel-tile.is-ref { border-color: rgba(255, 212, 82, .22) !important; }
+.tk-web-funnel-tile dt { color: var(--hd-text-2); font-size: 12.5px; font-weight: 500; }
+.tk-web-funnel-tile dd { margin: 4px 0 0; }
+.tk-web-funnel-tile dd strong { font-size: 20px; font-weight: 600; color: var(--hd-text); }
+.tk-web-funnel-tile.is-ref dd strong { color: var(--hd-accent-text); }
+.tk-web-funnel-tile dd span { margin-left: 3px; color: var(--hd-text-2); font-size: 12.5px; }
+.tk-web-funnel-tile p { margin: 4px 0 0; color: var(--hd-text-2); font-size: 12px; line-height: 1.4; }
+.tk-web-spec-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 10px; padding: 8px 10px; background: var(--hd-s2); border: 1px solid rgba(255, 255, 255, .05); border-radius: var(--hd-radius-s); }
+.tk-web-spec-label { color: var(--hd-text-2); font-size: 12px; font-weight: 600; margin-right: 4px; }
+.tk-web-spec-chip { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: var(--hd-s3); border: 1px solid rgba(255, 255, 255, .07); color: var(--hd-text); font-size: 12px; font-weight: 500; }
 
 /* summary cards on the purchase / operations pages: tone as a small dot, not a stripe */
 .purchase-summary article, .operations-summary article { padding: 14px 16px !important; }
@@ -246,7 +258,7 @@ a.tk-glance-note { color: var(--hd-red) !important; text-underline-offset: 3px; 
   .refresh-button { width: 40px; min-width: 40px; min-height: 40px; padding: 6px; overflow: hidden; font-size: 0 !important; white-space: nowrap; }
   .refresh-button::before { margin: 0; font-size: 16px; }
   .console-topbar .user-pill { display: none; }
-  .tk-web-tiles { grid-template-columns: 1fr; }
+  .tk-web-tiles, .tk-web-funnel { grid-template-columns: 1fr; }
   .overview-switch, .tk-retention-tabs button { min-height: 40px; }
   .primary-button, .warning-button, .danger-button, .secondary-button, .pagination button { min-height: 44px; }
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select { min-height: 44px; font-size: 16px; }
