@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-12T00:30:11.000Z",
+  "updated": "2026-12-12T09:30:07.000Z",
   "videos": [
+    {
+      "videoId": "uZWzDUI64xY",
+      "title": "신메뉴 개발이 위험한 현실적인 이유 [1인 개발]",
+      "published": "2026-12-12T09:30:07.000Z"
+    },
     {
       "videoId": "2qaBjFP_NP0",
       "title": "고도의 마케팅 전략 아니냐? ㅋㅋ [1인 게임개발]",
@@ -11,11 +16,6 @@
       "videoId": "ftPhimEVsCs",
       "title": "현실도피를 위해 게임을 하지만 사실은...",
       "published": "2026-12-11T00:30:33.000Z"
-    },
-    {
-      "videoId": "vK4xbXTEgSU",
-      "title": "유저들이 대기업 ai게임을 욕하는 근본적인 이유",
-      "published": "2026-12-10T11:30:25.000Z"
     }
   ]
 }
