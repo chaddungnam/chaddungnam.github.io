@@ -188,6 +188,7 @@
       : board === "week" ? "이번 시즌"
       : q ? `${q[1]}년 ${q[2]}분기 시즌`
       : m ? `${m[1]}년 ${Number(m[2])}월 시즌`
+      : /^b\d/.test(String(board)) ? `${String(board).slice(1)} 시작 2주`
       : /^w\d/.test(String(board)) ? `${String(board).slice(1)} 시작 주`
       : String(board || "—");
   };

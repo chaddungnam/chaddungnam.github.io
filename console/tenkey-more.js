@@ -281,19 +281,22 @@
   }
 
   function raceRow(r) {
+    const isDummy = r.is_dummy === true;
     const hidden = r.eligible === false || r.banned === true || r.excluded === true;
-    const status = r.banned ? ["정지", "risk"] : hidden ? ["제외", "quiet"] : ["순위 반영", "good"];
+    const status = r.banned ? ["정지", "risk"] : isDummy ? ["더미 표시", "dummy"] : hidden ? ["제외", "quiet"] : ["순위 반영", "good"];
     const name = r.nickname || r.name || "(이름 없음)";
     const pid = r.player_id || r.account_id;
     const titleLabel = r.title_id ? (T.titleInfo ? T.titleInfo(r.title_id).name : r.title_id) : "";
-    const sub = [r.public_id, titleLabel, r.provider === "crazygames" ? "CrazyGames 로그인" : "앱 계정"].filter(Boolean).join(" · ");
+    const sub = isDummy
+      ? [r.public_id, r.dummy_face ? faceName(r.dummy_face) : "", "랭킹 더미"].filter(Boolean).join(" · ")
+      : [r.public_id, titleLabel, r.provider === "crazygames" ? "CrazyGames 로그인" : "앱 계정"].filter(Boolean).join(" · ");
     const partsVal = r.parts ?? r.race_parts;
     return `<tr${hidden ? ' class="is-dim"' : ""}><td class="tk-num" data-label="순위"><strong>${r.rank ? esc(num(r.rank)) : "—"}</strong></td>
-      <td data-label="플레이어">${playerLink(pid, name)}<span class="tk-sub">${esc(sub)}</span></td>
+      <td data-label="플레이어">${playerLink(pid, name)}${isDummy ? ` ${dummyChip()}` : ""}<span class="tk-sub">${esc(sub)}</span></td>
       <td class="tk-num" data-label="최고 기록"><strong>${esc(raceMs(r.best_ms))}</strong></td>
       <td data-label="형태">${esc(RACE_FORMS[r.form] || r.form || "—")}</td>
       <td class="tk-num" data-label="부품">${esc(num(partsVal))}</td>
-      <td data-label="플랫폼">${esc(platformName(r.platform))}</td>
+      <td data-label="플랫폼">${esc(isDummy ? "더미" : platformName(r.platform))}</td>
       <td data-label="기록 시각">${esc(time(r.achieved_at))}</td>
       <td data-label="상태"><span class="tk-badge" data-tone="${status[1]}">${esc(status[0])}</span></td></tr>`;
   }
