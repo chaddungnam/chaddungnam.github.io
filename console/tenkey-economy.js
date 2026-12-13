@@ -14,7 +14,7 @@
     play: "플레이 중 주움", starter: "시작 선물", daily: "출석", daily_set: "출석 30회 보너스", quest: "퀘스트", purchase: "스토어 구매",
     mail: "메일 보상", best: "최고 기록", escape: "탈출", open: "상자", run: "판 보상", rune_dupe: "겹친 모듈 분해", revive: "부활",
     module_box: "모듈 상자", unlock: "해금", upgrade: "강화", scrap_pack: "스크랩 팩", shop: "상점", rune_box: "모듈 상자",
-    runes_parts: "모듈 조각", rune_bought: "모듈 구매", rune_free: "무료 모듈", quest_rare_box: "퀘스트 희귀 상자", hard: "하드 모드",
+    runes_parts: "모듈 조각", rune_bought: "모듈 구매", rune_free: "무료 모듈", quest_rare_box: "퀘스트 희귀 상자", hard: "마우스모드",
     daily_x2: "오늘의 찬스 (2·3번째 판 부품)", robot: "로봇 강화", gift: "친구 선물", friend: "친구", refund: "환불 회수", ad: "광고", season: "시즌 보상", title: "칭호",
     vip_daily: "VIP 보석 출석", vip_bonus: "VIP 30일 완주 보너스",
   };

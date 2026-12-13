@@ -746,7 +746,7 @@
         <form id="tenkeyBalanceForm" class="panel admin-toolbar tenkey-toolbar" role="search">
           <label>기간<select id="tenkeyBalanceDays"><option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="14">최근 14일</option><option value="30">최근 30일</option><option value="60">최근 60일</option></select></label>
           <label>빌드<select id="tenkeyBalanceBuild"><option value="">전체</option></select></label>
-          <label>모드<select id="tenkeyBalanceMode"><option value="">전체</option><option value="classic">노멀 모드</option><option value="hard">하드 모드</option></select></label>
+          <label>모드<select id="tenkeyBalanceMode"><option value="">전체</option><option value="classic">10key 모드</option><option value="hard">마우스모드</option></select></label>
           <label>기기<select id="tenkeyBalancePlatform"><option value="app" selected>앱 (Android·iOS)</option><option value="">전체 (앱 + 웹 체험판)</option><option value="web">웹 체험판 (itch·네코랜드)</option></select></label>
           <button class="primary-button" type="submit">조회</button>
         </form>
@@ -765,7 +765,7 @@
           <article data-tone="watch"><span>DRIFT까지 간 판</span><strong data-tk-summary="drift">—</strong></article>
           <article data-tone="watch"><span>로봇까지 간 판</span><strong data-tk-summary="robot">—</strong></article>
           <article data-tone="neutral"><span>로봇 이슈로 키보드 복귀</span><strong data-tk-summary="back">—</strong></article>
-          <article data-tone="good"><span>노멀 모드 완주</span><strong data-tk-summary="clear">—</strong></article>
+          <article data-tone="good"><span>10key 모드 완주</span><strong data-tk-summary="clear">—</strong></article>
           <article data-tone="neutral"><span>부활한 판 / 부활 창이 뜬 판</span><strong data-tk-summary="revive">—</strong></article>
           <article data-tone="neutral"><span>변신 모드를 산 기기의 판</span><strong data-tk-summary="owned">—</strong></article>
           <article data-tone="watch"><span>골든 피버 카드를 고른 판</span><strong data-tk-summary="fever">—</strong></article>
@@ -827,8 +827,8 @@
         </div>
         <section id="tenkeyBalanceRace103" class="panel" aria-labelledby="tenkeyBalanceRace103Title"></section>
         <section id="tenkeyBalanceHard" class="panel" hidden>
-          <p class="eyebrow">HARD MODE</p><h2>하드 모드 측정</h2>
-          <p id="tenkeyBalanceHardEmpty" class="empty-panel" hidden>하드모드 판 없음: 하드 모드는 앱에서만 열리고, 이 기간에는 기록된 하드 판이 없습니다. 판이 쌓이면 이 자리에 보스 전투·잃은 곳·준 피해가 나옵니다.</p>
+          <p class="eyebrow">MOUSE MODE</p><h2>마우스모드 측정</h2>
+          <p id="tenkeyBalanceHardEmpty" class="empty-panel" hidden>마우스모드 판 없음: 마우스모드는 앱에서만 열리고, 이 기간에는 기록된 마우스모드 판이 없습니다. 판이 쌓이면 이 자리에 보스 전투·잃은 곳·준 피해가 나옵니다.</p>
           <div id="tenkeyBalanceHardBody" hidden>
             <small id="tenkeyBalanceHardNote">—</small>
             <div class="table-scroll tk-stack"><table><thead><tr><th>보스</th><th class="tk-num">만난 횟수</th><th class="tk-num">이긴 횟수</th><th class="tk-num">이긴 비율</th><th class="tk-num">한 번에 걸린 시간</th></tr></thead><tbody id="tenkeyBalanceBosses"></tbody></table></div>
@@ -844,7 +844,7 @@
         </section>
         <section id="tenkeyBalanceGod" class="panel" hidden>
           <p class="eyebrow">INVINCIBLE TEST RUNS</p><h2>무적 테스트 판</h2>
-          <small>콘솔에서 무적을 켠 테스트 계정이 한 노멀 모드 판만 따로 모읍니다. 위 표·랭킹·플레이어 기록에는 들어가지 않습니다. "테스트 설정" = 무적 칩을 눌러 고른 강화 레벨·모듈 수집 비율 (모듈은 모두 UR 등급), "내 저장 그대로" = 설정 없이 한 판. 무적이라 판은 끝나지 않으므로 "죽었을 곳" = 무적이 없었다면 내구도가 0이 된 곳입니다 (한 번은 부활한 셈으로 이어서 셈).</small>
+          <small>콘솔에서 무적을 켠 테스트 계정이 한 10key 모드 판만 따로 모읍니다. 위 표·랭킹·플레이어 기록에는 들어가지 않습니다. "테스트 설정" = 무적 칩을 눌러 고른 강화 레벨·모듈 수집 비율 (모듈은 모두 UR 등급), "내 저장 그대로" = 설정 없이 한 판. 무적이라 판은 끝나지 않으므로 "죽었을 곳" = 무적이 없었다면 내구도가 0이 된 곳입니다 (한 번은 부활한 셈으로 이어서 셈).</small>
           <p id="tenkeyBalanceGodEmpty" class="empty-panel" hidden>이 기간에 받은 무적 판이 없습니다 · 1.0.1 앱부터 집계</p>
           <div id="tenkeyBalanceGodBody" hidden>
             <div class="table-scroll tk-stack"><table><thead><tr><th>테스트 설정</th><th class="tk-num">판</th><th class="tk-num">평균 도달 레벨</th><th class="tk-num">최고 레벨</th><th class="tk-num">죽었을 판</th><th class="tk-num">죽었을 레벨 (가운데)</th><th class="tk-num">죽었을 때 평균 시간</th></tr></thead><tbody id="tenkeyBalanceGodPresets"></tbody></table></div>
@@ -1152,12 +1152,12 @@
         </form>
         <form id="tenkeySwitchesForm" class="panel admin-form impact-form impact-form-critical">
           <p class="eyebrow">GLOBAL FEATURE SWITCHES</p><h2>1.0.3 전역 기능 스위치</h2>
-          <p class="impact-note">1.0.3 레이싱 모드 정식 공개(기본 켜짐), 1.0.2 구버전 레이싱, 하드 모드 플레이/판매, 인앱 결제(IAP)를 전역에서 켜고 끕니다. 변경 내용은 다음 앱 실행 시 반영됩니다.</p>
+          <p class="impact-note">1.0.3 레이싱 모드 정식 공개(기본 켜짐), 1.0.2 구버전 레이싱, 마우스모드 플레이/판매, 인앱 결제(IAP)를 전역에서 켜고 끕니다. 변경 내용은 다음 앱 실행 시 반영됩니다.</p>
           <div class="tk-switch-grid">
             <div class="tk-switch-row"><label class="check-label"><input name="race_open_103" type="checkbox">1.0.3 레이싱 모드 정식 공개 (race_open_103)</label><span class="tk-badge" data-switch-state="race_open_103" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="race_open" type="checkbox">1.0.2 구버전 레이싱 공개 (race_open)</label><span class="tk-badge" data-switch-state="race_open" data-tone="quiet">—</span></div>
-            <div class="tk-switch-row"><label class="check-label"><input name="hard_open" type="checkbox">하드 모드 플레이 (hard_open)</label><span class="tk-badge" data-switch-state="hard_open" data-tone="quiet">—</span></div>
-            <div class="tk-switch-row"><label class="check-label"><input name="hard_sale_open" type="checkbox">하드 모드 상점 판매 (hard_sale_open)</label><span class="tk-badge" data-switch-state="hard_sale_open" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="hard_open" type="checkbox">마우스모드 플레이 (hard_open)</label><span class="tk-badge" data-switch-state="hard_open" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="hard_sale_open" type="checkbox">마우스모드 상점 판매 (hard_sale_open)</label><span class="tk-badge" data-switch-state="hard_sale_open" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="iap_open" type="checkbox">인앱 결제 활성화 (iap_open)</label><span class="tk-badge" data-switch-state="iap_open" data-tone="quiet">—</span></div>
           </div>
           <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 1.0.3 레이싱 모드 정식 오픈"></label>

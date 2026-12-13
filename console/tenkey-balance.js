@@ -21,7 +21,7 @@
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
   // Which builds read the dials (one line for the panel); groups read outside a run say so in their heading.
   const TUNE_BUILDS = "읽는 빌드: 스토어 앱 1.0.1부터 · 1.0.0(빌드 22·23)은 위 전역 배율 4개만 · 웹(itch·Nekoland·GamePix)은 일일 퀘스트 목표만 · PC는 코드 값";
-  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 하드모드 포함", "보상": "판 밖 · 퀘스트 보상 = 서버 지급액 · 목록은 앱을 켤 때 받은 값 · 1.0.0은 기본 보상 · 일일 퀘스트 목표 = 웹 빌드도 켤 때 받음 (1.0.2부터)", "레이싱": "레이싱 미니게임 · 판 시작 때 고정 · 1.0.3부터" };
+  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트 보상 = 서버 지급액 · 목록은 앱을 켤 때 받은 값 · 1.0.0은 기본 보상 · 일일 퀘스트 목표 = 웹 빌드도 켤 때 받음 (1.0.2부터)", "레이싱": "레이싱 미니게임 · 판 시작 때 고정 · 1.0.3부터" };
   // Dials a later server change adds to a group (gemecon1125's next round: run gems and the daily free gems); each name drops
   // out of the line by itself once its server row exists.
   const TUNE_SLOTS = { "보상": [["gem_run_cap", "판당 젬 상한"], ["gem_run_cap_open", "하드 해금 뒤 판당 젬 상한"], ["gem_best", "최고 기록 젬"], ["gem_day_cap", "하루 판 젬 상한"], ["gem_daily", "일일 무료 젬"], ["prd_enabled", "비과금 인런 PRD"]] };
@@ -42,7 +42,7 @@
   const DIAL_META_BY_NAME = Object.fromEntries(BALANCE_DIAL_META.map((m) => [m.name, m]));
 
   // The game's own Korean words (scripts/i18n: shell.result.cause.*, dig.sk.*, dig.dperk.*, dig.rsk.*, shop.tf.*).
-  const CAUSES = { battery: "배터리 방전", mouse: "마우스 포획", durability: "텐키 파손", spacebar: "스페이스바에 깔림", wheel_mouse: "휠 마우스에 치임", cat_paw: "고양이의 샷건에 맞음", flip: "과속 점프로 뒤집힘", clear: "노멀 모드 완주", quit: "스스로 그만둠", demo_end: "체험판 끝", app_closed: "앱을 닫음" };
+  const CAUSES = { battery: "배터리 방전", mouse: "마우스 포획", durability: "텐키 파손", spacebar: "스페이스바에 깔림", wheel_mouse: "휠 마우스에 치임", cat_paw: "고양이의 샷건에 맞음", flip: "과속 점프로 뒤집힘", clear: "10key 모드 완주", quit: "스스로 그만둠", demo_end: "체험판 끝", app_closed: "앱을 닫음" };
   // owner 2026-11-12: "드리프트가 된적이있는데 기록되지 않았고": the web demo's runs are counted too now, and every row says where it was played.
   const PLATFORMS = { android: "Android", ios: "iOS", web_itch: "웹 체험판 (itch)", web_nekoland: "웹 체험판 (네코랜드)", web_gamepix: "웹 (GamePix)", windows: "PC (Windows)", macos: "PC (Mac)", linux: "PC (Linux)" };
   const CRISES = { numlock: "NUM LOCK 철창", mouse: "마우스", wheel_mouse: "휠 마우스", spacebar: "스페이스바", cat_paw: "고양이 앞발" };
@@ -75,7 +75,7 @@
     ["tenkeyBalanceReach", "판 기록의 레벨 시간, 없으면 판 흐름 기록의 레벨업 시각", "run_trace"], ["tenkeyBalanceAcct", "판 흐름 기록의 판 시작 때 계정 강화 정도", "run_trace"],
     ["tenkeyBalanceBands", "판 흐름 기록의 레벨 구간별 시간·피해", "run_trace"], ["tenkeyBalanceOffers", "판 흐름 기록의 나온 카드·손 놓은 시간", "run_trace"],
     ["tenkeyBalanceCounters", "판 흐름 기록의 판 안 숫자", "run_trace"], ["tenkeyBalanceDaily", "판 기록의 날짜·빌드·조정값 번호", "run_stats"],
-    ["tenkeyBalanceHard", "판 흐름 기록의 하드 모드 측정값", "run_trace"]];
+    ["tenkeyBalanceHard", "판 흐름 기록의 마우스모드 측정값", "run_trace"]];
   const name = (map, id) => map[id] || id || "기록 없음";
   // "여기 보기": the reading guide's thresholds (tenkey_server.md 25), shown next to the number they are about.
   const look = (why) => `<span class="tk-badge tk-look" data-tone="risk">여기 보기</span><span class="tk-sub">${esc(why)}</span>`;
@@ -110,7 +110,7 @@
     if (!d.platforms) return;
     byId("tenkeyBalancePlatforms").innerHTML = d.platforms.length ? rowsOf(d.platforms, ["기기", "판", "기기 수", "DRIFT까지 간 판", "평균 끝 레벨"], (p) => [[name(PLATFORMS, p.platform)], [num(p.runs), true], [num(p.installs), true], [`${num(p.drift)} · ${pct(p.drift, p.runs)}`, true], [avgLv(p.avg_level), true]]) : emptyRow(5);
     const mode = (m) => (d.modes || []).find((x) => x.mode === m);
-    byId("tenkeyBalanceModes").textContent = `노멀 모드 ${num(mode("classic")?.runs || 0)}판 · ${mode("hard") ? `하드 모드 ${num(mode("hard").runs)}판` : "하드모드 판 없음"}`;
+    byId("tenkeyBalanceModes").textContent = `10key 모드 ${num(mode("classic")?.runs || 0)}판 · ${mode("hard") ? `마우스모드 ${num(mode("hard").runs)}판` : "마우스모드 판 없음"}`;
     const web = d.platforms.filter((p) => String(p.platform).startsWith("web")).reduce((n, p) => n + Number(p.runs || 0), 0);
     byId("tenkeyBalanceWebApart").textContent = state.q.platform === "app" && web > 0 ? `웹 체험판 ${num(web)}판은 따로 셉니다: 이 표 아래 숫자에는 들어가지 않습니다 (체험판은 Lv 3에서 끝남).` : "";
   }
@@ -155,7 +155,7 @@
     byId("tenkeyBalanceHardEmpty").hidden = !none;
     byId("tenkeyBalanceHardBody").hidden = none;
     if (none) return;
-    byId("tenkeyBalanceHardNote").textContent = `하드 모드 ${num(stored)}판 기록 · 상세 기록을 보낸 ${num(h.runs)}판 (기기 ${num(h.installs)}) · 그중 측정값이 있는 판 ${num(h.with_meter)}`;
+    byId("tenkeyBalanceHardNote").textContent = `마우스모드 ${num(stored)}판 기록 · 상세 기록을 보낸 ${num(h.runs)}판 (기기 ${num(h.installs)}) · 그중 측정값이 있는 판 ${num(h.with_meter)}`;
     byId("tenkeyBalanceBosses").innerHTML = rowsOf(h.bosses || [], ["보스", "만난 횟수", "이긴 횟수", "이긴 비율", "한 번에 걸린 시간"], (b) => [[`Lv ${b.lv} 보스`], [num(b.met), true], [num(b.won), true], [pct(b.won, b.met), true], [Number(b.met) > 0 ? duration(Number(b.sec) / Number(b.met) * 1000) : "—", true]]);
     const m = h.meter || {};
     const meter = (id, arr, names) => { const rows = lineRows(arr, names); byId(id).innerHTML = Number(h.with_meter) ? bars(rows, sumOf(rows), (r) => r.label) : `<p class="overview-drill-note">${NOT_YET}</p>`; };

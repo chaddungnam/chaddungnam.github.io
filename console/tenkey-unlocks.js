@@ -32,15 +32,15 @@
     { id: "purchase", name: "구매", opens: "SHOP · 보석 창 · 팩의 결제 키를 눌러 실제 결제를 할 수 있음 (꺼짐 = 이 계정만 결제 막힘)", rule: "스토어 결제가 되는 앱이면 처음부터 열림 (웹은 결제 없음, 켜짐으로도 안 열림)" },
     { id: "discount", name: "할인", opens: "로봇 팩 할인가(보석 499 → 299)와 하드 돌파 팩 할인가가 보임 (켜짐 = 지금 바로 할인가, 꺼짐 = 정가만)", rule: "판에서 로봇을 얻으면 72시간 로봇 팩 할인, 하드 돌파 팩은 처음 보인 뒤 7일 할인 (한 번만)" },
     { id: "upgrade_robot", name: "UPGRADE · ROBOT 탭", opens: "UPGRADE 안에 ROBOT 탭이 생겨 로봇 능력을 강화함", rule: "판에서 로봇을 한 번 얻었거나 로봇을 영구 해금하면 열림" },
-    { id: "hard_card", name: "하드 카드 보임", opens: "홈 2쪽 · UPGRADE · SHOP에 하드 모드 카드가 보임 (보이기만 함, 시작은 하드 플레이)", rule: `일반 모드 최고 레벨이 ${HARD_SHOW_LEVEL} 이상이면 보임 (앱만)`,
+    { id: "hard_card", name: "마우스모드 카드 보임", opens: "홈 2쪽 · UPGRADE · SHOP에 마우스모드 카드가 보임 (보이기만 함, 시작은 마우스모드 플레이)", rule: `10key 모드 최고 레벨이 ${HARD_SHOW_LEVEL} 이상이면 보임 (앱만)`,
       answer: (i) => (i.bestLevel == null ? "" : i.bestLevel >= HARD_SHOW_LEVEL ? `지금: 보임 (최고 Lv ${i.bestLevel})` : `지금: 숨김 (최고 Lv ${i.bestLevel})`) },
-    { id: "hard_play", name: "하드 플레이", opens: "하드 카드를 눌러 하드 모드 판을 시작할 수 있음", rule: "하드 모드를 산 계정만 (결제는 언제든, 보석 299는 일반 30레벨 달성 뒤). 지금은 판매가 닫혀 있어 여기서 켠 계정만 플레이 (앱만, 14세 미만 불가)",
+    { id: "hard_play", name: "마우스모드 플레이", opens: "마우스모드 카드를 눌러 마우스모드 판을 시작할 수 있음", rule: "마우스모드를 산 계정만 (결제는 언제든, 보석 399는 10key 모드 30레벨 달성 뒤). 지금은 판매가 닫혀 있어 여기서 켠 계정만 플레이 (앱만, 14세 미만 불가)",
       answer: (i) => (i.hardReady == null ? "" : i.hardReady ? "지금: 일반 30레벨 달성 (보석 구매 가능)" : "지금: 일반 30레벨 미달성 (보석 구매 잠김, 결제는 가능)") },
     { id: "hard_upgrade", name: "하드 강화", opens: "UPGRADE의 HARD 탭에서 부품으로 하드 전용 강화를 삼", rule: "하드 플레이가 열린 계정이면 열림" },
     { id: "hard_pack", name: "하드 돌파 팩", opens: "SHOP에 하드 돌파 팩 카드가 보임", rule: `하드 판 최고 레벨 ${HARD_PACK_LEVEL} 이상이고 하드 플레이가 열려 있으면 보임`,
       answer: (i) => (i.bestHard == null ? "" : i.bestHard >= HARD_PACK_LEVEL ? `지금: 레벨 조건 채움 (하드 최고 Lv ${i.bestHard})` : `지금: 레벨 조건 미충족 (하드 최고 Lv ${i.bestHard})`) },
     { id: "hard_ranking", name: "하드 랭킹", opens: "RANKING 위에 [NORMAL] [HARD] 줄이 생겨 하드 순위를 봄", rule: "하드 플레이가 열린 계정이면 열림 (앱만)" },
-    { id: "hard_sale", name: "하드 구매 카드", opens: "SHOP에 하드 모드 해금 카드가 보임 (누르면 소개 화면과 보석 299 / 결제 키)", rule: "서버 하드 판매 스위치가 켜지면 보임 (지금 꺼짐). 이미 산 계정은 늘 보임" },
+    { id: "hard_sale", name: "마우스모드 구매 카드", opens: "SHOP에 마우스모드 해금 카드가 보임 (누르면 소개 화면과 보석 / 결제 키)", rule: "서버 마우스모드 판매 스위치가 켜지면 보임 (지금 꺼짐). 이미 산 계정은 늘 보임" },
     { id: "shop_test", name: "상점 테스트", opens: "판매 중인 팩 카드가 레벨과 상관없이 다 보이고, 할인이 있는 팩은 정가 키와 할인가 키가 둘 다 보임 (정가 구매 테스트용, 앱만)", rule: "기본 꺼짐. 심사 중인 빌드(서버 review_build_ios / _android)와 관리자 실험 모드 계정은 저절로 켜짐" },
     { id: "race", name: "미니게임: 레이싱 모드 (1.0.3 정식)", opens: "홈 좌측 하단에 오버클럭 Race 미니게임 입구가 보임. 1.0.3부터 보석 100으로 바로 해금 가능", rule: "1.0.3은 기본 공개(race_open_103 켜짐), 1.0.2는 기본 꺼짐(race_open). 켜짐은 이 계정만 표시, 꺼짐은 1.0.3 정식 공개 중에도 숨김. 보유한 해금 권한은 유지됨" },
     { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 3 제한·모듈 잠금·레이싱 5판 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇)과 레이싱 풀기능을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 3 제한·모듈 잠금·레이싱 5판/일). 켜짐으로 둔 계정만 웹 데모에서 풀버전으로 전환 (하드·결제는 웹 미포함)", noUpto: true },
@@ -148,7 +148,7 @@
         <p class="eyebrow">INVINCIBLE · 무적 모드</p>
         <label class="tk-switch"><input type="checkbox" role="switch" name="on" ${info.god ? "checked" : ""}><span class="tk-switch-track" aria-hidden="true"></span><strong>무적 모드 <span id="tenkeyGodState">${info.god ? "켜짐" : "꺼짐"}</span></strong></label>
         <p class="impact-note">켜면 이 계정의 일반·하드·레이싱 판 모두 생명이 1 아래로 내려가지 않으며, 인게임 상단 빨간 [무적 ON/OFF] 칩을 눌러 무적 보호를 껐다 켤 수 있습니다(로봇 파손·자연 종료 확인 가능). 랭킹 · 감사랭킹 · 젬 · 부품 · 경험치 · 퀘스트 · 기록은 반영되지 않습니다. 검수 시작 레벨을 설정해 두면 [무적 · LvN]으로 함께 표시됩니다. 다음 판부터 적용됩니다.</p>
-        <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="예: 하드 모드 보스전 테스트"></label>
+        <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="예: 마우스모드 보스전 테스트"></label>
         <p id="tenkeyGodMessage" class="dashboard-message" role="status" aria-live="polite"></p>
         <div class="tk-actions"><button class="danger-button" type="submit" id="tenkeyGodApply" disabled>${info.god ? "무적 모드 끄기" : "무적 모드 켜기"}</button></div>
       </form>

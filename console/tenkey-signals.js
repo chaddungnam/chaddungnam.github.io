@@ -13,7 +13,7 @@
     native_missing: "빠른 계산 부품 없음", suspect: "저장값 이상", ux_fail: "실패 문구가 뜸", script_error: "스크립트 오류" };
   const STEPS = { first_open: "처음 열기", title_shown: "타이틀 화면", first_run_start: "첫 판 시작", first_level_up: "첫 레벨 업",
     first_death: "첫 게임 오버", first_result_closed: "첫 결과 닫기", second_run_start: "두 번째 판 시작", revive: "첫 부활", demo_end: "체험판 끝" };
-  const ENDS = { death: "게임 오버", quit: "스스로 그만둠", app_closed: "앱을 닫음", demo_end: "체험판 끝", clear: "노멀 모드 완주" };
+  const ENDS = { death: "게임 오버", quit: "스스로 그만둠", app_closed: "앱을 닫음", demo_end: "체험판 끝", clear: "10key 모드 완주" };
   const ASK = { open: "열림", seen: "확인함", done: "고침" };
   const dash = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
   const where = (p) => `${esc(platformName(String(p.platform || "").toLowerCase()))}<span class="tk-sub">${esc(dash(p.app_version))}</span>`;
@@ -26,7 +26,7 @@
     const c = d.counts || {};
     const crashes = (d.crashes || []).map((r) => `<tr><td>${esc(time(r.received_at))}</td><td>${esc(CRASH[r.kind] || dash(r.kind))}</td><td class="tk-wrap">${esc(dash(r.where_at))}</td><td class="tk-num">${esc(num(r.repeats ?? 1))}</td><td>${where(r)}</td><td>${esc(dash(r.device_model))}</td></tr>`);
     const issues = (d.issues || []).map((r) => `<tr><td>${esc(time(r.received_at))}</td><td>${esc(ISSUE[r.kind] || dash(r.kind))}</td><td class="tk-wrap">${esc(dash(r.where_at))}${r.message ? `<span class="tk-sub">${esc(r.message)}</span>` : ""}</td><td class="tk-num">${esc(num(r.repeats ?? 1))}</td><td>${where(r)}</td><td><code>${esc(dash(r.install_short))}</code></td></tr>`);
-    const runs = (d.runs || []).map((r) => `<tr><td>${esc(time(r.played_at))}</td><td>${esc(r.mode === "hard" ? "하드" : "노멀")}</td><td class="tk-num">${esc(r.level)}</td><td>${esc(duration(r.time_ms))}</td><td>${esc(r.cleared ? "클리어" : dash(r.cause))}</td><td>${where(r)}</td></tr>`);
+    const runs = (d.runs || []).map((r) => `<tr><td>${esc(time(r.played_at))}</td><td>${esc(r.mode === "hard" ? "마우스" : "10key")}</td><td class="tk-num">${esc(r.level)}</td><td>${esc(duration(r.time_ms))}</td><td>${esc(r.cleared ? "클리어" : dash(r.cause))}</td><td>${where(r)}</td></tr>`);
     const traces = (d.traces || []).map((r) => `<tr><td>${esc(time(r.received_at))}</td><td>${esc(ENDS[r.end_kind] || dash(r.end_kind))}</td><td class="tk-num">${esc(r.lv)}</td><td>${esc(duration(r.ms))}</td><td>${esc(dash(r.cause))}</td><td class="tk-num">${esc(num(r.idle_n ?? 0))}</td><td>${where(r)}</td></tr>`);
     const steps = (d.steps || []).map((r) => `<tr><td>${esc(STEPS[r.step] || r.step)}</td><td>${esc(time(r.first_at))}</td><td class="tk-num">${esc(r.t_s == null ? "—" : `${num(r.t_s)}초`)}</td><td>${where(r)}</td></tr>`);
     const pings = (d.pings || []).map((r) => `<tr><td>${esc(r.day)}</td><td>${esc(time(r.first_at))}</td><td>${esc(time(r.last_at))}</td><td>${where(r)}</td><td><code>${esc(dash(r.install_short))}</code></td></tr>`);
