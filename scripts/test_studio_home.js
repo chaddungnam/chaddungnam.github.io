@@ -305,7 +305,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   const qbTitle = (quirky.match(/<h2 class="hd-qb-title" id="quirky-title">[\s\S]*?<\/h2>/) || [""])[0];
   assert.ok(qbTitle, `${file} Quirky Ball title is an h2.hd-qb-title#quirky-title`);
   assert.match(qbTitle, /^<h2 class="hd-qb-title" id="quirky-title"><span class="hd-visually-hidden">Quirky Ball<\/span><span class="hd-qb-logo" data-qb-logo aria-hidden="true">/, `${file} logo title keeps a visually hidden "Quirky Ball" and an aria-hidden logo`);
-  const pieces = [...qbTitle.matchAll(/<img class="hd-qb-piece" data-piece="(\w+)" src="(assets\/media\/home\/qb-logo\/(\w+)\.webp)" alt="" style="--l:([\d.]+)%;--t:([\d.]+)%;--w:([\d.]+)%;--i:(\d+)">/g)];
+  const pieces = [...qbTitle.matchAll(/<img class="hd-qb-piece" data-piece="(\w+)" src="(assets\/media\/home\/qb-logo\/(\w+)\.webp)"(?: width="\d+" height="\d+")? alt=""(?: loading="lazy")?(?: decoding="async")? style="--l:([\d.]+)%;--t:([\d.]+)%;--w:([\d.]+)%;--i:(\d+)">/g)];
   assert.deepEqual(pieces.map((piece) => piece[1]), QB_PIECES, `${file} logo is cut into ${QB_PIECES.join(", ")}`);
   assert.equal((qbTitle.match(/<img\b/g) || []).length, QB_PIECES.length, `${file} the logo holds only its letter pieces`);
   for (const piece of pieces) {
@@ -358,7 +358,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.match(lab, /^<section class="hd-lab" id="lab-notes" data-theme="paper" aria-labelledby="lab-title">/, `${file} lab notes section`);
   assert.ok(lab.includes('<a class="hd-arrow-link" href="https://www.youtube.com/@Sergeant_Houseduck">'), `${file} links the YouTube channel`);
   assert.ok(lab.includes('<div class="hd-lab-grid" data-youtube-feed>'), `${file} feed container`);
-  const cards = [...lab.matchAll(/<a class="youtube-card" data-youtube-card href="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"><span class="hd-thumb"><img src="https:\/\/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\/hqdefault\.jpg" width="480" height="360" alt="" loading="lazy"><\/span><span><strong>([^<]+)<\/strong><\/span><\/a>/g)];
+  const cards = [...lab.matchAll(/<a class="youtube-card" data-youtube-card href="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"><span class="hd-thumb"><img src="https:\/\/i\.ytimg\.com\/vi\/([A-Za-z0-9_-]{11})\/hqdefault\.jpg" width="480" height="360" alt="" loading="lazy"(?: decoding="async")?><\/span><span><strong>([^<]+)<\/strong><\/span><\/a>/g)];
   assert.equal(cards.length, 3, `${file} needs three equal video cards`);
   assert.equal((html.match(/data-youtube-card/g) || []).length, 3, `${file} no other video cards`);
   for (const card of cards) assert.equal(card[1], card[2], `${file} card thumbnail matches its video`);

@@ -410,14 +410,14 @@ html:lang(en) .tk-title-alt { margin: 10px 0 0; letter-spacing: .02em; }
    evolve, the full game (demo vs full game, coming in updates). Everything below overrides the rules above.
    ===================================================================================================================== */
 :root {
-  --tk-font: "Lato", -apple-system, "Apple SD Gothic Neo", "Hiragino Sans", "Noto Sans KR", "Noto Sans JP", sans-serif;
-  --tk-8bit: "Press Start 2P", "Galmuri11", "PixelMplus12", monospace;
+  --tk-font: "HD Sans", -apple-system, "Apple SD Gothic Neo", "Hiragino Sans", "Noto Sans KR", "Noto Sans JP", sans-serif;
+  --tk-8bit: "HD 8Bit", "Galmuri11", "PixelMplus12", monospace;
   --tk-chip: #232323;
   --tk-chip-edge: #4a4a4a;
   --tk-evo-gap: clamp(30px, 3.6vw, 48px);
 }
-/* English and German headings in Press Start 2P like itch.io; Korean, Japanese and Chinese keep the game's pixel fonts */
-html:lang(en), html:lang(de) { --tk-pixel: "Press Start 2P", "Galmuri11", "PixelMplus12", -apple-system, sans-serif; }
+/* English and German headings in HD 8Bit (derived from Press Start 2P); Korean, Japanese and Chinese keep the game's pixel fonts */
+html:lang(en), html:lang(de) { --tk-pixel: "HD 8Bit", "Galmuri11", "PixelMplus12", -apple-system, sans-serif; }
 body.tk-page { font-size: 17px; }
 
 .tk-kicker { margin: 0 0 14px; color: var(--tk-duck); font-family: var(--tk-8bit); font-size: 12px; font-weight: 400; letter-spacing: .08em; line-height: 1.6; text-transform: uppercase; }
@@ -575,8 +575,8 @@ html:lang(en) .tk-get-head .tk-get-title, html:lang(de) .tk-get-head .tk-get-tit
 }
 /* labels in English (kickers, DEMO ON PC, step numbers, the Latin title) stay Press Start 2P on every page; Hangul and
    kana chips and tags use the game's pixel fonts first (Press Start 2P's wide space split "무료 데모") */
-:root { --tk-press: "Press Start 2P", "Galmuri11", "PixelMplus12", monospace; }
-html:lang(ko), html:lang(ja), html:lang(zh-Hant) { --tk-8bit: "Galmuri11", "PixelMplus12", "Press Start 2P", monospace; }
+:root { --tk-press: "HD 8Bit", "Galmuri11", "PixelMplus12", monospace; }
+html:lang(ko), html:lang(ja), html:lang(zh-Hant) { --tk-8bit: "Galmuri11", "PixelMplus12", "HD 8Bit", monospace; }
 .tk-kicker, .tk-dl-label, .tk-step-num, .tk-title-alt:lang(en) { font-family: var(--tk-press); }
 html:lang(ja) .tk-title-main, html:lang(zh-Hant) .tk-title-main { font-family: var(--tk-press); }
 .tk-evo-step + .tk-evo-step::before { font-family: inherit; font-size: 24px; }

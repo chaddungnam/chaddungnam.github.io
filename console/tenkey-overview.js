@@ -526,12 +526,12 @@
     const list = (R.reviews || []).slice(0, 6).map((r) => {
       const where = [r.store === "apple" ? "App Store" : "Google Play", r.territory ? placeName(r.territory) : r.lang ? placeName(`lang:${String(r.lang).split("_")[0]}`) : "", r.app_version, new Date(r.created_at).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" })].filter(Boolean).join(" · ");
       return `<li class="tk-review"><div class="tk-review-head"><span class="tk-review-stars" aria-label="별 ${esc(r.rating)}개" data-low="${Number(r.rating) <= 2}">${esc(STAR(Number(r.rating)))}</span>
-        <span class="tk-sub">${esc(where)}</span>${r.reply ? '<span class="tk-badge" data-tone="good">답함</span>' : ""}<a class="tk-badge" data-tone="${r.reply ? "quiet" : "watch"}" href="${esc(reviewUrl(r))}" target="_blank" rel="noopener">${r.reply ? "스토어에서 보기" : "답하기"}</a></div>
+        <span class="tk-sub">${esc(where)}</span>${r.reply ? '<span class="tk-badge" data-tone="good">답함</span>' : ""}<a class="tk-badge" data-tone="${r.reply ? "quiet" : "watch"}" href="${esc(reviewUrl(r))}" target="_blank" rel="noopener noreferrer">${r.reply ? "스토어에서 보기" : "답하기"}</a></div>
         ${r.title ? `<strong>${esc(r.title)}</strong>` : ""}<p>${esc(r.body || "(내용 없음)")}</p></li>`;
     }).join("");
     const sync = (R.sync || []).filter((x) => !x.ok).map((x) => `${x.store.startsWith("apple") ? "App Store" : "Google Play"} 리뷰를 불러오지 못함 (${x.note || "—"})`).join(" · ");
     return `<article class="ov-card is-wide tk-reviews-card">
-      <header class="ov-card-head"><h3>스토어 평점 · 리뷰</h3><span class="ov-legend"><a href="${REPLY_URL.apple}" target="_blank" rel="noopener">App Store Connect</a> · <a href="${REPLY_URL.google}" target="_blank" rel="noopener">Play Console</a></span></header>
+      <header class="ov-card-head"><h3>스토어 평점 · 리뷰</h3><span class="ov-legend"><a href="${REPLY_URL.apple}" target="_blank" rel="noopener noreferrer">App Store Connect</a> · <a href="${REPLY_URL.google}" target="_blank" rel="noopener noreferrer">Play Console</a></span></header>
       <div class="lab-facts tk-more-facts">${facts}</div>
       <h4 class="tk-card-sub">나라별</h4>
       ${countryTable(R)}

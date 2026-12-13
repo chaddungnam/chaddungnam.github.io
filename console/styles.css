@@ -312,7 +312,7 @@ textarea:focus-visible {
 .player-facts dl div { padding: 12px; background: #362f1c; border-radius: 8px; }
 .player-facts dt { color: var(--ink-soft); font-size: 12px; font-weight: 600; }
 .player-facts dd { margin: 4px 0 0; font-size: 16px; font-weight: 600; }
-.score-form { display: grid; gap: 9px; min-width: 320px; padding: 12px 0 4px; }
+.score-form { display: grid; gap: 9px; min-width: min(320px, 100%); padding: 12px 0 4px; }
 .audit-list { display: grid; gap: 9px; }
 .audit-item { display: grid; gap: 7px; padding: 13px; background: #362f1c; border-left: 4px solid var(--teal); border-radius: 8px; }
 .audit-item[data-success="false"] { border-left-color: var(--coral); }

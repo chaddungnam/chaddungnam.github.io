@@ -55,7 +55,7 @@
   root.classList.add("tk-launch", "tk-itch-open");
   if (C.wait) root.classList.add("tk-stores-wait");
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function applyLaunchDom() {
     // Official store badges (Apple and Google artwork, unmodified): shown only for a store that is live; a store that
     // is not live yet shows plain "coming soon" text instead of its badge.
     document.querySelectorAll("[data-launch-store]").forEach(function (a) {
@@ -88,5 +88,10 @@
       var dl = document.getElementById("download");
       if (dl) dl.scrollIntoView({ block: "center" });
     }
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyLaunchDom);
+  } else {
+    applyLaunchDom();
+  }
 })();

@@ -19,7 +19,7 @@
 
 @font-face {
   font-family: "Do Hyeon";
-  src: url("/assets/fonts/DoHyeon-Regular.woff2") format("woff2"), url("/assets/fonts/DoHyeon-Regular.ttf") format("truetype");
+  src: url("/assets/fonts/DoHyeon-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -51,12 +51,13 @@
   font-display: swap;
 }
 
-/* The itch.io page's type for the 10key pages (owner 2026-11-21): Press Start 2P (headings, labels) and Lato (text), both
-   SIL OFL 1.1 (assets/fonts/PRESSSTART2P_LICENSE.txt, LATO_LICENSE.txt), Latin subsets. Press Start 2P has one weight; the
-   range keeps bold headings from being faux-bolded. */
+/* Latin subset derivatives for the 10key pages (SIL OFL 1.1 Condition 3: subsetted Modified Versions renamed so no
+   Reserved Font Name is used as the primary font name; original copyright & OFL 1.1 notices preserved in
+   assets/fonts/PRESSSTART2P_LICENSE.txt, assets/fonts/LATO_LICENSE.txt, SFNT metadata, and /10key/licenses/).
+   "HD 8Bit" derives from Press Start 2P (one weight; range prevents faux-bold); "HD Sans" derives from Lato. */
 @font-face {
-  font-family: "Press Start 2P";
-  src: url("/assets/fonts/PressStart2P-latin.woff2") format("woff2");
+  font-family: "HD 8Bit";
+  src: url("/assets/fonts/HD8Bit-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -64,8 +65,8 @@
 }
 
 @font-face {
-  font-family: "Lato";
-  src: url("/assets/fonts/Lato-Regular-latin.woff2") format("woff2");
+  font-family: "HD Sans";
+  src: url("/assets/fonts/HDSans-Regular-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 500;
   font-display: swap;
@@ -73,8 +74,8 @@
 }
 
 @font-face {
-  font-family: "Lato";
-  src: url("/assets/fonts/Lato-Bold-latin.woff2") format("woff2");
+  font-family: "HD Sans";
+  src: url("/assets/fonts/HDSans-Bold-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 600 900;
   font-display: swap;
