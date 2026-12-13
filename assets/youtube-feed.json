@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-13T08:30:16.000Z",
+  "updated": "2026-12-13T09:00:36.000Z",
   "videos": [
+    {
+      "videoId": "PranabwGC0g",
+      "title": "이젠 하다하다 카피에 적반하장까지 ㅋㅋ [1인게임개발]",
+      "published": "2026-12-13T09:00:36.000Z"
+    },
     {
       "videoId": "BD7TY3xTCUs",
       "title": "슬롭게임이 아니라 인간슬롭에게 당했습니다 [1인 게임개발]",
@@ -11,11 +16,6 @@
       "videoId": "uZWzDUI64xY",
       "title": "신메뉴 개발이 위험한 현실적인 이유 [1인 개발]",
       "published": "2026-12-12T09:30:07.000Z"
-    },
-    {
-      "videoId": "2qaBjFP_NP0",
-      "title": "고도의 마케팅 전략 아니냐? ㅋㅋ [1인 게임개발]",
-      "published": "2026-12-12T00:30:11.000Z"
     }
   ]
 }
