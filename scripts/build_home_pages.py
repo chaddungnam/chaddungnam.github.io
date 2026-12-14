@@ -44,19 +44,19 @@ TEXT = {
         "Am Starttag schicken wir dir eine E-Mail mit dem Download-Link für iOS und Android.",
         "配信日に、iOS・Androidのダウンロードリンクをメールで1通お送りします。"),
     "유료 · 인앱 구매 있음": ("Paid app · In-app purchases", "Kostenpflichtig · In-App-Käufe", "有料 · アプリ内課金あり"),
-    "정식판은 Google Play·App Store 유료 앱이고, 게임 안에서 보석을 살 수 있어요(인앱 구매). itch.io는 무료 데모(노말 Lv 3 · 레이싱 하루 5판)예요.": (
-        "The full game is a paid app on Google Play and the App Store, with gems to buy in the game (in-app purchases). On itch.io it is a free demo (Normal Lv 1–3 · Racing 5 runs/day).",
-        "Die Vollversion ist eine kostenpflichtige App bei Google Play und im App Store, mit Gems zum Kaufen im Spiel (In-App-Käufe). Auf itch.io gibt es eine kostenlose Demo (Normal Lv 1–3 · Racing 5 Läufe/Tag).",
-        "製品版はGoogle Play・App Storeの有料アプリで、ゲーム内でジェムを購入できます（アプリ内課金）。itch.ioでは無料デモ（ノーマルLv3・レーシング1日5回）を遊べます。"),
+    "정식판은 Google Play·App Store 유료 앱이고, 게임 안에서 보석을 살 수 있어요(인앱 구매). itch.io는 무료 데모(10KEY Lv 3 · 레이싱 하루 5판)예요.": (
+        "The full game is a paid app on Google Play and the App Store, with gems to buy in the game (in-app purchases). On itch.io it is a free demo (10KEY Lv 1–3 · Racing 5 runs/day).",
+        "Die Vollversion ist eine kostenpflichtige App bei Google Play und im App Store, mit Gems zum Kaufen im Spiel (In-App-Käufe). Auf itch.io gibt es eine kostenlose Demo (10KEY Lv 1–3 · Racing 5 Läufe/Tag).",
+        "製品版はGoogle Play・App Storeの有料アプリで、ゲーム内でジェムを購入できます（アプリ内課金）。itch.ioでは無料デモ（10KEY Lv3・レーシング1日5回）を遊べます。"),
     "사전예약하고 itch.io에서 데모 플레이": ("Pre-register to play the demo on itch.io", "Vorregistrieren und die Demo auf itch.io spielen", "事前登録してitch.ioでデモをプレイ"),
-    "노말 Lv 3 · 레이싱 하루 5판 무료 데모예요. PC 브라우저에서 플레이를 권장해요.": (
-        "Free demo: Normal Lv 1–3 + Racing 5 runs/day. Best played in a browser on PC.",
-        "Kostenlose Demo: Normal Lv 1–3 + Racing 5 Läufe/Tag. Am besten im Browser am PC spielen.",
-        "ノーマルLv3＋レーシング1日5回の無料デモです。PCブラウザでのプレイをおすすめします。"),
-    "사전예약을 마치면 itch.io 데모(노말 Lv 3 · 레이싱 하루 5판) 링크가 바로 떠요. PC 브라우저에서 플레이를 권장해요.": (
-        "Pre-register and the itch.io demo link (Normal Lv 1–3 · Racing 5/day) appears right away. Best played in a browser on a PC.",
-        "Nach der Vorregistrierung erscheint sofort der Link zur Demo auf itch.io (Normal Lv 1–3 · Racing 5/Tag). Am besten im Browser am PC spielen.",
-        "事前登録が終わると、itch.ioのデモ（ノーマルLv3・レーシング1日5回）のリンクがすぐに表示されます。PCのブラウザでのプレイをおすすめします。"),
+    "10KEY Lv 3 · 레이싱 하루 5판 무료 데모예요. PC 브라우저에서 플레이를 권장해요.": (
+        "Free demo: 10KEY Lv 1–3 + Racing 5 runs/day. Best played in a browser on PC.",
+        "Kostenlose Demo: 10KEY Lv 1–3 + Racing 5 Läufe/Tag. Am besten im Browser am PC spielen.",
+        "10KEY Lv3＋レーシング1日5回の無料デモです。PCブラウザでのプレイをおすすめします。"),
+    "사전예약을 마치면 itch.io 데모(10KEY Lv 3 · 레이싱 하루 5판) 링크가 바로 떠요. PC 브라우저에서 플레이를 권장해요.": (
+        "Pre-register and the itch.io demo link (10KEY Lv 1–3 · Racing 5/day) appears right away. Best played in a browser on a PC.",
+        "Nach der Vorregistrierung erscheint sofort der Link zur Demo auf itch.io (10KEY Lv 1–3 · Racing 5/Tag). Am besten im Browser am PC spielen.",
+        "事前登録が終わると、itch.ioのデモ（10KEY Lv3・レーシング1日5回）のリンクがすぐに表示されます。PCのブラウザでのプレイをおすすめします。"),
     # where to play (owner 2026-11-04): computer = the itch.io demo, best on a PC; phone = Google Play / App Store, coming soon
     "플레이 환경": ("Where to play", "Wo spielen", "プレイ環境"),
     "컴퓨터": ("Computer", "Computer", "パソコン"),

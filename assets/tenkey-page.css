@@ -879,6 +879,7 @@ body:has(.tk-adsbar) .tk-scroll-ribbon {
    and Steam/Demo visual callout banner (minimal copy, high-contrast in-game assets).
    ===================================================================================================================== */
 .tk-modes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 2.2vw, 26px); }
+.tk-modes-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tk-mode-card {
   display: grid; grid-template-rows: auto 1fr; overflow: hidden;
   border: 1px solid rgba(236, 230, 214, .16); border-radius: 18px; background: #1a1a1e;
@@ -887,11 +888,14 @@ body:has(.tk-adsbar) .tk-scroll-ribbon {
 }
 .tk-mode-card:hover { transform: translateY(-3px); border-color: rgba(255, 210, 63, .42); }
 .tk-mode-card.is-race:hover { border-color: rgba(76, 230, 255, .52); }
+.tk-mode-card.is-mouse:hover { border-color: rgba(255, 108, 98, .54); }
 .tk-mode-media {
   position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
   padding: 10px 10px 0; background: linear-gradient(180deg, rgba(255, 210, 63, .08), rgba(20, 20, 22, 0));
 }
+.tk-mode-media.is-single { grid-template-columns: minmax(0, 1fr); }
 .tk-mode-card.is-race .tk-mode-media { background: linear-gradient(180deg, rgba(76, 230, 255, .14), rgba(20, 20, 22, 0)); }
+.tk-mode-card.is-mouse .tk-mode-media { background: linear-gradient(180deg, rgba(255, 108, 98, .15), rgba(20, 20, 22, 0)); }
 .tk-mode-media img {
   display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 24px rgba(0, 0, 0, .42);
@@ -906,6 +910,7 @@ html:lang(en) .tk-mode-body h3, html:lang(de) .tk-mode-body h3 { font-size: 13px
   font-family: var(--tk-8bit); font-size: 10px; letter-spacing: .04em; line-height: 1.3; white-space: nowrap;
 }
 .tk-mode-card.is-race .tk-mode-badge { border-color: rgba(76, 230, 255, .52); background: rgba(76, 230, 255, .12); color: #4ce6ff; }
+.tk-mode-card.is-mouse .tk-mode-badge { border-color: rgba(255, 118, 108, .54); background: rgba(255, 118, 108, .12); color: #ff8076; }
 html:lang(ko) .tk-mode-badge, html:lang(ja) .tk-mode-badge, html:lang(zh-Hant) .tk-mode-badge { font-size: 11px; letter-spacing: 0; }
 .tk-mode-body p { margin: 0; color: var(--tk-text-2); font-size: .95rem; line-height: 1.55; word-break: keep-all; }
 .tk-mode-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
@@ -914,5 +919,21 @@ html:lang(ko) .tk-mode-badge, html:lang(ja) .tk-mode-badge, html:lang(zh-Hant) .
   background: rgba(255, 255, 255, .04); color: var(--tk-cream); font-size: .82rem; font-weight: 700; white-space: nowrap;
 }
 .tk-mode-card.is-race .tk-mode-pills li { border-color: rgba(76, 230, 255, .24); }
-@media (max-width: 860px) { .tk-modes-grid { grid-template-columns: minmax(0, 1fr); } }
+.tk-mode-card.is-mouse .tk-mode-pills li { border-color: rgba(255, 118, 108, .26); }
+.tk-feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 22px); }
+.tk-feat-card {
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+  border: 1px solid rgba(236, 230, 214, .14); border-radius: 16px; background: #191a1f;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .38);
+}
+.tk-feat-card figure { margin: 0; padding: 10px 10px 0; }
+.tk-feat-card img {
+  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .07), 0 8px 20px rgba(0, 0, 0, .36);
+}
+.tk-feat-body { display: grid; align-content: start; gap: 6px; padding: 14px 16px 18px; }
+.tk-feat-body h3 { margin: 0; color: #fff; font-family: var(--tk-pixel); font-size: 17px; font-weight: 700; line-height: 1.35; }
+html:lang(en) .tk-feat-body h3, html:lang(de) .tk-feat-body h3 { font-size: 12px; font-weight: 400; line-height: 1.7; }
+.tk-feat-body p { margin: 0; color: var(--tk-text-2); font-size: .9rem; line-height: 1.5; word-break: keep-all; }
+@media (max-width: 860px) { .tk-modes-grid, .tk-modes-grid.is-three, .tk-feat-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .tk-mode-card:hover { transform: none; } }
