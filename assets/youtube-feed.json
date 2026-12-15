@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-14T00:30:18.000Z",
+  "updated": "2026-12-15T00:30:19.000Z",
   "videos": [
+    {
+      "videoId": "hnjUo1jYKWo",
+      "title": "AI로 게임 살리려고 차력쇼했습니다 [1인게임 개발일지]",
+      "published": "2026-12-15T00:30:19.000Z"
+    },
     {
       "videoId": "GlzYlWyNXVE",
       "title": "챗지피티 아스트라 6.3 보니까 소름 돋네요 [1인 게임개발]",
@@ -11,11 +16,6 @@
       "videoId": "PranabwGC0g",
       "title": "이젠 하다하다 카피에 적반하장까지 ㅋㅋ [1인게임개발]",
       "published": "2026-12-13T09:00:36.000Z"
-    },
-    {
-      "videoId": "BD7TY3xTCUs",
-      "title": "이젠 하다하다 게임 카피가 아니라...[1인 게임개발]",
-      "published": "2026-12-13T08:30:16.000Z"
     }
   ]
 }

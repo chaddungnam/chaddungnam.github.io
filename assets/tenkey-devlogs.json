@@ -1,8 +1,12 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-14T21:11:38.132Z",
+  "updated": "2026-12-15T19:39:40.503Z",
   "videos": [
+    {
+      "videoId": "hnjUo1jYKWo",
+      "title": "AI로 게임 살리려고 차력쇼했습니다 [1인게임 개발일지]"
+    },
     {
       "videoId": "SaadDNI58cY",
       "title": "내 게임을 카피할 수 없는 이유 [원조맛집은 다르다]"
@@ -22,10 +26,6 @@
     {
       "videoId": "Qol2Qi0xd24",
       "title": "[1인 게임개발 일지] 열기가 식는 게임을 한 번 살려보자."
-    },
-    {
-      "videoId": "KQL2ljT4IoE",
-      "title": "슬롯바운드는 정말 재능에 의한 결과물일까?"
     }
   ]
 }
