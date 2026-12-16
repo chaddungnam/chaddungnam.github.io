@@ -1,0 +1,50 @@
+/* =====================================================================================================================
+   2026-12-16 House Duck Studio Homepage Polish Layer (TK-733):
+   Top scroll hairline, tactile brand selection & focus rings, subtle card hover spotlight, live v1.0.4 dot,
+   and interactive screenshot lightbox on the 10key gallery strip.
+   ===================================================================================================================== */
+::selection { background: #ffd23f; color: #111216; }
+html { scrollbar-color: rgba(255, 210, 63, .38) #121216; scrollbar-width: thin; }
+:focus-visible { outline: 2px solid #ffd23f; outline-offset: 2px; }
+
+.hd-scroll-progress {
+  position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 95;
+  transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
+  background: linear-gradient(90deg, #ffd23f, #4ce6ff 65%, #ff6c62);
+}
+.hd-live-dot {
+  display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 999px;
+  background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .65);
+  animation: hd-pulse 2.2s ease-out infinite; vertical-align: middle;
+}
+@keyframes hd-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, .65); }
+  70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+}
+.hd-tk-features li {
+  position: relative; transition: transform 180ms ease, border-color 180ms ease;
+}
+.hd-tk-features li:hover { transform: translateY(-3px); border-color: rgba(255, 210, 63, .38); }
+.hd-tk-shots li img { cursor: zoom-in; transition: transform 180ms ease, box-shadow 180ms ease; }
+.hd-tk-shots li img:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(0, 0, 0, .48); }
+
+.hd-lightbox {
+  position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 24px;
+  background: rgba(10, 11, 15, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+}
+.hd-lightbox.is-open { opacity: 1; pointer-events: auto; }
+.hd-lightbox-stage { display: grid; justify-items: center; gap: 12px; max-width: min(92vw, 960px); max-height: 88vh; }
+.hd-lightbox-img { max-width: 100%; max-height: 76vh; border-radius: 14px; box-shadow: 0 24px 64px rgba(0, 0, 0, .65), 0 0 0 1px rgba(236, 230, 214, .22); }
+.hd-lightbox-cap { color: rgba(236, 230, 214, .92); font-size: .9rem; text-align: center; }
+.hd-lightbox-btn {
+  position: fixed; display: grid; place-items: center; width: 42px; height: 42px;
+  border: 1px solid rgba(236, 230, 214, .24); border-radius: 999px; background: rgba(24, 25, 31, .88);
+  color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+}
+.hd-lightbox-btn:hover { background: #ffd23f; border-color: #ffd23f; color: #111216; }
+.hd-lightbox-close { top: 20px; right: 20px; }
+.hd-lightbox-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+.hd-lightbox-next { right: 18px; top: 50%; transform: translateY(-50%); }
+@media (prefers-reduced-motion: reduce) { .hd-live-dot { animation: none; } }

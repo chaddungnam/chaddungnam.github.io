@@ -23,10 +23,12 @@
   <link rel="stylesheet" href="/assets/share-sheet.css?v=20261202-polish">
   <link rel="stylesheet" href="/assets/tenkey-page.css?v=20261214-v4">
   <link rel="stylesheet" href="/assets/tenkey-launch.css?v=20261201-polish">
+  <link rel="stylesheet" href="/assets/tenkey-studio-fx.css?v=20261216-tk733">
   <script>try{var _l=new URLSearchParams(location.search).get("launch");if(_l==="preview"||Date.now()>=1795021200000)document.documentElement.classList.add("tk-launch","tk-itch-open","tk-sale-event");}catch(e){}</script>
   <script src="/assets/tenkey-launch.js?v=20261213-defer" defer></script>
   <script src="/assets/share-sheet.js?v=20261202-polish" defer></script>
   <script src="/assets/tenkey-page.js?v=20261202-polish" defer></script>
+  <script src="/assets/tenkey-studio-fx.js?v=20261216-tk733" defer></script>
   <script src="/assets/tenkey-ads.js?v=20261119" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "10key Survival", "alternateName": "딸깍 서바이벌", "url": "https://houseduck.in/10key/index_en.html", "description": "Feel-good mechanical keyboard action ASMR! Dig through an endless 3D keyboard as a living numpad and drift across skybridges in Overclock Racing. Live on iOS & Android, with a free PC demo (10KEY Lv 1–3 · Racing 5 runs/day) on itch.io.", "image": "https://houseduck.in/assets/media/tenkey-og.jpg", "applicationCategory": "Game", "operatingSystem": "iOS, Android, Web", "genre": ["Arcade", "Action", "Roguelite"], "gamePlatform": ["iOS", "Android", "Web browser"], "inLanguage": ["en", "ko", "ja", "zh-Hant", "zh-Hans", "de", "fr", "es", "pt-BR", "it", "nl", "pl", "tr", "ru", "uk", "sv", "nb", "id", "vi", "th", "ar"], "sameAs": ["https://apps.apple.com/app/10key-survival/id6824972492", "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", "https://houseduck.itch.io/10key-survival"], "publisher": {"@type": "Organization", "name": "House Duck", "url": "https://houseduck.in/"}}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does 10key Survival cost?", "acceptedAnswer": {"@type": "Answer", "text": "Store pricing is shown in local currency and adjusted regionally. Final prices follow the store listing and may vary by Steam release or promotions."}}, {"@type": "Question", "name": "Can I play 10key Survival on a computer?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Play the free browser demo on itch.io (10KEY Lv 1–3 + Overclock Racing 5 runs/day), no install needed. Steam is planned for 2027."}}, {"@type": "Question", "name": "Where is my browser-version progress saved?", "acceptedAnswer": {"@type": "Answer", "text": "Browser demo progress saves locally in that browser only. Clearing site data resets it and does not transfer across devices."}}]}</script>
@@ -115,7 +117,7 @@
         <div class="tk-modes-grid is-three">
           <article class="tk-mode-card tk-reveal" style="--i:0">
             <div class="tk-mode-media is-single">
-              <img src="/assets/media/tenkey-page/v4/mode-10key.gif" width="280" height="498" alt="10KEY Mode real gameplay: cracking keycaps and triggering a gold shockwave" loading="lazy" decoding="async">
+              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-10key-poster.webp" aria-label="10KEY Mode real gameplay: cracking keycaps and triggering a gold shockwave"><source src="/assets/media/tenkey-page/v4/mode-10key.mp4" type="video/mp4"></video>
             </div>
             <div class="tk-mode-body">
               <div class="tk-mode-head"><h3>10KEY Mode</h3><span class="tk-mode-badge">DEMO LV 1–3 · FULL LV 30+</span></div>
@@ -125,7 +127,7 @@
           </article>
           <article class="tk-mode-card is-race tk-reveal" style="--i:1">
             <div class="tk-mode-media is-single">
-              <img src="/assets/media/tenkey-page/v4/mode-racing.gif" width="280" height="498" alt="Overclock Racing real gameplay: diagonal drift charge into Overclock turbo launch" loading="lazy" decoding="async">
+              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-racing-poster.webp" aria-label="Overclock Racing real gameplay: diagonal drift charge into Overclock turbo launch"><source src="/assets/media/tenkey-page/v4/mode-racing.mp4" type="video/mp4"></video>
             </div>
             <div class="tk-mode-body">
               <div class="tk-mode-head"><h3>Overclock Racing</h3><span class="tk-mode-badge">1.0.4 · DEMO 5/DAY</span></div>
@@ -135,7 +137,7 @@
           </article>
           <article class="tk-mode-card is-mouse tk-reveal" style="--i:2">
             <div class="tk-mode-media is-single">
-              <img src="/assets/media/tenkey-page/v4/mode-mouse.gif" width="280" height="498" alt="Mouse Mode in-development real gameplay: crimson curved PCB with cooling fans and sphere aura" loading="lazy" decoding="async">
+              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-mouse-poster.webp" aria-label="Mouse Mode in-development real gameplay: crimson curved PCB with cooling fans and sphere aura"><source src="/assets/media/tenkey-page/v4/mode-mouse.mp4" type="video/mp4"></video>
             </div>
             <div class="tk-mode-body">
               <div class="tk-mode-head"><h3>Mouse Mode</h3><span class="tk-mode-badge">COMING SOON</span></div>
@@ -203,15 +205,15 @@
         <h2 class="tk-h2 tk-reveal" id="inside-title">Between runs, keep clicking<small>3D keycap assembly, permanent workshop tuning, and tactile switch-pod unboxing.</small></h2>
         <div class="tk-feat-grid">
           <article class="tk-feat-card tk-reveal" style="--i:0">
-            <figure><img src="/assets/media/tenkey-page/v4/feat-loading.gif" width="280" height="498" alt="3D mechanical keycaps snapping onto switches during loading" loading="lazy" decoding="async"></figure>
+            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-loading-poster.webp" aria-label="3D mechanical keycaps snapping onto switches during loading"><source src="/assets/media/tenkey-page/v4/feat-loading.mp4" type="video/mp4"></video></figure>
             <div class="tk-feat-body"><h3>3D Assembly Load</h3><p>Keycaps snap onto switches before every drop-in.</p></div>
           </article>
           <article class="tk-feat-card tk-reveal" style="--i:1">
-            <figure><img src="/assets/media/tenkey-page/v4/feat-upgrade.gif" width="280" height="498" alt="Spinning 3D tenkey upgrade workbench leveling durability" loading="lazy" decoding="async"></figure>
+            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-upgrade-poster.webp" aria-label="Spinning 3D tenkey upgrade workbench leveling durability"><source src="/assets/media/tenkey-page/v4/feat-upgrade.mp4" type="video/mp4"></video></figure>
             <div class="tk-feat-body"><h3>Permanent Upgrades</h3><p>Spend scrap on your spinning 3D tenkey between runs.</p></div>
           </article>
           <article class="tk-feat-card tk-reveal" style="--i:2">
-            <figure><img src="/assets/media/tenkey-page/v4/feat-gacha.gif" width="280" height="498" alt="Holding to charge and unbox a Rare Module Box into an SSR RAM Stick" loading="lazy" decoding="async"></figure>
+            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-gacha-poster.webp" aria-label="Holding to charge and unbox a Rare Module Box into an SSR RAM Stick"><source src="/assets/media/tenkey-page/v4/feat-gacha.mp4" type="video/mp4"></video></figure>
             <div class="tk-feat-body"><h3>Module Unboxing</h3><p>Hold to charge the switch pod and collect PC-part modules.</p></div>
           </article>
         </div>
