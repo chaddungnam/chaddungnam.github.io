@@ -11,11 +11,11 @@
     ko: {
       ticker: [
         ["REAL ASMR", "실제 녹음 기계식 타건음", ""],
-        ["v1.0.4 LIVE", "오버클럭 레이싱 · 미니게임 허브", "is-cyan"],
+        ["v1.0.4 LIVE", "오버클럭 레이싱 · 미니게임 허브", "is-gold"],
         ["21 LANGUAGES", "전 세계 21개 언어 지원", ""],
         ["FREE DEMO", "PC 브라우저 무료 · 10KEY Lv 3 + 레이싱 5판", ""],
-        ["NEXT UPDATE", "마우스모드 붉은 곡면 기판 개발 중", "is-red"],
-        ["STEAM 2027", "PC 풀버전 출시 예정", "is-cyan"]
+        ["NEXT UPDATE", "마우스모드 붉은 곡면 기판 개발 중", ""],
+        ["STEAM 2027", "PC 풀버전 출시 예정", ""]
       ],
       testerTitle: "직접 눌러보는 10KEY 타건감",
       testerSub: "아래 키캡을 클릭하거나 실제 키보드(W·A·S·D / Ctrl / Shift / Enter)를 눌러 실제 녹음 타건음을 체험해 보세요.",
@@ -39,11 +39,11 @@
     en: {
       ticker: [
         ["REAL ASMR", "Authentic recorded mechanical switches", ""],
-        ["v1.0.4 LIVE", "Overclock Racing & Minigame Hub", "is-cyan"],
+        ["v1.0.4 LIVE", "Overclock Racing & Minigame Hub", "is-gold"],
         ["21 LANGUAGES", "Full global localization", ""],
         ["FREE DEMO", "Play in browser · 10KEY Lv 3 + 5 Racing runs/day", ""],
-        ["NEXT UPDATE", "Mouse Mode on crimson curved PCB in progress", "is-red"],
-        ["STEAM 2027", "Full desktop release planned", "is-cyan"]
+        ["NEXT UPDATE", "Mouse Mode on crimson curved PCB in progress", ""],
+        ["STEAM 2027", "Full desktop release planned", ""]
       ],
       testerTitle: "Test the Mechanical Keycap Feel",
       testerSub: "Click the keycaps below or press W·A·S·D, Ctrl, Shift, or Enter on your keyboard to hear real recorded 10key audio.",
@@ -67,11 +67,11 @@
     ja: {
       ticker: [
         ["REAL ASMR", "本物のメカニカル打鍵音を収録", ""],
-        ["v1.0.4 LIVE", "オーバークロックレース＆ミニゲームハブ", "is-cyan"],
+        ["v1.0.4 LIVE", "オーバークロックレース＆ミニゲームハブ", "is-gold"],
         ["21 LANGUAGES", "21言語フル対応", ""],
         ["FREE DEMO", "PCブラウザ無料・10KEY Lv 3＋レース1日5回", ""],
-        ["NEXT UPDATE", "マウスモード 紅い曲面基板 開発中", "is-red"],
-        ["STEAM 2027", "PC製品版リリース予定", "is-cyan"]
+        ["NEXT UPDATE", "マウスモード 紅い曲面基板 開発中", ""],
+        ["STEAM 2027", "PC製品版リリース予定", ""]
       ],
       testerTitle: "打鍵感を今すぐテスト",
       testerSub: "下のキーを押すか、実際のキーボード（W·A·S·D / Ctrl / Shift / Enter）で実録サウンドを体験。",
@@ -95,11 +95,11 @@
     de: {
       ticker: [
         ["REAL ASMR", "Echte mechanische Tastatur-Aufnahmen", ""],
-        ["v1.0.4 LIVE", "Overclock-Rennen & Minigame-Hub", "is-cyan"],
+        ["v1.0.4 LIVE", "Overclock-Rennen & Minigame-Hub", "is-gold"],
         ["21 SPRACHEN", "Weltweit spielbar", ""],
         ["GRATIS-DEMO", "Im Browser · 10KEY Lv 3 + 5 Rennen/Tag", ""],
-        ["NÄCHSTES UPDATE", "Maus-Modus auf roter Platine in Entwicklung", "is-red"],
-        ["STEAM 2027", "PC-Vollversion geplant", "is-cyan"]
+        ["NÄCHSTES UPDATE", "Maus-Modus auf roter Platine in Entwicklung", ""],
+        ["STEAM 2027", "PC-Vollversion geplant", ""]
       ],
       testerTitle: "Tastengefühl direkt testen",
       testerSub: "Klicke auf die Tasten oder drücke W·A·S·D, Ctrl, Shift oder Enter auf deiner Tastatur für echten 10key-Sound.",
@@ -123,11 +123,11 @@
     zh: {
       ticker: [
         ["REAL ASMR", "真實錄製機械鍵盤敲擊音效", ""],
-        ["v1.0.4 LIVE", "超頻競速＆迷你遊戲大廳", "is-cyan"],
+        ["v1.0.4 LIVE", "超頻競速＆迷你遊戲大廳", "is-gold"],
         ["21 LANGUAGES", "支援全球 21 種語言", ""],
         ["FREE DEMO", "瀏覽器即玩 · 10KEY Lv 3 + 每日 5 場競速", ""],
-        ["NEXT UPDATE", "滑鼠模式暗紅曲面基板開發中", "is-red"],
-        ["STEAM 2027", "PC 正式版籌備中", "is-cyan"]
+        ["NEXT UPDATE", "滑鼠模式暗紅曲面基板開發中", ""],
+        ["STEAM 2027", "PC 正式版籌備中", ""]
       ],
       testerTitle: "立刻試按 10KEY 機械手感",
       testerSub: "點擊下方鍵帽或直接按實體鍵盤（W·A·S·D / Ctrl / Shift / Enter），體驗真實錄製的敲擊音效。",
@@ -225,17 +225,7 @@
     cardVideos.forEach(function (v) { v.removeAttribute("autoplay"); v.pause(); });
   }
 
-  // 5. Cursor-tracking subtle spotlight on cards
-  var bindSpotlight = function (el) {
-    el.addEventListener("pointermove", function (ev) {
-      var r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", (ev.clientX - r.left).toFixed(1) + "px");
-      el.style.setProperty("--my", (ev.clientY - r.top).toFixed(1) + "px");
-    }, { passive: true });
-  };
-  document.querySelectorAll(".tk-mode-card, .tk-feat-card").forEach(bindSpotlight);
-
-  // 6. Real recorded audio + Interactive 3D Mechanical Keycap Tester inside #controls
+  // 5. Real recorded audio + Interactive 3D Mechanical Keycap Tester inside #controls
   var controlsSec = document.getElementById("controls");
   var controlsWrap = controlsSec && controlsSec.querySelector(".tk-wrap");
   var switchMode = "clicky";
@@ -361,12 +351,12 @@
     var deck = document.createElement("div");
     deck.className = "tk-tester-deck";
     var keysDef = [
-      { label: "W / 8", sub: "UP", codes: ["KeyW", "ArrowUp", "Numpad8"], kind: "click", cls: "", col: "#ffd23f" },
-      { label: "A / 4", sub: "LEFT", codes: ["KeyA", "ArrowLeft", "Numpad4"], kind: "click", cls: "", col: "#ffd23f" },
-      { label: "S / 5", sub: "DOWN", codes: ["KeyS", "ArrowDown", "Numpad5"], kind: "click", cls: "", col: "#ffd23f" },
-      { label: "D / 6", sub: "RIGHT", codes: ["KeyD", "ArrowRight", "Numpad6"], kind: "click", cls: "", col: "#ffd23f" },
-      { label: "CTRL", sub: "DRIFT", codes: ["ControlLeft", "ControlRight"], kind: "turbo", cls: "is-cyan", col: "#4ce6ff" },
-      { label: "SHIFT", sub: "LASER", codes: ["ShiftLeft", "ShiftRight"], kind: "thock", cls: "is-wide", col: "#ff6c62" },
+      { label: "W / 8", sub: "UP", codes: ["KeyW", "ArrowUp", "Numpad8"], kind: "click", cls: "", col: "#ece6d6" },
+      { label: "A / 4", sub: "LEFT", codes: ["KeyA", "ArrowLeft", "Numpad4"], kind: "click", cls: "", col: "#ece6d6" },
+      { label: "S / 5", sub: "DOWN", codes: ["KeyS", "ArrowDown", "Numpad5"], kind: "click", cls: "", col: "#ece6d6" },
+      { label: "D / 6", sub: "RIGHT", codes: ["KeyD", "ArrowRight", "Numpad6"], kind: "click", cls: "", col: "#ece6d6" },
+      { label: "CTRL", sub: "DRIFT", codes: ["ControlLeft", "ControlRight"], kind: "turbo", cls: "is-mod", col: "#ffd23f" },
+      { label: "SHIFT", sub: "LASER", codes: ["ShiftLeft", "ShiftRight"], kind: "thock", cls: "is-wide", col: "#ffd23f" },
       { label: "ENT", sub: "SMASH", codes: ["Enter", "NumpadEnter"], kind: "thock", cls: "is-wide", col: "#ffd23f" }
     ];
 
@@ -450,12 +440,10 @@
       var tag = document.createElement("span");
       tag.className = "tk-roadmap-tag";
       if (r[4] === "is-live") {
-        var ld = document.createElement("span");
-        ld.className = "tk-live-dot";
-        ld.setAttribute("aria-hidden", "true");
-        tag.appendChild(ld);
+        tag.appendChild(document.createTextNode(r[0] + " · " + r[1]));
+      } else {
+        tag.appendChild(document.createTextNode(r[0] + " · " + r[1]));
       }
-      tag.appendChild(document.createTextNode(r[0] + " · " + r[1]));
       var ch3 = document.createElement("h3");
       ch3.textContent = r[2];
       var cp = document.createElement("p");
@@ -463,7 +451,6 @@
       card.appendChild(tag);
       card.appendChild(ch3);
       card.appendChild(cp);
-      bindSpotlight(card);
       grid.appendChild(card);
     });
     rmWrap.appendChild(kicker);

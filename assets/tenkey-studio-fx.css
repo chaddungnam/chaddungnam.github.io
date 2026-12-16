@@ -1,150 +1,181 @@
 /* =====================================================================================================================
-   2026-12-16 10key Survival Studio Polish Layer (TK-733):
-   Scroll progress hairline, arcade feature ticker, interactive 3D mechanical keycap soundboard, visual v1.0.4 roadmap
-   timeline, cursor spotlight cards, screenshot lightbox, sticky quick-play bar, and tactile focus/selection tokens.
+   2026-12-16 10key Survival Mechanical Hardware Polish Layer (TK-733 / TK-734 Anti-Slop):
+   Strict 4-token mechanical keyboard palette matching tenkey-page.css:
+   Charcoal PCB (#141414 / #1c1c1c / #242424) · PBT Cream (#ece6d6) · Brass Gold (#ffd23f / #a9820f).
+   Zero neon rainbow pills, zero cold navy SaaS boxes, zero radial cursor-spotlight slop.
    ===================================================================================================================== */
 :root {
-  --tk-fx-gold: #ffd23f;
-  --tk-fx-cyan: #4ce6ff;
-  --tk-fx-red: #ff6c62;
-  --tk-fx-emerald: #4ade80;
-  --tk-fx-ink: #111216;
-  --tk-fx-surface: #18191f;
-  --tk-fx-line: rgba(236, 230, 214, .16);
+  --tk-hw-bg: #141414;
+  --tk-hw-plate: #1b1b1b;
+  --tk-hw-plate-hi: #242424;
+  --tk-hw-recess: #0f0f0f;
+  --tk-hw-cream: #ece6d6;
+  --tk-hw-cream-dim: rgba(236, 230, 214, .72);
+  --tk-hw-cream-mute: rgba(236, 230, 214, .48);
+  --tk-hw-gold: #ffd23f;
+  --tk-hw-gold-side: #a9820f;
+  --tk-hw-line: rgba(236, 230, 214, .14);
+  --tk-hw-line-hi: rgba(236, 230, 214, .24);
 }
 
-::selection { background: var(--tk-fx-gold); color: var(--tk-fx-ink); }
-html { scrollbar-color: rgba(255, 210, 63, .38) #121216; scrollbar-width: thin; }
-:focus-visible { outline: 2px solid var(--tk-fx-gold); outline-offset: 2px; }
+::selection { background: var(--tk-hw-gold); color: var(--tk-hw-bg); }
+html { scrollbar-color: rgba(236, 230, 214, .28) #111111; scrollbar-width: thin; }
+:focus-visible { outline: 2px solid var(--tk-hw-gold); outline-offset: 2px; }
 
-/* 1. Top 2px scroll progress hairline */
+/* 1. Top 2px precision brass scroll hairline */
 .tk-scroll-progress {
   position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 95;
   transform-origin: 0 50%; transform: scaleX(0); pointer-events: none;
-  background: linear-gradient(90deg, var(--tk-fx-gold), var(--tk-fx-cyan) 65%, var(--tk-fx-red));
-  box-shadow: 0 0 10px rgba(255, 210, 63, .45);
+  background: var(--tk-hw-gold);
 }
 
-/* 2. Live status dot inside version chip */
+/* 2. Crisp hardware LED indicator inside version chip */
 .tk-live-dot {
-  display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 999px;
-  background: var(--tk-fx-emerald); box-shadow: 0 0 0 0 rgba(74, 222, 128, .65);
-  animation: tk-live-pulse 2.2s ease-out infinite; vertical-align: middle;
+  display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 1px;
+  background: var(--tk-hw-gold); vertical-align: middle;
+  animation: tk-led-blink 2.4s steps(2, end) infinite;
 }
-@keyframes tk-live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, .65); }
-  70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+@keyframes tk-led-blink {
+  0%, 78% { opacity: 1; }
+  88% { opacity: .35; }
+  100% { opacity: 1; }
 }
 
-/* 3. Arcade marquee ticker bar under hero */
+/* 3. Monochrome silkscreen hardware spec tape under hero */
 .tk-ticker {
   position: relative; overflow: hidden;
-  border-top: 1px solid var(--tk-fx-line); border-bottom: 1px solid var(--tk-fx-line);
-  background: linear-gradient(180deg, rgba(24, 25, 31, .92), rgba(17, 18, 22, .96));
-  padding: 11px 0; user-select: none;
+  border-top: 1px solid var(--tk-hw-line); border-bottom: 1px solid var(--tk-hw-line);
+  background: var(--tk-hw-recess); padding: 10px 0; user-select: none;
 }
 .tk-ticker::before, .tk-ticker::after {
   content: ""; position: absolute; top: 0; bottom: 0; width: 56px; z-index: 2; pointer-events: none;
 }
-.tk-ticker::before { left: 0; background: linear-gradient(90deg, #141418, transparent); }
-.tk-ticker::after { right: 0; background: linear-gradient(270deg, #141418, transparent); }
+.tk-ticker::before { left: 0; background: linear-gradient(90deg, var(--tk-hw-recess), transparent); }
+.tk-ticker::after { right: 0; background: linear-gradient(270deg, var(--tk-hw-recess), transparent); }
 .tk-ticker-track {
   display: flex; align-items: center; gap: 28px; width: max-content;
-  animation: tk-marquee 30s linear infinite;
+  animation: tk-marquee 34s linear infinite;
 }
 .tk-ticker:hover .tk-ticker-track { animation-play-state: paused; }
 .tk-ticker-item {
   display: inline-flex; align-items: center; gap: 10px;
-  color: rgba(236, 230, 214, .82); font-size: .82rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  color: var(--tk-hw-cream-dim); font-size: .80rem; font-weight: 600;
+  letter-spacing: .04em; white-space: nowrap;
 }
-.tk-ticker-item b { color: var(--tk-fx-gold); font-weight: 800; }
-.tk-ticker-item.is-cyan b { color: var(--tk-fx-cyan); }
-.tk-ticker-item.is-red b { color: var(--tk-fx-red); }
-.tk-ticker-sep { width: 4px; height: 4px; border-radius: 1px; background: rgba(236, 230, 214, .28); }
+.tk-ticker-item b {
+  font-family: var(--tk-pixel, monospace); font-size: .74rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 3px; border: 1px solid var(--tk-hw-line-hi);
+  background: var(--tk-hw-plate); color: var(--tk-hw-cream); letter-spacing: .06em;
+}
+.tk-ticker-item.is-gold b {
+  border-color: rgba(255, 210, 63, .45); background: rgba(255, 210, 63, .12); color: var(--tk-hw-gold);
+}
+.tk-ticker-sep { width: 4px; height: 4px; border-radius: 1px; background: rgba(236, 230, 214, .22); }
 @keyframes tk-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
 
-/* 4. Video upgrade inside mode & feature cards */
+/* 4. 60fps MP4 card video polish — crisp chamfered hardware bezel */
 .tk-mode-media video, .tk-feat-card video {
-  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 10px;
-  background: #101116; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 10px 24px rgba(0, 0, 0, .42);
+  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px;
+  background: #0d0d0d; border: 1px solid var(--tk-hw-line);
+  box-shadow: 0 4px 0 #090909, 0 10px 22px rgba(0, 0, 0, .42);
 }
 
-/* 5. Cursor-tracking subtle spotlight on cards */
-.tk-mode-card, .tk-feat-card, .tk-roadmap-card { position: relative; }
-.tk-mode-card::after, .tk-feat-card::after, .tk-roadmap-card::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 210, 63, .11), transparent 62%);
-  transition: opacity 220ms ease;
+/* 5. Tactile mechanical card elevation (zero radial AI cursor-glow) */
+.tk-mode-card, .tk-feat-card, .tk-roadmap-card {
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
-.tk-mode-card.is-race::after { background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(76, 230, 255, .14), transparent 62%); }
-.tk-mode-card.is-mouse::after { background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 108, 98, .14), transparent 62%); }
-.tk-mode-card:hover::after, .tk-feat-card:hover::after, .tk-roadmap-card:hover::after { opacity: 1; }
+.tk-mode-card:hover, .tk-feat-card:hover, .tk-roadmap-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--tk-hw-line-hi);
+}
 
-/* 6. Interactive 3D Mechanical Soundboard Widget */
+/* 6. CNC Mechanical Keycap Tray Soundboard inside #controls */
 .tk-tester {
-  margin-top: clamp(22px, 3vw, 32px); padding: clamp(18px, 2.6vw, 28px);
-  border: 1px solid rgba(255, 210, 63, .26); border-radius: 18px;
-  background: radial-gradient(circle at 18% 12%, rgba(255, 210, 63, .08), transparent 46%),
-    radial-gradient(circle at 86% 88%, rgba(76, 230, 255, .07), transparent 48%), #16171d;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .06);
+  margin-top: clamp(22px, 3vw, 32px); padding: clamp(18px, 2.4vw, 26px);
+  border: 1px solid var(--tk-hw-line-hi); border-radius: 8px;
+  background: var(--tk-hw-plate);
+  box-shadow: 0 6px 0 #090909, 0 18px 36px rgba(0, 0, 0, .44), inset 0 1px 0 rgba(236, 230, 214, .08);
 }
 .tk-tester-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
-.tk-tester-title { margin: 0; color: #fff; font-size: 1.05rem; font-weight: 800; letter-spacing: -.01em; }
-.tk-tester-sub { margin: 4px 0 0; color: rgba(236, 230, 214, .70); font-size: .86rem; }
-.tk-tester-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tk-tester-title {
+  margin: 0; color: var(--tk-hw-cream); font-family: var(--tk-pixel, inherit);
+  font-size: 1.02rem; font-weight: 700; letter-spacing: .01em;
+}
+.tk-tester-sub { margin: 5px 0 0; color: var(--tk-hw-cream-dim); font-size: .85rem; }
+.tk-tester-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .tk-sw-group {
-  display: inline-flex; padding: 3px; border: 1px solid var(--tk-fx-line); border-radius: 10px;
-  background: rgba(0, 0, 0, .35); gap: 3px;
+  display: inline-flex; padding: 3px; border: 1px solid var(--tk-hw-line); border-radius: 5px;
+  background: var(--tk-hw-recess); gap: 3px;
 }
 .tk-sw-btn {
-  padding: 6px 11px; border: 0; border-radius: 7px; background: transparent; color: rgba(236, 230, 214, .72);
+  padding: 5px 11px; border: 0; border-radius: 3px; background: transparent; color: var(--tk-hw-cream-dim);
   font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
-  transition: background 150ms ease, color 150ms ease;
+  transition: background 120ms ease, color 120ms ease;
 }
-.tk-sw-btn:hover { color: #fff; }
-.tk-sw-btn.is-on { background: var(--tk-fx-gold); color: var(--tk-fx-ink); }
+.tk-sw-btn:hover { color: var(--tk-hw-cream); }
+.tk-sw-btn.is-on {
+  background: var(--tk-hw-gold); color: var(--tk-hw-bg);
+  box-shadow: 0 2px 0 var(--tk-hw-gold-side);
+}
 .tk-tester-combo {
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-  border: 1px solid rgba(255, 210, 63, .34); border-radius: 10px; background: rgba(255, 210, 63, .10);
-  color: var(--tk-fx-gold); font-size: .82rem; font-weight: 800; font-variant-numeric: tabular-nums;
-  transition: transform 110ms ease;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  border: 1px solid rgba(255, 210, 63, .34); border-radius: 4px; background: var(--tk-hw-recess);
+  color: var(--tk-hw-gold); font-family: var(--tk-pixel, monospace);
+  font-size: .80rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: transform 90ms ease;
 }
-.tk-tester-combo.is-pop { transform: scale(1.08); }
+.tk-tester-combo.is-pop { transform: translateY(-1px) scale(1.05); }
 .tk-tester-deck {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
-  padding: 14px; border: 1px solid rgba(236, 230, 214, .10); border-radius: 14px;
-  background: repeating-linear-gradient(90deg, rgba(76, 230, 255, .03) 0 1px, transparent 1px 28px),
-    repeating-linear-gradient(0deg, rgba(76, 230, 255, .03) 0 1px, transparent 1px 28px), #101218;
+  padding: 16px 14px 20px; border: 1px solid var(--tk-hw-line); border-radius: 6px;
+  background:
+    repeating-linear-gradient(90deg, rgba(236, 230, 214, .03) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(0deg, rgba(236, 230, 214, .03) 0 1px, transparent 1px 28px),
+    var(--tk-hw-recess);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, .65);
 }
 .tk-mech-key {
   position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
-  min-width: 64px; height: 60px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .20);
-  border-radius: 10px; background: linear-gradient(180deg, #f3ede0, #dfd6c3);
-  color: #16171d; font: inherit; font-weight: 800; cursor: pointer; user-select: none;
-  box-shadow: 0 5px 0 #8d8575, 0 8px 16px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .85);
-  transition: transform 70ms ease, box-shadow 70ms ease, filter 90ms ease;
+  min-width: 66px; height: 58px; padding: 6px 14px; border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 6px; background: linear-gradient(180deg, #f3ede0, #dcd4c0);
+  color: #141414; font: inherit; font-weight: 800; cursor: pointer; user-select: none;
+  box-shadow: 0 5px 0 #8d8575, 0 8px 12px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -2px 0 rgba(0, 0, 0, .06);
+  transition: transform 65ms ease, box-shadow 65ms ease;
 }
-.tk-mech-key strong { font-size: 1rem; line-height: 1.05; }
-.tk-mech-key small { margin-top: 2px; font-size: .64rem; font-weight: 700; opacity: .72; letter-spacing: .04em; }
-.tk-mech-key.is-wide { min-width: 106px; background: linear-gradient(180deg, #ffe066, #efb926); box-shadow: 0 5px 0 #9f7510, 0 8px 16px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .65); }
-.tk-mech-key.is-cyan { min-width: 106px; background: linear-gradient(180deg, #74eeff, #2cc8e6); box-shadow: 0 5px 0 #15778c, 0 8px 16px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .65); }
+.tk-mech-key strong { font-size: .96rem; line-height: 1.05; letter-spacing: -.01em; }
+.tk-mech-key small { margin-top: 3px; font-family: var(--tk-pixel, monospace); font-size: .62rem; font-weight: 700; opacity: .68; letter-spacing: .04em; }
+/* Dark graphite PBT modifier keycap (CTRL) — authentic keyboard contrast, zero neon cyan */
+.tk-mech-key.is-mod {
+  min-width: 102px; border-color: rgba(236, 230, 214, .18);
+  background: linear-gradient(180deg, #343434, #242424); color: var(--tk-hw-cream);
+  box-shadow: 0 5px 0 #101010, 0 8px 12px rgba(0, 0, 0, .52), inset 0 1px 0 rgba(236, 230, 214, .14);
+}
+.tk-mech-key.is-mod small { color: var(--tk-hw-gold); opacity: .92; }
+/* Brass gold signature accent keycaps (SHIFT / ENT) matching .tk-key */
+.tk-mech-key.is-wide {
+  min-width: 102px; border-color: rgba(255, 255, 255, .28);
+  background: linear-gradient(180deg, #ffe066, #eeb822); color: #141414;
+  box-shadow: 0 5px 0 var(--tk-hw-gold-side), 0 8px 12px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .62);
+}
 .tk-mech-key:active, .tk-mech-key.is-down {
   transform: translateY(4px);
-  box-shadow: 0 1px 0 #6c6558, 0 2px 6px rgba(0, 0, 0, .45), inset 0 2px 4px rgba(0, 0, 0, .14);
+  box-shadow: 0 1px 0 #6c6558, 0 2px 4px rgba(0, 0, 0, .45), inset 0 2px 4px rgba(0, 0, 0, .16);
 }
-.tk-mech-key.is-wide:active, .tk-mech-key.is-wide.is-down { box-shadow: 0 1px 0 #7b5908, 0 2px 6px rgba(0, 0, 0, .45); }
-.tk-mech-key.is-cyan:active, .tk-mech-key.is-cyan.is-down { box-shadow: 0 1px 0 #0d5869, 0 2px 6px rgba(0, 0, 0, .45); }
+.tk-mech-key.is-mod:active, .tk-mech-key.is-mod.is-down {
+  box-shadow: 0 1px 0 #0a0a0a, 0 2px 4px rgba(0, 0, 0, .5);
+}
+.tk-mech-key.is-wide:active, .tk-mech-key.is-wide.is-down {
+  box-shadow: 0 1px 0 #7b5908, 0 2px 4px rgba(0, 0, 0, .45);
+}
 .tk-spark {
-  position: fixed; width: 6px; height: 6px; border-radius: 2px; pointer-events: none; z-index: 120;
-  animation: tk-spark-fly 420ms cubic-bezier(.15, .8, .25, 1) forwards;
+  position: fixed; width: 5px; height: 5px; border-radius: 1px; pointer-events: none; z-index: 120;
+  animation: tk-spark-fly 380ms cubic-bezier(.15, .8, .25, 1) forwards;
 }
 @keyframes tk-spark-fly {
   0% { opacity: 1; transform: translate(0, 0) scale(1); }
@@ -152,100 +183,110 @@ html { scrollbar-color: rgba(255, 210, 63, .38) #121216; scrollbar-width: thin; 
 }
 
 /* Highlight live physical keyboard presses on Controls <kbd> tags */
-.tk-controls kbd { transition: transform 80ms ease, background 100ms ease, color 100ms ease, border-color 100ms ease; }
+.tk-controls kbd { transition: transform 70ms ease, background 90ms ease, color 90ms ease, border-color 90ms ease; }
 .tk-controls kbd.is-live-hit {
-  transform: translateY(2px); background: var(--tk-fx-gold) !important;
-  color: var(--tk-fx-ink) !important; border-color: var(--tk-fx-gold) !important;
-  box-shadow: 0 0 12px rgba(255, 210, 63, .55);
+  transform: translateY(2px); background: var(--tk-hw-gold) !important;
+  color: var(--tk-hw-bg) !important; border-color: var(--tk-hw-gold) !important;
 }
 
-/* 7. Visual Patch & Roadmap Timeline */
+/* 7. PCB Revision Roadmap Timeline — disciplined matte graphite + single brass highlight on LIVE */
 .tk-roadmap-grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
-  margin-top: clamp(22px, 3vw, 32px);
+  margin-top: clamp(20px, 2.8vw, 30px);
 }
 .tk-roadmap-card {
-  display: grid; align-content: start; gap: 8px; padding: 18px;
-  border: 1px solid var(--tk-fx-line); border-radius: 14px; background: var(--tk-fx-surface);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, .32);
+  display: grid; align-content: start; gap: 9px; padding: 18px;
+  border: 1px solid var(--tk-hw-line); border-radius: 6px; background: var(--tk-hw-plate);
+  box-shadow: 0 4px 0 #0a0a0a;
 }
-.tk-roadmap-card.is-live { border-color: rgba(255, 210, 63, .45); background: linear-gradient(180deg, rgba(255, 210, 63, .08), #18191f 45%); }
-.tk-roadmap-card.is-next { border-color: rgba(255, 108, 98, .38); }
+.tk-roadmap-card.is-live {
+  border-color: rgba(255, 210, 63, .55);
+  background: linear-gradient(180deg, rgba(255, 210, 63, .06), var(--tk-hw-plate) 38%);
+  box-shadow: 0 4px 0 #0a0a0a, inset 0 2px 0 var(--tk-hw-gold);
+}
 .tk-roadmap-tag {
-  display: inline-flex; align-items: center; width: fit-content; padding: 3px 9px; border-radius: 999px;
-  font-size: .72rem; font-weight: 800; letter-spacing: .04em;
-  background: rgba(236, 230, 214, .10); color: rgba(236, 230, 214, .85);
+  display: inline-flex; align-items: center; width: fit-content; padding: 3px 8px; border-radius: 3px;
+  font-family: var(--tk-pixel, monospace); font-size: .70rem; font-weight: 700; letter-spacing: .05em;
+  border: 1px solid var(--tk-hw-line); background: var(--tk-hw-plate-hi); color: var(--tk-hw-cream-dim);
 }
-.tk-roadmap-card.is-live .tk-roadmap-tag { background: rgba(74, 222, 128, .15); color: var(--tk-fx-emerald); }
-.tk-roadmap-card.is-next .tk-roadmap-tag { background: rgba(255, 108, 98, .16); color: var(--tk-fx-red); }
-.tk-roadmap-card.is-steam .tk-roadmap-tag { background: rgba(76, 230, 255, .15); color: var(--tk-fx-cyan); }
-.tk-roadmap-card h3 { margin: 0; color: #fff; font-size: .98rem; font-weight: 800; line-height: 1.3; }
-.tk-roadmap-card p { margin: 0; color: rgba(236, 230, 214, .74); font-size: .86rem; line-height: 1.5; word-break: keep-all; }
+.tk-roadmap-card.is-live .tk-roadmap-tag {
+  border-color: var(--tk-hw-gold); background: var(--tk-hw-gold); color: var(--tk-hw-bg);
+}
+.tk-roadmap-card h3 { margin: 0; color: var(--tk-hw-cream); font-size: .96rem; font-weight: 800; line-height: 1.32; }
+.tk-roadmap-card p { margin: 0; color: var(--tk-hw-cream-dim); font-size: .85rem; line-height: 1.52; word-break: keep-all; }
 
-/* 8. Screenshot Lightbox */
+/* 8. Screenshot Lightbox — dark hardware inspection frame */
 .tk-zoomable { cursor: zoom-in; }
 .tk-lightbox {
   position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; padding: 24px;
-  background: rgba(10, 11, 15, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+  background: rgba(10, 10, 10, .90);
+  opacity: 0; pointer-events: none; transition: opacity 160ms ease;
 }
 .tk-lightbox.is-open { opacity: 1; pointer-events: auto; }
 .tk-lightbox-stage {
   position: relative; display: grid; justify-items: center; gap: 12px; max-width: min(92vw, 960px); max-height: 88vh;
 }
 .tk-lightbox-img {
-  max-width: 100%; max-height: 76vh; border-radius: 14px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, .65), 0 0 0 1px rgba(236, 230, 214, .22);
+  max-width: 100%; max-height: 76vh; border-radius: 6px;
+  border: 1px solid var(--tk-hw-line-hi); box-shadow: 0 24px 64px rgba(0, 0, 0, .72);
 }
-.tk-lightbox-cap { color: rgba(236, 230, 214, .92); font-size: .9rem; text-align: center; max-width: 60ch; }
+.tk-lightbox-cap { color: var(--tk-hw-cream); font-size: .88rem; text-align: center; max-width: 60ch; }
 .tk-lightbox-btn {
   position: fixed; display: grid; place-items: center; width: 42px; height: 42px;
-  border: 1px solid rgba(236, 230, 214, .24); border-radius: 999px; background: rgba(24, 25, 31, .88);
-  color: #fff; font-size: 1.2rem; font-weight: 700; cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease;
+  border: 1px solid var(--tk-hw-line-hi); border-radius: 6px; background: var(--tk-hw-plate);
+  color: var(--tk-hw-cream); font-size: 1.2rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 3px 0 #090909; transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
 }
-.tk-lightbox-btn:hover { background: var(--tk-fx-gold); border-color: var(--tk-fx-gold); color: var(--tk-fx-ink); }
+.tk-lightbox-btn:hover { background: var(--tk-hw-gold); border-color: var(--tk-hw-gold); color: var(--tk-hw-bg); }
 .tk-lightbox-close { top: 20px; right: 20px; }
 .tk-lightbox-prev { left: 18px; top: 50%; transform: translateY(-50%); }
 .tk-lightbox-next { right: 18px; top: 50%; transform: translateY(-50%); }
 
-/* 9. Sticky Floating Quick-Play / Download Bar */
+/* 9. Sticky Compact Mechanical Keybar CTA (auto-yields to cookie banner) */
 .tk-sticky-cta {
   position: fixed; left: 50%; bottom: 16px; z-index: 88;
   display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 24px);
-  padding: 10px 14px 10px 16px; border: 1px solid rgba(255, 210, 63, .34); border-radius: 16px;
-  background: rgba(18, 19, 25, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, .58);
-  transform: translate(-50%, 120%); opacity: 0; pointer-events: none;
-  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), opacity 200ms ease;
+  padding: 9px 12px 11px 16px; border: 1px solid var(--tk-hw-line-hi); border-radius: 8px;
+  background: rgba(22, 22, 22, .96);
+  box-shadow: 0 5px 0 #090909, 0 16px 36px rgba(0, 0, 0, .62);
+  transform: translate(-50%, 125%); opacity: 0; pointer-events: none;
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease;
 }
 .tk-sticky-cta.is-show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 .tk-sticky-brand { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-.tk-sticky-brand strong { color: #fff; font-size: .88rem; }
+.tk-sticky-brand strong { color: var(--tk-hw-cream); font-size: .86rem; letter-spacing: -.01em; }
 .tk-sticky-brand span {
-  padding: 2px 7px; border-radius: 999px; background: rgba(74, 222, 128, .16);
-  color: var(--tk-fx-emerald); font-size: .72rem; font-weight: 800;
+  padding: 2px 7px; border-radius: 3px; border: 1px solid rgba(255, 210, 63, .38);
+  background: rgba(255, 210, 63, .12); color: var(--tk-hw-gold);
+  font-family: var(--tk-pixel, monospace); font-size: .70rem; font-weight: 700;
 }
 .tk-sticky-actions { display: flex; align-items: center; gap: 8px; }
 .tk-sticky-btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 10px;
-  text-decoration: none; font-size: .82rem; font-weight: 800; white-space: nowrap;
-  transition: transform 140ms ease, filter 140ms ease;
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 5px;
+  text-decoration: none; font-size: .81rem; font-weight: 800; white-space: nowrap;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
 }
-.tk-sticky-btn.is-primary { background: var(--tk-fx-gold); color: var(--tk-fx-ink); }
-.tk-sticky-btn.is-demo { border: 1px solid rgba(236, 230, 214, .24); background: rgba(255, 255, 255, .06); color: #fff; }
-.tk-sticky-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.tk-sticky-btn.is-primary {
+  background: var(--tk-hw-gold); color: var(--tk-hw-bg);
+  box-shadow: 0 3px 0 var(--tk-hw-gold-side);
+}
+.tk-sticky-btn.is-demo {
+  border: 1px solid var(--tk-hw-line-hi); background: var(--tk-hw-plate-hi); color: var(--tk-hw-cream);
+  box-shadow: 0 3px 0 #0d0d0d;
+}
+.tk-sticky-btn:hover { filter: brightness(1.06); }
+.tk-sticky-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #0d0d0d; }
 .tk-sticky-close {
-  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
-  background: transparent; color: rgba(236, 230, 214, .6); font-size: 1rem; cursor: pointer;
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px;
+  background: transparent; color: var(--tk-hw-cream-mute); font-size: 1rem; cursor: pointer;
 }
-.tk-sticky-close:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.tk-sticky-close:hover { background: var(--tk-hw-plate-hi); color: var(--tk-hw-cream); }
 
 @media (max-width: 900px) { .tk-roadmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 580px) {
   .tk-roadmap-grid { grid-template-columns: minmax(0, 1fr); }
   .tk-sticky-brand span { display: none; }
-  .tk-sticky-cta { gap: 8px; padding: 8px 10px 8px 12px; }
+  .tk-sticky-cta { gap: 8px; padding: 8px 10px 10px 12px; }
   .tk-lightbox-prev { left: 8px; }
   .tk-lightbox-next { right: 8px; }
 }
