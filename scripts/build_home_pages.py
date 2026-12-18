@@ -65,15 +65,15 @@ TEXT = {
     "휴대폰": ("Phone", "Handy", "スマホ"),
     "Google Play · App Store (준비 중)": ("Google Play · App Store (coming soon)", "Google Play · App Store (in Vorbereitung)", "Google Play・App Store（準備中）"),
     "실제 플레이 화면": ("Real gameplay", "Echtes Gameplay", "実際のプレイ画面"),
-    "키를 부수며 파고드는 화면, 레벨업 카드 고르기, 황금 피버": (
-        "Digging through keys, picking a level-up card, Golden Fever",
-        "Tasten durchgraben, eine Karte beim Levelaufstieg wählen, Golden Fever",
-        "キーを壊して掘り進む画面、レベルアップのカード選択、ゴールデンフィーバー"),
+    "키를 부수며 파고드는 화면, 레벨업 룰렛, 황금 피버": (
+        "Digging through keys, level-up roulette, Golden Fever",
+        "Tasten durchgraben, Level-up-Roulette, Golden Fever",
+        "キーを壊して掘り進む画面、レベルアップルーレット、ゴールデンフィーバー"),
     "파고들기": ("Dig", "Graben", "掘る"),
-    "방향을 누르고 있으면 키를 부수며 내려가요. 레벨업마다 카드 세 장 중 하나를 골라요.": (
-        "Hold a direction to smash your way down. Every level-up, pick 1 of 3 cards.",
-        "Halte eine Richtung gedrückt und brich dich nach unten durch. Bei jedem Levelaufstieg wählst du eine von drei Karten.",
-        "方向を押し続けると、キーを壊しながら掘り進みます。レベルアップごとに3枚のカードから1枚を選びます。"),
+    "방향을 누르고 있으면 키를 부수며 내려가요. 레벨업마다 3D 룰렛으로 스킬을 뽑아요.": (
+        "Hold a direction to smash your way down. Every level-up spins a 3D skill roulette.",
+        "Halte eine Richtung gedrückt und brich dich nach unten durch. Bei jedem Levelaufstieg dreht sich das 3D-Skill-Roulette.",
+        "方向を押し続けると、キーを壊しながら掘り進みます。レベルアップごとに3Dルーレットでスキルを引きます。"),
     "마우스의 돌진, 내려찍는 스페이스바, NUM LOCK 철창": (
         "The mouse charging, the spacebar slamming down, a NUM LOCK cage",
         "Die Maus stürmt los, die Leertaste schlägt ein, ein NUM-LOCK-Käfig",
@@ -88,14 +88,14 @@ TEXT = {
         "Der Tenkey als driftende Tastatur und als Roboter",
         "ドリフトキーボードとロボットに変身したテンキ"),
     "진화하기": ("Evolve", "Verwandeln", "進化する"),
-    "드리프트 카드로 키보드가 되고, 변신 카드로 로봇이 될 수 있어요.": (
-        "A DRIFT card can turn you into a drifting keyboard, a TRANSFORM card into a robot.",
-        "Mit der Karte DRIFT wirst du zur driftenden Tastatur, mit der Karte VERWANDLUNG zum Roboter.",
-        "ドリフトのカードでキーボードに、変身のカードでロボットになれます。"),
+    "Lv 7에서 드리프트 키보드로, Lv 14에서 로봇으로 진화할 수 있어요.": (
+        "Evolve into a drifting keyboard at Lv 7, then transform into a robot at Lv 14.",
+        "Ab Lv 7 wirst du zur driftenden Tastatur, ab Lv 14 zum Roboter.",
+        "Lv 7でドリフトキーボードに、Lv 14でロボットに進化できます。"),
     "딸깍 서바이벌 스크린샷": ("10key Survival screenshots", "10key Survival Screenshots", "10key Survivalのスクリーンショット"),
     "키보드를 부수며 파고들기": ("Smash the keyboard and dig down", "Die Tastatur zerschlagen und nach unten graben", "キーボードを壊して掘り進む"),
     "마우스 돌진 피하기": ("Dodge the mouse's charge", "Dem Ansturm der Maus ausweichen", "マウスの突進をよける"),
-    "레벨업 카드 고르기": ("Level up: pick a card", "Levelaufstieg: eine Karte wählen", "レベルアップ：カードを選ぶ"),
+    "레벨업 룰렛": ("Level-up roulette", "Level-up-Roulette", "レベルアップルーレット"),
     "코드를 입력해 NUM LOCK 철창에서 탈출": (
         "Type the code to escape the NUM LOCK cage", "Den Code eingeben und aus dem NUM-LOCK-Käfig ausbrechen", "コードを入力してNUM LOCKの檻から脱出"),
     "황금 피버: 점수 2배": ("Golden Fever: double score", "Golden Fever: doppelte Punkte", "ゴールデンフィーバー：スコア2倍"),
