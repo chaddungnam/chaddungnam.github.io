@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-18T00:30:06.000Z",
+  "updated": "2026-12-18T08:00:26.000Z",
   "videos": [
+    {
+      "videoId": "du467TOGeuE",
+      "title": "1인 게임개발하다가 솔직히 멘헤라 올거같습니다.",
+      "published": "2026-12-18T08:00:26.000Z"
+    },
     {
       "videoId": "yBaZhMPewGc",
       "title": "150만원 날리고 뼈저리게 느낌 [1인게임개발]",
@@ -11,11 +16,6 @@
       "videoId": "RMcTfQngfiU",
       "title": "게임을 올리면 '애니프사'가 마중나온다는 얘기가 있다",
       "published": "2026-12-17T08:00:33.000Z"
-    },
-    {
-      "videoId": "8rSwtCthyE8",
-      "title": "쥐 발톱 때 만큼 밸런스 조정하는 이유가 뭘까?",
-      "published": "2026-12-17T00:30:33.000Z"
     }
   ]
 }
