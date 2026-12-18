@@ -1,8 +1,12 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-17T20:38:50.408Z",
+  "updated": "2026-12-18T05:37:50.201Z",
   "videos": [
+    {
+      "videoId": "yBaZhMPewGc",
+      "title": "150만원 날리고 뼈저리게 느낌 [1인게임개발]"
+    },
     {
       "videoId": "RMcTfQngfiU",
       "title": "게임을 올리면 '애니프사'가 마중나온다는 얘기가 있다"
@@ -22,10 +26,6 @@
     {
       "videoId": "VNQAxRuXXMI",
       "title": "게임하다 \"방금 개잘했다\" 싶을 때의 진실"
-    },
-    {
-      "videoId": "ktPAL2-QFyY",
-      "title": "5점만점이었던 내 게임이...?"
     }
   ]
 }

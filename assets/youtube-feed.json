@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-17T08:00:33.000Z",
+  "updated": "2026-12-18T00:30:06.000Z",
   "videos": [
+    {
+      "videoId": "yBaZhMPewGc",
+      "title": "150만원 날리고 뼈저리게 느낌 [1인게임개발]",
+      "published": "2026-12-18T00:30:06.000Z"
+    },
     {
       "videoId": "RMcTfQngfiU",
       "title": "게임을 올리면 '애니프사'가 마중나온다는 얘기가 있다",
@@ -11,11 +16,6 @@
       "videoId": "8rSwtCthyE8",
       "title": "쥐 발톱 때 만큼 밸런스 조정하는 이유가 뭘까?",
       "published": "2026-12-17T00:30:33.000Z"
-    },
-    {
-      "videoId": "fcMEDVJfQfQ",
-      "title": "사기와 사업은 한끝차이인 이유 [1인게임개발]",
-      "published": "2026-12-16T06:30:05.000Z"
     }
   ]
 }
