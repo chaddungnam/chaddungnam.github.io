@@ -17,6 +17,7 @@ const locales = ["en", "ko", "de"];
 const platforms = ["itch.io", "Nekoland", "GamePix", "Google Play", "App Store"];
 const noSteam = (plain, where) => assert.ok(!plain.includes("Steam"), `${where} does not name Steam`);
 const noPersonalPhone = (html, where) => assert.ok(!html.includes("7620 3959"), `${where} does not expose personal phone`);
+const quirkyOnlyPrivacy = /AppLovin|yakwon|약원|Sign in with Apple|Apple로 로그인|젬|Quick Report|간단하게 제보/i;
 const quirkyOnly = /AdMob|AppLovin|yakwon|약원|Remove Ads|광고 제거|Sign in with Apple|Apple로 로그인|젬|\bUMP\b|Quick Report|간단하게 제보/i;
 const HEADING13 = { en: "13. 10key Survival", de: "13. 10key Survival", ko: "13. 딸깍 서바이벌 (10key Survival)" };
 
@@ -38,7 +39,7 @@ test("shared privacy policy covers 10key Survival in section 13 across en/ko/de"
   for (const locale of locales) {
     const html = read(`privacy/${locale}.html`);
     ids[locale] = (html.match(/id="section-\d+"/g) || []).join(",");
-    assert.match(html, /datetime="2026-12-12"/, `${locale}: last updated 2026-12-12`);
+    assert.match(html, /datetime="2026-12-18"/, `${locale}: last updated 2026-12-18`);
     noPersonalPhone(html, `privacy/${locale}.html`);
     for (const anchor of ['id="data-use"', 'id="10key"', 'id="10key-prereg"', 'id="10key-delete"']) {
       assert.ok(html.includes(anchor), `privacy/${locale}.html: ${anchor}`);
@@ -49,7 +50,9 @@ test("shared privacy policy covers 10key Survival in section 13 across en/ko/de"
     for (const platform of platforms) assert.ok(plain.includes(platform), `${locale} section 13 names ${platform}`);
     noSteam(plain, `${locale} section 13`);
     assert.doesNotMatch(plain, /CrazyGames/i, `${locale} section 13 names no CrazyGames`);
-    assert.doesNotMatch(plain, quirkyOnly, `${locale} section 13: no Quirky-Ball-only feature`);
+    assert.doesNotMatch(plain, quirkyOnlyPrivacy, `${locale} section 13: no Quirky-Ball-only feature`);
+    assert.match(plain, /AdMob/, `${locale} section 13 discloses AdMob`);
+    assert.match(plain, /\bUMP\b/, `${locale} section 13 discloses UMP`);
     assert.ok(s13.includes(`href="/10key/terms/${locale}.html"`), `${locale} section 13 links its own localized 10key terms`);
     assert.ok(s13.includes('href="https://www.gamepix.com/privacy-cookie"'), `${locale} section 13 links GamePix privacy`);
   }
