@@ -243,7 +243,8 @@ for locale in ko en de ja; do
   require_token "impressum/$locale.html" "House Duck"
   require_token "impressum/$locale.html" "Ringstr. 23"
   require_token "impressum/$locale.html" "support@houseduck.in"
-  require_token "impressum/$locale.html" "+82 10 7620 3959"
+  require_token "impressum/$locale.html" "+49 151 2967 4319"
+  require_token "impressum/$locale.html" "data-contact-spoiler"
 done
 
 for page in "${localized_pages[@]}" "support/index.html"; do

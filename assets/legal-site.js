@@ -72,6 +72,35 @@
     paper.querySelectorAll("h2[id]").forEach(function (heading) { observer.observe(heading); });
   }
 
+  function setupContactSpoilers(documentRef) {
+    documentRef.querySelectorAll("[data-contact-spoiler]").forEach(function (wrap) {
+      if (wrap.dataset.spoilerBound) return;
+      wrap.dataset.spoilerBound = "1";
+      var link = wrap.querySelector("a[href^='tel:']");
+      function reveal() {
+        if (wrap.classList.contains("is-revealed")) return;
+        wrap.classList.add("is-revealed");
+        wrap.setAttribute("aria-expanded", "true");
+        wrap.removeAttribute("role");
+        wrap.removeAttribute("tabindex");
+        if (link) link.removeAttribute("tabindex");
+      }
+      if (link) link.setAttribute("tabindex", "-1");
+      wrap.addEventListener("click", function (ev) {
+        if (!wrap.classList.contains("is-revealed")) {
+          ev.preventDefault();
+          reveal();
+        }
+      });
+      wrap.addEventListener("keydown", function (ev) {
+        if (!wrap.classList.contains("is-revealed") && (ev.key === "Enter" || ev.key === " ")) {
+          ev.preventDefault();
+          reveal();
+        }
+      });
+    });
+  }
+
   function init(documentRef) {
     documentRef.documentElement.dataset.theme = "light";
     documentRef.querySelectorAll("[data-current-year]").forEach(function (node) {
@@ -84,6 +113,7 @@
       documentRef.querySelectorAll(".legal-toc details[open]").forEach(function (d) { d.open = false; });
     }
     setupDocumentTools(documentRef);
+    setupContactSpoilers(documentRef);
   }
 
   var api = { buildTocEntries: buildTocEntries, init: init };
