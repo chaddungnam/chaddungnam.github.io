@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-18T21:00:35.000Z",
+  "updated": "2026-12-19T09:00:08.000Z",
   "videos": [
+    {
+      "videoId": "24qrIox95pE",
+      "title": "게임은 무겁고 육수냄새가 나야한다 [1인게임개발]",
+      "published": "2026-12-19T09:00:08.000Z"
+    },
     {
       "videoId": "i6bzfwYZTJo",
       "title": "'쉬었음 1인개발자' 되고싶다구요 ㄹㅇ",
@@ -11,11 +16,6 @@
       "videoId": "du467TOGeuE",
       "title": "1인 게임개발하다가 솔직히 멘헤라 올거같습니다.",
       "published": "2026-12-18T08:00:26.000Z"
-    },
-    {
-      "videoId": "yBaZhMPewGc",
-      "title": "150만원 날리고 뼈저리게 느낌 [1인게임개발]",
-      "published": "2026-12-18T00:30:06.000Z"
     }
   ]
 }
