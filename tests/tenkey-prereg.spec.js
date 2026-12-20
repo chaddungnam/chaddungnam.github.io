@@ -519,15 +519,14 @@ test("/10key/get/?launch=preview shows the after-launch page without leaving for
   else await expect(page.locator("[data-get-pc]")).toBeVisible();
   await expect(page).toHaveURL(/launch=preview/);
 });
-// Discount event badge (owner 2026-11-28): a duck-yellow pill above the price says an event is running, in the page
-// language and for the stores in general (App Store sale, Google Play at the same price). No percentage, no end date.
+// Discount event badge (owner 2026-12-20): iOS temporary free sale Dec 20..Jan 10, Android free with ads.
 test("/10key/get/ shows the discount event badge in the page language", async ({ page }) => {
   const want = {
-    ko: "할인 이벤트 진행 중!",
-    en: "Discount event on now!",
-    de: "Aktion läuft!",
-    ja: "割引キャンペーン実施中！",
-    zh: "折扣活動進行中！",
+    ko: "iOS 무료 세일 진행 중 (12/20~1/10)",
+    en: "iOS free sale on now (Dec 20 - Jan 10)",
+    de: "iOS gratis im Angebot (20.12.–10.01.)",
+    ja: "iOS 無料セール実施中（12/20〜1/10）",
+    zh: "iOS 限時免費進行中（12/20～1/10）",
   };
   for (const [lang, text] of Object.entries(want)) {
     await page.goto(`/10key/get/?preview=pc&lang=${lang}`);
@@ -535,20 +534,17 @@ test("/10key/get/ shows the discount event badge in the page language", async ({
     await expect(badge).toBeVisible();
     await expect(badge).toContainText(text);
     await expect(badge).not.toContainText("%");
-    await expect(badge).not.toContainText("12월");
   }
 });
-// Price on /10key/get/ (owner 2026-11-28): one local price per page language, matching the regional store prices set that
-// day, and a note without a fixed price: the store price counts and local living costs, a Steam price or promotions can
-// change it. The launch-sale line ended 11-27 and was removed, so no sale tag or struck-through price is left.
+// Price on /10key/get/ (owner 2026-12-20): Free for iOS (sale Dec 20..Jan 10) and Android (free with ads).
 test("/10key/get/ shows the local price for each page language and the price note", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-11-28T12:00:00+01:00"));
+  await page.clock.setFixedTime(new Date("2026-12-20T12:00:00+01:00"));
   const want = {
-    ko: ["가격", "₩2,400", "가격은 나라별 통화로 스토어에 표시되고"],
-    en: ["Price", "$2.49", "The price is shown in your local currency in the store"],
-    de: ["Preis", "2,49 €", "Den Preis zeigt der Store in deiner Währung"],
-    ja: ["価格", "¥290", "価格はストアに現地通貨で表示され"],
-    zh: ["售價", "NT$60", "價格會在商店以當地貨幣顯示"],
+    ko: ["가격", "무료", "2026년 12월 20일부터 2027년 1월 10일까지"],
+    en: ["Price", "Free", "Dec 20, 2026 to Jan 10, 2027"],
+    de: ["Preis", "Kostenlos", "20.12.2026 bis 10.01.2027"],
+    ja: ["価格", "無料", "2026年12月20日〜2027年1月10日まで"],
+    zh: ["售價", "免費", "2026 年 12 月 20 日至 2027 年 1 月 10 日"],
   };
   for (const [lang, [label, value, note]] of Object.entries(want)) {
     await page.goto(`/10key/get/?preview=pc&lang=${lang}`);
