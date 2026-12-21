@@ -217,7 +217,7 @@ test("the project picker has Quirky Ball and 10key Survival only; 10key opens on
   window.location.hash = "#/tenkey-config";
   byId("projectTenkey").events.click();
   assert.equal(window.location.hash, "#/tenkey-config", "a route the game owns is kept");
-  assert.equal(byId("pageTitle").textContent, "강제 업데이트");
+  assert.equal(byId("pageTitle").textContent, "운영 설정");
 
   window.location.hash = "#/tenkey-players/a1111111-1111-4111-8111-111111111111";
   byId("projectTenkey").events.click();
@@ -326,26 +326,26 @@ test("1.0.3 console panels render safely on 1.0.2 payloads and expand cleanly wi
     assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, new RegExp(`<code>${code}</code>`), `21-locale ROI includes ${code}`);
   }
   T.renderEconVipGacha({ reasons: [{ currency: "gems", kind: "spend", reason: "module_box", amount: 500, accounts: 5, events: 10 }] });
-  assert.match(byId("tenkeyEconVipGacha").innerHTML, /1\.0\.3 대기/);
-  T.renderBalanceRace103({ builds: [{ build: 27, version: "1.0.2", runs: 50, avg_level: 11.4 }] });
-  assert.match(byId("tenkeyBalanceRace103").innerHTML, /1\.0\.3 대기[\s\S]*1\.0\.2[\s\S]*1\.0\.3/);
+  assert.match(byId("tenkeyEconVipGacha").innerHTML, /집계 대기/);
+  T.renderBalanceRace103({ builds: [{ build: 27, version: "1.0.2", runs: 50, avg_level: 11.4 }, { build: 41, version: "1.0.4", runs: 20, avg_level: 14.1 }] });
+  assert.match(byId("tenkeyBalanceRace103").innerHTML, /집계 대기[\s\S]*1\.0\.2[\s\S]*1\.0\.3[\s\S]*1\.0\.4/);
 
-  // 1.0.3 live payloads:
+  // 1.0.3+ live payloads:
   T.renderLocaleRoi({ locale_roi: [{ locale: "tr", dau: 120, d1: 42, d7: 18, payers: 6, arpu: 1.45, crashes: 1 }] });
   assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /1\.0\.3 라이브[\s\S]*튀르키예어[\s\S]*35\.0%[\s\S]*€1\.45/);
   T.renderEconVipGacha({
     vip_funnel: { starter_buyers: 100, vip_buyers: 24, active_subs: 19, completed_30d: 4, claim_curve: [{ day: 1, claims: 24, rate: 100 }, { day: 30, claims: 4, rate: 16.7 }] },
     gacha_funnel: { open_1: 60, open_10: 40, free: 35, gem: 65, basic: 80, rare: 20 },
   });
-  assert.match(byId("tenkeyEconVipGacha").innerHTML, /1\.0\.3 라이브[\s\S]*24%[\s\S]*60% : 40%/);
+  assert.match(byId("tenkeyEconVipGacha").innerHTML, /라이브[\s\S]*24%[\s\S]*60% : 40%/);
   T.renderBalanceRace103({
     racing: { racer_d1: 0.42, non_racer_d1: 0.30, racer_d7: 0.18, non_racer_d7: 0.11, runs: 80, free_runs: 60, gem_runs: 20, finish_rate: 0.65, overclock_pct: 38.5, wreck_bands: { "0-600k": 4, "600-1200k": 10, "1200-1800k": 8, "1800-2400k": 6 } },
     version_compare: [{ app_version: "1.0.2", runs: 100, drift_snaps_per_run: 2.1, lv10_14_reach_pct: 64.0, avg_end_lv: 12.8, brink_saves: 0 }, { app_version: "1.0.3", runs: 90, drift_snaps_per_run: 5.4, lv10_14_reach_pct: 48.5, avg_end_lv: 11.2, brink_saves: 22 }],
   });
-  assert.match(byId("tenkeyBalanceRace103").innerHTML, /1\.0\.3 라이브[\s\S]*\+12%p[\s\S]*38\.5%[\s\S]*5\.4/);
+  assert.match(byId("tenkeyBalanceRace103").innerHTML, /라이브[\s\S]*\+12%p[\s\S]*38\.5%[\s\S]*5\.4/);
 
   const metaNames = new Set((T.balanceDialMeta || []).map((m) => m.name));
-  for (const knob of ["drift_speed_base", "drift_speed_top", "drift_straight_mult", "drift_snap_burst_sec", "drift_snap_mult", "drift_drain_wear_x", "late_lv10_hp_mult", "late_lv10_tempo_mult", "hit_wear", "ovc_from_lv", "brink_enabled", "prd_enabled"]) {
+  for (const knob of ["drift_speed_base", "drift_speed_top", "drift_straight_mult", "drift_snap_burst_sec", "drift_snap_mult", "drift_drain_wear_x", "late_lv10_hp_mult", "late_lv10_tempo_mult", "hit_wear", "ovc_from_lv", "brink_enabled", "prd_enabled", "norm_attack_spd_x", "hard_demo_runs", "roulette_reroll_gems", "bug_swat_speed_x", "ad_gems_amt"]) {
     assert.ok(metaNames.has(knob), `balanceDialMeta exposes ${knob}`);
   }
 });
@@ -355,16 +355,22 @@ test("1.0.3 catalog SKUs, board names, race time formatting, legend_racer title,
   vm.runInNewContext(source("tenkey-titles.js"), { window, document: { getElementById: () => node() } });
   const T = window.ConsoleTenkey;
   const skus = [
-    "tk_race_mode", "tk_vip_attendance", "tk_starter_7d", "tk_lv5_pack", "tk_lv10_pack", "tk_lv15_pack", "tk_remove_ads",
+    "tk_race_mode", "tk_vip_attendance", "tk_starter_7d", "tk_lv5_pack", "tk_lv10_pack", "tk_lv15_pack",
+    "tk_remove_ads", "tk_remove_ads_offer", "tk_remove_ads_plus", "tk_remove_ads_plus_offer", "tk_growth_fund", "tk_mouse_mode_offer",
     "tk_skin_race_black_red", "tk_skin_race_clear", "tk_skin_race_ultra_clear", "tk_skin_race_aluminum", "tk_skin_race_steel", "tk_skin_race_duck_yellow",
     "tk_cos_case_anodized_navy", "tk_cos_case_brushed_brass", "tk_cos_kc_retro_beige", "tk_cos_kc_cobalt_abs", "tk_cos_kc_jelly_ice", "tk_cos_kc_amber_resin",
     "tk_cos_sw_clicky_blue", "tk_cos_sw_thock_linear", "tk_cos_sw_silent_linear", "tk_cos_sw_bump_tactile", "tk_cos_sw_jade_clicky",
     "tk_cos_jw_gold_frame", "tk_cos_jw_emerald", "tk_cos_jw_ruby", "tk_cos_jw_holo",
   ];
   for (const sku of skus) assert.notEqual(T.fmt.productName(sku), sku, `localized SKU name for ${sku}`);
+  assert.equal(T.fmt.productName("tk_gems_60"), "보석 80개");
+  assert.equal(T.fmt.productName("tk_gems_450"), "보석 560개");
+  assert.equal(T.fmt.productName("tk_gems_15000"), "보석 15,000개");
+  assert.equal(T.PRICING_TIERS.length, 21);
   assert.equal(T.fmt.boardName("legacy"), "레거시 랭킹");
   assert.equal(T.fmt.boardName("m2026-11"), "2026년 11월 시즌");
   assert.equal(T.fmt.boardName("q2026-4"), "2026년 4분기 시즌");
+  assert.equal(T.fmt.boardName("b2026-12-20"), "2026-12-20 시작 2주");
   assert.equal(T.fmt.raceMs(94321), "1:34.321");
   assert.equal(T.titleInfo("legend_racer").name, "전설의 레이서");
 });

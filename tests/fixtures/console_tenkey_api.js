@@ -68,7 +68,7 @@
   ];
   // Hard-mode round (2026-11-08): the v2 answer of players.get carries unlocks {step: 'on'|'off'} (missing = auto), god_mode, hard_ready,
   // best_hard_level; unlocks.set / unlocks.upto / god.set change them for the page's life (steps in the order of hard_mode.md section 1).
-  const UNLOCK_STEPS = ["tab_research", "tab_ranking", "quests", "tab_shop", "tab_modules", "home_friends", "home_mailbox", "purchase", "discount", "upgrade_robot", "hard_card", "hard_play", "hard_upgrade", "hard_pack", "hard_ranking", "hard_sale", "shop_test"];
+  const UNLOCK_STEPS = ["tab_research", "tab_ranking", "quests", "tab_shop", "tab_modules", "home_friends", "home_mailbox", "purchase", "discount", "upgrade_robot", "hard_card", "hard_play", "hard_upgrade", "hard_pack", "hard_ranking", "hard_sale", "shop_test", "race", "demo_full", "bug_swat"];
   const unlockState = {};  // player id -> { unlocks, god }
   const unlockOf = (id) => (unlockState[id] = unlockState[id] || { unlocks: {}, god: false, checkpoint: {} });
   // cpcon1119 (owner 11-19): players.get v2 + checkpoint {classic|hard: 1|8|15} (missing = auto) and checkpoint_best; checkpoint.set and
@@ -90,8 +90,15 @@
       dummy_depth: p.depth ?? 185,
       dummy_cleared: p.cleared !== false,
       ad_free: adFree,
-      ad_free_source: adFree ? (isWeb ? "web" : "paid_app") : "free_sale",
-      race_best: mobile && p.best_score ? { best_ms: 94321, form: "drift", parts: 180, season: "w2026-12-07" } : null,
+      ad_free_source: adFree ? (isWeb ? "web" : "grandfathered") : "free_sale_new",
+      signup_platform: isWeb ? "web" : (p.platform === "ios" ? "ios" : "android"),
+      offline_reward_eligible: adFree,
+      has_growth_fund: mobile && p.best_score > 100000,
+      has_remove_ads: adFree && mobile,
+      ad_offer_until: adFree ? null : new Date(Date.now() + 24 * 3600_000).toISOString(),
+      starter_7d: mobile && p.best_score ? { started_at: "2026-12-10T00:00:00+00:00", claimed_days: 4, last_claim_day: "2026-12-13", completed_at: null } : null,
+      ad_activity: mobile ? { gem_claims_30d: 6, box_claims_30d: 3, race_refills_30d: 2 } : null,
+      race_best: mobile && p.best_score ? { best_ms: 94321, form: "drift", parts: 180, season: "b2026-12-20" } : null,
       race_tickets: mobile ? { tickets: 2, max: 3 } : null,
       race_flips: mobile && p.best_score ? 4 : 0,
       vip_attendance: mobile && p.best_score ? { active: true, claimed: 9, total_days: 30, days_left: 21 } : null,
@@ -112,7 +119,7 @@
         { id: "r2", score: p.banned ? 9990000 : 40100, level: 3, time_ms: 4000, depth: 4, scrap: 12, combo: 2, skills: 0, cause: "battery", build: "1.0.0 (2)", platform: p.platform, flag: p.banned ? "score" : "", created_at: "2026-10-21T10:00:00+00:00" },
       ] : [],
       purchases: mobile && p.best_score ? [{ id: "pu1", platform: p.platform === "ios" ? "ios" : "android", product_id: "tk_gems_60", state: "granted", created_at: "2026-10-21T12:00:00+00:00", refunded_at: null, refund_reason_category: null, order_tail: "A1B2C3D4" }] : [],
-      entitlements: mobile && p.best_score ? [{ key: "revive_pass", source: "purchase:tk_revive_pass", granted_at: "2026-10-21T12:05:00+00:00" }] : [],
+      entitlements: mobile && p.best_score ? [{ key: "growth_fund", source: "purchase:tk_growth_fund", granted_at: "2026-10-21T12:05:00+00:00" }] : [],
       wallet: hasSupabase ? { balance: 55, ledger: [{ kind: "grant", amount: 60, reason: "purchase:tk_gems_60", source: "server", at: "2026-10-21T12:00:00+00:00" }, { kind: "spend", amount: 5, reason: "revive", source: "client", at: "2026-10-22T09:00:00+00:00" }] } : null,
     };
   };
@@ -132,7 +139,7 @@
 
   const purchaseRows = [
     { id: "p1", created_at: "2026-10-23T09:12:00+00:00", platform: "android", product_id: "tk_gems_200", state: "granted", order_tail: "5521.3388", refunded_at: null, refund_reason_category: null, login_short: "f1111111", player_id: PLAYERS[0].id, name: "딸깍덕" },
-    { id: "p2", created_at: "2026-10-22T20:01:00+00:00", platform: "ios", product_id: "tk_revive_pass", state: "granted", order_tail: "90001122", refunded_at: null, refund_reason_category: null, login_short: "f2222222", player_id: PLAYERS[1].id, name: "KeyMaster" },
+    { id: "p2", created_at: "2026-10-22T20:01:00+00:00", platform: "ios", product_id: "tk_growth_fund", state: "granted", order_tail: "90001122", refunded_at: null, refund_reason_category: null, login_short: "f2222222", player_id: PLAYERS[1].id, name: "KeyMaster" },
     { id: "p3", created_at: "2026-10-21T11:40:00+00:00", platform: "android", product_id: "tk_gems_60", state: "refunded", order_tail: "5521.1100", refunded_at: "2026-10-22T08:00:00+00:00", refund_reason_category: "customer_request", login_short: "f1111111", player_id: PLAYERS[0].id, name: "딸깍덕" },
     { id: "p4", created_at: "2026-10-20T10:00:00+00:00", platform: "android", product_id: "tk_gems_60", state: "sandbox", order_tail: "—", refunded_at: null, refund_reason_category: null, login_short: "f9999999", player_id: null, name: null },
   ];
@@ -158,9 +165,10 @@
     { id: 2, at: "2026-10-22T21:10:00+00:00", admin_email: "ops@houseduck.in", action: "players.ban", params: { reason: "점수 조작 의심 (의심 기록 3건)", player_id: PLAYERS[3].id, banned: true }, result: { ok: true } },
     { id: 1, at: "2026-10-22T09:00:00+00:00", admin_email: "ops@houseduck.in", action: "config.set", params: { reason: "1.0.0 배포", config: { min_version_code: 1, latest_version_code: 2 } }, result: { ok: true } },
   ];
-  let config = { min_version_code: 1, latest_version_code: 2, min_build_ios: 0, latest_build_ios: 0, offline_open: false, free_sale: false,
-    switches: { race_open_103: true, race_open: false, hard_open: false, hard_sale_open: false, iap_open: true },
-    race_open_103: true, race_open: false, hard_open: false, hard_sale_open: false, iap_open: true,
+  let config = { min_version_code: 1, latest_version_code: 2, min_build_ios: 0, latest_build_ios: 0, offline_open: false,
+    free_sale: false, free_sale_android: true, free_sale_ios: false, review_build_ios: 0, review_build_android: 0,
+    switches: { race_open_103: true, race_open: false, hard_open: false, hard_sale_open: false, bug_swat_open: false, iap_open: true },
+    race_open_103: true, race_open: false, hard_open: false, hard_sale_open: false, bug_swat_open: false, iap_open: true,
     store_url_android: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival", store_url_ios: "https://testflight.apple.com/join/EXAMPLE00", updated_at: "2026-10-22T09:00:00+00:00", community_url: "",
     outside_links: { youtube: "https://www.youtube.com/@Sergeant_Houseduck", instagram: "https://www.instagram.com/sergeant_houseduck/",
       x: "https://x.com/houseduckin", threads: "https://www.threads.com/@sergeant_houseduck", community: "" },
@@ -168,6 +176,9 @@
     builds: [{ platform: "android", build: 3, players: 0, installs: 4 }, { platform: "android", build: 2, players: 8, installs: 0 }, { platform: "ios", build: 3, players: 0, installs: 2 }, { platform: "ios", build: 2, players: 1, installs: 0 }],
     balance: { ver: 0, xp_scale: 1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1, updated_at: "2026-10-25T15:34:00+00:00", updated_by: "" },
     balance_103: { ver: 0, xp_scale: 1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1, updated_at: "2026-12-01T10:00:00+00:00", updated_by: "" } };
+  let dummyTrick = { ok: true, enabled: true, per_tick: 2, max_per_season: 100, ttl_months: 6, campaign_until: "2027-06-19T12:00:00+00:00",
+    updated_at: "2026-12-19T11:54:00+00:00", cur_season: "b2026-12-20", normal_active: 56, normal_auto_active: 55, race_season_active: 45,
+    pool_total: 120, pool_used: 55, last_cron: { jobname: "tenkey_dummy_rank_tick", schedule: "0 */2 * * *", active: true, status: "succeeded", start_time: "2026-12-21T20:00:00+00:00", end_time: "2026-12-21T20:00:01+00:00" } };
   const rareDraws = [
     { id: 101, rarity: "UR", item_id: "rn_overclock", source_kind: "rare_box", user_id: PLAYERS[0].id, player_id: PLAYERS[0].id, nickname: "딸깍덕", created_at: "2026-12-08T08:00:00+00:00", live: true },
     { id: 100, rarity: "SSR", item_id: "rn_ceramic", source_kind: "basic_box", user_id: PLAYERS[1].id, player_id: PLAYERS[1].id, nickname: "KeyMaster", created_at: "2026-12-08T07:30:00+00:00", live: true },
@@ -212,6 +223,29 @@
             web_gamepix: 1, web_nekoland: 2, visits_itch: 15 + i, visits_gamepix: 0, visits_nekoland: 3,
             new_itch: 3, back_itch: 1, new_app: 2, back_app: 1, new_other: 0, back_other: 0 }; }) }; }
       // money per purchase and totals (synthetic dummy data): first fixture purchase uses store-reported revenue, second uses estimate
+      case "monetization.summary": return {
+        ok: true, days: p.days || 30,
+        platform_mode: { free_sale_android: config.free_sale_android, free_sale_ios: config.free_sale_ios, iap_open: config.iap_open, offline_open: config.offline_open, bug_swat_open: config.bug_swat_open, hard_open: config.hard_open, hard_sale_open: config.hard_sale_open, race_open_103: config.race_open_103 },
+        ad_totals: { total_accounts: 730, ad_free_accounts: 723, ad_enabled_accounts: 7, grandfathered_accounts: 705, iap_remove_ads_accounts: 0, free_sale_new_accounts: 7, offer_48h_active: 5 },
+        ad_free_cohorts: [
+          { signup_platform: "legacy", ad_free: true, ad_free_source: "grandfathered", accounts: 705, active_window: 222 },
+          { signup_platform: "android", ad_free: false, ad_free_source: "free_sale_new", accounts: 7, active_window: 7 },
+        ],
+        store_by_platform: [
+          { store: "google", kind: "app", units_total: 86, gross_eur_total: 108.5, net_eur_total: 78.77, units_window: 12, gross_eur_window: 15.2, net_eur_window: 11.1 },
+          { store: "google", kind: "iap", units_total: 16, gross_eur_total: 18.0, net_eur_total: 12.23, units_window: 4, gross_eur_window: 5.0, net_eur_window: 3.4 },
+          { store: "apple", kind: "app", units_total: 25, gross_eur_total: 49.0, net_eur_total: 36.33, units_window: 5, gross_eur_window: 9.9, net_eur_window: 7.2 },
+          { store: "apple", kind: "iap", units_total: 4, gross_eur_total: 14.0, net_eur_total: 9.71, units_window: 2, gross_eur_window: 7.0, net_eur_window: 4.8 },
+        ],
+        sku_breakdown: [
+          { product_id: "tk_gems_200", granted_total: 6, granted_window: 2, refunded_total: 0, unique_buyers: 5, gross_eur_total: 17.94, net_eur_total: 12.5, net_eur_window: 4.1 },
+          { product_id: "tk_growth_fund", granted_total: 2, granted_window: 2, refunded_total: 0, unique_buyers: 2, gross_eur_total: 19.98, net_eur_total: 14.2, net_eur_window: 14.2 },
+        ],
+        entitlement_counts: { remove_ads: 3, growth_fund: 2, transformer: 4, starter_7d: 2, vip_attendance: 1, tk_race_mode: 11 },
+        rewarded_ads: { gem_claims_window: 18, gem_claim_users: 6, gem_amount_window: 180, box_claims_window: 9, box_claim_users: 5, race_refills_window: 4, race_refill_users: 3 },
+        race_settlements: { cur_season: "b2026-12-20", seasons: 2, total_claims: 5, total_gems: 205 },
+        knobs_103_overrides: [{ name: "drift_power_x", value: 1.1, default_value: 1.2, label_ko: "드리프트 직진 힘", grp: "DRIFT", since: "1.0.1" }],
+      };
       case "money.get": { const unit = p.unit || "day";
         const items = {}; const firstIds = ["p1", "p2"];
         if (firstIds[0]) items[firstIds[0]] = { store: "android", country: "KR", currency: "KRW", price: 10000, tax: 1000, dev_revenue: 7000, fx_eur: 0.001, price_eur: 10, net_eur: 7, net_source: "store", vat_rate: null, fee_rate: null };
@@ -367,8 +401,8 @@
       case "notices.delete": { const i = notices.findIndex((x) => x.id === p.id); if (i >= 0) notices.splice(i, 1); return { ok: true }; }
       case "purchases.list": {
         const rows = purchaseRows.filter((r) => (!p.platform || r.platform === p.platform) && (!p.state || r.state === p.state));
-        return { ok: true, total: rows.length, rows, summary: { total: 4, granted: 2, sandbox: 1, refunded: 1, android: 3, ios: 1, by_product: [{ product: "tk_gems_200", n: 1 }, { product: "tk_revive_pass", n: 1 }],
-          gems: { granted_range: 260, spent_range: 85, granted_all: 320, spent_all: 140, wallets: 3, revive_pass_owners: 1 } } };
+        return { ok: true, total: rows.length, rows, summary: { total: 4, granted: 2, sandbox: 1, refunded: 1, android: 3, ios: 1, by_product: [{ product: "tk_gems_200", n: 1 }, { product: "tk_growth_fund", n: 1 }],
+          gems: { granted_range: 260, spent_range: 85, granted_all: 320, spent_all: 140, wallets: 3 } } };
       }
       case "ranking.board": return { ok: true, board: p.board === "week" ? "q2026-4" : (p.board || "q2026-4"), kind: p.board === "all" ? "all" : "week", ends: p.board === "all" || p.board === "legacy" ? null : "2027-01-01T09:00:00+00:00", current_rules: 1, total: boardRows.filter((r) => r.eligible).length, rows: boardRows.slice(0, p.limit || 50), boards: ["all", "q2026-4", "legacy"] };
       case "ranking.dummy_save": {
@@ -452,9 +486,28 @@
         return { ok: true, changed: true, links: next };
       }
       case "free_sale.set": {
-        config = { ...config, free_sale: !!p.on };
+        config = { ...config, free_sale: !!p.on, free_sale_android: !!p.on, free_sale_ios: !!p.on };
         logAudit(action, p);
-        return { ok: true, free_sale: config.free_sale };
+        return { ok: true, free_sale: config.free_sale, free_sale_android: config.free_sale_android, free_sale_ios: config.free_sale_ios };
+      }
+      case "free_event.set": {
+        const nextA = p.platform === "android" || p.platform === "all" ? !!p.on : config.free_sale_android;
+        const nextI = p.platform === "ios" || p.platform === "all" ? !!p.on : config.free_sale_ios;
+        config = { ...config, free_sale_android: nextA, free_sale_ios: nextI, free_sale: nextA && nextI };
+        logAudit(action, p);
+        return { ok: true, changed: true, free_sale_android: nextA, free_sale_ios: nextI, free_sale: config.free_sale };
+      }
+      case "dummy_trick.get": return dummyTrick;
+      case "dummy_trick.set": {
+        dummyTrick = {
+          ...dummyTrick,
+          enabled: p.enabled != null ? !!p.enabled : dummyTrick.enabled,
+          per_tick: p.per_tick != null ? Number(p.per_tick) : dummyTrick.per_tick,
+          max_per_season: p.max_per_season != null ? Number(p.max_per_season) : dummyTrick.max_per_season,
+          ttl_months: p.ttl_months != null ? Number(p.ttl_months) : dummyTrick.ttl_months,
+        };
+        logAudit(action, p);
+        return { ok: true, changed: true, state: dummyTrick };
       }
       case "switches.set": {
         const next = { ...(config.switches || {}), ...(p.switches || {}) };

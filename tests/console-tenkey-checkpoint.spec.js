@@ -30,7 +30,7 @@ const confirmReason = async (page, text) => {
 test("checkpoint rows: the start now, a change with a reason goes to checkpoint.set and shows, 자동 sends null", async ({ page }) => {
   const errors = await open(page, `#/tenkey-players/${A1}`);
   const classic = page.locator('.tk-cp-row[data-cp="classic"]');
-  await expect(page.locator('.tk-cp-row[data-cp="hard"]')).toHaveCount(0);
+  await expect(page.locator('.tk-cp-row[data-cp="hard"]')).toHaveCount(1);
   await expect(classic).toContainText("지금: 레벨 1부터 (일반 기본 · 클라이언트 체크포인트 숨김 · 최고 Lv 14)");
   await expect(classic.locator('[data-state="auto"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#tenkeyPlayerUnlocks")).toContainText("검수·테스트 시작 레벨");
@@ -82,7 +82,7 @@ test("checkpoint rows: the start now, a change with a reason goes to checkpoint.
 test("old server (no checkpoint key): the rows show the auto start, the switches are off with a note", async ({ page }) => {
   const errors = await open(page, `#/tenkey-players/${A1}`, "window.__mockNoCheckpoint=true;");
   await expect(page.locator('.tk-cp-row[data-cp="classic"]')).toContainText("지금: 레벨 1부터 (일반 기본 · 클라이언트 체크포인트 숨김 · 최고 Lv 14)");
-  await expect(page.locator(".tk-cp-row .tk-seg")).toHaveCount(5);
+  await expect(page.locator(".tk-cp-row .tk-seg")).toHaveCount(10);
   for (const seg of await page.locator(".tk-cp-row .tk-seg").all()) await expect(seg).toBeDisabled();
   await expect(page.locator('[data-cp-input="classic"]')).toBeDisabled();
   await expect(page.locator('[data-cp-apply="classic"]')).toBeDisabled();
@@ -96,7 +96,7 @@ test("기본 탭 (1~6): one row, one switch sets the six steps in one call, mixe
   await page.evaluate((id) => window.ConsoleAPI.postProject("houseduck", "tenkey-admin", { action: "unlocks.set", params: { player_id: id, step: "quests", state: "off", reason: "setup" } }), A1);
   await page.evaluate((id) => { window.location.hash = `#/tenkey-players/${id}`; }, A1);
   const list = page.locator("ol.tk-unlock-list");
-  await expect(list.locator(".tk-unlock-row")).toHaveCount(14);  // 기본 탭 + steps 7-19 (+race, demo_full)
+  await expect(list.locator(".tk-unlock-row")).toHaveCount(15);  // 기본 탭 + steps 7-20 (+race, demo_full, bug_swat)
   for (const id of ["tab_research", "tab_ranking", "quests", "tab_shop", "tab_modules", "home_friends"]) await expect(list.locator(`[data-step="${id}"]`)).toHaveCount(0);
   const basic = list.locator('[data-step="basic"]');
   await expect(basic.locator(".tk-unlock-no")).toHaveText("1~6");
@@ -106,7 +106,7 @@ test("기본 탭 (1~6): one row, one switch sets the six steps in one call, mixe
   await expect(basic.locator('[aria-pressed="true"]')).toHaveCount(0);
   await expect(list.locator('[data-step="home_mailbox"] .tk-unlock-no')).toHaveText("7");
   await expect(list.locator('[data-step="shop_test"] .tk-unlock-no')).toHaveText("17");
-  await expect(list.locator('[data-step="hard_card"]')).toContainText("최고 레벨이 7 이상이면 보임 (앱만");
+  await expect(list.locator('[data-step="hard_card"]')).toContainText("최고 레벨이 7 이상이면 보임");
   await clipShot(page, "basic_tabs_mixed");
 
   await basic.locator('[data-state="on"]').click();
@@ -145,7 +145,7 @@ test("기본 탭 (1~6) on a tenkey-admin without unlocks.many: six unlocks.set c
 test("the panel fits the phone and desktop width: no row wider than the panel", async ({ page }) => {
   const errors = await open(page, `#/tenkey-players/${A1}`);
   const panel = page.locator("#tenkeyPlayerUnlocks");
-  await expect(panel.locator(".tk-cp-row")).toHaveCount(1);
+  await expect(panel.locator(".tk-cp-row")).toHaveCount(2);
   const over = await panel.evaluate((host) => {
     const edge = host.getBoundingClientRect().right + 1;
     return [...host.querySelectorAll(".tk-unlock-row, .tk-segs")].filter((el) => el.getBoundingClientRect().right > edge).map((el) => el.className);

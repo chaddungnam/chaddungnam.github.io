@@ -75,7 +75,7 @@ test("overview (owner 2026-11-24 + 2026-12-12 demo funnel): no web filter and no
   await expect(web.locator(".tk-web-tile").nth(2)).not.toContainText("페이지 열림");  // GamePix sends no ping
   await expect(web.locator(".tk-web-funnel-tile dt")).toHaveText(["7일 웹 데모 유입", "7일 앱 신규 설치", "7일 앱 판매", "참고 전환율"]);
   await expect(web.locator(".tk-web-funnel-tile.is-ref")).toContainText("참고 비율");
-  await expect(web.locator(".tk-web-spec-chip")).toHaveText(["노말 Lv 3 컷", "레이싱 5판/일", "모듈 잠금", "오프라인 보상 OFF", "유료 상점 미리보기"]);
+  await expect(web.locator(".tk-web-spec-chip")).toHaveText(["노말 Lv 8 컷", "레이싱 즉시 해금 (0 보석)", "모듈 로컬 오픈", "오프라인 보상 OFF", "마우스·고양이 앞발 (풀버전 해금 시)"]);
   expect(errors).toEqual([]);
 });
 
@@ -503,7 +503,8 @@ test("purchases, ranking and audit pages render from the server shapes", async (
   const errors = await open(page, "#/tenkey-purchases");
   await expect(page.locator("#tenkeyPurchasesTable tr")).toHaveCount(4);
   await expect(page.locator('#tenkeyPurchaseSummary [data-tk-summary="refundRate"]')).toHaveText("33.3%");
-  await expect(page.locator("#tenkeyGemFacts")).toContainText("리바이브 패스 보유");
+  await expect(page.locator("#tenkeyGemFacts")).toContainText("광고 제거 보유");
+  await expect(page.locator("#tenkeyGemFacts")).toContainText("성장 펀드 보유");
   await shot(page, "purchases");
   await page.evaluate(() => { window.location.hash = "#/tenkey-ranking"; });
   await expect(page.locator("#tenkeyBoardTable tr")).toHaveCount(14);
@@ -880,23 +881,31 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await expect(page.locator("#tenkeyRaceTable")).toContainText("1:34.321");
   await expect(page.locator("#tenkeyRaceTable")).toContainText("180");
 
-  // Config: free_sale + switches.set + audit summary
+  // Config: split Android/iOS free_event + switches.set (incl. bug_swat_open) + dummy_trick + audit summary
   await page.evaluate(() => { window.location.hash = "#/tenkey-config"; });
-  await page.locator('#tenkeyFreeSaleForm [name="freeSale"]').check();
-  await page.locator('#tenkeyFreeSaleForm [name="reason"]').fill("1.0.3 무료 이벤트");
+  await page.locator('#tenkeyFreeSaleForm [name="freeSaleIos"]').check();
+  await page.locator('#tenkeyFreeSaleForm [name="reason"]').fill("iOS 무료 이벤트 테스트");
   await page.locator("#tenkeyFreeSaleForm button[type=submit]").click();
   await page.locator("#confirmDialog button[value=confirm]").click();
-  await expect.poll(async () => (await calls(page, "free_sale.set")).length).toBe(1);
-  await expect(page.locator("#tenkeyFreeSaleState")).toContainText("켜짐");
+  await expect.poll(async () => (await calls(page, "free_event.set")).length).toBe(1);
+  await expect(page.locator("#tenkeyFreeIosState")).toContainText("무료 세일");
   await page.locator('#tenkeySwitchesForm [name="hard_open"]').check();
-  await page.locator('#tenkeySwitchesForm [name="reason"]').fill("하드 공개");
+  await page.locator('#tenkeySwitchesForm [name="bug_swat_open"]').check();
+  await page.locator('#tenkeySwitchesForm [name="reason"]').fill("하드·고양이 앞발 공개");
   await page.locator("#tenkeySwitchesForm button[type=submit]").click();
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect.poll(async () => (await calls(page, "switches.set")).at(-1)?.params.switches).toEqual({
-    race_open_103: true, race_open: false, hard_open: true, hard_sale_open: false, iap_open: true,
+    race_open_103: true, race_open: false, hard_open: true, hard_sale_open: false, bug_swat_open: true, iap_open: true,
   });
+  // Auto dummy trickle settings
+  await expect(page.locator("#tenkeyDummyTrickStats")).toContainText("b2026-12-20");
+  await page.locator('#tenkeyDummyTrickForm [name="per_tick"]').fill("3");
+  await page.locator('#tenkeyDummyTrickForm [name="reason"]').fill("더미 속도 조정");
+  await page.locator("#tenkeyDummyTrickForm button[type=submit]").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect.poll(async () => (await calls(page, "dummy_trick.set")).at(-1)?.params.per_tick).toBe(3);
 
-  // Mobile player detail: 1.0.3 metrics + mobile ad-free toggle
+  // Mobile player detail: 1.0.4/1.0.5 metrics + mobile ad-free toggle + bug_swat unlock step
   await page.evaluate(() => { window.location.hash = "#/tenkey-players/a1111111-1111-4111-8111-111111111111"; });
   const detail = page.locator("#tenkeyPlayerDetail");
   await expect(detail).toContainText("1:34.321");
@@ -904,6 +913,8 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await expect(detail).toContainText("9 / 30일");
   await expect(detail).toContainText("케이스 · 아노다이징 네이비");
   await expect(detail).toContainText("일반 3회 미스 · 고급 7회 미스");
+  await expect(detail).toContainText("성장 펀드 보유");
+  await expect(detail.locator('.tk-unlock-row[data-step="bug_swat"]')).toBeVisible();
   const adForm = page.locator("#tenkeyAdFreeForm");
   await expect(adForm).toBeVisible();
   await adForm.locator('[name="reason"]').fill("광고 테스트");
@@ -911,10 +922,11 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect.poll(async () => (await calls(page, "player.ad_free")).at(-1)?.params).toMatchObject({ ad_free: false });
 
-  // Audit summary renders all 1.0.3 actions cleanly
+  // Audit summary renders all new actions cleanly
   await page.evaluate(() => { window.location.hash = "#/tenkey-audit"; });
-  await expect(page.locator("#tenkeyAuditList")).toContainText("모바일 무료 세일 변경");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("플랫폼별 무료·광고 스위치 변경");
   await expect(page.locator("#tenkeyAuditList")).toContainText("전역 기능 스위치 변경");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("자동 더미 랭킹 설정 변경");
   await expect(page.locator("#tenkeyAuditList")).toContainText("플레이어 광고 제거 권한 변경");
 
   // Mail: extra 19 languages auto-translate & send
@@ -940,9 +952,20 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("1.0.3 라이브");
   await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("튀르키예어");
   await page.evaluate(() => { window.location.hash = "#/tenkey-economy"; });
-  await expect(page.locator("#tenkeyEconVipGacha")).toContainText("1.0.3 라이브");
+  await expect(page.locator("#tenkeyEconVipGacha")).toContainText("라이브");
   await expect(page.locator("#tenkeyEconVipGacha")).toContainText("천장 발동 5회");
   await expect(page.locator("#tenkeyEconVipGacha")).toContainText("앙코르 2회");
+
+  // Revenue hub: monetization summary + Senior PD 21-tier pricing canon
+  await page.evaluate(() => { window.location.hash = "#/tenkey-purchases"; });
+  await expect(page.locator("#tenkeyMonetizationPanel")).toContainText("Android 영구 무료 + AdMob/IAP");
+  await expect(page.locator("#tenkeyMonetizationPanel")).toContainText("723명");
+  await expect(page.locator("#tenkeyMonetizationPanel")).toContainText("성장 펀드");
+  await expect(page.locator("#tenkeyPurchasesTable tr")).toHaveCount(4);
+  await page.locator("#tenkeyPricingCanon > summary").scrollIntoViewIfNeeded();
+  await page.locator("#tenkeyPricingCanon > summary").click();
+  await expect(page.locator("#tenkeyPricingCanonBody")).toContainText("₩150,000");
+  await expect(page.locator("#tenkeyPricingCanonBody")).toContainText("보석 15,000개");
 
   // Graceful fallback when Track 10A race.board is not deployed yet
   const errors3 = await open(page, "#/tenkey-ranking", "window.__mockNoRaceBoard=true;");
@@ -965,7 +988,7 @@ test("overview (owner 2026-12-09): PUR/CPI/ROAS/AIO/AEO KPI cards, plain Korean 
   const aeo = grid.locator('[data-kpi="aeo"]');
 
   await expect(pur.locator(".tk-growth-code")).toHaveText("PUR");
-  await expect(pur.locator(".tk-growth-explain")).toContainText("유료로 결제한 사람 비율");
+  await expect(pur.locator(".tk-growth-explain")).toContainText("인앱·유료 결제한 비율");
   await expect(pur.locator(".tk-growth-value")).toContainText("%");
   await expect(pur.locator(".tk-kpi-chip")).toHaveText("보통");
 

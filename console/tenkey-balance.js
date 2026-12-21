@@ -15,16 +15,12 @@
   const { esc, num, duration, pct, time } = T.fmt;
   const byId = (id) => document.getElementById(id);
   // bounds: undefined = not read yet, null = a server without the table (dials hidden, a save never sends tune).
-  // target: "102" = live 1.0.2 (balance / knobs.set), "103" = isolated 1.0.3 (balance_103 / knobs103.set).
-  const state = { bound: false, q: { days: 7, build: "", mode: "", platform: "app" }, bounds: undefined, tune: {}, target: "102", knobsByTarget: { "102": null, "103": null } };
+  // target: "103" = live 1.0.3+/1.0.4/1.0.5 (balance_103 / knobs103.set, default), "102" = legacy 1.0.2 (balance / knobs.set).
+  const state = { bound: false, q: { days: 7, build: "", mode: "", platform: "app" }, bounds: undefined, tune: {}, target: "103", tuneGroup: "all", tuneQuery: "", knobsByTarget: { "102": null, "103": null } };
   const KNOBS = ["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"];
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
-  // Which builds read the dials (one line for the panel); groups read outside a run say so in their heading.
-  const TUNE_BUILDS = "읽는 빌드: 스토어 앱 1.0.1부터 · 1.0.0(빌드 22·23)은 위 전역 배율 4개만 · 웹(itch·Nekoland·GamePix)은 일일 퀘스트 목표만 · PC는 코드 값";
-  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트 보상 = 서버 지급액 · 목록은 앱을 켤 때 받은 값 · 1.0.0은 기본 보상 · 일일 퀘스트 목표 = 웹 빌드도 켤 때 받음 (1.0.2부터)", "레이싱": "레이싱 미니게임 · 판 시작 때 고정 · 1.0.3부터" };
-  // Dials a later server change adds to a group (gemecon1125's next round: run gems and the daily free gems); each name drops
-  // out of the line by itself once its server row exists.
-  const TUNE_SLOTS = { "보상": [["gem_run_cap", "판당 젬 상한"], ["gem_run_cap_open", "하드 해금 뒤 판당 젬 상한"], ["gem_best", "최고 기록 젬"], ["gem_day_cap", "하루 판 젬 상한"], ["gem_daily", "일일 무료 젬"], ["prd_enabled", "비과금 인런 PRD"]] };
+  const TUNE_BUILDS = "읽는 빌드: 라이브 1.0.3+ / 1.0.4 / 1.0.5 스토어 앱 (기본 선택) · 1.0.2 구버전은 상단 레거시 탭에서 별도 관리 · 웹은 일일 퀘스트 목표만";
+  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트/광고/룰렛 보상 · 앱을 켤 때 받은 값", "레이싱": "레이싱 · 고양이 앞발 미니게임 · 판 시작 때 고정", "압박": "노멀 후반 · 마우스모드 체력/피해/체험 설정", "기판": "노멀 기본 타격속도 · 키캡 내구도" };
   const BALANCE_DIAL_META = [
     { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.02, since: "1.0.3" },
     { name: "drift_speed_top", group: "DRIFT", label: "DRIFT 최고 속도 배율", min: 1.15, max: 1.7, step: 0.01, int: false, default: 1.15, since: "1.0.3" },
@@ -36,8 +32,34 @@
     { name: "late_lv10_tempo_mult", group: "압박", label: "Lv 10–14+ 위협 템포 배율", min: 1.0, max: 2.0, step: 0.02, int: false, default: 1.28, since: "1.0.3" },
     { name: "hit_wear", group: "압박", label: "노멀·DRIFT 타격당 기본 내구 마모", min: 0.02, max: 0.12, step: 0.002, int: false, default: 0.056, since: "1.0.3" },
     { name: "brink_enabled", group: "압박", label: "빈사 생존 버퍼 (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
-    { name: "ovc_from_lv", group: "오버클럭", label: "오버클럭 키가 처음 나오는 레벨", min: 1, max: 5, step: 1, int: true, default: 3, since: "1.0.3" },
+    { name: "ovc_from_lv", group: "오버클럭", label: "오버클럭 키가 처음 나오는 레벨", min: 1, max: 5, step: 1, int: true, default: 2, since: "1.0.3" },
     { name: "prd_enabled", group: "보상", label: "비과금 인런 PRD (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
+    { name: "mailbox_runs", group: "보상", label: "우편함 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.4" },
+    { name: "qn_d_gem_spend", group: "보상", label: "일일 보석 소비 퀘스트 목표", min: 5, max: 500, step: 5, int: true, default: 30, since: "1.0.4" },
+    { name: "qn_d_ad_watch", group: "보상", label: "일일 광고 시청 퀘스트 목표", min: 1, max: 10, step: 1, int: true, default: 2, since: "1.0.4" },
+    { name: "qn_w_gem_spend", group: "보상", label: "주간 보석 소비 퀘스트 목표", min: 10, max: 2000, step: 10, int: true, default: 150, since: "1.0.4" },
+    { name: "qn_w_ad_watch", group: "보상", label: "주간 광고 시청 퀘스트 목표", min: 1, max: 30, step: 1, int: true, default: 8, since: "1.0.4" },
+    { name: "gem_daily_free_event", group: "보상", label: "무료 계정 일일 무료 보석", min: 0, max: 50, step: 1, int: true, default: 5, since: "1.0.4" },
+    { name: "ad_gems_amt", group: "보상", label: "보상형 광고 1회 보석 지급량", min: 1, max: 100, step: 1, int: true, default: 10, since: "1.0.4" },
+    { name: "ad_gems_cap", group: "보상", label: "보상형 광고 보석 하루 상한", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.4" },
+    { name: "ad_box_cap", group: "보상", label: "모듈 광고 상자 하루 상한", min: 0, max: 10, step: 1, int: true, default: 1, since: "1.0.4" },
+    { name: "module_power_x", group: "강화 비용", label: "모듈 능력치 전체 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.4" },
+    { name: "module_oc_gem_x", group: "강화 비용", label: "모듈 오버클럭 보석 비용 배수", min: 0.5, max: 3.0, step: 0.05, int: false, default: 1.0, since: "1.0.4" },
+    { name: "norm_attack_spd_x", group: "기판", label: "노말 기본 타격속도 배수", min: 0.7, max: 1.6, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "hard_demo_runs", group: "압박", label: "마우스모드 체험 해금 노말 판수", min: 0, max: 10, step: 1, int: true, default: 3, since: "1.0.5" },
+    { name: "hard_demo_cap", group: "압박", label: "마우스모드 체험 종료 레벨", min: 3, max: 15, step: 1, int: true, default: 5, since: "1.0.5" },
+    { name: "hard_xp_x", group: "압박", label: "마우스모드 경험치 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "hard_enemy_hp_x", group: "압박", label: "마우스모드 일반몹 체력 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "hard_boss_hp_x", group: "압박", label: "마우스모드 보스 체력 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "hard_dmg_x", group: "압박", label: "마우스모드 피격 내구도 피해 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "hard_drain_x", group: "압박", label: "마우스모드 배터리 소모 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "hard_speed_x", group: "압박", label: "마우스모드 이동·타격 템포 배수", min: 0.75, max: 1.35, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "roulette_reroll_gems", group: "보상", label: "레벨업 룰렛 기본 리롤 보석 비용", min: 1, max: 30, step: 1, int: true, default: 5, since: "1.0.5" },
+    { name: "roulette_free_max_lv", group: "보상", label: "룰렛 첫 리롤 무료 적용 상한 레벨", min: 0, max: 15, step: 1, int: true, default: 5, since: "1.0.5" },
+    { name: "roulette_max_rerolls", group: "보상", label: "레벨업당 룰렛 최대 리롤 횟수", min: 1, max: 5, step: 1, int: true, default: 2, since: "1.0.5" },
+    { name: "bug_swat_speed_x", group: "레이싱", label: "나노버그 스매시 벌레 속도 배수", min: 0.6, max: 1.8, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "bug_swat_spawn_x", group: "레이싱", label: "나노버그 스매시 스폰 속도 배수", min: 0.6, max: 1.8, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
+    { name: "bug_swat_miss_dmg_x", group: "레이싱", label: "나노버그 스매시 헛방 피해 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
   ];
   const DIAL_META_BY_NAME = Object.fromEntries(BALANCE_DIAL_META.map((m) => [m.name, m]));
 
@@ -70,7 +92,7 @@
     drift_snaps: "DRIFT 90° 스냅 횟수", brink_saves: "빈사 생존 버퍼 발동 횟수", prd_saves: "비과금 인런 PRD 보정 횟수" };
   // One line under each panel: what it is built from and how long the server keeps that (keep.get; never a number written here).
   const KEEP_LINES = [["tenkeyBalanceWhere", "판 기록 (앱·웹 체험판이 판마다 보냄)", "run_stats"], ["tenkeyBalanceLevels", "판 기록의 끝난 레벨·이유", "run_stats"],
-    ["tenkeyBalanceForms", "판 기록의 끝날 때 모습, DRIFT·로봇이 된 레벨", "run_stats"], ["tenkeyBalanceCards", "판 기록의 고른 카드 (한 판 24장까지)", "run_stats"],
+    ["tenkeyBalanceForms", "판 기록의 끝날 때 모습, DRIFT·로봇이 된 레벨", "run_stats"], ["tenkeyBalanceCards", "판 기록의 레벨업 룰렛 획득 스킬 (한 판 24회까지)", "run_stats"],
     ["tenkeyBalanceMobs", "판 기록의 만난 적", "run_stats"], ["tenkeyBalanceTrace", "판 흐름 기록의 위기·카드 룰렛", "run_trace"],
     ["tenkeyBalanceReach", "판 기록의 레벨 시간, 없으면 판 흐름 기록의 레벨업 시각", "run_trace"], ["tenkeyBalanceAcct", "판 흐름 기록의 판 시작 때 계정 강화 정도", "run_trace"],
     ["tenkeyBalanceBands", "판 흐름 기록의 레벨 구간별 시간·피해", "run_trace"], ["tenkeyBalanceOffers", "판 흐름 기록의 나온 카드·손 놓은 시간", "run_trace"],
@@ -112,7 +134,7 @@
     const mode = (m) => (d.modes || []).find((x) => x.mode === m);
     byId("tenkeyBalanceModes").textContent = `10key 모드 ${num(mode("classic")?.runs || 0)}판 · ${mode("hard") ? `마우스모드 ${num(mode("hard").runs)}판` : "마우스모드 판 없음"}`;
     const web = d.platforms.filter((p) => String(p.platform).startsWith("web")).reduce((n, p) => n + Number(p.runs || 0), 0);
-    byId("tenkeyBalanceWebApart").textContent = state.q.platform === "app" && web > 0 ? `웹 체험판 ${num(web)}판은 따로 셉니다: 이 표 아래 숫자에는 들어가지 않습니다 (체험판은 Lv 3에서 끝남).` : "";
+    byId("tenkeyBalanceWebApart").textContent = state.q.platform === "app" && web > 0 ? `웹 체험판 ${num(web)}판은 따로 셉니다: 이 표 아래 숫자에는 들어가지 않습니다 (체험판은 Lv 8에서 끝남).` : "";
   }
 
   // Crises met and the chance cards (GOLDEN FEVER / DRIFT / robot), from the run timeline the apps and the web demo send.
@@ -278,7 +300,7 @@
       cur.lvSum += Number(b.avg_level || 0) * rN;
       buildByVer.set(ver, cur);
     }
-    const versions = [...new Set(["1.0.2", "1.0.3", ...byVer.keys()])];
+    const versions = [...new Set(["1.0.2", "1.0.3", ...buildByVer.keys(), ...byVer.keys()])];
     const cmpRows = versions.map((ver) => {
       const r = byVer.get(ver);
       const fb = buildByVer.get(ver);
@@ -294,9 +316,9 @@
       [r[0]], [r[1], true], [r[2], true], [r[3], true], [r[4], true], [r[5], true],
     ]);
 
-    host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">1.0.3 RACING &amp; DRIFT REBALANCE</p><h2 id="tenkeyBalanceRace103Title">레이싱 리프트 · 1.0.2 vs 1.0.3 DRIFT/후반 비교</h2><small>레이싱 플레이어 D1/D7 리프트, 거리 구간별 파손 분포, 1.0.2 대비 1.0.3 DRIFT 스냅·후반(Lv 10–14) 허들을 비교합니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "1.0.3 라이브" : "1.0.3 대기"}</span></div>
+    host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">RACING &amp; VERSION COMPARE</p><h2 id="tenkeyBalanceRace103Title">레이싱 리프트 · 버전별 DRIFT/후반 비교</h2><small>레이싱 플레이어 D1/D7 리프트, 거리 구간별 파손 분포, 버전별 DRIFT 스냅·후반(Lv 10–14) 허들을 비교합니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "라이브" : "집계 대기"}</span></div>
       <div class="purchase-summary tenkey-summary">${raceKpis}</div>
-      <div class="tk-103-split"><div><h3>거리 구간별 파손 분포</h3>${bandHtml}</div><div><h3>1.0.2 vs 1.0.3 DRIFT · 후반(Lv 10–14) 비교</h3><div class="table-scroll tk-stack"><table><thead><tr><th>앱 버전</th><th class="tk-num">판 수</th><th class="tk-num">판당 DRIFT 스냅</th><th class="tk-num">Lv 10–14 도달률</th><th class="tk-num">평균 끝 레벨</th><th class="tk-num">빈사 유예</th></tr></thead><tbody>${cmpTable}</tbody></table></div></div></div>`;
+      <div class="tk-103-split"><div><h3>거리 구간별 파손 분포</h3>${bandHtml}</div><div><h3>버전별 DRIFT · 후반(Lv 10–14) 비교</h3><div class="table-scroll tk-stack"><table><thead><tr><th>앱 버전</th><th class="tk-num">판 수</th><th class="tk-num">판당 DRIFT 스냅</th><th class="tk-num">Lv 10–14 도달률</th><th class="tk-num">평균 끝 레벨</th><th class="tk-num">빈사 유예</th></tr></thead><tbody>${cmpTable}</tbody></table></div></div></div>`;
   }
 
   function render(d) {
@@ -324,8 +346,8 @@
     byId("tenkeyBalanceRobotLv").innerHTML = bars(d.robot_levels || [], t.robot, (r) => `Lv ${r.lv}`);
     const cards = d.skills || [];
     byId("tenkeyBalanceAvg").textContent = `전체 판의 평균 끝 레벨 Lv ${t.avg_level}`;
-    byId("tenkeyBalanceCards").innerHTML = cards.length ? rowsOf(cards, ["카드", "종류", "고른 판 · 비율", "고른 횟수", "고를 때 평균 레벨", "그 판의 평균 끝 레벨"], (s) => [[name(CARDS, s.skill)], [KINDS[s.kind] || s.kind], [`${num(s.runs)} · ${pct(s.runs, runs)}`, true], [num(s.picks), true], [avgLv(s.avg_pick_level), true], [avgLv(s.avg_end_level), true]])
-      : '<tr><td colspan="6" class="empty-panel">이 기간에 고른 카드가 없습니다.</td></tr>';
+    byId("tenkeyBalanceCards").innerHTML = cards.length ? rowsOf(cards, ["스킬", "종류", "획득 판 · 비율", "획득 횟수", "획득 평균 레벨", "그 판의 평균 끝 레벨"], (s) => [[name(CARDS, s.skill)], [KINDS[s.kind] || s.kind], [`${num(s.runs)} · ${pct(s.runs, runs)}`, true], [num(s.picks), true], [avgLv(s.avg_pick_level), true], [avgLv(s.avg_end_level), true]])
+      : '<tr><td colspan="6" class="empty-panel">이 기간에 기록된 스킬이 없습니다.</td></tr>';
     const mobs = (d.encounters || []).filter((e) => Number(e.met) > 0);
     byId("tenkeyBalanceMobs").innerHTML = mobs.length ? rowsOf(mobs, ["적", "만난 판 · 비율", "만난 횟수", "이긴 횟수", "이긴 비율"], (e) => [[name(MOBS, e.id)], [`${num(e.runs)} · ${pct(e.runs, runs)}`, true], [num(e.met), true], [num(e.won), true], [pct(e.won, e.met), true]])
       : '<tr><td colspan="5" class="empty-panel">이 기간에 만난 적이 없습니다.</td></tr>';
@@ -392,8 +414,8 @@
     }
   }
 
-  // ── 서버 밸런스 조정값 (1.0.2 라이브 / 1.0.3 신규 격리 전환) ──
-  const targetLabel = (t) => (t === "103" ? "1.0.3 (신규)" : "1.0.2 (라이브)");
+  // ── 서버 밸런스 조정값 (라이브 1.0.3+/1.0.4/1.0.5 기본 · 레거시 1.0.2 보조) ──
+  const targetLabel = (t) => (t === "103" ? "라이브 (1.0.3+ · 1.0.4 · 1.0.5)" : "레거시 (1.0.2)");
   function renderTargetBar() {
     const bar = byId("tenkeyKnobTargetBar");
     if (!bar) return;
@@ -414,13 +436,13 @@
     const note = byId("tenkeyKnobTargetNote");
     if (note) {
       note.textContent = state.target === "103"
-        ? "지금 선택: 1.0.3 (신규) — 1.0.3 빌드에만 따로 적용됩니다. 라이브 1.0.2 값은 그대로 유지됩니다."
+        ? "지금 선택: 라이브 (1.0.3+ · 1.0.4 · 1.0.5) — 현재 라이브 앱(1.0.4)과 다음 버전(1.0.5)에 바로 반영됩니다."
         : has103
-          ? "지금 선택: 1.0.2 (라이브) — 현재 출시된 1.0.2 앱에 적용됩니다. 1.0.3 값은 건드리지 않습니다."
-          : "지금 선택: 1.0.2 (라이브) — 서버에 1.0.3 격리 표가 없어 1.0.2 값만 표시합니다.";
+          ? "지금 선택: 레거시 (1.0.2) — 구버전 1.0.2 앱 전용 표입니다. 라이브(1.0.4+) 값은 건드리지 않습니다."
+          : "지금 선택: 레거시 (1.0.2) — 서버에 1.0.3+ 표가 없어 기본 밸런스 표만 표시합니다.";
     }
     const submitBtn = byId("tenkeyKnobForm")?.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.textContent = state.target === "103" ? "1.0.3 조정값 저장" : "조정값 저장";
+    if (submitBtn) submitBtn.textContent = state.target === "103" ? "라이브(1.0.3+) 조정값 저장" : "레거시(1.0.2) 조정값 저장";
   }
 
   // b = the server's "balance" ({ver, the four, tune?}); bounds = config.get "balance_bounds" (undefined = keep the last read).
@@ -433,7 +455,7 @@
     renderTargetBar();
     renderTune();
     const ver = Number(b?.ver || 0);
-    const prefix = state.target === "103" ? "[1.0.3 신규] " : "";
+    const prefix = state.target === "103" ? "[라이브 1.0.3+] " : "[레거시 1.0.2] ";
     byId("tenkeyKnobVersion").textContent = ver > 0
       ? `${prefix}지금 조정값 ${ver}번 · ${time(b.updated_at)}${b.updated_by ? ` · ${b.updated_by}` : ""}`
       : `${prefix}아직 바꾼 적 없음: 모두 게임에 들어 있는 값 (1.00)`;
@@ -449,19 +471,41 @@
 
   function previewDial(m) {
     const step = m.int ? 1 : Number(m.step) > 0 ? Number(m.step) : "any";
-    return `<label class="tk-tune-preview">${esc(m.label)} <span class="tk-badge" data-tone="quiet">1.0.3 대기</span>`
+    const searchText = `${m.label} ${m.name} ${m.group} ${m.since || ""}`.toLowerCase();
+    return `<label class="tk-tune-preview tk-tune-dial" data-tune-group="${esc(m.group)}" data-tune-changed="0" data-tune-search="${esc(searchText)}">${esc(m.label)} <span class="tk-badge" data-tone="quiet">서버 미등록</span>`
       + `<input data-tune-meta="${esc(m.name)}" type="number" min="${Number(m.min)}" max="${Number(m.max)}" step="${step}" placeholder="${esc(String(m.default))}" disabled>`
-      + `<small>기본값 <strong>${esc(String(m.default))}</strong> · 범위 ${Number(m.min)}~${Number(m.max)}${m.int ? " (정수)" : step !== "any" ? ` (${step} 단위)` : ""} · ${esc(m.name)} · 1.0.3부터</small></label>`;
+      + `<small>기본값 <strong>${esc(String(m.default))}</strong> · 범위 ${Number(m.min)}~${Number(m.max)}${m.int ? " (정수)" : step !== "any" ? ` (${step} 단위)` : ""} · ${esc(m.name)}${m.since ? ` · ${esc(m.since)}부터` : ""}</small></label>`;
+  }
+
+  function applyTuneFilter() {
+    const panel = byId("tenkeyTunePanel");
+    if (!panel || typeof panel.querySelectorAll !== "function") return;
+    const q = (state.tuneQuery || "").trim().toLowerCase();
+    const grp = state.tuneGroup || "all";
+    panel.querySelectorAll("[data-tune-pill]").forEach((p) => {
+      p.setAttribute("aria-pressed", p.dataset.tunePill === grp ? "true" : "false");
+    });
+    panel.querySelectorAll(".tk-tune-group-wrap").forEach((wrap) => {
+      let visible = 0;
+      wrap.querySelectorAll(".tk-tune-dial").forEach((el) => {
+        const matchGrp = grp === "all" || (grp === "changed" ? el.dataset.tuneChanged === "1" : el.dataset.tuneGroup === grp);
+        const matchQ = !q || (el.dataset.tuneSearch || "").includes(q);
+        const show = matchGrp && matchQ;
+        el.hidden = !show;
+        if (show) visible += 1;
+      });
+      wrap.hidden = visible === 0;
+    });
   }
 
   // The dials by group, each with the value the apps get now (the server's, else the table default) and its range.
   function renderTune() {
     const panel = byId("tenkeyTunePanel");
     const rows = state.bounds;
-    if (rows === undefined) { panel.innerHTML = "<summary>세부 조정값 · 1.0.1부터 (불러오는 중)</summary>"; return; }
+    if (rows === undefined) { panel.innerHTML = "<summary>세부 조정값 · 라이브 1.0.3+ (불러오는 중)</summary>"; return; }
     if (!rows) {
-      panel.innerHTML = "<summary>세부 조정값 · 1.0.1부터 (서버 표 없음)</summary><p class=\"impact-note\">서버에 조정값 표가 아직 없어 세부 조정값을 보여 주지 않고, 저장할 때도 보내지 않습니다. 전역 배율 4개는 그대로 바꿀 수 있습니다.</p>"
-        + `<h3 class="tk-tune-group">1.0.3 예정 세부 조정값 메타데이터 <small>서버 표 적용 전 읽기 전용</small></h3><div class="form-pair">${BALANCE_DIAL_META.map(previewDial).join("")}</div>`;
+      panel.innerHTML = "<summary>세부 조정값 · 라이브 1.0.3+ (서버 표 없음)</summary><p class=\"impact-note\">서버에 조정값 표가 아직 없어 세부 조정값을 보여 주지 않고, 저장할 때도 보내지 않습니다. 전역 배율 4개는 그대로 바꿀 수 있습니다.</p>"
+        + `<h3 class="tk-tune-group">세부 조정값 메타데이터 <small>서버 표 적용 전 읽기 전용</small></h3><div class="form-pair">${BALANCE_DIAL_META.map(previewDial).join("")}</div>`;
       return;
     }
     const groups = [];
@@ -477,26 +521,31 @@
       g.previews.push(m);
     }
     const onServer = rows.filter((r) => state.tune[r.name] != null).length;
-    panel.innerHTML = `<summary>세부 조정값 · 1.0.1부터 (${rows.length}개 · 서버 값 ${onServer}개)</summary>`
+    const pills = [
+      ["all", `전체 (${rows.length})`],
+      ["changed", `변경된 값만 (${onServer})`],
+      ...groups.map((g) => [g.name, `${g.name} (${g.rows.length})`]),
+    ];
+    panel.innerHTML = `<summary>세부 조정값 (${rows.length}개 · 서버 적용 중 ${onServer}개)</summary>`
       + `<p class="impact-note">${esc(TUNE_BUILDS)}. 빈칸 = 기본값(게임 코드의 값)을 씁니다.</p>`
-      + groups.map((g) => `<h3 class="tk-tune-group">${esc(g.name)} <small>${esc(TUNE_SCOPE[g.name] || "노멀 판만 · 판 시작 때 고정")}</small></h3>`
-        + `<div class="form-pair">${g.rows.map(dial).join("")}${g.previews.map(previewDial).join("")}</div>` + slot(g.name, rows)).join("");
-  }
-
-  function slot(group, rows) {
-    const left = (TUNE_SLOTS[group] || []).filter(([name]) => !rows.some((r) => r.name === name) && !DIAL_META_BY_NAME[name]);
-    return left.length ? `<p class="impact-note" data-tune-slot="${esc(group)}">다음 서버 작업 뒤 이 자리에 추가: ${left.map(([, label]) => esc(label)).join(" · ")}</p>` : "";
+      + `<div class="tk-tune-toolbar"><input id="tenkeyTuneSearch" type="search" placeholder="다이얼 이름·키 검색 (예: 룰렛, 마우스, 드랍, bug_swat)" value="${esc(state.tuneQuery)}" aria-label="세부 조정값 검색"></div>`
+      + `<div class="tk-tune-pills" role="group" aria-label="조정값 분류">${pills.map(([k, lbl]) => `<button type="button" class="tk-tune-pill" data-tune-pill="${esc(k)}" aria-pressed="${state.tuneGroup === k ? "true" : "false"}">${esc(lbl)}</button>`).join("")}</div>`
+      + groups.map((g) => `<div class="tk-tune-group-wrap"><h3 class="tk-tune-group">${esc(g.name)} <small>${esc(TUNE_SCOPE[g.name] || "노멀 판만 · 판 시작 때 고정")}</small></h3>`
+        + `<div class="form-pair">${g.rows.map(dial).join("")}${g.previews.map(previewDial).join("")}</div></div>`).join("");
+    applyTuneFilter();
   }
 
   function dial(r) {
     const v = state.tune[r.name];
+    const changed = v != null;
     const meta = DIAL_META_BY_NAME[r.name];
     const def = esc(String(r.default));
-    const applied = v != null ? `적용 중 <strong>${esc(String(v))}</strong> (서버 값) · 기본값 ${def}` : `적용 중 기본값 <strong>${def}</strong>`;
+    const applied = changed ? `적용 중 <strong>${esc(String(v))}</strong> (서버 값) · 기본값 ${def}` : `적용 중 기본값 <strong>${def}</strong>`;
     const sinceTag = r.since || meta?.since;
     const since = sinceTag && sinceTag !== "1.0.1" ? ` · ${esc(sinceTag)}부터` : "";
     const step = r.int ? 1 : Number(r.step) > 0 ? Number(r.step) : (meta?.step || "any");
-    return `<label>${esc(r.label)}<input name="tune_${esc(r.name)}" type="number" min="${Number(r.min)}" max="${Number(r.max)}" step="${step}" placeholder="${def}" value="${v != null ? esc(String(v)) : ""}">`
+    const searchText = `${r.label} ${r.name} ${r.group} ${sinceTag || ""}`.toLowerCase();
+    return `<label class="tk-tune-dial${changed ? " tk-tune-changed" : ""}" data-tune-group="${esc(r.group)}" data-tune-changed="${changed ? "1" : "0"}" data-tune-search="${esc(searchText)}">${esc(r.label)}<input name="tune_${esc(r.name)}" type="number" min="${Number(r.min)}" max="${Number(r.max)}" step="${step}" placeholder="${def}" value="${changed ? esc(String(v)) : ""}">`
       + `<small data-tune-applied="${esc(r.name)}">${applied} · 범위 ${Number(r.min)}~${Number(r.max)}${r.int ? " (정수)" : step !== "any" ? ` (${step} 단위)` : ""} · ${esc(r.name)}${since}</small></label>`;
   }
 
@@ -549,10 +598,10 @@
       if (state.bounds && (Object.keys(tune).length || state.hadTune)) knobs.tune = tune;
       if (state.hadTune && !Object.keys(tune).length) lines.push("세부 조정값 모두 해제: 코드 기본값 사용");
       const is103 = state.target === "103";
-      const confirmTitle = is103 ? "10KEY 1.0.3 (신규) 밸런스 조정값 변경" : "10KEY 밸런스 조정값 변경";
+      const confirmTitle = is103 ? "10KEY 라이브(1.0.3+) 밸런스 조정값 변경" : "10KEY 레거시(1.0.2) 밸런스 조정값 변경";
       const confirmScope = is103
-        ? "1.0.3 빌드 앱이 다음에 켤 때 받아 그다음 판부터 씁니다 (라이브 1.0.2 값은 그대로 유지)."
-        : "스토어 앱이 다음에 켤 때 받아 그다음 판부터 씁니다.";
+        ? "라이브 앱(1.0.3+ · 1.0.4 · 1.0.5)이 다음에 켤 때 받아 그다음 판부터 씁니다."
+        : "레거시 1.0.2 앱이 다음에 켤 때 받아 그다음 판부터 씁니다 (라이브 1.0.4+ 값은 그대로 유지).";
       if (!await root.ConsoleApp.confirmChange(confirmTitle, [...lines, confirmScope, `변경 이유: ${reason}`].join("\n"))) return;
       T.setMessage("tenkeyKnobMessage", "저장하는 중입니다...");
       const result = await T.call(is103 ? "knobs103.set" : "knobs.set", { knobs, reason }, form);
@@ -561,10 +610,10 @@
       state.knobsByTarget[state.target] = saved;
       fillKnobs(saved);
       form.elements.reason.value = "";
-      const prefix = is103 ? "[1.0.3 신규] " : "";
+      const prefix = is103 ? "[라이브 1.0.3+] " : "[레거시 1.0.2] ";
       T.setMessage("tenkeyKnobMessage", d.unchanged
         ? `${prefix}지금 값과 같아서 그대로 두었습니다.`
-        : `${prefix}조정값 ${d.balance?.ver}번으로 저장했습니다. ${is103 ? "1.0.3 앱은" : "스토어 앱은"} 다음에 켤 때 받아 그다음 판부터 씁니다.`);
+        : `${prefix}조정값 ${d.balance?.ver}번으로 저장했습니다. ${is103 ? "라이브(1.0.3+) 앱은" : "레거시(1.0.2) 앱은"} 다음에 켤 때 받아 그다음 판부터 씁니다.`);
     } catch (error) {
       T.report("tenkeyKnobMessage", error);
     } finally {
@@ -578,14 +627,26 @@
       const form = byId("tenkeyKnobForm");
       byId("tenkeyKnobVersion").insertAdjacentHTML("beforebegin",
         '<div id="tenkeyKnobTargetBar" class="form-pair" role="group" aria-label="밸런스 버전 선택">'
-        + '<button type="button" class="primary-button" data-knob-target="102" aria-pressed="true">1.0.2 (라이브)</button>'
-        + '<button type="button" class="ghost-button" data-knob-target="103" aria-pressed="false" disabled>1.0.3 (신규)</button>'
+        + '<button type="button" class="primary-button" data-knob-target="103" aria-pressed="true">라이브 (1.0.3+ · 1.0.4 · 1.0.5)</button>'
+        + '<button type="button" class="ghost-button" data-knob-target="102" aria-pressed="false">레거시 (1.0.2)</button>'
         + '</div><p id="tenkeyKnobTargetNote" class="impact-note"></p>');
       byId("tenkeyKnobTargetBar").addEventListener("click", (event) => {
         const btn = event.target.closest("[data-knob-target]");
         if (btn && !btn.disabled) selectTarget(btn.getAttribute("data-knob-target"));
       });
       form.elements.reason.closest("label").insertAdjacentHTML("beforebegin", '<details id="tenkeyTunePanel"></details>');
+      const tunePanel = byId("tenkeyTunePanel");
+      tunePanel.addEventListener("click", (event) => {
+        const pill = event.target.closest("[data-tune-pill]");
+        if (!pill) return;
+        state.tuneGroup = pill.dataset.tunePill || "all";
+        applyTuneFilter();
+      });
+      tunePanel.addEventListener("input", (event) => {
+        if (event.target?.id !== "tenkeyTuneSearch") return;
+        state.tuneQuery = event.target.value || "";
+        applyTuneFilter();
+      });
       renderTargetBar();
       renderTune();
       for (const [id, what, tbl] of KEEP_LINES) {

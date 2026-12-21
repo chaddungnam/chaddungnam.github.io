@@ -27,7 +27,7 @@ test("이슈함 크래시: groups narrow the list, one report shows how to rebui
   await expect(detail).toBeVisible();
   expect((await calls(page, "issues.get")).at(-1).params).toEqual({ source: "crash", id: 41 });
   await expect(detail.locator(".tk-repro")).toHaveText("이 판 다시 만들기: seed 918273 (QA_WORLD_SEED)");
-  await expect(detail).toContainText("노멀 모드");
+  await expect(detail).toContainText("10key 모드");
   await expect(detail).toContainText("Lv 12");
   const steps = detail.locator(".tk-steps li");
   await expect(steps).toHaveCount(11);
@@ -49,7 +49,7 @@ test("이슈함 크래시: groups narrow the list, one report shows how to rebui
   const line = page.locator("#tenkeyIssueTimeline li");
   await expect(line).toHaveCount(3);
   await expect(line.nth(0)).toContainText("성능 보고 · 가장 긴 한 프레임 480ms · 버벅임 2");
-  await expect(line.nth(1)).toContainText("판 흐름 · 노멀 모드 · Lv 12 · 게임 오버 (텐키 파손) · 4분 5초 판");
+  await expect(line.nth(1)).toContainText("판 흐름 · 10key 모드 · Lv 12 · 게임 오버 (텐키 파손) · 4분 5초 판");
   await expect(line.nth(2)).toContainText("크래시 · 화면을 켠 채 꺼짐 · DigScene · signal 11");
   await expect(line.nth(2).locator(".tk-badge")).toHaveText("이 보고");
   await expect(line.nth(0)).not.toContainText("undefined");

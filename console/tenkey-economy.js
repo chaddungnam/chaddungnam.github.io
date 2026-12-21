@@ -17,6 +17,10 @@
     runes_parts: "모듈 조각", rune_bought: "모듈 구매", rune_free: "무료 모듈", quest_rare_box: "퀘스트 희귀 상자", hard: "마우스모드",
     daily_x2: "오늘의 찬스 (2·3번째 판 부품)", robot: "로봇 강화", gift: "친구 선물", friend: "친구", refund: "환불 회수", ad: "광고", season: "시즌 보상", title: "칭호",
     vip_daily: "VIP 보석 출석", vip_bonus: "VIP 30일 완주 보너스",
+    growth_fund: "성장 펀드", starter_7d: "7일 스타터 패키지", module_oc: "모듈 오버클럭",
+    roulette_reroll: "레벨업 룰렛 리롤", bug_swat: "나노버그 스매시", remove_ads_plus: "광고 제거 Plus",
+    ad_gems: "보상형 광고 보석", race_ad_refill: "레이싱 광고 티켓 리필", race_season: "레이싱 2주 시즌 보상",
+    first2x: "첫 구매 2배 보너스", offline: "오프라인 보상",
   };
   const reasonName = (r) => REASON[r] || r;
 
@@ -137,7 +141,7 @@
          <p class="tk-sub">1회 뽑기 ${esc(num(g1))}회 (${esc(pct1)}%) · 10회 뽑기 ${esc(num(g10))}회 (${esc(pct10)}%)</p>${pityBits.length ? `<p class="tk-sub">천장 · 앙코르: ${esc(pityBits.join(" · "))}</p>` : ""}`
       : `<p class="empty-panel">1회 vs 10회 뽑기 비율은 1.0.3 퍼널(gacha_open) 집계 후 표시됩니다.${boxLedger > 0 ? ` (현재 장부상 상자 기록 ${esc(num(boxLedger))}건)` : ""}</p>`;
 
-    host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">1.0.3 BM &amp; GACHA FUNNEL</p><h2 id="tenkeyEconVipTitle">VIP 보석 출석 · 뽑기 퍼널 (1.0.3)</h2><small>스타터 구매자의 VIP 30일 패스 전환, 일차별 수령 잔존 곡선, 1회·10회 뽑기 비중을 봅니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "1.0.3 라이브" : "1.0.3 대기"}</span></div>
+    host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">BM &amp; GACHA FUNNEL</p><h2 id="tenkeyEconVipTitle">VIP 보석 출석 · 모듈 뽑기 퍼널</h2><small>스타터 구매자의 VIP 30일 패스 전환, 일차별 수령 잔존 곡선, 1회·10회 뽑기 비중을 봅니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "라이브" : "집계 대기"}</span></div>
       <div class="purchase-summary tenkey-summary">${kpis}</div>
       <div class="tk-103-split"><div><h3>D1 ~ D30 VIP 출석 수령 곡선</h3>${curveHtml}</div><div><h3>모듈 뽑기 1회 vs 10회 비중</h3>${gachaHtml}</div></div>`;
   }

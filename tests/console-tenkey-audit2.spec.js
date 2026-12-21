@@ -75,12 +75,12 @@ test("ranking: the running board is a quarter season, not 'this week'", async ({
   expect(errors).toEqual([]);
 });
 
-test("purchases and player detail: products read as names (젬 200개), the raw id stays small beneath", async ({ page }) => {
+test("purchases and player detail: products read as names (보석 260개), the raw id stays small beneath", async ({ page }) => {
   const errors = await open(page, "#/tenkey-purchases");
   const table = page.locator("#tenkeyPurchasesTable");
-  await expect(table).toContainText("젬 200개");
+  await expect(table).toContainText("보석 260개");
   await expect(table).toContainText("tk_gems_200");
-  await expect(page.locator("#tenkeyGemFacts")).toContainText("젬 200개 1건");
+  await expect(page.locator("#tenkeyGemFacts")).toContainText("보석 260개 1건");
   await shot(page, "purchases_names", "#tenkeyPurchasesView .panel:has(#tenkeyPurchasesTable)");
   expect(errors).toEqual([]);
 });
@@ -102,10 +102,10 @@ test("player detail: the device block and the balance runs say why they are empt
 });
 
 // The locked hard card shows from Lv 7 since the 11-16 rule (949f75c changed the page; this test still said 8).
-test("unlock panel: the hard card rule uses the game's level (7, apps only), not the stale 20", async ({ page }) => {
+test("unlock panel: the hard card rule uses the game's level (7), not the stale 20", async ({ page }) => {
   const errors = await open(page, "#/tenkey-players/a1111111-1111-4111-8111-111111111111");
   const row = page.locator('.tk-unlock-row[data-step="hard_card"]');
-  await expect(row).toContainText("최고 레벨이 7 이상이면 보임 (앱만)");
+  await expect(row).toContainText("최고 레벨이 7 이상이면 보임");
   await expect(row).not.toContainText("20 이상");
   expect(errors).toEqual([]);
 });

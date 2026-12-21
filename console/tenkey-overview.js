@@ -103,7 +103,7 @@
     if (roiUsers > 0 && roiHasPayers) {
       const roiPayers = roiRows.reduce((t, r) => t + Number(r?.payers || 0), 0);
       purRate = Math.min(100, (roiPayers / roiUsers) * 100);
-      purBasis = `언어별 집계 결제자 ${num(roiPayers)}명 ÷ 활성 ${num(roiUsers)}명${storeUnits > 0 ? ` · 유료 앱 판매 ${num(storeUnits)}건` : ""}`;
+      purBasis = `언어별 집계 결제자 ${num(roiPayers)}명 ÷ 활성 ${num(roiUsers)}명${storeUnits > 0 ? ` · 스토어 앱 판매(iOS·Android 무료화 전) ${num(storeUnits)}건` : ""}`;
     } else {
       const series = d.series || [];
       const iap30 = platform ? sum(series, "purchases", 30) : Number(d.totals?.purchases_30d ?? sum(series, "purchases", 30));
@@ -116,7 +116,7 @@
         : Math.max(active30, seen30);
       if (denom30 > 0) {
         purRate = Math.min(100, (iap30 / denom30) * 100);
-        purBasis = `30일 인앱 ${num(iap30)}건 ÷ 활성 ${num(denom30)}명${storeUnits > 0 ? ` · 유료 앱 판매 ${num(storeUnits)}건` : ""}`;
+        purBasis = `30일 인앱 ${num(iap30)}건 ÷ 활성 ${num(denom30)}명${storeUnits > 0 ? ` · 스토어 앱 판매(iOS·Android 무료화 전) ${num(storeUnits)}건` : ""}`;
       }
     }
     const purStatus = purRate === null ? "pending" : purRate >= 3 ? "good" : purRate >= 1 ? "warn" : "bad";
@@ -184,7 +184,7 @@
         id: "pur", code: "PUR", name: "과금 전환율", group: "monetization",
         value: purRate === null ? "—" : `${purRate.toFixed(1)}%`,
         status: purStatus, statusLabel: GROWTH_STATUS[purStatus],
-        explain: "앱을 연 사람 중 유료로 결제한 사람 비율 (10KEY는 유료 앱이라 설치 매출 + 인앱 추가 결제 비율을 함께 봄)",
+        explain: "앱을 연 사람 중 인앱·유료 결제한 비율 (Android는 영구 무료 + 인앱/AdMob, iOS는 유료 앱 + 인앱 기준)",
         basis: purBasis,
         benchmark: "기준: 좋음 ≥ 3% · 보통 1~3% · 주의 < 1%",
       },
@@ -468,7 +468,7 @@
       <header class="ov-card-head"><h3>앱 판매 (스토어 보고서 + 예상, ${period}일)</h3><span class="ov-legend">${parts.map((p) => swatch(p.color, p.label)).join("")}</span></header>
       <div class="lab-facts tk-more-facts">${status}</div>
       ${any ? `<figure class="ov-figure" tabindex="0" aria-label="날마다 앱 판매"><div class="ov-plot has-y">${cols.plot}</div>${xAxis(rows)}</figure>` : ""}
-      <p class="overview-drill-note">${E ? "확정은 스토어 보고서에 잡힌 판매만 셉니다. 새 유저는 출시 뒤 Android·iOS 앱에서 닉네임을 새로 만든 계정입니다 (테스트·심사 계정 제외). 예상은 확정된 날은 확정 판매, 보고서가 아직 확정되지 않은 날은 그날 새 유저 수(보고서에 이미 잡힌 게 더 많으면 그 수)로 셉니다. App Store는 다음 날 정오(태평양, 베를린 21시)부터, Google Play는 3일 뒤부터 확정으로 봅니다. 사고 나서 닉네임을 안 만들었거나, 한 사람이 기기를 바꿔 새로 만든 경우는 어긋나므로 추정치입니다. " : ""}유료 앱이라 스토어 다운로드 1건이 곧 판매 1건이고, 날짜는 미국 태평양 날짜입니다. 실시간 확인은 Play Console 주문 관리 · App Store Connect 판매 및 추세.</p></article>`;
+      <p class="overview-drill-note">${E ? "확정은 스토어 보고서에 잡힌 앱 판매만 셉니다. 새 유저는 출시 뒤 Android·iOS 앱에서 닉네임을 새로 만든 계정입니다 (테스트·심사 계정 제외). App Store는 다음 날 정오(태평양, 베를린 21시)부터, Google Play는 3일 뒤부터 확정으로 봅니다. " : ""}Android는 2026-12-18부터 영구 무료(인앱 + AdMob)로 전환되어 신규 설치는 무료 유입이며, iOS는 유료 앱(기간 할인 별도)입니다. 날짜는 미국 태평양 날짜 기준. 실시간 확인은 Play Console 주문 관리 · App Store Connect 판매 및 추세.</p></article>`;
   }
 
   // 스토어 평점·리뷰 (owner 2026-11-24 night, long-term operation): App Store stars per storefront (every rating, from the public
@@ -873,7 +873,7 @@
           sales7Sub = "스토어 보고서 7일 확정";
         }
       }
-      const demoSpecs = ["노말 Lv 3 컷", "레이싱 5판/일", "모듈 잠금", "오프라인 보상 OFF", "유료 상점 미리보기"];
+      const demoSpecs = ["노말 Lv 8 컷", "레이싱 즉시 해금 (0 보석)", "모듈 로컬 오픈", "오프라인 보상 OFF", "마우스·고양이 앞발 (풀버전 해금 시)"];
       const funnelHtml = `<dl class="tk-web-funnel" aria-label="7일 웹 데모 유입 및 앱 전환 참고 지표">
         <div class="tk-web-funnel-tile"><dt>7일 웹 데모 유입</dt><dd><strong>${esc(num(demoAcc7))}</strong><span>명</span></dd><p>itch·네코랜드 · 열림 ${esc(num(demoVisits7))}회 · ${esc(num(demoRuns7))}판</p></div>
         <div class="tk-web-funnel-tile"><dt>7일 앱 신규 설치</dt><dd><strong>${esc(num(appNew7))}</strong><span>명</span></dd><p>Android·iOS 첫 실행 (판매 수 아님)</p></div>

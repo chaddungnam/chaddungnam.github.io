@@ -6,7 +6,7 @@
   const T = root.ConsoleTenkey;
   const { esc, num, time, duration, raceMs, pct, platformName, productName, boardName, faceName, dummyChip } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { purchases: { bound: false, q: {}, unit: "day", money: null }, ranking: { bound: false, tab: "normal", rows: [] }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
+  const state = { purchases: { bound: false, q: {}, unit: "day", money: null, monet: null }, ranking: { bound: false, tab: "normal", rows: [] }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
   // Money per purchase (owner 2026-11-24 night: country store, amount, expected net, totals by day / week / month): tenkey-console-stats
   // money.get (it also fills the store numbers of new purchases). Country names in Korean from the browser.
   const regionName = (() => { try { const d = new Intl.DisplayNames(["ko"], { type: "region" }); return (c) => (c ? `${d.of(c) || c}` : "—"); } catch (_e) { return (c) => c || "—"; } })();
@@ -79,6 +79,87 @@
     renderMoney();
   }
 
+  const AD_SOURCE_LABELS = {
+    grandfathered: "기존 유료 보호", paid_app: "유료 앱 · 웹", free_sale_new: "무료 신규 (광고 ON)",
+    "iap:tk_remove_ads": "광고 제거 구매", "iap:tk_remove_ads_offer": "광고 제거 할인 구매",
+    "iap:tk_remove_ads_plus": "광고 제거 Plus 구매", "iap:tk_remove_ads_plus_offer": "광고 제거 Plus 할인",
+  };
+  const adSourceLabel = (s) => AD_SOURCE_LABELS[s] || (String(s || "").startsWith("admin:") ? "운영자 부여" : String(s || "—"));
+
+  function renderPricingCanon() {
+    const host = byId("tenkeyPricingCanonBody");
+    if (!host || host.dataset.rendered === "1") return;
+    const tiers = T.PRICING_TIERS || [];
+    host.innerHTML = `<div class="table-scroll"><table>
+      <thead><tr><th>USD</th><th>한국 (KRW)</th><th>일본 (JPY)</th><th>유로 (EUR)</th><th>홍콩 (HKD)</th><th>대만 (TWD)</th><th>10KEY 적용 상품</th></tr></thead>
+      <tbody>${tiers.map((t) => `<tr${t.skus !== "—" ? "" : ' class="is-dim"'}><td><strong>${esc(t.usd)}</strong></td><td>${esc(t.krw)}</td><td>${esc(t.jpy)}</td><td>${esc(t.eur)}</td><td>${esc(t.hkd)}</td><td>${esc(t.twd)}</td><td>${esc(t.skus)}</td></tr>`).join("")}</tbody>
+    </table></div>`;
+    host.dataset.rendered = "1";
+  }
+
+  function renderMonetization() {
+    const host = byId("tenkeyMonetContent");
+    const badge = byId("tenkeyMonetModelBadge");
+    if (!host) return;
+    renderPricingCanon();
+    const m = state.purchases.monet;
+    if (!m) {
+      if (badge) { badge.dataset.tone = "quiet"; badge.textContent = "집계 대기"; }
+      host.innerHTML = '<p class="empty-panel">수익·광고 코호트 요약 데이터를 불러오지 못했습니다.</p>';
+      return;
+    }
+    const pm = m.platform_mode || {};
+    const at = m.ad_totals || {};
+    const ra = m.rewarded_ads || {};
+    const rs = m.race_settlements || {};
+    const ent = m.entitlement_counts || {};
+    if (badge) {
+      badge.dataset.tone = pm.free_sale_android ? "good" : "watch";
+      badge.textContent = `Android ${pm.free_sale_android ? "무료·광고" : "유료"} / iOS ${pm.free_sale_ios ? "무료 세일" : "유료"}`;
+    }
+    const card = (label, value, note, tone = "neutral") =>
+      `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
+    const strip = `<div class="tk-monet-strip">
+      <span class="tk-badge" data-tone="${pm.free_sale_android ? "good" : "watch"}">Android ${pm.free_sale_android ? "영구 무료 + AdMob/IAP" : "유료 앱"}</span>
+      <span class="tk-badge" data-tone="${pm.free_sale_ios ? "risk" : "good"}">iOS ${pm.free_sale_ios ? "무료 세일 + 광고 ON" : "유료 앱 · 자동 광고 제거"}</span>
+      <span class="tk-badge" data-tone="${pm.offline_open ? "good" : "quiet"}">오프라인 보상(광고제거 전용) ${pm.offline_open ? "ON" : "OFF"}</span>
+      <span>AdMob 광고 매출은 Google AdMob 대시보드에서 별도 확인 (API 미연동)</span>
+    </div>`;
+    const kpis = `<div class="purchase-summary tenkey-summary">
+      ${card("광고 없음 계정", `${num(at.ad_free_accounts)}명`, `기존 보호 ${num(at.grandfathered_accounts)} · 광고제거 구매 ${num(at.iap_remove_ads_accounts)}`, "good")}
+      ${card("광고 노출 코호트", `${num(at.ad_enabled_accounts)}명`, `48시간 할인 진행 중 ${num(at.offer_48h_active)}명`, at.ad_enabled_accounts > 0 ? "watch" : "quiet")}
+      ${card(`보상형 광고 (${m.days || 30}일)`, `${num((ra.gem_claims_window || 0) + (ra.box_claims_window || 0) + (ra.race_refills_window || 0))}회`, `보석 ${num(ra.gem_claims_window)} (${num(ra.gem_amount_window)}개) · 상자 ${num(ra.box_claims_window)} · 레이싱 ${num(ra.race_refills_window)}`, "neutral")}
+      ${card("핵심 패키지 보유", `성장펀드 ${num(ent.growth_fund || 0)} · VIP ${num(ent.vip_attendance || 0)}`, `광고제거 ${num(ent.remove_ads || 0)} · 로봇 ${num(ent.transformer || 0)} · 7일스타터 ${num(ent.starter_7d || 0)}`, "neutral")}
+      ${card("레이싱 2주 정산", `${num(rs.total_claims || 0)}건 · ${num(rs.total_gems || 0)}보석`, `현재 시즌 ${rs.cur_season || "—"} · 라이브 밸런스 조정 ${(m.knobs_103_overrides || []).length}개`, "neutral")}
+    </div>`;
+    const storeRows = (m.store_by_platform || []).map((r) => {
+      const sLabel = r.store === "google" ? "Google Play" : r.store === "apple" ? "App Store" : r.store;
+      const kLabel = r.kind === "app" ? (r.store === "google" ? "앱 판매 (무료화 이전)" : "유료 앱 판매") : "인앱 결제 (IAP)";
+      return `<tr><td>${esc(sLabel)}</td><td>${esc(kLabel)}</td><td class="tk-num">${esc(num(r.units_window))} / ${esc(num(r.units_total))}</td><td class="tk-num">${esc(eur(r.net_eur_window))}</td><td class="tk-num"><strong>${esc(eur(r.net_eur_total))}</strong></td></tr>`;
+    }).join("") || '<tr><td colspan="5" class="empty-panel">스토어 보고서 데이터 없음</td></tr>';
+    const cohortRows = (m.ad_free_cohorts || []).map((c) =>
+      `<tr><td>${esc(c.signup_platform === "legacy" ? "기존 가입(분류 전)" : platformName(c.signup_platform))}</td><td><span class="tk-badge" data-tone="${c.ad_free ? "good" : "risk"}">${c.ad_free ? "광고 없음" : "광고 ON"}</span></td><td>${esc(adSourceLabel(c.ad_free_source))}</td><td class="tk-num">${esc(num(c.accounts))}</td><td class="tk-num">${esc(num(c.active_window))}</td></tr>`
+    ).join("") || '<tr><td colspan="5" class="empty-panel">코호트 데이터 없음</td></tr>';
+    const skuRows = (m.sku_breakdown || []).map((s) =>
+      `<tr><td>${esc(productName(s.product_id))}<span class="tk-sub">${esc(s.product_id)}</span></td><td class="tk-num">${esc(num(s.granted_window))} / ${esc(num(s.granted_total))}</td><td class="tk-num">${esc(num(s.unique_buyers))}</td><td class="tk-num">${esc(num(s.refunded_total))}</td><td class="tk-num"><strong>${esc(eur(s.net_eur_total))}</strong></td></tr>`
+    ).join("") || '<tr><td colspan="5" class="empty-panel">실결제 SKU 기록 없음</td></tr>';
+    host.innerHTML = `${strip}${kpis}<div class="tk-monet-grid">
+      <div><h3>스토어 · 유형별 매출 분해 (최근 ${esc(m.days || 30)}일 / 누적)</h3><div class="table-scroll"><table><thead><tr><th>스토어</th><th>유형</th><th class="tk-num">건수 (기간/누적)</th><th class="tk-num">기간 순수익</th><th class="tk-num">누적 순수익</th></tr></thead><tbody>${storeRows}</tbody></table></div></div>
+      <div><h3>가입 플랫폼 · 광고 제거 코호트</h3><div class="table-scroll"><table><thead><tr><th>가입 플랫폼</th><th>광고</th><th>근거</th><th class="tk-num">계정</th><th class="tk-num">기간 활성</th></tr></thead><tbody>${cohortRows}</tbody></table></div></div>
+    </div>
+    <div style="margin-top:14px"><h3>상품(SKU)별 결제 · 순수익</h3><div class="table-scroll"><table><thead><tr><th>상품</th><th class="tk-num">결제 (기간/누적)</th><th class="tk-num">구매자</th><th class="tk-num">환불</th><th class="tk-num">누적 순수익</th></tr></thead><tbody>${skuRows}</tbody></table></div></div>`;
+  }
+
+  async function loadMonetization() {
+    try {
+      const days = Number(state.purchases.q.range || 30) || 365;
+      state.purchases.monet = await T.stats("monetization.summary", { days });
+    } catch (_e) {
+      state.purchases.monet = null;
+    }
+    renderMonetization();
+  }
+
   async function loadPurchases(page = 1) {
     T.setMessage("tenkeyPurchasesMessage", "구매 기록을 불러오는 중입니다...");
     try {
@@ -86,6 +167,7 @@
       const [result] = await Promise.all([
         T.call("purchases.list", { range_days: q.range ?? 30, platform: q.platform || undefined, state: q.state || undefined, query: q.query || "", page }),
         loadMoney(),
+        loadMonetization(),
       ]);
       const d = result.data;
       purchasePager.st.page = page;
@@ -95,11 +177,12 @@
       set("total", num(s.total)); set("granted", num(s.granted)); set("sandbox", num(s.sandbox)); set("refunded", num(s.refunded));
       set("refundRate", Number(s.granted) + Number(s.refunded) > 0 ? pct(s.refunded, Number(s.granted) + Number(s.refunded)) : "—");
       const g = s.gems || {};
+      const ent = state.purchases.monet?.entitlement_counts || {};
       byId("tenkeyGemFacts").innerHTML = [
-        ["기간 안에 받은 젬", num(g.granted_range)], ["기간 안에 쓴 젬", num(g.spent_range)],
-        ["지금까지 받은 젬", num(g.granted_all)], ["지금까지 쓴 젬", num(g.spent_all)],
+        ["기간 안에 받은 보석", num(g.granted_range)], ["기간 안에 쓴 보석", num(g.spent_range)],
+        ["지금까지 받은 보석", num(g.granted_all)], ["지금까지 쓴 보석", num(g.spent_all)],
         ["장부 합계 (받음 − 씀)", num(Number(g.granted_all || 0) - Number(g.spent_all || 0))], ["장부가 있는 계정", num(g.wallets)],
-        ["리바이브 패스 보유", num(g.revive_pass_owners)],
+        ["광고 제거 보유", num(ent.remove_ads ?? 0)], ["성장 펀드 보유", num(ent.growth_fund ?? 0)],
         ["상품별 결제", (s.by_product || []).map((x) => `${productName(x.product)} ${x.n}건`).join(" · ") || "—"],
         ["네코랜드 결제 (1 큐브 = 1 센트)", `${num(s.nekoland)}건 · ${num(s.nekoland_cubes)} 큐브 (${cubesUsd(s.nekoland_cubes)})`],
       ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
@@ -525,11 +608,12 @@
     "unlocks.many": "기본 탭 (1~6) 한 번에 변경", "checkpoint.set": "체크포인트 변경", "god.set": "무적 모드 켜기 / 끄기",
     "review.set": "검수 모드 끄기 / 권한 회수", "notices.save": "공지 저장", "notices.end": "공지 종료",
     "notices.delete": "공지 삭제", "config.set": "강제 업데이트 번호 변경", "knobs.set": "밸런스 조정값 변경",
-    "knobs103.set": "1.0.3 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
+    "knobs103.set": "라이브(1.0.3+) 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
+    "free_event.set": "플랫폼별 무료·광고 스위치 변경", "dummy_trick.set": "자동 더미 랭킹 설정 변경",
     "player.ad_free": "플레이어 광고 제거 권한 변경", "switches.set": "전역 기능 스위치 변경",
     "rare_draws.delete": "레어 뽑기 서버 방송 내리기", "race.board": "레이싱 랭킹 조회",
     "ranking.dummy_save": "더미 랭킹 저장", "ranking.dummy_delete": "더미 랭킹 삭제",
-    "community.set": "유튜브 소통 링크 변경", "players.rename": "닉네임 변경",
+    "community.set": "유튜브 소통 링크 변경", "links.set": "외부 SNS·소통 링크 변경", "players.rename": "닉네임 변경",
     "mail.send": "메일 보내기", "mail.cancel": "미수령 메일 취소", "titles.grant": "칭호 부여",
     "titles.revoke": "칭호 회수", "issues.mark": "이슈 처리 상태 변경",
   };
@@ -546,6 +630,9 @@
     if (a.action === "config.set") return JSON.stringify(p.config || {});
     if (a.action === "knobs.set" || a.action === "knobs103.set") return JSON.stringify(p.knobs || {});
     if (a.action === "free_sale.set") return `무료 세일 ${p.on ? "켜짐" : "꺼짐"}`;
+    if (a.action === "free_event.set") return `${platformName(p.platform)} 무료·광고 ${p.on ? "켜짐" : "꺼짐"}`;
+    if (a.action === "dummy_trick.set") return `자동 더미 ${p.enabled === false ? "꺼짐" : p.enabled === true ? "켜짐" : "변경"}${p.per_tick != null ? ` · 2시간당 ${p.per_tick}명` : ""}${p.max_per_season != null ? ` · 상한 ${p.max_per_season}` : ""}${p.ttl_months != null ? ` · ${p.ttl_months}개월` : ""}`;
+    if (a.action === "links.set") return `${p.id || ""} → ${p.url || "(기본값)"}`;
     if (a.action === "player.ad_free") return `광고 제거 ${p.ad_free ? "부여" : "회수"} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "switches.set") return Object.entries(p.switches || {}).map(([k, v]) => `${k}=${v ? "on" : "off"}`).join(", ");
     if (a.action === "rare_draws.delete") return `방송 #${p.id ?? "?"}`;

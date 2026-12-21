@@ -41,6 +41,8 @@
     if (demoFull) tags.push({ key: "demo_full", label: demoFull === "on" ? "[웹 풀버전]" : "[웹 데모 잠금]", tone: demoFull === "on" ? "good" : "quiet", title: `demo_full 해금 예외: ${demoFull === "on" ? "웹 데모 제한 해제" : "강제 잠금"}` });
     const race = overrideState(i, "race");
     if (race) tags.push({ key: "race", label: race === "on" ? "[레이싱 켜짐]" : "[레이싱 꺼짐]", tone: race === "on" ? "watch" : "quiet", title: `race 해금 예외: ${race === "on" ? "강제 켜짐" : "강제 꺼짐"}` });
+    const bugSwat = overrideState(i, "bug_swat");
+    if (bugSwat) tags.push({ key: "bug_swat", label: bugSwat === "on" ? "[고양이 앞발 켜짐]" : "[고양이 앞발 꺼짐]", tone: bugSwat === "on" ? "good" : "quiet", title: `bug_swat 해금 예외: ${bugSwat === "on" ? "강제 켜짐" : "강제 꺼짐"}` });
     return tags;
   }
   const badgeMarkup = (tag) => ` <span class="tk-badge ${tag.key === "dummy" ? "tk-dummy-chip" : "tk-watch-tag"}" data-tone="${tag.tone}" data-tag="${tag.key}" title="${esc(tag.title)}">${esc(tag.label)}</span>`;
@@ -67,7 +69,7 @@
   const tagsFor = (id, row) => tagsMarkup(infoFor(id, row));
 
   // ── 감시 page ──
-  const hasOverride = (r) => Boolean(overrideState(r, "demo_full") || overrideState(r, "race"));
+  const hasOverride = (r) => Boolean(overrideState(r, "demo_full") || overrideState(r, "race") || overrideState(r, "bug_swat"));
   const FILTERS = [
     ["all", "전체", () => true],
     ["review", "검수", (r) => r.review_mode || r.review_granted],
@@ -83,8 +85,10 @@
     const items = [];
     const demoFull = overrideState(r, "demo_full");
     const race = overrideState(r, "race");
+    const bugSwat = overrideState(r, "bug_swat");
     if (demoFull) items.push(`<span class="tk-badge" data-tone="${demoFull === "on" ? "good" : "quiet"}">demo_full ${demoFull === "on" ? "켜짐" : "꺼짐"}</span>`);
     if (race) items.push(`<span class="tk-badge" data-tone="${race === "on" ? "watch" : "quiet"}">race ${race === "on" ? "켜짐" : "꺼짐"}</span>`);
+    if (bugSwat) items.push(`<span class="tk-badge" data-tone="${bugSwat === "on" ? "good" : "quiet"}">bug_swat ${bugSwat === "on" ? "켜짐" : "꺼짐"}</span>`);
     return items.length ? items.join(" ") : "—";
   }
 

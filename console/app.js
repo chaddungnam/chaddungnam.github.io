@@ -32,10 +32,10 @@ const pageTitles = {
   "tenkey-reports": "1대1 문의",
   "tenkey-notices": "공지",
   "tenkey-mail": "메일",
-  "tenkey-purchases": "구매 · 젬",
+  "tenkey-purchases": "수익 · 구매",
   "tenkey-ranking": "랭킹",
   "tenkey-balance": "밸런스",
-  "tenkey-config": "강제 업데이트",
+  "tenkey-config": "운영 설정",
   "tenkey-audit": "감사 기록",
   "tenkey-titles": "칭호",
   "tenkey-watch": "감시",
@@ -65,10 +65,10 @@ const pageDescriptions = {
   "tenkey-reports": "플레이어가 게임 설정의 문의하기 > 1대1 문의하기로 보낸 글과 답장 이메일을 최신순으로 봅니다. 보관 기간은 아래 표 설명에 서버 값으로 나옵니다. 아래에서 「유튜브에서 공개 소통하기」가 여는 링크를 정합니다.",
   "tenkey-mail": "계정 한 명 또는 전체에 보상을 보내고 수령 상태를 확인합니다.",
   "tenkey-notices": "게임 안 공지를 한국어로 작성·예약합니다. 다른 20개 언어(총 21개 언어)로 자동 번역·수정해 함께 나갑니다.",
-  "tenkey-purchases": "스토어 구매·환불 기록과 젬·리바이브 패스 장부를 확인합니다.",
-  "tenkey-ranking": "노멀·하드(시즌·월·분기·레거시)와 레이싱 시즌 랭킹 보드를 앱에 보이는 그대로 봅니다.",
-  "tenkey-balance": "모든 판의 짧은 기록으로 판이 어디서 왜 끝나는지, DRIFT·로봇까지 얼마나 가는지, 어떤 카드를 고르는지 봅니다.",
-  "tenkey-config": "Android·iOS 최소 빌드, 오프라인 보상, 모바일 무료 세일, 레이싱·하드·결제 전역 스위치를 관리합니다.",
+  "tenkey-purchases": "Android 무료·iOS 유료 매출 분해, 광고 제거 코호트, 글로벌 고정 가격표(21티어), 스토어 구매·환불 기록과 보석 장부를 확인합니다.",
+  "tenkey-ranking": "노멀·마우스모드(시즌·월·분기·레거시)와 레이싱 2주 시즌 랭킹 보드를 앱에 보이는 그대로 봅니다.",
+  "tenkey-balance": "모든 판 기록으로 끝난 레벨·이유, DRIFT·로봇 도달, 레벨업 룰렛 스킬, 레이싱·마우스모드·고양이 앞발 라이브 조정값을 관리합니다.",
+  "tenkey-config": "Android·iOS 무료·광고 스위치, 전역 기능 스위치(마우스·고양이 앞발·레이싱·결제), 2시간 자동 더미 랭킹, 강제 업데이트와 심사 코드를 관리합니다.",
   "tenkey-audit": "10KEY 관리자 변경(공지·정지·업데이트 번호·밸런스)을 누가 언제 왜 했는지 확인합니다.",
   "tenkey-titles": "서버가 부여한 칭호와 보유자 수를 확인합니다. 개별 플레이어 칭호는 상세 화면에서 관리합니다.",
   "tenkey-watch": "검수 모드·무적 모드 계정과 이번 시즌 TOP10 계정을 모아 보고, 이상한 판이 보이면 바로 처리합니다.",
@@ -169,8 +169,13 @@ function renderRoute() {
   });
   document.querySelectorAll(Object.values(PROJECTS).map((entry) => `#${entry.nav} a`).join(", ")).forEach((link) => {
     const parent = route.page === "player" ? "players" : route.page === "tenkey-player" ? "tenkey-players" : route.page;
-    if (link.dataset.page === route.page || link.dataset.page === parent) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
+    if (link.dataset.page === route.page || link.dataset.page === parent) {
+      link.setAttribute("aria-current", "page");
+      if (link.classList?.contains("nav-archive-item")) {
+        byId("tenkeyNav")?.classList?.add("is-archive-open");
+        byId("tenkeyNavArchiveToggle")?.setAttribute?.("aria-expanded", "true");
+      }
+    } else link.removeAttribute("aria-current");
   });
   const routeKey = `${route.page}:${route.userId || ""}`;
   const routeChanged = routeKey !== renderedRouteKey;
@@ -232,6 +237,13 @@ byId("challengeForm").addEventListener("submit", async (event) => {
 
 byId("projectQuirkyBall").addEventListener("click", () => selectProject("quirky_ball"));
 byId("projectTenkey").addEventListener("click", () => selectProject("tenkey"));
+byId("tenkeyNavArchiveToggle")?.addEventListener("click", () => {
+  const nav = byId("tenkeyNav");
+  const btn = byId("tenkeyNavArchiveToggle");
+  if (!nav || !btn) return;
+  const open = nav.classList.toggle("is-archive-open");
+  btn.setAttribute("aria-expanded", String(open));
+});
 byId("changeProjectButton").addEventListener("click", returnToProjectPicker);
 ["challengeLogout", "pickerLogout", "logoutButton"].forEach((id) => byId(id).addEventListener("click", () => window.ConsoleAuth.logout()));
 byId("refreshRouteButton").addEventListener("click", () => {

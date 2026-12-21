@@ -18,10 +18,10 @@
     min_above_latest_android: "Android 최소 versionCode는 최신 versionCode보다 클 수 없습니다.",
     min_above_latest_ios: "iOS 최소 빌드 번호는 최신 빌드 번호보다 클 수 없습니다.",
     invalid_store_url: "스토어 링크는 비우거나 https://로 시작해야 합니다.",
-    invalid_url: "유튜브 주소(https://youtube.com · www.youtube.com · m.youtube.com · youtu.be)만 넣을 수 있습니다. 비우면 기본 채널로 돌아갑니다.",
+    invalid_url: "허용된 SNS·커뮤니티 https 주소를 입력해 주세요. 비우면 기본 주소로 돌아갑니다.",
     reason_required: "변경 이유를 입력해 주세요.",
     invalid_knobs: "바꿀 밸런스 조정값이 없습니다.",
-    invalid_knob_value: "밸런스 조정값은 0.70 ~ 1.30 사이의 숫자로 입력해 주세요.",
+    invalid_knob_value: "밸런스 조정값이 허용 범위 또는 입력 단위를 벗어났습니다.",
     invalid_request_id: "요청 번호를 만들지 못했습니다. 새로고침 후 다시 시도해 주세요.",
     invalid_title: "제목을 확인해 주세요 (한국어 1~80자).",
     invalid_body: "본문을 확인해 주세요 (한국어 1~2000자).",
@@ -41,7 +41,11 @@
     invalid_switches: "전역 기능 스위치 형식이 맞지 않습니다.",
     invalid_switch: "스위치 이름 또는 값 형식이 맞지 않습니다.",
     invalid_rare_draw_id: "레어 뽑기 방송 번호 형식이 맞지 않습니다.",
-    invalid_season: "시즌 키 형식을 확인해 주세요 (예: week 또는 w2026-12-07).",
+    invalid_season: "시즌 키 형식을 확인해 주세요 (예: week 또는 b2026-12-20).",
+    invalid_enabled: "자동 더미 켜기/끄기 값 형식이 맞지 않습니다.",
+    invalid_per_tick: "2시간당 더미 추가 수는 0~10 사이 정수여야 합니다.",
+    invalid_max_per_season: "시즌 더미 상한은 0~200 사이 정수여야 합니다.",
+    invalid_ttl_months: "더미 유효 기간은 1~24개월 사이 정수여야 합니다.",
     no_review_account: "이 계정은 검수 모드를 쓴 적이 없습니다.",
     invalid_banned: "정지 값 형식이 맞지 않습니다.",
     invalid_nickname: "새 닉네임을 입력해 주세요.",
@@ -129,14 +133,24 @@
     android: "Android", ios: "iOS", windows: "Windows", macos: "Mac", linux: "Linux", steam: "Steam (PC)",
     web: "웹 (공통)", web_nekoland: "웹 · 네코랜드", web_gamepix: "웹 · GamePix", web_crazygames: "웹 · CrazyGames", crazygames: "웹 · CrazyGames", web_itch: "웹 · itch.io",
     mobile: "모름", unknown: "모름", supabase: "앱 계정", nekoland: "네코랜드" };
-  // Store product ids as the owner knows them (owner 2026-11-12: raw ids like tk_gems_450 told nothing). Unknown ids stay as they are.
+  // Store product ids as the owner knows them (aligned with Senior PD 21-tier pricing & ₩150K 7-tier gem canon).
+  const GEM_PACK_GRANTS = {
+    tk_gems_60: 80, tk_gems_200: 260, tk_gems_450: 560, tk_gems_1200: 1150,
+    tk_gems_2800: 2500, tk_gems_6500: 6200, tk_gems_15000: 15000,
+  };
   const PRODUCT_NAMES = {
+    tk_gems_60: "보석 80개", tk_gems_200: "보석 260개", tk_gems_450: "보석 560개", tk_gems_1200: "보석 1,150개",
+    tk_gems_2800: "보석 2,500개", tk_gems_6500: "보석 6,200개", tk_gems_15000: "보석 15,000개",
     tk_transformer: "로봇 팩", tk_transformer_offer: "로봇 팩 (할인)",
     tk_starter_pack: "초반 돌파 패키지", tk_starter_7d: "7일 스타터 패키지",
     tk_lv5_pack: "Lv 5 돌파 패키지", tk_lv10_pack: "Lv 10 돌파 패키지", tk_lv15_pack: "Lv 15 돌파 패키지",
-    tk_mouse_mode: "마우스모드 해금", tk_mouse_pack: "마우스모드 돌파 패키지", tk_mouse_pack_offer: "마우스모드 돌파 패키지 (할인)",
+    tk_mouse_mode: "마우스모드 해금", tk_mouse_mode_offer: "마우스모드 해금 (할인)",
+    tk_mouse_pack: "마우스모드 돌파 패키지", tk_mouse_pack_offer: "마우스모드 돌파 패키지 (할인)",
     tk_hard_mode: "마우스모드 해금 (구)", tk_hard_pack: "마우스모드 팩 (구)", tk_hard_pack_offer: "마우스모드 팩 할인 (구)",
-    tk_race_mode: "미니게임: 레이싱 모드 해금", tk_vip_attendance: "부티크 보석출석", tk_remove_ads: "광고 제거", tk_revive_pass: "리바이브 패스",
+    tk_race_mode: "미니게임: 레이싱 모드 해금", tk_vip_attendance: "부티크 보석출석",
+    tk_remove_ads: "광고 제거", tk_remove_ads_offer: "광고 제거 (48시간 할인)",
+    tk_remove_ads_plus: "광고 제거 Plus", tk_remove_ads_plus_offer: "광고 제거 Plus (48시간 할인)",
+    tk_growth_fund: "성장 펀드",
     tk_skin_race_black_red: "레이스 스킨 · 블랙 레드", tk_skin_race_clear: "레이스 스킨 · 프로스트 클리어",
     tk_skin_race_ultra_clear: "레이스 스킨 · 울트라 클리어", tk_skin_race_aluminum: "레이스 스킨 · 브러시드 알루미늄",
     tk_skin_race_steel: "레이스 스킨 · 다크 스틸", tk_skin_race_duck_yellow: "레이스 스킨 · 하우스덕 옐로우",
@@ -149,6 +163,30 @@
     tk_cos_jw_gold_frame: "보석 · 골드 베젤", tk_cos_jw_emerald: "보석 · 에메랄드 인레이",
     tk_cos_jw_ruby: "보석 · 루비 코어", tk_cos_jw_holo: "보석 · 홀로 프리즘",
   };
+  // House Duck Senior PD Global Fixed Pricing Canon (21 tiers, no FX auto-convert: JP=0, US/EU=.99, HK/CN=8).
+  const PRICING_TIERS = [
+    { usd: "$0.99", krw: "₩1,100", jpy: "¥150", eur: "€0.99", hkd: "HK$8", twd: "NT$30", skus: "보석 80개" },
+    { usd: "$1.99", krw: "₩3,300", jpy: "¥300", eur: "€1.99", hkd: "HK$18", twd: "NT$60", skus: "초반 돌파 · 레이싱 스킨 · 일반 코스메틱" },
+    { usd: "$2.99", krw: "₩4,400", jpy: "¥500", eur: "€2.99", hkd: "HK$22", twd: "NT$90", skus: "보석 260개 · 7일 스타터 · Lv 5 돌파 · 로봇 할인" },
+    { usd: "$3.99", krw: "₩5,500", jpy: "¥600", eur: "€3.99", hkd: "HK$32", twd: "NT$120", skus: "광고 제거 할인 · 마우스 해금/돌파 할인 · 고급 코스메틱" },
+    { usd: "$4.49", krw: "₩6,600", jpy: "¥700", eur: "€4.99", hkd: "HK$38", twd: "NT$150", skus: "광고 제거 (정가)" },
+    { usd: "$5.49", krw: "₩7,500", jpy: "¥900", eur: "€5.99", hkd: "HK$42", twd: "NT$190", skus: "보석 560개 · 로봇 팩 · 마우스 돌파 · Lv 10 돌파" },
+    { usd: "$6.99", krw: "₩9,900", jpy: "¥1,100", eur: "€7.99", hkd: "HK$58", twd: "NT$220", skus: "마우스모드 해금 (정가)" },
+    { usd: "$7.99", krw: "₩11,000", jpy: "¥1,300", eur: "€8.99", hkd: "HK$58", twd: "NT$290", skus: "광고 제거 Plus 할인 · 프리미엄 보석 코스메틱" },
+    { usd: "$8.99", krw: "₩12,000", jpy: "¥1,500", eur: "€9.99", hkd: "HK$68", twd: "NT$290", skus: "광고 제거 Plus (정가)" },
+    { usd: "$9.99", krw: "₩14,000", jpy: "¥1,500", eur: "€9.99", hkd: "HK$88", twd: "NT$320", skus: "보석 1,150개 · 성장 펀드 · Lv 15 돌파" },
+    { usd: "$10.99", krw: "₩15,000", jpy: "¥1,800", eur: "€11.99", hkd: "HK$88", twd: "NT$390", skus: "—" },
+    { usd: "$11.99", krw: "₩18,000", jpy: "¥2,000", eur: "€12.99", hkd: "HK$88", twd: "NT$390", skus: "—" },
+    { usd: "$12.99", krw: "₩19,000", jpy: "¥2,000", eur: "€14.99", hkd: "HK$98", twd: "NT$390", skus: "—" },
+    { usd: "$15.99", krw: "₩22,000", jpy: "¥2,500", eur: "€17.99", hkd: "HK$128", twd: "NT$490", skus: "—" },
+    { usd: "$17.99", krw: "₩25,000", jpy: "¥2,800", eur: "€19.99", hkd: "HK$148", twd: "NT$590", skus: "—" },
+    { usd: "$19.99", krw: "₩33,000", jpy: "¥3,000", eur: "€22.99", hkd: "HK$148", twd: "NT$690", skus: "보석 2,500개 · 부티크 보석출석 (30일 VIP)" },
+    { usd: "$29.99", krw: "₩44,000", jpy: "¥5,000", eur: "€34.99", hkd: "HK$228", twd: "NT$990", skus: "—" },
+    { usd: "$39.99", krw: "₩55,000", jpy: "¥6,000", eur: "€44.99", hkd: "HK$288", twd: "NT$1,290", skus: "—" },
+    { usd: "$44.99", krw: "₩65,000", jpy: "¥7,000", eur: "€49.99", hkd: "HK$368", twd: "NT$1,490", skus: "보석 6,200개" },
+    { usd: "$64.99", krw: "₩99,000", jpy: "¥11,000", eur: "€69.99", hkd: "HK$488", twd: "NT$1,990", skus: "—" },
+    { usd: "$99.99", krw: "₩150,000", jpy: "¥15,000", eur: "€99.99", hkd: "HK$788", twd: "NT$2,990", skus: "보석 15,000개 (최상위 앵커)" },
+  ];
   const COSMETIC_ALIASES = {
     case_anodized_navy: "tk_cos_case_anodized_navy", case_brushed_brass: "tk_cos_case_brushed_brass",
     kc_retro_beige: "tk_cos_kc_retro_beige", kc_cobalt_abs: "tk_cos_kc_cobalt_abs",
@@ -161,7 +199,13 @@
     race_black_red: "tk_skin_race_black_red", race_clear: "tk_skin_race_clear", race_ultra_clear: "tk_skin_race_ultra_clear",
     race_aluminum: "tk_skin_race_aluminum", race_steel: "tk_skin_race_steel", race_duck_yellow: "tk_skin_race_duck_yellow",
   };
-  const productName = (id) => { const g = /^tk_gems_(\d+)$/.exec(String(id || "")); return g ? `젬 ${g[1]}개` : PRODUCT_NAMES[id] || String(id || "—"); };
+  const productName = (id) => {
+    const key = String(id || "");
+    if (PRODUCT_NAMES[key]) return PRODUCT_NAMES[key];
+    if (GEM_PACK_GRANTS[key]) return `보석 ${num(GEM_PACK_GRANTS[key])}개`;
+    const g = /^tk_gems_(\d+)$/.exec(key);
+    return g ? `보석 ${num(Number(g[1]))}개` : key || "—";
+  };
   const cosmeticName = (id) => {
     const raw = String(id || "");
     if (!raw) return "—";
@@ -353,11 +397,12 @@
   }
 
   const SWITCH_KEYS = [
-    ["race_open_103", "1.0.3 레이싱 모드 정식 공개 (race_open_103)"],
-    ["race_open", "1.0.2 구버전 레이싱 공개 (race_open)"],
+    ["race_open_103", "레이싱 모드 공개 (race_open_103)"],
     ["hard_open", "마우스모드 플레이 공개 (hard_open)"],
     ["hard_sale_open", "마우스모드 상점 판매 (hard_sale_open)"],
+    ["bug_swat_open", "고양이 앞발 미니게임 (bug_swat_open)"],
     ["iap_open", "인앱 결제 활성화 (iap_open)"],
+    ["race_open", "구버전 1.0.2 레이싱 (race_open)"],
   ];
 
   function fillForm(config) {
@@ -367,15 +412,27 @@
     fields.offlineOpen.checked = config.offline_open === true;
     const freeSaleForm = byId("tenkeyFreeSaleForm");
     const freeBadge = byId("tenkeyFreeSaleState");
-    const freeOn = config.free_sale === true;
-    if (freeSaleForm?.elements?.freeSale) freeSaleForm.elements.freeSale.checked = freeOn;
+    const androidOn = config.free_sale_android !== undefined ? config.free_sale_android === true : config.free_sale === true;
+    const iosOn = config.free_sale_ios !== undefined ? config.free_sale_ios === true : config.free_sale === true;
+    if (freeSaleForm?.elements?.freeSaleAndroid) freeSaleForm.elements.freeSaleAndroid.checked = androidOn;
+    if (freeSaleForm?.elements?.freeSaleIos) freeSaleForm.elements.freeSaleIos.checked = iosOn;
+    const aBadge = byId("tenkeyFreeAndroidState");
+    const iBadge = byId("tenkeyFreeIosState");
+    if (aBadge) {
+      aBadge.dataset.tone = config.free_sale_android === undefined && config.free_sale === undefined ? "quiet" : androidOn ? "good" : "watch";
+      aBadge.textContent = config.free_sale_android === undefined && config.free_sale === undefined ? "미수신" : androidOn ? "무료 · 광고 ON" : "유료 · 광고 OFF";
+    }
+    if (iBadge) {
+      iBadge.dataset.tone = config.free_sale_ios === undefined && config.free_sale === undefined ? "quiet" : iosOn ? "risk" : "good";
+      iBadge.textContent = config.free_sale_ios === undefined && config.free_sale === undefined ? "미수신" : iosOn ? "무료 세일 · 광고 ON" : "유료 · 광고 OFF";
+    }
     if (freeBadge) {
-      if (config.free_sale === undefined) {
+      if (config.free_sale_android === undefined && config.free_sale_ios === undefined && config.free_sale === undefined) {
         freeBadge.dataset.tone = "quiet";
-        freeBadge.textContent = "미수신 (서버 1.0.3 대기)";
+        freeBadge.textContent = "미수신";
       } else {
-        freeBadge.dataset.tone = freeOn ? "risk" : "good";
-        freeBadge.textContent = freeOn ? "켜짐 (신규 모바일 계정 광고 ON)" : "꺼짐 (유료 앱 · 광고 OFF)";
+        freeBadge.dataset.tone = iosOn ? "risk" : androidOn ? "good" : "watch";
+        freeBadge.textContent = `Android ${androidOn ? "무료(광고 ON)" : "유료(광고 OFF)"} · iOS ${iosOn ? "무료 세일(광고 ON)" : "유료(광고 OFF)"}`;
       }
     }
     const swForm = byId("tenkeySwitchesForm");
@@ -391,6 +448,14 @@
         }
       });
     }
+    const revNote = byId("tenkeyReviewBuildsNote");
+    if (revNote) {
+      const rIos = Number(config.review_build_ios || 0);
+      const rAos = Number(config.review_build_android || 0);
+      revNote.textContent = rIos || rAos
+        ? `심사 지정 빌드(읽기 전용): iOS ${rIos ? `빌드 ${rIos}` : "없음"} · Android ${rAos ? `빌드 ${rAos}` : "없음"}`
+        : "심사 지정 빌드(읽기 전용): 없음 (코드 입력 방식 검수만 사용)";
+    }
     renderLinks(config);
     renderBuilds();
   }
@@ -402,24 +467,117 @@
     if (!finishRequest) return;
     try {
       if (!form.reportValidity()) return;
-      const on = Boolean(form.elements.freeSale.checked);
+      const nextA = Boolean(form.elements.freeSaleAndroid?.checked);
+      const nextI = Boolean(form.elements.freeSaleIos?.checked);
+      const prevA = state.config?.free_sale_android !== undefined ? state.config.free_sale_android === true : state.config?.free_sale === true;
+      const prevI = state.config?.free_sale_ios !== undefined ? state.config.free_sale_ios === true : state.config?.free_sale === true;
       const reason = String(form.elements.reason.value ?? "").trim();
       if (!reason) {
         setMessage("tenkeyFreeSaleMessage", errorText({ message: "reason_required" }), true);
         return;
       }
-      const desc = on
-        ? "모바일 무료 세일을 켭니다.\n세일 중 새로 만드는 모바일 계정만 광고가 켜지며, 기존 계정은 광고 없음으로 유지됩니다."
-        : "모바일 무료 세일을 끕니다.\n이후 새로 만드는 모바일 계정은 광고 없음(paid_app)으로 시작합니다.";
-      if (!await root.ConsoleApp.confirmChange("모바일 무료 세일 변경", `${desc}\n사유: ${reason}`)) return;
+      const changes = [];
+      if (nextA !== prevA) changes.push(["android", nextA]);
+      if (nextI !== prevI) changes.push(["ios", nextI]);
+      if (!changes.length) {
+        setMessage("tenkeyFreeSaleMessage", "현재 서버 설정과 같습니다.");
+        return;
+      }
+      const lines = [
+        `Android: ${prevA ? "무료(광고 ON)" : "유료(광고 OFF)"} → ${nextA ? "무료(광고 ON)" : "유료(광고 OFF)"}`,
+        `iOS: ${prevI ? "무료 세일(광고 ON)" : "유료(광고 OFF)"} → ${nextI ? "무료 세일(광고 ON)" : "유료(광고 OFF)"}`,
+        nextI && !prevI ? "주의: iOS를 무료 세일로 켜면 이후 신규 iOS 계정에 광고가 열립니다." : "",
+        "기존 유료 구매자(grandfathered)와 광고 제거 구매 계정은 변경 후에도 계속 광고 없음으로 유지됩니다.",
+        `사유: ${reason}`,
+      ].filter(Boolean);
+      if (!await root.ConsoleApp.confirmChange("플랫폼별 무료·광고 스위치 변경", lines.join("\n"))) return;
       setMessage("tenkeyFreeSaleMessage", "적용하는 중입니다...");
-      const result = await call("free_sale.set", { on, reason }, form);
-      state.config = { ...(state.config || {}), free_sale: Boolean(result.data?.free_sale ?? on) };
+      let lastData = null;
+      for (const [platform, on] of changes) {
+        const result = await call("free_event.set", { platform, on, reason }, form);
+        lastData = result.data || lastData;
+      }
+      state.config = {
+        ...(state.config || {}),
+        free_sale_android: Boolean(lastData?.free_sale_android ?? nextA),
+        free_sale_ios: Boolean(lastData?.free_sale_ios ?? nextI),
+        free_sale: Boolean(lastData?.free_sale ?? (nextA && nextI)),
+      };
       fillForm(state.config);
       form.elements.reason.value = "";
-      setMessage("tenkeyFreeSaleMessage", on ? "모바일 무료 세일을 켰습니다." : "모바일 무료 세일을 껐습니다.");
+      setMessage("tenkeyFreeSaleMessage", `저장했습니다 (Android ${state.config.free_sale_android ? "무료·광고 ON" : "유료·광고 OFF"} / iOS ${state.config.free_sale_ios ? "무료 세일·광고 ON" : "유료·광고 OFF"}).`);
     } catch (error) {
       report("tenkeyFreeSaleMessage", error);
+    } finally {
+      finishRequest();
+    }
+  }
+
+  function renderDummyTrick(d) {
+    const form = byId("tenkeyDummyTrickForm");
+    const statsEl = byId("tenkeyDummyTrickStats");
+    if (!form || !statsEl) return;
+    if (!d) {
+      statsEl.innerHTML = '<div><dt>자동 더미 상태</dt><dd>서버 응답 대기</dd></div>';
+      return;
+    }
+    const cron = d.last_cron;
+    const cronText = cron ? `${cron.status === "succeeded" ? "성공" : cron.status || "—"} · ${time(cron.start_time)} (${cron.schedule || "2시간 주기"})` : "크론 기록 없음";
+    statsEl.innerHTML = [
+      ["자동 실행", d.enabled ? "켜짐 (2시간마다)" : "꺼짐"],
+      ["현재 레이싱 2주 시즌", d.cur_season || "—"],
+      ["노멀 활성 더미", `${num(d.normal_active)}명 (자동 만료 대상 ${num(d.normal_auto_active)}명)`],
+      ["레이싱 시즌 더미", `${num(d.race_season_active)}명`],
+      ["다국어 닉네임 풀", `${num(d.pool_used)} / ${num(d.pool_total)} 사용`],
+      ["캠페인 종료일", d.campaign_until ? dayText(d.campaign_until) + ` (${String(d.campaign_until).slice(0, 10)})` : "—"],
+      ["마지막 크론", cronText],
+    ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    if (form.elements.enabled) form.elements.enabled.checked = d.enabled === true;
+    if (form.elements.per_tick && d.per_tick != null) form.elements.per_tick.value = String(d.per_tick);
+    if (form.elements.max_per_season && d.max_per_season != null) form.elements.max_per_season.value = String(d.max_per_season);
+    if (form.elements.ttl_months && d.ttl_months != null) form.elements.ttl_months.value = String(d.ttl_months);
+  }
+
+  async function loadDummyTrick() {
+    if (!byId("tenkeyDummyTrickForm")?.elements) return;
+    try {
+      const data = (await call("dummy_trick.get", {})).data || null;
+      state.dummyTrick = data;
+      renderDummyTrick(data);
+      setMessage("tenkeyDummyTrickMessage", "");
+    } catch (error) {
+      if (error?.message === "unknown_action") { renderDummyTrick(null); setMessage("tenkeyDummyTrickMessage", "서버에 자동 더미 조회 기능이 아직 배포되지 않았습니다."); return; }
+      report("tenkeyDummyTrickMessage", error);
+    }
+  }
+
+  async function submitDummyTrick(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finishRequest = root.ConsoleUiState.beginRequest(form);
+    if (!finishRequest) return;
+    try {
+      if (!form.reportValidity()) return;
+      const enabled = Boolean(form.elements.enabled.checked);
+      const per_tick = Number(form.elements.per_tick.value);
+      const max_per_season = Number(form.elements.max_per_season.value);
+      const ttl_months = Number(form.elements.ttl_months.value);
+      const reason = String(form.elements.reason.value ?? "").trim();
+      if (!reason) { setMessage("tenkeyDummyTrickMessage", errorText({ message: "reason_required" }), true); return; }
+      const body = [
+        `자동 실행: ${enabled ? "켜짐" : "꺼짐"}`,
+        `2시간당 추가: ${per_tick}명 · 시즌 상한: ${max_per_season}명 · 유효 기간: ${ttl_months}개월`,
+        `사유: ${reason}`,
+      ].join("\n");
+      if (!await root.ConsoleApp.confirmChange("자동 더미 랭킹 설정 변경", body)) return;
+      setMessage("tenkeyDummyTrickMessage", "저장하는 중입니다...");
+      const result = await call("dummy_trick.set", { enabled, per_tick, max_per_season, ttl_months, reason }, form);
+      state.dummyTrick = result.data?.state || { ...(state.dummyTrick || {}), enabled, per_tick, max_per_season, ttl_months };
+      renderDummyTrick(state.dummyTrick);
+      form.elements.reason.value = "";
+      setMessage("tenkeyDummyTrickMessage", result.data?.changed === false ? "이미 같은 설정입니다." : "자동 더미 랭킹 설정을 저장했습니다.");
+    } catch (error) {
+      report("tenkeyDummyTrickMessage", error);
     } finally {
       finishRequest();
     }
@@ -512,8 +670,10 @@
       form.addEventListener("input", (event) => { if (NUMBER_FIELDS.includes(event.target?.name)) renderBuilds(); });
       byId("tenkeyFreeSaleForm")?.addEventListener("submit", submitFreeSale);
       byId("tenkeySwitchesForm")?.addEventListener("submit", submitSwitches);
+      byId("tenkeyDummyTrickForm")?.addEventListener("submit", submitDummyTrick);
     }
     loadConfig();
+    loadDummyTrick();
   }
 
   // Shared 21-language notice/mail translation definitions & browser Google Translate helper.
@@ -576,7 +736,7 @@
   }
 
   root.ConsoleTenkey = {
-    mountConfig, validate,
+    mountConfig, validate, PRICING_TIERS, GEM_PACK_GRANTS,
     call, stats, report, setMessage, errorText, pager, askReason,
     tr: { CORE_LANGS, PACK_LANGS, LANGS: ALL_TR_LANGS, browserTranslate },
     fmt: { esc, num, time, shortTime, dayText, duration, raceMs, bytes, pct, platformName, productName, cosmeticName, boardName, faceName, dummyChip, DUMMY_FACES },

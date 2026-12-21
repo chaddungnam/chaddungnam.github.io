@@ -24,7 +24,7 @@
     return months.size >= 2;
   }
 
-  const STORE = { google: "Google Play", apple: "App Store", steam: "Steam", gmail: "Gmail 영수증" };
+  const STORE = { google: "Google Play", apple: "App Store", admob: "Google AdMob", steam: "Steam", gmail: "Gmail 영수증" };
   const CAT = { ads: "광고", cloud: "클라우드·서버", store_fee: "스토어 수수료", software: "소프트웨어", ai_tools: "AI 도구", domain_hosting: "도메인·호스팅",
     hardware: "장비", phone_internet: "전화·인터넷", assets: "에셋", other: "기타" };
   const eur = (v) => (v === null || v === undefined || v === "" ? "—" : `€${Number(v).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
@@ -96,7 +96,7 @@
       ${state.net ? `<td data-label="비용" class="tk-num">${esc(eur(r.cost))}<span class="tk-sub">고정 ${esc(eur(r.fix))}</span></td><td data-label="순이익" class="tk-num"><strong class="${r.rev - r.cost < 0 ? "tk-neg" : ""}">${esc(eur(r.rev - r.cost))}</strong></td>` : ""}</tr>`).join("");
 
     const sync = new Map((d.sync || []).map((s) => [s.store, s]));
-    byId("tenkeyTaxStores").innerHTML = ["google", "apple", "steam"].map((k) => `<div><dt>${esc(STORE[k])} 정산서</dt><dd>${esc(k === "steam" && !sync.get(k) ? "공개 후 연결" : syncNote(sync.get(k)))}</dd></div>`).join("");
+    byId("tenkeyTaxStores").innerHTML = ["google", "apple", "admob", "steam"].map((k) => `<div><dt>${esc(STORE[k])} 정산서</dt><dd>${esc(k === "steam" && !sync.get(k) ? "공개 후 연결" : k === "admob" && !sync.get(k) ? "수동 확인 (AdMob API 미연동)" : syncNote(sync.get(k)))}</dd></div>`).join("");
     byId("tenkeyTaxExpensePanel").hidden = !state.net;
     byId("tenkeyTaxGmailState").textContent = `Gmail 영수증: ${syncNote(sync.get("gmail"))}`;
 

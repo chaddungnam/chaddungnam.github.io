@@ -59,7 +59,7 @@ test("밸런스 page: DRIFT runs from the web demo are no longer hidden (owner 1
   await expect(web.locator('td[data-label="DRIFT까지 간 판"]')).toHaveText("8 · 11.4%");
   const app = page.locator("#tenkeyBalancePlatforms tr", { hasText: "Android" });
   await expect(app.locator('td[data-label="DRIFT까지 간 판"]')).toHaveText("0 · 0%");
-  await expect(page.locator("#tenkeyBalanceModes")).toHaveText("노멀 모드 240판 · 하드모드 판 없음");
+  await expect(page.locator("#tenkeyBalanceModes")).toHaveText("10key 모드 240판 · 마우스모드 판 없음");
   // 앱 (the default): the web demo's runs are counted apart, in one line under the device table.
   await expect(page.locator("#tenkeyBalanceWebApart")).toContainText("웹 체험판 70판은 따로 셉니다");
   await page.locator("#tenkeyBalancePlatform").selectOption("web");
@@ -106,12 +106,12 @@ test("밸런스 page: level times and the DRIFT / robot time say \"앱 다음 �
 test("밸런스 page: hard mode says \"하드모드 판 없음\" when there is none, shows boss fights and the meter when there are runs, and says when the meter is not sent yet", async ({ page }) => {
   const errors = await open(page, "#/tenkey-balance");
   await expect(page.locator("#tenkeyBalanceHardEmpty")).toBeVisible();
-  await expect(page.locator("#tenkeyBalanceHardEmpty")).toContainText("하드모드 판 없음");
+  await expect(page.locator("#tenkeyBalanceHardEmpty")).toContainText("마우스모드 판 없음");
   await expect(page.locator("#tenkeyBalanceHardBody")).toBeHidden();
   await page.evaluate(() => { window.__mockHard = true; });
   await page.locator("#tenkeyBalanceForm button[type=submit]").click();
   await expect(page.locator("#tenkeyBalanceHardBody")).toBeVisible();
-  await expect(page.locator("#tenkeyBalanceModes")).toHaveText("노멀 모드 230판 · 하드 모드 10판");
+  await expect(page.locator("#tenkeyBalanceModes")).toHaveText("10key 모드 230판 · 마우스모드 10판");
   await expect(page.locator("#tenkeyBalanceBosses tr")).toHaveCount(3);
   const boss = page.locator("#tenkeyBalanceBosses tr", { hasText: "Lv 10 보스" });
   await expect(boss.locator('td[data-label="이긴 비율"]')).toHaveText("33.3%");
@@ -153,7 +153,7 @@ test("밸런스 page: the four server balance values load, save with a reason th
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect(page.locator("#tenkeyKnobMessage")).toContainText("조정값 1번으로 저장했습니다");
   await expect(page.locator("#tenkeyKnobVersion")).toContainText("지금 조정값 1번");
-  const sent = (await calls(page, "knobs.set")).at(-1);
+  const sent = (await calls(page, "knobs103.set")).at(-1);
   expect(sent.params).toEqual({ knobs: { xp_scale: 1.2, mouse_pace: 0.9, battery_drain_scale: 1, robot_power_scale: 1 }, reason: "first runs end too early" });
   expect(sent.request_id).toMatch(/^[0-9a-f-]{36}$/);
   await page.locator("#tenkeyKnobDefaults").click();
@@ -162,33 +162,34 @@ test("밸런스 page: the four server balance values load, save with a reason th
   await form.locator('[name="reason"]').fill("too strong");
   await form.locator("button[type=submit]").click();
   await expect(page.locator("#confirmDialog")).toBeHidden();
-  expect((await calls(page, "knobs.set")).length).toBe(1);
+  expect((await calls(page, "knobs103.set")).length).toBe(1);
   await shot(page, "balance_knobs", "#tenkeyKnobForm");
   await page.evaluate(() => { window.location.hash = "#/tenkey-audit"; });
   await expect(page.locator("#tenkeyAuditList")).toContainText("밸런스 조정값 변경");
   expect(errors).toEqual([]);
 });
 
-// Owner 11-25: "콘솔에도 반영수치 보여줄 수 있도록". The dials come from the server table (config.get "balance_bounds"), grouped,
-// each with the value the apps get now; the old page fails here (its own hard-coded list, no "적용 중").
+// Owner 11-25 / 12-21: live detailed dials with search & category pills; a save lists only what changes.
 test("밸런스 page: the detailed dials come from the server table, show the applied value, range and builds; a save lists only what changes", async ({ page }) => {
   const errors = await open(page, "#/tenkey-balance");
   const panel = page.locator("#tenkeyTunePanel");
-  await expect(panel.locator("summary")).toContainText("8개 · 서버 값 0개");
+  await expect(panel.locator("summary")).toContainText("8개 · 서버 적용 중 0개");
   await panel.locator("summary").click();
-  await expect(panel).toContainText("1.0.0(빌드 22·23)은 위 전역 배율 4개만");
+  await expect(panel).toContainText("라이브 1.0.3+ / 1.0.4 / 1.0.5");
   for (const g of ["DRIFT", "로봇", "압박", "기판", "오버클럭", "강화 비용", "보상"]) await expect(panel.locator("h3.tk-tune-group", { hasText: g })).toHaveCount(1);
-  await expect(panel.locator("h3.tk-tune-group", { hasText: "강화 비용" })).toContainText("하드모드 포함");
-  // gemecon1125's quest rewards (lead 11-25 follow-up 1e): paid by the server; the run-gem dials of its next round have a slot.
-  await expect(panel.locator("h3.tk-tune-group", { hasText: "보상" })).toContainText("퀘스트 보상 = 서버 지급액");
+  await expect(panel.locator("h3.tk-tune-group", { hasText: "강화 비용" })).toContainText("마우스모드 포함");
+  await expect(panel.locator("h3.tk-tune-group", { hasText: "보상" })).toContainText("퀘스트/광고/룰렛 보상");
   await expect(panel.locator('[data-tune-applied="q_w_bonus"]')).toContainText("적용 중 기본값 100 · 범위 30~150 (정수)");
-  await expect(panel.locator('[data-tune-slot="보상"]')).toContainText("판당 젬 상한 · 하드 해금 뒤 판당 젬 상한 · 최고 기록 젬 · 하루 판 젬 상한 · 일일 무료 젬");
-  await expect(panel.locator("[data-tune-slot]")).toHaveCount(1);
-  await expect(panel.locator("h3.tk-tune-group", { hasText: "기판" })).toContainText("노멀 판만 · 판 시작 때 고정");
+  await expect(panel.locator("h3.tk-tune-group", { hasText: "기판" })).toContainText("노멀 기본 타격속도");
   await expect(panel.locator('[data-tune-applied="numlock_gap"]')).toContainText("적용 중 기본값 8 · 범위 6~16 (정수)");
   await expect(panel.locator('[data-tune-applied="upg_cost_x"]')).toContainText("범위 0.5~2 (0.01 단위)");
   await expect(panel.locator('[data-tune-applied="drift_power_x"]')).toContainText("적용 중 기본값 1.2 · 범위 1.1~1.35");
   await expect(panel.locator('[data-tune-applied="robot_bite_deep"]')).toContainText("범위 0~2 (정수)");
+  // Search filter keeps matching dial visible and hides non-matching ones without clearing inputs
+  await panel.locator("#tenkeyTuneSearch").fill("드리프트");
+  await expect(panel.locator('label[data-tune-group="DRIFT"]').first()).toBeVisible();
+  await expect(panel.locator('label[data-tune-group="강화 비용"]').first()).toBeHidden();
+  await panel.locator("#tenkeyTuneSearch").fill("");
   const form = page.locator("#tenkeyKnobForm");
   await form.locator('[name="tune_drift_power_x"]').fill("1.3");
   await form.locator('[name="tune_ovc_band_1"]').fill("0.9");
@@ -199,8 +200,8 @@ test("밸런스 page: the detailed dials come from the server table, show the ap
   await expect(page.locator("#confirmDialog")).not.toContainText("Lv 30 내구도 소모 배율");
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect(page.locator("#tenkeyKnobMessage")).toContainText("조정값 1번으로 저장했습니다");
-  expect((await calls(page, "knobs.set")).at(-1).params.knobs.tune).toEqual({ drift_power_x: 1.3, ovc_band_1: 0.9 });
-  await expect(panel.locator("summary")).toContainText("서버 값 2개");
+  expect((await calls(page, "knobs103.set")).at(-1).params.knobs.tune).toEqual({ drift_power_x: 1.3, ovc_band_1: 0.9 });
+  await expect(panel.locator("summary")).toContainText("서버 적용 중 2개");
   await expect(panel.locator('[data-tune-applied="drift_power_x"]')).toContainText("적용 중 1.3 (서버 값) · 기본값 1.2");
   await expect(panel.locator('[data-tune-applied="wear"]')).toContainText("적용 중 기본값 1.8");
   await shot(page, "balance_dials", "#tenkeyKnobForm");
@@ -209,7 +210,7 @@ test("밸런스 page: the detailed dials come from the server table, show the ap
   await form.locator("button[type=submit]").click();
   await expect(form.locator('[name="tune_robot_bite_deep"]:invalid')).toHaveCount(1);  // the table's step 1 / range: the browser refuses
   await expect(page.locator("#confirmDialog")).toBeHidden();
-  expect((await calls(page, "knobs.set")).length).toBe(1);
+  expect((await calls(page, "knobs103.set")).length).toBe(1);
   expect(errors).toEqual([]);
 });
 
@@ -223,7 +224,7 @@ test("밸런스 page: a server without the dial table hides the dials and a save
   await form.locator("button[type=submit]").click();
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect(page.locator("#tenkeyKnobMessage")).toContainText("조정값 1번으로 저장했습니다");
-  expect((await calls(page, "knobs.set")).at(-1).params.knobs).toEqual({ xp_scale: 1.1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1 });
+  expect((await calls(page, "knobs103.set")).at(-1).params.knobs).toEqual({ xp_scale: 1.1, mouse_pace: 1, battery_drain_scale: 1, robot_power_scale: 1 });
   expect(errors).toEqual([]);
 });
 
@@ -358,19 +359,19 @@ test("밸런스 page: a server without balance.god keeps the 무적 테스트 �
   expect(errors).toEqual([]);
 });
 
-test("밸런스 page (1.0.3): switches cleanly between 1.0.2 and 1.0.3 knobs without mutating live 1.0.2, and falls back when balance_103 absent", async ({ page }) => {
+test("밸런스 page (1.0.3+): defaults to live 1.0.3+ knobs, switches cleanly to legacy 1.0.2, and falls back when balance_103 absent", async ({ page }) => {
   const errors = await open(page, "#/tenkey-balance");
   const btn103 = page.locator('[data-knob-target="103"]');
   await expect(btn103).toBeEnabled();
-  await btn103.click();
-  await expect(page.locator("#tenkeyKnobTargetNote")).toContainText("1.0.3 (신규)");
+  await expect(btn103).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#tenkeyKnobTargetNote")).toContainText("라이브 (1.0.3+");
   const form = page.locator("#tenkeyKnobForm");
   await form.locator('[name="xp_scale"]').fill("1.15");
-  await form.locator('[name="reason"]').fill("1.0.3 밸런스 조정");
+  await form.locator('[name="reason"]').fill("라이브 밸런스 조정");
   await form.locator("button[type=submit]").click();
-  await expect(page.locator("#confirmDialog")).toContainText("1.0.3 (신규)");
+  await expect(page.locator("#confirmDialog")).toContainText("라이브(1.0.3+)");
   await page.locator("#confirmDialog button[value=confirm]").click();
-  await expect(page.locator("#tenkeyKnobMessage")).toContainText("[1.0.3 신규] 조정값 1번으로 저장했습니다");
+  await expect(page.locator("#tenkeyKnobMessage")).toContainText("[라이브 1.0.3+] 조정값 1번으로 저장했습니다");
   expect((await calls(page, "knobs103.set")).length).toBe(1);
   expect((await calls(page, "knobs.set")).length).toBe(0);
   await page.locator('[data-knob-target="102"]').click();
@@ -379,6 +380,6 @@ test("밸런스 page (1.0.3): switches cleanly between 1.0.2 and 1.0.3 knobs wit
   // Server without balance_103
   const errors2 = await open(page, "#/tenkey-balance", "window.__mockNo103Knobs=true;");
   await expect(page.locator('[data-knob-target="103"]')).toBeDisabled();
-  await expect(page.locator("#tenkeyKnobTargetNote")).toContainText("1.0.3 격리 표가 없어");
+  await expect(page.locator("#tenkeyKnobTargetNote")).toContainText("1.0.3+ 표가 없어");
   expect([...errors, ...errors2]).toEqual([]);
 });

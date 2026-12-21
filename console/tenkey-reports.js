@@ -8,7 +8,12 @@
   const T = root.ConsoleTenkey;
   const { esc, num, time, platformName } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const LOCALES = { ko: "한국어", en: "영어", ja: "일본어", de: "독일어", zh_TW: "중국어(번체)", fr: "프랑스어", es: "스페인어", pt: "포르투갈어" };
+  const LOCALES = {
+    ko: "한국어", en: "영어", ja: "일본어", de: "독일어", zh_TW: "중국어(번체)", zh_CN: "중국어(간체)",
+    fr: "프랑스어", es: "스페인어", pt: "포르투갈어", it: "이탈리아어", nl: "네덜란드어", pl: "폴란드어",
+    tr: "튀르키예어", ru: "러시아어", uk: "우크라이나어", sv: "스웨덴어", nb: "노르웨이어(보크몰)",
+    id: "인도네시아어", vi: "베트남어", th: "태국어", ar: "아랍어",
+  };
   const state = { bound: false, busy: false };
   const YOUTUBE_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"];
   const LINKS = {

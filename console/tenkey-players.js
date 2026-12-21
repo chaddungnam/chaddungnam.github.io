@@ -355,12 +355,25 @@
     const adFree = d.ad_free !== false;
     const adSource = d.ad_free_source || "paid_app";
     const adBadge = mobile ? ` <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>` : "";
+    const offerUntil = d.ad_offer_until ? (() => {
+      const ms = Date.parse(d.ad_offer_until) - Date.now();
+      return ms > 0 ? `진행 중 (${Math.ceil(ms / 3600000)}시간 남음 · ${time(d.ad_offer_until)})` : `종료 (${time(d.ad_offer_until)})`;
+    })() : "—";
+    const signupPlatText = d.signup_platform ? platformName(d.signup_platform) : "기존 가입 (분류 전)";
+    const offlineEligText = d.offline_reward_eligible === undefined ? (adFree ? "가능 (광고 없음)" : "잠김 (광고 제거 필요)") : (d.offline_reward_eligible ? "가능 (광고 없음 혜택)" : "잠김 (광고 제거 필요)");
+    const growthFundText = d.has_growth_fund ? "보유" : "미보유";
+    const starter7dText = d.starter_7d ? `${num(d.starter_7d.claimed_days || 0)} / 7일 수령${d.starter_7d.completed_at ? " (완주)" : ""}` : "미구매";
+    const adAct = d.ad_activity;
+    const adActText = adAct ? `보석 ${num(adAct.gem_claims_30d || 0)}회 · 모듈상자 ${num(adAct.box_claims_30d || 0)}회 · 레이싱리필 ${num(adAct.race_refills_30d || 0)}회` : "—";
     const raceBestText = formatRaceBest(d.race_best);
     const raceTicketsText = d.race_tickets == null ? "—"
       : typeof d.race_tickets === "object"
-        ? `${num(d.race_tickets.tickets ?? d.race_tickets.count ?? 0)}${d.race_tickets.max != null ? ` / ${num(d.race_tickets.max)}` : ""}장`
+        ? `${num(d.race_tickets.tickets ?? d.race_tickets.free_left ?? d.race_tickets.count ?? 0)}${(d.race_tickets.max ?? d.race_tickets.free_max) != null ? ` / ${num(d.race_tickets.max ?? d.race_tickets.free_max)}` : ""}장`
         : `${num(d.race_tickets)}장`;
-    const raceFlipsText = d.race_flips == null ? "—" : `${num(d.race_flips)}회`;
+    const raceFlipsText = d.race_flips == null ? "—"
+      : typeof d.race_flips === "object"
+        ? `${num(d.race_flips.count ?? 0)}회`
+        : `${num(d.race_flips)}회`;
     const vipText = formatVipAttendance(d.vip_attendance);
     const cos = formatCosmetics(d.owned_cosmetics ?? d.owned_cosmetic_ids);
     const pityText = formatModulePity(d.module_box_pity);
@@ -374,15 +387,22 @@
         ["플랫폼", d.platform ? `${platformName(d.platform.value)} (${SOURCE_WHY[d.platform.source] || "—"})` : "—"],
         ["나이대", d.age_state && d.age_state !== "given" ? AGE_STATE[d.age_state].join(" · ") : ageName(account.age_band)],
         ...(hasAccount ? [["약관 버전", account.terms_version || "—"], ["닉네임 변경", `${num(account.rename_count)}회`]] : []),
-        ...(mobile ? [["광고 상태", `${adFree ? "광고 없음" : "광고 있음"} (${adSource})`]] : []),
+        ...(mobile ? [
+          ["광고 상태", `${adFree ? "광고 없음" : "광고 있음"} (${adSource})`],
+          ["가입 플랫폼", signupPlatText],
+          ["오프라인 보상", offlineEligText],
+          ["48시간 광고제거 할인", offerUntil],
+        ] : []),
       ])}
-      <div class="tk-section"><h3>1.0.3 레이싱 · VIP 출석 · 코스메틱 · 모듈 천장</h3>${facts([
+      <div class="tk-section"><h3>레이싱 · 패스 · 코스메틱 · 모듈 천장</h3>${facts([
         ["레이싱 최고 기록", raceBestText],
         ["레이싱 티켓 · 전복", `티켓 ${raceTicketsText} · 전복 ${raceFlipsText}`],
         ["VIP 보석 출석", vipText],
+        ["성장 펀드 · 7일 스타터", `성장 펀드 ${growthFundText} · 7일 스타터 ${starter7dText}`],
         ["보유 코스메틱", cos.countText],
         ["모듈 상자 천장(미스)", pityText],
-        ["1.0.3 부품 잔액", partsBalanceText],
+        ["고급부품 잔액", partsBalanceText],
+        ...(mobile && adAct ? [["최근 30일 보상형 광고", adActText]] : []),
       ])}${cos.detailText ? `<p class="tk-sub">${esc(cos.detailText)}</p>` : ""}</div>
       <div class="tk-section"><h3>기기 정보 · 지역</h3><p class="tk-sub">최신 기록입니다. 스토어 국가와 기기 지역은 별도 값이며, 지금은 개인정보 방침에 이 항목이 올라가기 전이라 앱이 보내지 않아 모두 — 입니다 (방침에 올린 뒤 나오는 앱 빌드부터 채워집니다).</p>${facts([
         ["스토어 국가", countryName(info.store_country)], ["기기 지역", info.device_region || "—"],
@@ -406,7 +426,7 @@
       ${hasAccount ? T.unlocks.panelMarkup(d, p) : ""}
       ${mobile ? `<form id="tenkeyAdFreeForm" class="admin-form tk-section impact-form">
         <p class="eyebrow">AD FREE ACCESS</p><h3>광고 제거 수동 부여/회수</h3>
-        <p class="impact-note">현재 상태: <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>. ${adFree ? "회수하면 무료 세일 계정처럼 보상형 광고와 광고 제거 상품이 보입니다." : "부여하면 결제한 것처럼 광고 없음(remove_ads) 권한을 줍니다."}</p>
+        <p class="impact-note">현재 상태: <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>. ${adFree ? "회수하면 무료 계정처럼 광고가 열리고 오프라인 보상 혜택도 함께 꺼집니다." : "부여하면 광고 없음(remove_ads)과 오프라인 보상 혜택을 함께 줍니다."}</p>
         <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="${adFree ? "예: 테스트용 광고 계정 전환" : "예: 고객 문의 보상 광고 제거 부여"}"></label>
         <p id="tenkeyAdFreeMessage" class="dashboard-message" role="status" aria-live="polite"></p>
         <div class="tk-actions"><button class="${adFree ? "warning-button" : "primary-button"}" type="submit">${adFree ? "광고 제거 회수 (광고 켜기)" : "광고 제거 부여 (광고 끄기)"}</button></div>
@@ -504,7 +524,7 @@
       const next = state.detail.ad_free === false;
       const reason = form.elements.reason.value.trim();
       const title = next ? "광고 제거 부여" : "광고 제거 회수";
-      const desc = next ? "광고 없음(remove_ads)을 부여합니다." : "광고 제거를 회수해 보상형 광고가 보이도록 바꿉니다.";
+      const desc = next ? "광고 없음(remove_ads)과 오프라인 보상 혜택을 부여합니다." : "광고 제거를 회수해 광고가 보이고 오프라인 보상 혜택이 꺼지도록 바꿉니다.";
       if (!await root.ConsoleApp.confirmChange(title, `${player.name || player.id}\n${desc}\n사유: ${reason}`)) return;
       T.setMessage("tenkeyAdFreeMessage", "처리하는 중입니다...");
       await T.call("player.ad_free", { player_id: player.id, ad_free: next, reason }, form);

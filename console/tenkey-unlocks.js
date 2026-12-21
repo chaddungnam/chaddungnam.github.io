@@ -18,7 +18,7 @@
   const HARD_PACK_LEVEL = 5;   // HardMode.PACK_LEVEL: best hard level that shows the breakthrough pack
   const STATES = [["auto", "자동"], ["on", "켜짐"], ["off", "꺼짐"]];
   const CP_CHOICES = [["auto", "자동 (Lv 1)"], ["7", "Lv 7 (드리프트 직전)"], ["8", "Lv 8"], ["14", "Lv 14 (로봇 직전)"], ["15", "Lv 15"]];
-  const CP_MODES = [["classic", "일반 모드"]];
+  const CP_MODES = [["classic", "일반 모드"], ["hard", "마우스모드"]];
 
   // id, name, what the player sees when it is open, when the game opens it. `answer(info)` = the rule's answer now, when the console can know it.
   const STEPS = [
@@ -28,27 +28,28 @@
     { id: "tab_shop", name: "SHOP 탭", opens: "", rule: "" },
     { id: "tab_modules", name: "MODULES 탭", opens: "", rule: "" },
     { id: "home_friends", name: "친구", opens: "", rule: "" },
-    { id: "home_mailbox", name: "우편함", opens: "홈에 MAILBOX 버튼이 생겨 운영 우편과 보상을 받음", rule: "4판을 마치고, MODULES 탭이 열려 있고, 로그인한 계정이면 열림 (웹 데모 · 14세 미만은 안 열림)" },
+    { id: "home_mailbox", name: "우편함", opens: "홈에 MAILBOX 버튼이 생겨 운영 우편과 보상을 받음", rule: "2판을 마치고 로그인한 계정이면 열림 (14세 미만은 제한)" },
     { id: "purchase", name: "구매", opens: "SHOP · 보석 창 · 팩의 결제 키를 눌러 실제 결제를 할 수 있음 (꺼짐 = 이 계정만 결제 막힘)", rule: "스토어 결제가 되는 앱이면 처음부터 열림 (웹은 결제 없음, 켜짐으로도 안 열림)" },
-    { id: "discount", name: "할인", opens: "로봇 팩 할인가(보석 499 → 299)와 하드 돌파 팩 할인가가 보임 (켜짐 = 지금 바로 할인가, 꺼짐 = 정가만)", rule: "판에서 로봇을 얻으면 72시간 로봇 팩 할인, 하드 돌파 팩은 처음 보인 뒤 7일 할인 (한 번만)" },
+    { id: "discount", name: "할인", opens: "로봇 팩 할인가(보석 650 → 350)와 마우스 돌파 팩 할인가(보석 650 → 450)가 보임 (켜짐 = 지금 바로 할인가, 꺼짐 = 정가만)", rule: "판에서 로봇을 얻으면 72시간 로봇 팩 할인, 마우스 돌파 팩은 처음 보인 뒤 7일 할인 (한 번만)" },
     { id: "upgrade_robot", name: "UPGRADE · ROBOT 탭", opens: "UPGRADE 안에 ROBOT 탭이 생겨 로봇 능력을 강화함", rule: "판에서 로봇을 한 번 얻었거나 로봇을 영구 해금하면 열림" },
-    { id: "hard_card", name: "마우스모드 카드 보임", opens: "홈 2쪽 · UPGRADE · SHOP에 마우스모드 카드가 보임 (보이기만 함, 시작은 마우스모드 플레이)", rule: `10key 모드 최고 레벨이 ${HARD_SHOW_LEVEL} 이상이면 보임 (앱만)`,
+    { id: "hard_card", name: "마우스모드 카드 보임", opens: "홈 2쪽 · UPGRADE · SHOP에 마우스모드 카드가 보임 (보이기만 함, 시작은 마우스모드 플레이)", rule: `10key 모드 최고 레벨이 ${HARD_SHOW_LEVEL} 이상이면 보임 (노말 3판 이상 시 Lv 5 체험 가능 · 웹 데모는 demo_full 켜짐 시 열림)`,
       answer: (i) => (i.bestLevel == null ? "" : i.bestLevel >= HARD_SHOW_LEVEL ? `지금: 보임 (최고 Lv ${i.bestLevel})` : `지금: 숨김 (최고 Lv ${i.bestLevel})`) },
-    { id: "hard_play", name: "마우스모드 플레이", opens: "마우스모드 카드를 눌러 마우스모드 판을 시작할 수 있음", rule: "마우스모드를 산 계정만 (결제는 언제든, 보석 399는 10key 모드 30레벨 달성 뒤). 지금은 판매가 닫혀 있어 여기서 켠 계정만 플레이 (앱만, 14세 미만 불가)",
+    { id: "hard_play", name: "마우스모드 플레이", opens: "마우스모드 카드를 눌러 마우스모드 풀버전 판을 시작할 수 있음", rule: "노말 3판 이상이면 Lv 5 체험 가능 · 풀버전은 구매($6.99/할인 $3.99) 또는 일반 Lv 30 달성 후 보석 850(할인 450) 해금 (기본 서버 잠금, 켜짐 계정은 즉시 플레이)",
       answer: (i) => (i.hardReady == null ? "" : i.hardReady ? "지금: 일반 30레벨 달성 (보석 구매 가능)" : "지금: 일반 30레벨 미달성 (보석 구매 잠김, 결제는 가능)") },
-    { id: "hard_upgrade", name: "하드 강화", opens: "UPGRADE의 HARD 탭에서 부품으로 하드 전용 강화를 삼", rule: "하드 플레이가 열린 계정이면 열림" },
-    { id: "hard_pack", name: "하드 돌파 팩", opens: "SHOP에 하드 돌파 팩 카드가 보임", rule: `하드 판 최고 레벨 ${HARD_PACK_LEVEL} 이상이고 하드 플레이가 열려 있으면 보임`,
-      answer: (i) => (i.bestHard == null ? "" : i.bestHard >= HARD_PACK_LEVEL ? `지금: 레벨 조건 채움 (하드 최고 Lv ${i.bestHard})` : `지금: 레벨 조건 미충족 (하드 최고 Lv ${i.bestHard})`) },
-    { id: "hard_ranking", name: "하드 랭킹", opens: "RANKING 위에 [NORMAL] [HARD] 줄이 생겨 하드 순위를 봄", rule: "하드 플레이가 열린 계정이면 열림 (앱만)" },
-    { id: "hard_sale", name: "마우스모드 구매 카드", opens: "SHOP에 마우스모드 해금 카드가 보임 (누르면 소개 화면과 보석 / 결제 키)", rule: "서버 마우스모드 판매 스위치가 켜지면 보임 (지금 꺼짐). 이미 산 계정은 늘 보임" },
+    { id: "hard_upgrade", name: "마우스모드 강화", opens: "UPGRADE의 HARD 탭에서 부품으로 마우스모드 전용 강화를 삼", rule: "마우스모드 플레이가 열린 계정이면 열림" },
+    { id: "hard_pack", name: "마우스모드 돌파 팩", opens: "SHOP에 마우스모드 돌파 팩 카드가 보임", rule: `마우스모드 최고 레벨 ${HARD_PACK_LEVEL} 이상이고 마우스모드가 열려 있으면 보임`,
+      answer: (i) => (i.bestHard == null ? "" : i.bestHard >= HARD_PACK_LEVEL ? `지금: 레벨 조건 채움 (마우스 최고 Lv ${i.bestHard})` : `지금: 레벨 조건 미충족 (마우스 최고 Lv ${i.bestHard})`) },
+    { id: "hard_ranking", name: "마우스모드 랭킹", opens: "RANKING 위에 [NORMAL] [HARD] 줄이 생겨 마우스모드 순위를 봄", rule: "마우스모드 플레이가 열린 계정이면 열림 (앱만)" },
+    { id: "hard_sale", name: "마우스모드 구매 카드", opens: "SHOP에 마우스모드 해금 카드가 보임 (누르면 소개 화면과 보석 / 결제 키)", rule: "서버 마우스모드 판매 스위치(hard_sale_open)가 켜지면 보임 (기본 꺼짐). 이미 산 계정은 늘 보임" },
     { id: "shop_test", name: "상점 테스트", opens: "판매 중인 팩 카드가 레벨과 상관없이 다 보이고, 할인이 있는 팩은 정가 키와 할인가 키가 둘 다 보임 (정가 구매 테스트용, 앱만)", rule: "기본 꺼짐. 심사 중인 빌드(서버 review_build_ios / _android)와 관리자 실험 모드 계정은 저절로 켜짐" },
-    { id: "race", name: "미니게임: 레이싱 모드 (1.0.3 정식)", opens: "홈 좌측 하단에 오버클럭 Race 미니게임 입구가 보임. 1.0.3부터 보석 100으로 바로 해금 가능", rule: "1.0.3은 기본 공개(race_open_103 켜짐), 1.0.2는 기본 꺼짐(race_open). 켜짐은 이 계정만 표시, 꺼짐은 1.0.3 정식 공개 중에도 숨김. 보유한 해금 권한은 유지됨" },
-    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 레벨 3 제한·모듈 잠금·레이싱 5판 제한을 해제해 일반 모드 풀버전(레벨 30·오버클럭·로봇)과 레이싱 풀기능을 PC 웹에서 플레이함", rule: "기본 꺼짐(데모 Lv 3 제한·모듈 잠금·레이싱 5판/일). 켜짐으로 둔 계정만 웹 데모에서 풀버전으로 전환 (하드·결제는 웹 미포함)", noUpto: true },
+    { id: "race", name: "미니게임: 레이싱 모드", opens: "홈 좌측 하단에 오버클럭 Race 미니게임 입구가 보임. 앱은 보석 30으로 해금, 웹 데모는 보석 0으로 즉시 해금", rule: "기본 공개(race_open_103 켜짐). 켜짐은 이 계정만 표시, 꺼짐은 숨김. 보유한 해금 권한은 유지됨" },
+    { id: "demo_full", name: "웹 데모 제한 해제 (풀버전)", opens: "itch·네코랜드 웹 데모의 Lv 8 제한을 해제해 일반 풀버전(Lv 30·오버클럭·로봇), 레이싱, 마우스모드, 고양이 앞발 미니게임까지 PC 웹에서 테스트함", rule: "기본 꺼짐(데모 Lv 8 제한 · 모듈 로컬 오픈 · 레이싱 0 보석 해금). 켜짐으로 둔 계정만 웹 데모에서 전 모드 풀버전 전환", noUpto: true },
+    { id: "bug_swat", name: "미니게임: 나노버그 스매시 (고양이 앞발)", opens: "홈 미니게임에서 고양이 앞발 미니게임 입구를 열어 바로 플레이할 수 있음", rule: "기본 꺼짐(서버 bug_swat_open 스위치가 켜지거나 여기서 켜짐으로 둔 계정만 열림; 웹 데모는 demo_full과 함께 테스트 가능)", noUpto: true },
   ];
   // Steps 1-6 as one row (the server keeps one row per step; one call sets all six).
   const BASIC = STEPS.slice(0, 6).map((s) => s.id);
   const BASIC_OPENS = "UPGRADE · RANKING · SHOP · MODULES 탭, 퀘스트 창, 홈 FRIENDS 버튼을 한 번에 엶 / 닫음";
-  const BASIC_RULE = "SHOP은 처음부터 · UPGRADE는 1판 후 · RANKING과 퀘스트는 2판 후 (퀘스트는 계정 필요) · MODULES와 FRIENDS는 4판 후 (모듈 상자를 샀으면 MODULES는 바로; FRIENDS는 로그인 필요). 14세 미만 · 상자 금지 지역은 MODULES가 켜짐으로도 안 열림 (웹 데모는 잠금, GamePix는 기기 저장으로 열림)";
+  const BASIC_RULE = "SHOP은 처음부터 · UPGRADE는 1판 후 · RANKING·퀘스트·우편함은 2판 후 · MODULES와 FRIENDS는 4판 후 (모듈은 웹 데모 포함 로컬 저장 오픈; 14세 미만·상자 금지 지역은 MODULES 제한)";
   const STEP_IDS = STEPS.map((s) => s.id);
   const stateName = (s) => (STATES.find((x) => x[0] === s) || STATES[0])[1];
 
