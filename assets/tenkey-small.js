@@ -277,7 +277,7 @@
     }
 
     // Synced 10key YouTube devlogs: show ONLY the 1 matching language unlisted promo Short first (DE/other -> EN),
-    // followed by regular non-trailer devlogs from assets/tenkey-devlogs.json.
+    // followed by regular non-trailer devlogs prioritizing localized thumbnails (vi_lc) & titles on foreign pages.
     var devlogFeed = document.querySelector("[data-tenkey-devlog-feed]");
     var devlogMore = document.querySelector("[data-tenkey-devlog-more]");
     if (devlogFeed) {
@@ -299,7 +299,35 @@
         : (qRaw2 === "zh-cn" || qRaw2 === "zh-hans" || (!qRaw2 && /^zh-(cn|sg|hans)/.test(navRaw2))) ? "zh-cn"
         : (lang === "zh") ? "zh"
         : "en";
+      var langChain = devlogLangKey === "ko" ? ["ko"]
+        : devlogLangKey === "zh-cn" ? ["zh-cn", "zh", "en"]
+        : devlogLangKey === "en" ? ["en"]
+        : [devlogLangKey, "en"];
       var featuredPromo = PROMO_BY_LANG[devlogLangKey] || PROMO_BY_LANG.en;
+      var resolveTitle = function (video) {
+        var map = video.titles || {};
+        for (var i = 0; i < langChain.length; i++) {
+          if (map[langChain[i]]) return map[langChain[i]];
+        }
+        return map.en || video.title;
+      };
+      var resolveThumb = function (video) {
+        if (video.isPromo) return "https://i.ytimg.com/vi/" + video.videoId + "/maxresdefault.jpg";
+        if (devlogLangKey !== "ko" && video.thumbs) {
+          for (var i = 0; i < langChain.length; i++) {
+            if (video.thumbs[langChain[i]]) return video.thumbs[langChain[i]];
+          }
+        }
+        return "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+      };
+      var thumbPriority = function (video) {
+        if (devlogLangKey === "ko") return 0;
+        var thumbs = video.thumbs || {};
+        for (var i = 0; i < langChain.length; i++) {
+          if (thumbs[langChain[i]]) return i;
+        }
+        return 99;
+      };
       var allDevlogs = [];
       var expanded = false;
       var makeDevlogCard = function (video) {
@@ -318,12 +346,19 @@
         var thumb = document.createElement("span");
         thumb.className = "tk-devlog-thumb";
         var img = document.createElement("img");
-        img.src = "https://i.ytimg.com/vi/" + video.videoId + (video.isPromo ? "/maxresdefault.jpg" : "/hqdefault.jpg");
-        img.width = video.isPromo ? 1280 : 480;
-        img.height = video.isPromo ? 720 : 360;
+        var thumbSrc = resolveThumb(video);
+        var isHd = thumbSrc.indexOf("maxresdefault") !== -1;
+        img.src = thumbSrc;
+        img.width = isHd ? 1280 : 480;
+        img.height = isHd ? 720 : 360;
         img.alt = "";
         img.loading = "lazy";
         img.decoding = "async";
+        img.addEventListener("error", function () {
+          if (img.dataset.fb) return;
+          img.dataset.fb = "1";
+          img.src = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+        });
         var badge = document.createElement("span");
         badge.className = "tk-devlog-play";
         badge.setAttribute("aria-hidden", "true");
@@ -332,7 +367,7 @@
         var body = document.createElement("span");
         body.className = "tk-devlog-body";
         var strong = document.createElement("strong");
-        strong.textContent = video.title;
+        strong.textContent = video.isPromo ? video.title : resolveTitle(video);
         body.appendChild(strong);
         cardEl.appendChild(thumb);
         cardEl.appendChild(body);
@@ -356,6 +391,11 @@
           var regular = Array.isArray(data && data.videos)
             ? data.videos.filter(function (v) { return v && /^[A-Za-z0-9_-]{11}$/.test(v.videoId) && v.title && !ALL_PROMO_IDS[v.videoId]; })
             : [];
+          if (devlogLangKey !== "ko") {
+            regular = regular.map(function (v, idx) { return { v: v, idx: idx, p: thumbPriority(v) }; })
+              .sort(function (a, b) { return (a.p - b.p) || (a.idx - b.idx); })
+              .map(function (x) { return x.v; });
+          }
           allDevlogs = [featuredPromo].concat(regular.slice(0, 5));
           renderDevlogs();
         })

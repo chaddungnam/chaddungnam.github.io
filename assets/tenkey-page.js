@@ -255,8 +255,8 @@
   }
 
   // 10key YouTube devlogs: show ONLY the single unlisted promo Short matching this page's language (DE/other -> EN)
-  // first, followed by regular non-trailer devlogs synced from assets/tenkey-devlogs.json. Never mix other languages'
-  // unlisted Shorts into the devlog grid.
+  // first, followed by regular non-trailer devlogs from assets/tenkey-devlogs.json. On non-Korean pages, prioritize
+  // videos with localized YouTube thumbnails (vi_lc) and localized titles, falling back to English (never Korean).
   var devlogFeed = document.querySelector("[data-tenkey-devlog-feed]");
   var devlogMore = document.querySelector("[data-tenkey-devlog-more]");
   if (devlogFeed) {
@@ -272,21 +272,50 @@
       zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1,
       VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
     };
-    var pickPromoForPage = function () {
+    var detectDevlogLang = function () {
       var docLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
       var navLang = String(navigator.language || "").toLowerCase();
       var qLang = "";
       try { qLang = String(new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
-      if (docLang.indexOf("ko") === 0) return PROMO_BY_LANG.ko;
-      if (docLang.indexOf("ja") === 0) return PROMO_BY_LANG.ja;
+      if (docLang.indexOf("ko") === 0) return "ko";
+      if (docLang.indexOf("ja") === 0) return "ja";
       if (docLang.indexOf("zh") === 0) {
-        if (qLang === "zh-cn" || qLang === "zh-hans" || (!qLang && /^zh-(cn|sg|hans)/.test(navLang))) return PROMO_BY_LANG["zh-cn"];
-        return PROMO_BY_LANG.zh;
+        if (qLang === "zh-cn" || qLang === "zh-hans" || (!qLang && /^zh-(cn|sg|hans)/.test(navLang))) return "zh-cn";
+        return "zh";
       }
-      // German (de) and all other languages fall back to English.
-      return PROMO_BY_LANG.en;
+      // German (de) and all unsupported languages fall back to English.
+      return "en";
     };
-    var featuredPromo = pickPromoForPage();
+    var devlogLang = detectDevlogLang();
+    var langChain = devlogLang === "ko" ? ["ko"]
+      : devlogLang === "zh-cn" ? ["zh-cn", "zh", "en"]
+      : devlogLang === "en" ? ["en"]
+      : [devlogLang, "en"];
+    var featuredPromo = PROMO_BY_LANG[devlogLang] || PROMO_BY_LANG.en;
+    var resolveTitle = function (video) {
+      var map = video.titles || {};
+      for (var i = 0; i < langChain.length; i++) {
+        if (map[langChain[i]]) return map[langChain[i]];
+      }
+      return map.en || video.title;
+    };
+    var resolveThumb = function (video) {
+      if (video.isPromo) return "https://i.ytimg.com/vi/" + video.videoId + "/maxresdefault.jpg";
+      if (devlogLang !== "ko" && video.thumbs) {
+        for (var i = 0; i < langChain.length; i++) {
+          if (video.thumbs[langChain[i]]) return video.thumbs[langChain[i]];
+        }
+      }
+      return "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+    };
+    var thumbPriority = function (video) {
+      if (devlogLang === "ko") return 0;
+      var thumbs = video.thumbs || {};
+      for (var i = 0; i < langChain.length; i++) {
+        if (thumbs[langChain[i]]) return i;
+      }
+      return 99;
+    };
     var allDevlogs = [];
     var expanded = false;
 
@@ -307,12 +336,19 @@
       var thumb = document.createElement("span");
       thumb.className = "tk-devlog-thumb";
       var img = document.createElement("img");
-      img.src = "https://i.ytimg.com/vi/" + video.videoId + (video.isPromo ? "/maxresdefault.jpg" : "/hqdefault.jpg");
-      img.width = video.isPromo ? 1280 : 480;
-      img.height = video.isPromo ? 720 : 360;
+      var thumbSrc = resolveThumb(video);
+      var isHd = thumbSrc.indexOf("maxresdefault") !== -1;
+      img.src = thumbSrc;
+      img.width = isHd ? 1280 : 480;
+      img.height = isHd ? 720 : 360;
       img.alt = "";
       img.loading = "lazy";
       img.decoding = "async";
+      img.addEventListener("error", function () {
+        if (img.dataset.fb) return;
+        img.dataset.fb = "1";
+        img.src = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
+      });
       var badge = document.createElement("span");
       badge.className = "tk-devlog-play";
       badge.setAttribute("aria-hidden", "true");
@@ -322,7 +358,7 @@
       var body = document.createElement("span");
       body.className = "tk-devlog-body";
       var title = document.createElement("strong");
-      title.textContent = video.title;
+      title.textContent = video.isPromo ? video.title : resolveTitle(video);
       body.appendChild(title);
 
       card.appendChild(thumb);
@@ -356,6 +392,11 @@
         var regular = Array.isArray(data && data.videos)
           ? data.videos.filter(function (v) { return v && /^[A-Za-z0-9_-]{11}$/.test(v.videoId) && v.title && !ALL_PROMO_IDS[v.videoId]; })
           : [];
+        if (devlogLang !== "ko") {
+          regular = regular.map(function (v, idx) { return { v: v, idx: idx, p: thumbPriority(v) }; })
+            .sort(function (a, b) { return (a.p - b.p) || (a.idx - b.idx); })
+            .map(function (x) { return x.v; });
+        }
         allDevlogs = [featuredPromo].concat(regular.slice(0, 5));
         renderDevlogs();
       })

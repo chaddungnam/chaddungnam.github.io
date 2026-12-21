@@ -1,31 +1,191 @@
 {
   "playlist": "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c",
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-21T19:21:40.832Z",
+  "updated": "2026-12-21T20:43:04.977Z",
   "videos": [
     {
       "videoId": "yBaZhMPewGc",
-      "title": "150만원 날리고 뼈저리게 느낌 [1인게임개발]"
+      "title": "150만원 날리고 뼈저리게 느낌 [1인게임개발]",
+      "titles": {
+        "ko": "150만원 날리고 뼈저리게 느낌 [1인게임개발]",
+        "en": "Burned $1,000 Learning This [Solo Dev]",
+        "ja": "15万円溶かして思い知った [個人開発]",
+        "zh": "噴掉3.5萬台幣才切身體會 [單人開發]"
+      }
     },
     {
       "videoId": "RMcTfQngfiU",
-      "title": "내 게임은 왜 유독 '애니프사'가 악플을 달까?"
+      "title": "내 게임은 왜 유독 '애니프사'가 악플을 달까?",
+      "titles": {
+        "ko": "내 게임은 왜 유독 '애니프사'가 악플을 달까?",
+        "en": "Mention My Game Once, and an Anime PFP Shows Up",
+        "ja": "自作ゲームの話をすると、アニメアイコンが湧いてくる説",
+        "zh": "只要聊到自己做的遊戲，動漫頭像就會出現的玄學",
+        "zh-cn": "只要聊到自己做的游戏，二次元头像就会准时出现"
+      },
+      "thumbs": {
+        "en": "https://i.ytimg.com/vi_lc/RMcTfQngfiU/maxresdefault_en.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL1JNY1RmUW5nZmlVL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLCJ8MQ_fUzGoKQVUhGMCFnPX6Lv9w",
+        "ja": "https://i.ytimg.com/vi_lc/RMcTfQngfiU/maxresdefault_ja.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL1JNY1RmUW5nZmlVL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLA4oBDmjxnE9g5jFcJ8sO-jT70Z7w",
+        "zh": "https://i.ytimg.com/vi_lc/RMcTfQngfiU/maxresdefault_zh-Hant.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL1JNY1RmUW5nZmlVL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLA09NmttTrMDL_ScPhloic9zjHDsA",
+        "zh-cn": "https://i.ytimg.com/vi_lc/RMcTfQngfiU/maxresdefault_zh-Hans.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL1JNY1RmUW5nZmlVL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLBG5PafDk5lGI76VSRpH3be4gBddQ"
+      }
     },
     {
       "videoId": "hnjUo1jYKWo",
-      "title": "AI로 게임 살리려고 차력쇼했습니다 [1인게임 개발일지]"
+      "title": "AI로 게임 살리려고 차력쇼했습니다 [1인게임 개발일지]",
+      "titles": {
+        "ko": "AI로 게임 살리려고 차력쇼했습니다 [1인게임 개발일지]",
+        "en": "I Built a 3D Kart Mode to Save My Game [Devlog]",
+        "ja": "AIでゲームを救うため力技ショーしました [個人開発ログ]",
+        "zh": "用AI硬把遊戲救回來的極限秀 [獨立遊戲開發日誌]",
+        "zh-cn": "为了救游戏用AI整出3D赛车硬活 [独立游戏开发日志]"
+      }
     },
     {
       "videoId": "SaadDNI58cY",
-      "title": "내 게임을 카피할 수 없는 이유 [원조맛집은 다르다]"
+      "title": "내 게임을 카피할 수 없는 이유 [원조맛집은 다르다]",
+      "titles": {
+        "ko": "내 게임을 카피할 수 없는 이유 [원조맛집은 다르다]",
+        "en": "Man... Harder Than I Thought [Solo Dev]"
+      },
+      "thumbs": {
+        "en": "https://i.ytimg.com/vi_lc/SaadDNI58cY/maxresdefault_en.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL1NhYWRETkk1OGNZL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLA3OmdjVEJgGpAaLCo10re75KIyMw"
+      }
     },
     {
       "videoId": "cqDJ8PVjuwY",
-      "title": "잘나가는 게임은 '이것'을 챙깁니다"
+      "title": "잘나가는 게임은 '이것'을 챙깁니다",
+      "titles": {
+        "ko": "잘나가는 게임은 '이것'을 챙깁니다",
+        "en": "Hit Games Always Add This One Thing",
+        "ja": "売れるゲームは「これ」を忘れない",
+        "zh": "爆紅遊戲都會暗藏「這一步」"
+      }
     },
     {
       "videoId": "VNQAxRuXXMI",
-      "title": "게임하다 \"방금 개잘했다\" 싶을 때의 진실"
+      "title": "게임하다 \"방금 개잘했다\" 싶을 때의 진실",
+      "titles": {
+        "ko": "게임하다 \"방금 개잘했다\" 싶을 때의 진실",
+        "en": "That clutch play you pulled off? The game rigged it",
+        "ja": "「今うますぎた」と思ったプレイ、実はゲーム側の細工です",
+        "zh": "以為自己剛才操作超神？其實一半是遊戲偷偷放水"
+      }
+    },
+    {
+      "videoId": "ktPAL2-QFyY",
+      "title": "5점만점이었던 내 게임이...?",
+      "titles": {
+        "ko": "5점만점이었던 내 게임이...?",
+        "en": "My 5-Star Game Just...?",
+        "ja": "星5だった俺のゲームが…？",
+        "zh": "原本5星的遊戲竟然…？"
+      }
+    },
+    {
+      "videoId": "Qol2Qi0xd24",
+      "title": "[1인 게임개발 일지] 열기가 식는 게임을 한 번 살려보자.",
+      "titles": {
+        "ko": "[1인 게임개발 일지] 열기가 식는 게임을 한 번 살려보자.",
+        "en": "[Solo Game Dev Log] Let's Revive a Game That's Losing Steam",
+        "ja": "【個人ゲーム開発日誌】熱が冷めていくゲームを立て直してみよう。",
+        "zh": "【個人遊戲開發日誌】來救救熱度逐漸冷卻的遊戲吧。"
+      }
+    },
+    {
+      "videoId": "KQL2ljT4IoE",
+      "title": "아니 슬롯바운드는 되고, 왜 나는 안될까? [1인게임개발]",
+      "titles": {
+        "ko": "아니 슬롯바운드는 되고, 왜 나는 안될까? [1인게임개발]",
+        "en": "Why Did Slotbound Blow Up, While My Game Didn't? [Solo Dev]",
+        "ja": "なぜスロットバウンドは売れて、俺のゲームは売れないのか？【個人開発】",
+        "zh": "為什麼Slotbound爆紅，我的遊戲卻不行？【獨立遊戲開發】"
+      },
+      "thumbs": {
+        "en": "https://i.ytimg.com/vi_lc/KQL2ljT4IoE/maxresdefault_en.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL0tRTDJsalQ0SW9FL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLA4KzzgLzdFY64kRM7bvA75LsjS1w",
+        "ja": "https://i.ytimg.com/vi_lc/KQL2ljT4IoE/maxresdefault_ja.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL0tRTDJsalQ0SW9FL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLDBvWsSwKlT2RopkvTAXljdA5g82g",
+        "zh": "https://i.ytimg.com/vi_lc/KQL2ljT4IoE/maxresdefault_zh-Hant.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL0tRTDJsalQ0SW9FL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLCt3S-N59GF-Aiux1RAidRSypvfTw"
+      }
+    },
+    {
+      "videoId": "4CmI9K4w5wA",
+      "title": "1인 게임개발일지 - '기획 의도'의 중요성",
+      "titles": {
+        "ko": "1인 게임개발일지 - '기획 의도'의 중요성",
+        "en": "Solo Game Devlog: Why 'Design Intent' Matters",
+        "ja": "個人ゲーム開発日記 - 「企画意図」の大切さ",
+        "zh": "個人遊戲開發日誌 - 「企劃意圖」的重要性"
+      }
+    },
+    {
+      "videoId": "diII1UJeLws",
+      "title": "AI 1인 게임 개발자의 눈물나는 자기소개",
+      "titles": {
+        "ko": "AI 1인 게임 개발자의 눈물나는 자기소개",
+        "en": "The Tearful Self-Introduction of a Solo AI Game Developer",
+        "ja": "AI個人ゲーム開発者の涙なしでは語れない自己紹介",
+        "zh": "AI獨立遊戲開發者的心酸自我介紹"
+      }
+    },
+    {
+      "videoId": "-WGFp9PlVF4",
+      "title": "AI로 혼자만든 게임 현실...",
+      "titles": {
+        "ko": "AI로 혼자만든 게임 현실...",
+        "en": "The Reality of a Game I Made Solo with AI...",
+        "ja": "AIで1人で作ったゲームの現実...",
+        "zh": "用AI獨自做出的遊戲，現實是..."
+      }
+    },
+    {
+      "videoId": "j0U48NidlSs",
+      "title": "'딸깍' 하는 게임 ㄹㅇ 만들어버림 ㅋㅋ [1인 게임 조이스틱 개발일지]",
+      "titles": {
+        "ko": "'딸깍' 하는 게임 ㄹㅇ 만들어버림 ㅋㅋ [1인 게임 조이스틱 개발일지]",
+        "en": "I Actually Made a 'Click' Game lol [Solo Dev Joystick Devlog]",
+        "ja": "『ポチ』するだけのゲーム、マジで作っちゃったw【個人ゲーム開発 ジョイスティック開発日誌】",
+        "zh": "真的做出一款「咔噠」遊戲了XD [一人遊戲開發 搖桿開發日誌]"
+      }
+    },
+    {
+      "videoId": "GbGAshfmA8s",
+      "title": "온갖 음해에 시달렸습니다.. [1인 게임 개발 현실]",
+      "titles": {
+        "ko": "온갖 음해에 시달렸습니다.. [1인 게임 개발 현실]",
+        "en": "Hounded by All Kinds of Slander.. [The Reality of Solo Game Dev]",
+        "ja": "あらゆる誹謗中傷に悩まされました… [個人ゲーム開発の現実]"
+      },
+      "thumbs": {
+        "en": "https://i.ytimg.com/vi_lc/GbGAshfmA8s/maxresdefault_en.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL0diR0FzaGZtQThzL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLAQhaMs1PDJXlZ3LBVypXG7tpXiKg",
+        "ja": "https://i.ytimg.com/vi_lc/GbGAshfmA8s/maxresdefault_ja.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL0diR0FzaGZtQThzL2hxZGVmYXVsdC5qcGc=&rs=AOn4CLBhI3NMf-kBlGvlSIR87u0RFolq9A"
+      }
+    },
+    {
+      "videoId": "yJj_1nWMpM4",
+      "title": "'딸깍 서바이벌' 게임 개발과정, 그리고...",
+      "titles": {
+        "ko": "'딸깍 서바이벌' 게임 개발과정, 그리고...",
+        "en": "'10key Survival': The game dev Process, and...",
+        "ja": "『ポチサバイバー』ゲーム制作の開発過程、そして…"
+      },
+      "thumbs": {
+        "en": "https://i.ytimg.com/vi_lc/yJj_1nWMpM4/maxresdefault_en.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL3lKal8xbldNcE00L2hxZGVmYXVsdC5qcGc=&rs=AOn4CLDgpYDGJWDa3ajpPyIBJ6SuIKze_g",
+        "ja": "https://i.ytimg.com/vi_lc/yJj_1nWMpM4/hqdefault_ja.jpg?sqp=CKCdptkG-oaymwEcCNACELwBSFXyq4qpAw4IARUAAIhCGAFwAcABBqLzl_8DMhIwaHR0cHM6Ly9pLnl0aW1nLmNvbS92aS95SmpfMW5XTXBNNC9ocWRlZmF1bHQuanBn&rs=AOn4CLDupxxLweQiqYvfOJbKvmo_RArvAQ"
+      }
+    },
+    {
+      "videoId": "OnAcvzFmChA",
+      "title": "[개발일지] 딸깍 서바이벌 플레이영상",
+      "titles": {
+        "ko": "[개발일지] 딸깍 서바이벌 플레이영상"
+      }
+    },
+    {
+      "videoId": "tCjSpgDLMGQ",
+      "title": "이번 신작은 느낌이 다릅니다. (AI로 게임만들기)",
+      "titles": {
+        "ko": "이번 신작은 느낌이 다릅니다. (AI로 게임만들기)"
+      }
     }
   ]
 }

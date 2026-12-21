@@ -44,8 +44,7 @@ jobs:
         # A failed playlist read keeps the last good assets/tenkey-devlogs.json; the main feed still publishes.
         continue-on-error: true
         run: |
-          curl --fail --silent --show-error --location --header "Accept-Language: ko-KR,ko;q=0.9" --header "Cookie: SOCS=CAI" "https://www.youtube.com/playlist?list=PLEgRhG8dEn6c" --output .tmp/tenkey-devlogs.html
-          node scripts/tenkey-devlog-sync.mjs --html .tmp/tenkey-devlogs.html --out assets/tenkey-devlogs.json
+          node scripts/tenkey-devlog-sync.mjs --live --out assets/tenkey-devlogs.json
       - name: Verify feed
         run: |
           node scripts/test_youtube_sync.mjs
