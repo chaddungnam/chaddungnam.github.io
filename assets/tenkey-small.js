@@ -276,26 +276,51 @@
       }
     }
 
-    // Synced 10key YouTube devlogs (same feed as /10key/; thumbnails from i.ytimg.com, no iframe embed).
+    // Synced 10key YouTube devlogs: show ONLY the 1 matching language unlisted promo Short first (DE/other -> EN),
+    // followed by regular non-trailer devlogs from assets/tenkey-devlogs.json.
     var devlogFeed = document.querySelector("[data-tenkey-devlog-feed]");
     var devlogMore = document.querySelector("[data-tenkey-devlog-more]");
     if (devlogFeed) {
       var INITIAL_DEVLOGS = 3;
+      var PROMO_BY_LANG = {
+        ko: { videoId: "zu7ADdtnHeA", title: "대놓고 광고영상임 ㅋㅋ [딸깍 서바이벌]", lang: "ko", isPromo: true },
+        en: { videoId: "DLD_NYvc4oE", title: "Not Even Hiding It, This Is an Ad lmao [10key Survival]", lang: "en", isPromo: true },
+        ja: { videoId: "f5Jjwq0-doo", title: "ガチで隠す気ゼロの広告動画w [ポチサバイバー]", lang: "ja", isPromo: true },
+        zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
+        "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true }
+      };
+      var ALL_PROMO_IDS = {
+        zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1,
+        VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
+      };
+      var navRaw2 = String(navigator.language || "").toLowerCase();
+      var qRaw2 = String(params.get("lang") || "").toLowerCase();
+      var devlogLangKey = (lang === "ko" || lang === "ja") ? lang
+        : (qRaw2 === "zh-cn" || qRaw2 === "zh-hans" || (!qRaw2 && /^zh-(cn|sg|hans)/.test(navRaw2))) ? "zh-cn"
+        : (lang === "zh") ? "zh"
+        : "en";
+      var featuredPromo = PROMO_BY_LANG[devlogLangKey] || PROMO_BY_LANG.en;
       var allDevlogs = [];
       var expanded = false;
       var makeDevlogCard = function (video) {
         var cardEl = document.createElement("a");
         cardEl.className = "tk-devlog-card";
         cardEl.setAttribute("data-devlog-card", "");
-        cardEl.href = "https://www.youtube.com/watch?v=" + video.videoId;
+        if (video.isPromo) {
+          cardEl.href = "https://www.youtube.com/shorts/" + video.videoId;
+          cardEl.setAttribute("data-tk-play-trailer", video.lang);
+          cardEl.setAttribute("data-trailer-id", video.videoId);
+        } else {
+          cardEl.href = "https://www.youtube.com/watch?v=" + video.videoId;
+        }
         cardEl.target = "_blank";
         cardEl.rel = "noopener";
         var thumb = document.createElement("span");
         thumb.className = "tk-devlog-thumb";
         var img = document.createElement("img");
-        img.src = "https://i.ytimg.com/vi/" + video.videoId + "/hqdefault.jpg";
-        img.width = 480;
-        img.height = 360;
+        img.src = "https://i.ytimg.com/vi/" + video.videoId + (video.isPromo ? "/maxresdefault.jpg" : "/hqdefault.jpg");
+        img.width = video.isPromo ? 1280 : 480;
+        img.height = video.isPromo ? 720 : 360;
         img.alt = "";
         img.loading = "lazy";
         img.decoding = "async";
@@ -328,13 +353,11 @@
       fetch("/assets/tenkey-devlogs.json", { cache: "no-cache" })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
-          var list = Array.isArray(data && data.videos)
-            ? data.videos.filter(function (v) { return v && /^[A-Za-z0-9_-]{11}$/.test(v.videoId) && v.title; })
+          var regular = Array.isArray(data && data.videos)
+            ? data.videos.filter(function (v) { return v && /^[A-Za-z0-9_-]{11}$/.test(v.videoId) && v.title && !ALL_PROMO_IDS[v.videoId]; })
             : [];
-          if (list.length >= 3) {
-            allDevlogs = list.slice(0, 6);
-            renderDevlogs();
-          }
+          allDevlogs = [featuredPromo].concat(regular.slice(0, 5));
+          renderDevlogs();
         })
         .catch(function () { /* keep static fallback cards */ });
     }

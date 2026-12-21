@@ -185,17 +185,18 @@
 
   function wire() {
     injectStyles();
-    document.querySelectorAll(".tk-trailer-chip, [data-tk-play-trailer]").forEach(function (el) {
-      el.addEventListener("click", function (ev) {
-        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
-        var explicitKey = el.getAttribute("data-trailer-lang") || el.getAttribute("data-tk-play-trailer");
-        var id = el.getAttribute("data-trailer-id") || extractId(el.getAttribute("href"));
-        var key = explicitKey === "auto"
-          ? resolveTrailerKey(navigator.language || document.documentElement.getAttribute("lang") || "en")
-          : (id && BY_ID[id]) ? BY_ID[id].key : (explicitKey ? resolveTrailerKey(explicitKey) : detectDefaultKey());
-        ev.preventDefault();
-        openModal(key, el);
-      });
+    document.addEventListener("click", function (ev) {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
+      var target = ev.target;
+      var el = target && target.closest ? target.closest(".tk-trailer-chip, [data-tk-play-trailer]") : null;
+      if (!el) return;
+      var explicitKey = el.getAttribute("data-trailer-lang") || el.getAttribute("data-tk-play-trailer");
+      var id = el.getAttribute("data-trailer-id") || extractId(el.getAttribute("href"));
+      var key = explicitKey === "auto"
+        ? resolveTrailerKey(navigator.language || document.documentElement.getAttribute("lang") || "en")
+        : (id && BY_ID[id]) ? BY_ID[id].key : (explicitKey ? resolveTrailerKey(explicitKey) : detectDefaultKey());
+      ev.preventDefault();
+      openModal(key, el);
     });
   }
 
