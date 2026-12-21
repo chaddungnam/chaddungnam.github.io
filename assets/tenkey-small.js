@@ -262,7 +262,13 @@
     // Highlight and move the active page language's trailer chip first.
     var trailerList = document.querySelector("[data-get-trailer-list]");
     if (trailerList) {
-      var mineChip = trailerList.querySelector("[data-trailer-lang='" + lang + "']");
+      var navRaw = String(navigator.language || "").toLowerCase();
+      var qRaw = String(params.get("lang") || "").toLowerCase();
+      var tKey = (lang === "ko" || lang === "ja") ? lang
+        : (qRaw === "zh-cn" || qRaw === "zh-hans" || (!qRaw && /^zh-(cn|sg|hans)/.test(navRaw))) ? "zh-cn"
+        : (lang === "zh") ? "zh"
+        : "en"; // German (de) and all unlisted languages default to English trailer.
+      var mineChip = trailerList.querySelector("[data-trailer-lang='" + tKey + "']") || trailerList.querySelector("[data-trailer-lang='en']");
       if (mineChip) {
         mineChip.classList.add("is-mine");
         var mineLi = mineChip.closest("li");

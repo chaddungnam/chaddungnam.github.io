@@ -16,6 +16,11 @@ const TRAILER_IDS = new Set([
   "bxTgm99iEoo", // de
   "7OCIJfpy8q0", // zh
   "xykTrd4p85c", // mobile trailer
+  "zu7ADdtnHeA", // ko v2 unlisted trailer
+  "DLD_NYvc4oE", // en v2 unlisted trailer
+  "f5Jjwq0-doo", // ja v2 unlisted trailer
+  "_0IX_JzNKt8", // zh-Hant v2 unlisted trailer
+  "WxXnBfOUdQk", // zh-Hans v2 unlisted trailer
 ]);
 
 function initialData(html) {
