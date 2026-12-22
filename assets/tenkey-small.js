@@ -54,7 +54,8 @@
       invalid: ["링크가 맞지 않아요", "이미 처리됐거나 만료된 링크예요. 다시 사전예약하려면 게임 페이지에서 신청해 주세요."],
       error: ["연결에 실패했어요", "잠시 뒤에 이 페이지를 새로고침해 주세요."],
       soon: ["아직 출시 전이에요", "딸깍 서바이벌은 곧 iOS·Android로 출시돼요. 출시되면 이 링크에서 바로 받을 수 있어요."],
-      pick: ["딸깍 서바이벌 받기", "내 기기의 스토어를 골라 주세요."]
+      pick: ["딸깍 서바이벌 받기", "내 기기의 스토어를 골라 주세요."],
+      landing: ["딸깍 서바이벌", "10개 키캡 위에서 살아남는 3D 아케이드 · 아래 {store}에서 바로 설치하세요."]
     },
     en: {
       storeSoon: ["{store} is coming soon", "It is almost ready. Please open this link again a little later."],
@@ -65,7 +66,8 @@
       invalid: ["This link does not work", "It was already used or has expired. To pre-register again, use the game page."],
       error: ["Connection failed", "Please reload this page in a moment."],
       soon: ["Not out yet", "10key Survival is about to come out for iOS and Android. Once it is out, this link takes you straight to your store."],
-      pick: ["Get 10key Survival", "Pick the store for your device."]
+      pick: ["Get 10key Survival", "Pick the store for your device."],
+      landing: ["10key Survival", "Survive on a 3D mechanical numpad · Install directly from {store} below."]
     },
     de: {
       storeSoon: ["{store} kommt bald", "Es ist fast so weit. Öffne diesen Link bitte etwas später noch einmal."],
@@ -76,7 +78,8 @@
       invalid: ["Dieser Link funktioniert nicht", "Er wurde schon verwendet oder ist abgelaufen. Für eine neue Vorregistrierung nutzen Sie die Spielseite."],
       error: ["Verbindung fehlgeschlagen", "Bitte laden Sie diese Seite gleich neu."],
       soon: ["Noch nicht erschienen", "10key Survival erscheint gleich für iOS und Android. Danach bringt dich dieser Link direkt in deinen Store."],
-      pick: ["10key Survival holen", "Wählen Sie den Store für Ihr Gerät."]
+      pick: ["10key Survival holen", "Wählen Sie den Store für Ihr Gerät."],
+      landing: ["10key Survival", "Überlebe auf einem 3D-Ziffernblock · Direkt unten im {store} laden."]
     },
     ja: {
       storeSoon: ["{store}版は準備中です", "もうすぐ配信です。少し後で、このリンクをもう一度開いてください。"],
@@ -87,7 +90,8 @@
       invalid: ["このリンクは使えません", "すでに使われたか、期限が切れています。もう一度事前登録するには、ゲームのページからお申し込みください。"],
       error: ["接続できませんでした", "少し待ってから、このページを再読み込みしてください。"],
       soon: ["まだリリース前です", "10key SurvivalはまもなくiOS・Androidで配信されます。配信後は、このリンクからストアが開きます。"],
-      pick: ["10key Survivalを入手", "お使いの端末のストアを選んでください。"]
+      pick: ["10key Survivalを入手", "お使いの端末のストアを選んでください。"],
+      landing: ["ポチサバイバー", "3Dテンキーで生き残るアーケード · 下の{store}からすぐインストール。"]
     },
     zh: {
       storeSoon: ["{store} 版即將推出", "就快上市了。請稍後再打開這個連結。"],
@@ -98,7 +102,8 @@
       invalid: ["這個連結無法使用", "連結已使用過或已過期。若要重新預約，請到遊戲頁面申請。"],
       error: ["連線失敗", "請稍後重新整理這個頁面。"],
       soon: ["尚未上市", "咔噠求生即將在 iOS 與 Android 上市。上市後，這個連結會直接開啟商店。"],
-      pick: ["取得咔噠求生", "請選擇你裝置的商店。"]
+      pick: ["取得咔噠求生", "請選擇你裝置的商店。"],
+      landing: ["咔噠求生", "在 3D 數字鍵盤上生存 · 點擊下方 {store} 立即安裝。"]
     }
   }[lang];
 
@@ -165,30 +170,62 @@
       if (LAUNCH) return !!(LAUNCH.on && LAUNCH.stores[key] && LAUNCH.stores[key].live);
       return STORES[key].live;
     };
-    // Store links carry where the visit came from (?src=, e.g. ads_kr, mail, shorts; default "get"), so App Store Connect
-    // (campaign links, pt = House Duck provider id) and Play Console (utm referrer) can count downloads per source.
+    // Store links carry where the visit came from (?src=, e.g. ads_kr, meta_ig_kr, mail, shorts; default "get"), so App Store
+    // Connect (campaign links, pt = House Duck provider id) and Play Console (utm referrer) can count downloads per source.
     var src = String(params.get("src") || "get").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "get";
-    // Click identifiers from the ad click (Google Ads auto-tagging) are carried through to Google Play, so the app's
-    // Play install referrer can hand them to our server later (owner 2026-11-25; iOS has no such identifier, Apple only
-    // takes ct= for App Store campaign reports). gclid = web click, gbraid/wbraid = app-to-web clicks.
+    // Meta Ads / non-redirect landing mode (2026-12-22): ?noredirect=1 or src=meta_* keeps mobile visitors on a fast,
+    // Meta-policy-compliant landing card so they tap the store badge intentionally instead of bouncing via auto-redirect.
+    // Default /10key/get/ links (Google Ads / Shorts / QR) remain 100% unchanged and auto-redirect as before.
+    var noRedirect = params.get("noredirect") === "1" || /^meta_/i.test(src);
+    // Click identifiers from ad clicks (Google Ads auto-tagging + Meta fbclid) are carried through to Google Play, so the
+    // app's Play install referrer can hand them to our server / MMP later (iOS only takes ct= for App Store campaign reports).
+    var rawFbclid = String(params.get("fbclid") || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 200);
     var clickId = function (name) {
       var v = String(params.get(name) || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 200);
       return v ? name + "=" + v : "";
     };
     var storeUrl = function (key) {
       if (key === "ios") return "https://apps.apple.com/app/10key-survival/id6824972492?pt=129265473&ct=" + src + "&mt=8";
-      var referrer = ["utm_source=houseduck", "utm_medium=get", "utm_campaign=" + src, clickId("gclid"), clickId("gbraid"), clickId("wbraid")]
+      var referrer = ["utm_source=houseduck", "utm_medium=get", "utm_campaign=" + src, clickId("gclid"), clickId("gbraid"), clickId("wbraid"), clickId("fbclid")]
         .filter(Boolean).join("&");
       return STORES.android.url + "&referrer=" + encodeURIComponent(referrer);
     };
+    var bindStoreTracking = function (anchor, storeKey) {
+      if (!anchor || anchor.dataset.metaClickBound) return;
+      anchor.dataset.metaClickBound = "1";
+      anchor.addEventListener("click", function (ev) {
+        if (window.hdMeta && typeof window.hdMeta.trackStoreClick === "function") {
+          window.hdMeta.trackStoreClick(storeKey, ev, anchor);
+        }
+      });
+    };
     var mineKey = isIOS ? "ios" : (isAndroid ? "android" : null);
+    if (window.hdMeta && typeof window.hdMeta.init === "function") {
+      window.hdMeta.init({
+        lang: lang,
+        src: src,
+        fbclid: rawFbclid,
+        preview: params.get("meta_preview") === "1",
+        noAutoRedirect: noRedirect || !!preview || !mineKey
+      });
+    }
     if (mineKey && isLive(mineKey)) {
       var name = mineKey === "ios" ? "App Store" : "Google Play";
-      title.textContent = T.opening[0].replace("{store}", name);
-      text.textContent = T.opening[1];
-      document.title = name + " | 10key Survival";
+      if (noRedirect) {
+        document.documentElement.classList.add("tk-meta-landing");
+        title.textContent = T.landing[0];
+        text.textContent = T.landing[1].replace("{store}", name);
+        document.title = T.landing[0] + " | House Duck";
+        reveal("[data-card-banner]");
+        var keyIcon = document.querySelector(".tk-card-key");
+        if (keyIcon) keyIcon.hidden = true;
+      } else {
+        title.textContent = T.opening[0].replace("{store}", name);
+        text.textContent = T.opening[1];
+        document.title = name + " | 10key Survival";
+      }
       var btn = document.querySelector("[data-store='" + mineKey + "']");
-      if (btn) { btn.href = storeUrl(mineKey); btn.hidden = false; }
+      if (btn) { btn.href = storeUrl(mineKey); btn.hidden = false; bindStoreTracking(btn, mineKey); }
       // Owner 2026-11-24: for the visitor who comes back from the store, the free demo note, the share keys and the
       // YouTube / Threads links under the store button.
       reveal("[data-get-extra]");
@@ -203,7 +240,7 @@
       };
       window.addEventListener("pageshow", retry);
       document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") retry(); });
-      if (!preview) {
+      if (!preview && !noRedirect) {
         var jumped = false;
         var jump = function () { if (jumped) return; jumped = true; location.replace(storeUrl(mineKey)); };
         var left = cardImgs.filter(function (img) { return !img.complete; }).length;
@@ -240,6 +277,7 @@
       a.href = storeUrl(key);
       var item = a.closest(".tk-badge-item");
       if (!isLive(key)) { a.hidden = true; if (item) item.classList.add("is-soon"); }
+      else bindStoreTracking(a, key);
     });
     var card = document.querySelector("[data-get-card]");
     if (card) card.hidden = true;

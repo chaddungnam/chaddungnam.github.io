@@ -228,3 +228,9 @@ html:lang(en) .tk-get-devlog-head h2, html:lang(de) .tk-get-devlog-head h2 { fon
 .tk-get-qr-note { max-width: 204px; text-align: center; margin-top: 8px; }
 @media (max-width: 760px) { .tk-get-qr-wrap { display: none; } }
 @media (prefers-reduced-motion: reduce) { .tk-get-qr:hover { transform: none; } }
+
+/* Non-redirect Meta Ads mobile landing card (?noredirect=1 or src=meta_*, 2026-12-22) */
+.tk-card-banner { width: min(320px, 100%); margin: 0 auto 16px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(236, 230, 214, .14); box-shadow: 0 12px 30px rgba(0, 0, 0, .38); }
+.tk-card-banner[hidden] { display: none; }
+.tk-card-banner img { display: block; width: 100%; height: auto; }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge img { height: 54px; width: auto; }
