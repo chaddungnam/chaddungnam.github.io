@@ -55,7 +55,7 @@
       error: ["연결에 실패했어요", "잠시 뒤에 이 페이지를 새로고침해 주세요."],
       soon: ["아직 출시 전이에요", "딸깍 서바이벌은 곧 iOS·Android로 출시돼요. 출시되면 이 링크에서 바로 받을 수 있어요."],
       pick: ["딸깍 서바이벌 받기", "내 기기의 스토어를 골라 주세요."],
-      landing: ["딸깍 서바이벌", "10개 키캡 위에서 살아남는 3D 아케이드 · 아래 {store}에서 바로 설치하세요."]
+      landing: ["딸깍 서바이벌", "10개 키캡 위에서 살아남는 3D 아케이드 · 아래 스토어에서 바로 설치하세요."]
     },
     en: {
       storeSoon: ["{store} is coming soon", "It is almost ready. Please open this link again a little later."],
@@ -67,7 +67,7 @@
       error: ["Connection failed", "Please reload this page in a moment."],
       soon: ["Not out yet", "10key Survival is about to come out for iOS and Android. Once it is out, this link takes you straight to your store."],
       pick: ["Get 10key Survival", "Pick the store for your device."],
-      landing: ["10key Survival", "Survive on a 3D mechanical numpad · Install directly from {store} below."]
+      landing: ["10key Survival", "Survive on a 3D mechanical numpad · Install directly from the store below."]
     },
     de: {
       storeSoon: ["{store} kommt bald", "Es ist fast so weit. Öffne diesen Link bitte etwas später noch einmal."],
@@ -79,7 +79,7 @@
       error: ["Verbindung fehlgeschlagen", "Bitte laden Sie diese Seite gleich neu."],
       soon: ["Noch nicht erschienen", "10key Survival erscheint gleich für iOS und Android. Danach bringt dich dieser Link direkt in deinen Store."],
       pick: ["10key Survival holen", "Wählen Sie den Store für Ihr Gerät."],
-      landing: ["10key Survival", "Überlebe auf einem 3D-Ziffernblock · Direkt unten im {store} laden."]
+      landing: ["10key Survival", "Überlebe auf einem 3D-Ziffernblock · Direkt unten im Store laden."]
     },
     ja: {
       storeSoon: ["{store}版は準備中です", "もうすぐ配信です。少し後で、このリンクをもう一度開いてください。"],
@@ -91,7 +91,7 @@
       error: ["接続できませんでした", "少し待ってから、このページを再読み込みしてください。"],
       soon: ["まだリリース前です", "10key SurvivalはまもなくiOS・Androidで配信されます。配信後は、このリンクからストアが開きます。"],
       pick: ["10key Survivalを入手", "お使いの端末のストアを選んでください。"],
-      landing: ["ポチサバイバー", "3Dテンキーで生き残るアーケード · 下の{store}からすぐインストール。"]
+      landing: ["ポチサバイバー", "3Dテンキーで生き残るアーケード · 下のストアからすぐインストール。"]
     },
     zh: {
       storeSoon: ["{store} 版即將推出", "就快上市了。請稍後再打開這個連結。"],
@@ -103,7 +103,7 @@
       error: ["連線失敗", "請稍後重新整理這個頁面。"],
       soon: ["尚未上市", "咔噠求生即將在 iOS 與 Android 上市。上市後，這個連結會直接開啟商店。"],
       pick: ["取得咔噠求生", "請選擇你裝置的商店。"],
-      landing: ["咔噠求生", "在 3D 數字鍵盤上生存 · 點擊下方 {store} 立即安裝。"]
+      landing: ["咔噠求生", "在 3D 數字鍵盤上生存 · 點擊下方商店立即安裝。"]
     }
   }[lang];
 
@@ -186,7 +186,7 @@
     };
     var storeUrl = function (key) {
       if (key === "ios") return "https://apps.apple.com/app/10key-survival/id6824972492?pt=129265473&ct=" + src + "&mt=8";
-      var referrer = ["utm_source=houseduck", "utm_medium=get", "utm_campaign=" + src, clickId("gclid"), clickId("gbraid"), clickId("wbraid"), clickId("fbclid")]
+      var referrer = ["utm_source=houseduck", "utm_medium=get", "utm_campaign=" + src, clickId("gclid"), clickId("gbraid"), clickId("wbraid"), clickId("fbclid"), clickId("utm_content")]
         .filter(Boolean).join("&");
       return STORES.android.url + "&referrer=" + encodeURIComponent(referrer);
     };
@@ -219,13 +219,26 @@
         reveal("[data-card-banner]");
         var keyIcon = document.querySelector(".tk-card-key");
         if (keyIcon) keyIcon.hidden = true;
+        var actionsBox = document.querySelector("[data-get-card] .tk-actions");
+        var order = mineKey === "ios" ? ["ios", "android"] : ["android", "ios"];
+        order.forEach(function (k) {
+          if (!isLive(k)) return;
+          var b = document.querySelector("[data-store='" + k + "']");
+          if (!b) return;
+          b.href = storeUrl(k);
+          b.hidden = false;
+          b.classList.toggle("is-primary-store", k === mineKey);
+          b.classList.toggle("is-alt-store", k !== mineKey);
+          if (actionsBox) actionsBox.appendChild(b);
+          bindStoreTracking(b, k);
+        });
       } else {
         title.textContent = T.opening[0].replace("{store}", name);
         text.textContent = T.opening[1];
         document.title = name + " | 10key Survival";
+        var btn = document.querySelector("[data-store='" + mineKey + "']");
+        if (btn) { btn.href = storeUrl(mineKey); btn.hidden = false; bindStoreTracking(btn, mineKey); }
       }
-      var btn = document.querySelector("[data-store='" + mineKey + "']");
-      if (btn) { btn.href = storeUrl(mineKey); btn.hidden = false; bindStoreTracking(btn, mineKey); }
       // Owner 2026-11-24: for the visitor who comes back from the store, the free demo note, the share keys and the
       // YouTube / Threads links under the store button.
       reveal("[data-get-extra]");

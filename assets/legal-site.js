@@ -137,7 +137,14 @@
     var id = decodeURIComponent((documentRef.location && documentRef.location.hash || "").slice(1));
     if (!id) return;
     var target = documentRef.getElementById(id);
-    var fold = target && (target.matches && target.matches("details") ? target : target.closest && target.closest("details"));
+    var fold = target && (
+      target.matches && target.matches("details")
+        ? target
+        : (target.closest && target.closest("details")) ||
+          (target.nextElementSibling && target.nextElementSibling.matches && target.nextElementSibling.matches("details")
+            ? target.nextElementSibling
+            : null)
+    );
     while (fold) { fold.open = true; fold = fold.parentElement && fold.parentElement.closest("details"); }
     if (target && target.scrollIntoView) target.scrollIntoView();
   }

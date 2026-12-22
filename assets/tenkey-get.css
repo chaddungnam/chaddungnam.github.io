@@ -233,4 +233,10 @@ html:lang(en) .tk-get-devlog-head h2, html:lang(de) .tk-get-devlog-head h2 { fon
 .tk-card-banner { width: min(320px, 100%); margin: 0 auto 16px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(236, 230, 214, .14); box-shadow: 0 12px 30px rgba(0, 0, 0, .38); }
 .tk-card-banner[hidden] { display: none; }
 .tk-card-banner img { display: block; width: 100%; height: auto; }
-html.tk-meta-landing .tk-card .tk-actions .tk-badge img { height: 54px; width: auto; }
+html.tk-meta-landing .tk-card .tk-actions { gap: 10px; align-items: center; }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge { margin-top: 0; overflow: hidden; border-radius: 9px; transition: transform 150ms var(--tk-ease), box-shadow 150ms var(--tk-ease), opacity 150ms var(--tk-ease); }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge img { height: 44px; width: auto; }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge img.is-padded { height: 57px; margin: -6.5px 0; }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge.is-primary-store { box-shadow: 0 0 0 2px var(--tk-duck), 0 8px 20px rgba(242, 198, 65, .24); }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge.is-alt-store { opacity: .9; }
+html.tk-meta-landing .tk-card .tk-actions .tk-badge:hover { transform: translateY(-1px); opacity: 1; }
