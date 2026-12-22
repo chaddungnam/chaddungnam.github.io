@@ -1,7 +1,10 @@
-// GDPR / German § 25 TDDDG opt-in Meta Pixel + CAPI relay helper for /10key/get/ (2026-12-22).
-// Strictly opt-in: NEVER loads connect.facebook.net, NEVER sets _fbp/_fbc cookies, and NEVER posts to the CAPI relay
-// before the visitor explicitly clicks Allow. Choice is saved in localStorage ("hd_meta_consent_v1") and can be
-// changed or revoked anytime via the footer button [data-ads-settings].
+// Regional Meta Pixel + CAPI relay helper for /10key/get/ (updated 2026-12-22).
+// - EU/EEA/UK/CH visitors (fail-safe: German language, European/EEA/UK/CH/ambiguous/missing timezone, or GPC signal):
+//   strictly opt-in (§ 25 TDDDG / Art. 6(1)(a) GDPR) — NEVER loads connect.facebook.net, NEVER sets _fbp/_fbc cookies,
+//   and NEVER posts to the CAPI relay before the visitor explicitly clicks Allow.
+// - Non-EU visitors (e.g., KR/JP/TW/US) on non-redirect Meta landings (?noredirect=1 / src=meta_*):
+//   tracks automatically without a blocking opt-in bar unless the visitor opts out (or sends GPC).
+// Choice is saved in localStorage ("hd_meta_consent_v1") and can be changed/revoked anytime via [data-ads-settings].
 (function () {
   "use strict";
 
@@ -16,9 +19,65 @@
     src: "get",
     fbclid: "",
     preview: false,
+    noAutoRedirect: false,
     loaded: false,
     bar: null
   };
+
+  // Explicit non-Europe/ IANA timezones that still belong to EU/EEA/UK/CH territories (e.g., Cyprus, Canary, Iceland, French DOM).
+  var EXTRA_EU_TZ = {
+    "atlantic/reykjavik": 1,
+    "atlantic/canary": 1,
+    "atlantic/madeira": 1,
+    "atlantic/azores": 1,
+    "atlantic/faroe": 1,
+    "arctic/longyearbyen": 1,
+    "asia/nicosia": 1,
+    "asia/famagusta": 1,
+    "africa/ceuta": 1,
+    "america/guadeloupe": 1,
+    "america/martinique": 1,
+    "america/cayenne": 1,
+    "america/marigot": 1,
+    "america/st_barthelemy": 1,
+    "america/godthab": 1,
+    "america/nuuk": 1,
+    "indian/reunion": 1,
+    "indian/mayotte": 1
+  };
+
+  function getTimeZone() {
+    try {
+      if (window.Intl && typeof Intl.DateTimeFormat === "function") {
+        return String(Intl.DateTimeFormat().resolvedOptions().timeZone || "").trim();
+      }
+    } catch (_e) { /* fail-safe to EU */ }
+    return "";
+  }
+
+  // Fail-safe EU/EEA/UK/CH detection: returns true whenever prior opt-in is required or region is uncertain.
+  function requiresOptIn() {
+    try {
+      var q = new URLSearchParams(location.search);
+      if (q.get("meta_region") === "eu") return true;
+    } catch (_e) { /* ignore */ }
+    if (navigator && navigator.globalPrivacyControl === true) return true;
+    if (state.lang === "de") return true;
+    var tz = getTimeZone();
+    if (!tz) return true;
+    var lower = tz.toLowerCase();
+    if (/^europe\//.test(lower)) return true;
+    if (/^(?:utc|gmt|etc\/(?:gmt|utc)|wet|cet|met|eet)\b/.test(lower)) return true;
+    if (EXTRA_EU_TZ[lower]) return true;
+    return false;
+  }
+
+  function canTrack() {
+    var choice = getConsent();
+    if (choice === "denied") return false;
+    if (choice === "granted") return true;
+    return !requiresOptIn() && !!state.noAutoRedirect;
+  }
 
   var COPY = {
     ko: {
@@ -97,7 +156,7 @@
   }
 
   function sendCapi(eventName, eventId, storeKey) {
-    if (!capiUrl || !pixelId || getConsent() !== "granted") return;
+    if (!capiUrl || !pixelId || !canTrack()) return;
     var payload = JSON.stringify({
       v: 1,
       consent: true,
@@ -128,9 +187,9 @@
   }
 
   function loadPixel() {
-    if (state.loaded || !enabled || !pixelId || getConsent() !== "granted") return;
+    if (state.loaded || !enabled || !pixelId || !canTrack()) return;
     state.loaded = true;
-    /* Official Meta Pixel lightweight bootstrap (only runs after explicit opt-in) */
+    /* Official Meta Pixel lightweight bootstrap (only runs when regional consent policy allows) */
     if (!window.fbq) {
       var n = window.fbq = function () {
         if (n.callMethod) n.callMethod.apply(n, arguments);
@@ -200,19 +259,18 @@
       loadPixel();
     });
     bar.querySelector(".tk-adsbar-no").addEventListener("click", function () {
-      var was = getConsent();
       setConsent("denied");
       expireCookie("_fbp");
       expireCookie("_fbc");
       hideBar();
-      if (was === "granted" && state.loaded) location.reload();
+      if (state.loaded) location.reload();
     });
     state.bar = bar;
     document.body.appendChild(bar);
   }
 
   function trackStoreClick(storeKey, event, anchor) {
-    if (!enabled || !pixelId || getConsent() !== "granted") return;
+    if (!enabled || !pixelId || !canTrack()) return;
     if (!state.loaded) loadPixel();
     var leadId = makeEventId("lead");
     var clickId = makeEventId("sc");
@@ -246,6 +304,7 @@
     state.src = String(opts.src || "get");
     state.fbclid = String(opts.fbclid || "");
     state.preview = !!opts.preview;
+    state.noAutoRedirect = !!opts.noAutoRedirect;
 
     document.querySelectorAll("[data-ads-settings]").forEach(function (btn) {
       if (btn.dataset.metaBound) return;
@@ -261,7 +320,7 @@
     if (!active) return;
 
     var choice = getConsent();
-    if (choice === "granted") {
+    if (canTrack()) {
       loadPixel();
     } else if (choice !== "denied" && opts.noAutoRedirect) {
       showBar();
@@ -273,6 +332,8 @@
     openSettings: showBar,
     trackStoreClick: trackStoreClick,
     isConfigured: function () { return !!pixelId; },
-    getConsent: getConsent
+    getConsent: getConsent,
+    requiresOptIn: requiresOptIn,
+    canTrack: canTrack
   };
 })();
