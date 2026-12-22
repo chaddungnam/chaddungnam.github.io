@@ -149,7 +149,22 @@
     var pvId = makeEventId("pv");
     window.fbq("init", pixelId);
     window.fbq("track", "PageView", {}, { eventID: pvId });
-    sendCapi("PageView", pvId, "");
+    // Wait briefly (up to 600 ms) for fbevents.js to populate the _fbp cookie so server CAPI
+    // carries fbp on the very first PageView too (improves Meta Event Match Quality).
+    var pvSent = false;
+    var pvTries = 0;
+    function flushPvCapi() {
+      if (pvSent) return;
+      if (getCookie("_fbp") || pvTries >= 6) {
+        pvSent = true;
+        sendCapi("PageView", pvId, "");
+        return;
+      }
+      pvTries += 1;
+      window.setTimeout(flushPvCapi, 100);
+    }
+    window.setTimeout(flushPvCapi, 100);
+    window.addEventListener("pagehide", function () { if (!pvSent) { pvSent = true; sendCapi("PageView", pvId, ""); } }, { once: true });
   }
 
   function hideBar() {
