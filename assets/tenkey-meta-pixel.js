@@ -215,6 +215,7 @@
       }
     } catch (_e) { /* ignore */ }
     sendCapi("Lead", leadId, storeKey);
+    sendCapi("StoreClick", clickId, storeKey);
     if (!anchor || !event) return;
     var dest = anchor.href;
     var isBlank = anchor.target === "_blank" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
