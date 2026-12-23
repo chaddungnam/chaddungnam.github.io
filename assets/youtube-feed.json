@@ -1,21 +1,21 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-22T08:30:30.000Z",
+  "updated": "2026-12-23T08:30:22.000Z",
   "videos": [
     {
-      "videoId": "p_LaG3ET-14",
-      "title": "자기 게임에 매몰된 초보 1인 개발자 특징",
-      "published": "2026-12-22T08:30:30.000Z"
-    },
-    {
-      "videoId": "9dlk4fRINM8",
-      "title": "삼국지 게임같은게 성공하기 어려운 이유 [1인게임개발]",
-      "published": "2026-12-21T08:30:39.000Z"
+      "videoId": "8u_vbFsMjqY",
+      "title": "현타와서 걍 무료로 풉니다. [1인게임개발]",
+      "published": "2026-12-23T08:30:22.000Z"
     },
     {
       "videoId": "DWN8WGIDMwk",
       "title": "유료 게임 고집하다가 결국 무료로 풉니다... [1인게임개발]",
-      "published": "2026-12-20T18:25:28.000Z"
+      "published": "2026-12-23T08:00:10.000Z"
+    },
+    {
+      "videoId": "p_LaG3ET-14",
+      "title": "자기 게임에 매몰된 초보 1인 개발자 특징",
+      "published": "2026-12-22T08:30:30.000Z"
     }
   ]
 }
