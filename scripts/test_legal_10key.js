@@ -39,7 +39,7 @@ test("shared privacy policy covers 10key Survival in section 13 across en/ko/de"
   for (const locale of locales) {
     const html = read(`privacy/${locale}.html`);
     ids[locale] = (html.match(/id="section-\d+"/g) || []).join(",");
-    assert.match(html, /datetime="2026-12-18"/, `${locale}: last updated 2026-12-18`);
+    assert.match(html, /datetime="2026-12-24"/, `${locale}: last updated 2026-12-24`);
     noPersonalPhone(html, `privacy/${locale}.html`);
     for (const anchor of ['id="data-use"', 'id="10key"', 'id="10key-prereg"', 'id="10key-delete"']) {
       assert.ok(html.includes(anchor), `privacy/${locale}.html: ${anchor}`);
@@ -75,7 +75,7 @@ test("10key Survival has concise, consistent Terms in en/ko/de", () => {
       assert.ok(html.includes(marker), `${file}: ${marker}`);
     }
     assert.ok(html.indexOf("문서 메타데이터 끝") < html.indexOf("문서 본문 시작"), `${file}: metadata before body`);
-    assert.match(html, /datetime="2026-12-12"/, `${file}: last updated 2026-12-12`);
+    assert.match(html, /datetime="2026-12-24"/, `${file}: last updated 2026-12-24`);
     noPersonalPhone(html, file);
     const bodyBeforeHistory = text(html.slice(0, html.indexOf('<h2 id="section-11">')));
     noSteam(bodyBeforeHistory, `${file} before revision history`);
