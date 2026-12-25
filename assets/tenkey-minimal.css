@@ -69,12 +69,11 @@ body.tk-page .tk-adsbar {
   transform: scaleX(1);
 }
 
-/* ---------- 6-Second CRT Boot Opening Keyframes ---------- */
+/* ---------- 4.5-Second CRT Boot Opening Keyframes (1.5s faster monochrome boot!) ---------- */
 @keyframes tkmHeroCrtPower {
   0% { opacity: 0; transform: scaleX(.18) scaleY(.008); filter: grayscale(100%) brightness(2.4) contrast(1.8); }
-  12% { opacity: 1; transform: scaleX(1) scaleY(.014); filter: grayscale(100%) brightness(2.0) contrast(1.6); }
-  34% { opacity: 1; transform: scaleX(1) scaleY(1); filter: grayscale(100%) brightness(.88) contrast(1.24); }
-  56% { opacity: 1; transform: scaleX(1) scaleY(1); filter: grayscale(100%) brightness(.96) contrast(1.16); }
+  16% { opacity: 1; transform: scaleX(1) scaleY(.014); filter: grayscale(100%) brightness(2.0) contrast(1.6); }
+  40% { opacity: 1; transform: scaleX(1) scaleY(1); filter: grayscale(100%) brightness(.90) contrast(1.22); }
   100% { opacity: 1; transform: scaleX(1) scaleY(1); filter: grayscale(0%) brightness(1) contrast(1.04); }
 }
 @keyframes tkmHeroCrtFxIn {
@@ -157,7 +156,7 @@ body.tk-page[data-hd-over-hero] .site-header {
   -webkit-backdrop-filter: none !important;
 }
 body.tk-page[data-hd-intro="playing"] .site-header {
-  animation: tkmHeaderDrop .62s cubic-bezier(.16, 1, .3, 1) 5.38s both;
+  animation: tkmHeaderDrop .62s cubic-bezier(.16, 1, .3, 1) 3.88s both;
 }
 body.tk-page .header-inner {
   display: flex;
@@ -342,7 +341,7 @@ body.tk-page .menu-button-lines::after { position: absolute; top: 6px; left: 0; 
   object-fit: cover;
   object-position: 64% 48%;
   transform-origin: center center;
-  animation: tkmHeroCrtPower 3.15s cubic-bezier(.22, .85, .24, 1) .15s both;
+  animation: tkmHeroCrtPower 1.65s cubic-bezier(.22, .85, .24, 1) .10s both;
 }
 .tkm-clash-crt-fx {
   position: absolute;
@@ -352,7 +351,7 @@ body.tk-page .menu-button-lines::after { position: absolute; top: 6px; left: 0; 
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, .14) 0px, rgba(0, 0, 0, .14) 1px, transparent 1px, transparent 3px),
     radial-gradient(ellipse 88% 82% at 58% 50%, transparent 48%, rgba(4, 5, 8, .52) 100%);
-  animation: tkmHeroCrtFxIn .8s ease .35s both;
+  animation: tkmHeroCrtFxIn .6s ease .20s both;
 }
 .tkm-clash-glow {
   position: absolute;
@@ -365,7 +364,7 @@ body.tk-page .menu-button-lines::after { position: absolute; top: 6px; left: 0; 
   background: radial-gradient(circle, rgba(255, 232, 128, .20) 0%, rgba(56, 198, 255, .12) 36%, rgba(255, 62, 74, .06) 62%, transparent 76%);
   mix-blend-mode: screen;
   filter: blur(18px);
-  animation: tkmHeroCrtFxIn 1.1s ease 2.2s both, tkmClashCorePulse 3.8s ease-in-out 3.3s infinite;
+  animation: tkmHeroCrtFxIn .9s ease .90s both, tkmClashCorePulse 3.8s ease-in-out 1.8s infinite;
 }
 .tkm-clash-bg::after {
   content: "";
@@ -410,14 +409,14 @@ html:lang(ko) .tkm-intro-lockup #game-title {
   width: clamp(72px, 6.8vw, 96px);
   height: auto;
   filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .86));
-  animation: tkmHeroRobotIn .62s cubic-bezier(.22, 1.38, .36, 1) 3.15s both;
+  animation: tkmHeroRobotIn .62s cubic-bezier(.22, 1.38, .36, 1) 1.65s both;
 }
 .tkm-word-img {
   display: block;
   width: clamp(210px, 23vw, 326px);
   height: auto;
   filter: drop-shadow(0 14px 32px rgba(0, 0, 0, .86));
-  animation: tkmHeroWordIn .64s cubic-bezier(.16, 1, .3, 1) 3.65s both;
+  animation: tkmHeroWordIn .64s cubic-bezier(.16, 1, .3, 1) 2.15s both;
 }
 .tkm-ktitle {
   margin: 14px 0 0;
@@ -427,7 +426,7 @@ html:lang(ko) .tkm-intro-lockup #game-title {
   letter-spacing: -.03em;
   line-height: 1.15;
   text-shadow: 0 6px 26px rgba(0, 0, 0, .88);
-  animation: tkmHeroTitleIn .56s cubic-bezier(.16, 1, .3, 1) 4.25s both;
+  animation: tkmHeroTitleIn .56s cubic-bezier(.16, 1, .3, 1) 2.70s both;
 }
 .tkm-asmr {
   margin: 10px 0 0;
@@ -437,7 +436,7 @@ html:lang(ko) .tkm-intro-lockup #game-title {
   letter-spacing: .12em;
   text-transform: uppercase;
   text-shadow: 0 2px 14px rgba(0, 0, 0, .85);
-  animation: tkmHeroAsmrIn .54s cubic-bezier(.16, 1, .3, 1) 4.52s both;
+  animation: tkmHeroAsmrIn .54s cubic-bezier(.16, 1, .3, 1) 2.98s both;
 }
 
 /* White Speech Bubble above Robot Icon (survives hover -> mouseleave!) */
@@ -446,7 +445,7 @@ html:lang(ko) .tkm-intro-lockup #game-title {
   left: -4px;
   bottom: calc(100% + 14px);
   z-index: 6;
-  animation: tkmBubbleSnappyIn .62s cubic-bezier(.22, 1.48, .36, 1) 4.90s both;
+  animation: tkmBubbleSnappyIn .62s cubic-bezier(.22, 1.48, .36, 1) 3.35s both;
   transition: opacity 280ms ease, transform 280ms ease;
 }
 .tkm-speech-wrap.is-hidden {
@@ -472,7 +471,7 @@ body.tk-page .tkm-intro-lockup .tkm-speech-cue,
   text-decoration: none;
   white-space: nowrap;
   box-shadow: 0 12px 30px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255, 255, 255, .95);
-  animation: tkmBubbleFloat 2.8s ease-in-out 5.60s infinite;
+  animation: tkmBubbleFloat 2.8s ease-in-out 4.05s infinite;
   transition: background-color 160ms ease, color 160ms ease, box-shadow 180ms ease;
 }
 .tkm-speech-cue::before {

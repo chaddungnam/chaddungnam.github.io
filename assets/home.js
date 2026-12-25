@@ -627,7 +627,7 @@
       syncScrollLock();
       return;
     }
-    const TOTAL_MS = 6000;
+    const TOTAL_MS = 4500;
     const FAST_RATE = 5.5;
     const startAt = performance.now();
     let accelerated = false;

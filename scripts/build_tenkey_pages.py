@@ -295,12 +295,12 @@ def build_lang_menu(active_code: str) -> str:
 
 
 def update_head(head_html: str) -> str:
-    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v3">', head_html)
+    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v4">', head_html)
     head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
     head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
     head_html = head_html.replace(
         '<script src="/assets/tenkey-ads.js?v=20261119" defer></script>',
-        '<script src="/assets/tenkey-detail.js?v=20261225-v3" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261119" defer></script>',
+        '<script src="/assets/tenkey-detail.js?v=20261225-v4" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261119" defer></script>',
         1,
     )
     return head_html

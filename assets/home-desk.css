@@ -59,27 +59,22 @@ body[data-page="studio"] main {
   transform: scaleX(1);
 }
 
-/* ---------- 6-SECOND CRT BOOT CHOREOGRAPHY (All GPU-composited, fast-forwarded via playbackRate on early user input!) ---------- */
+/* ---------- 4.5-SECOND CRT BOOT CHOREOGRAPHY (Snappy mono->color boot, 1.5s faster, fast-forwarded via playbackRate on early user input!) ---------- */
 @keyframes hdHeroCrtPower {
   0% {
     opacity: 0;
     transform: scaleX(.18) scaleY(.008);
     filter: grayscale(100%) brightness(2.4) contrast(1.8);
   }
-  12% {
+  16% {
     opacity: 1;
     transform: scaleX(1) scaleY(.014);
     filter: grayscale(100%) brightness(2.0) contrast(1.6);
   }
-  34% {
+  40% {
     opacity: 1;
     transform: scaleX(1) scaleY(1);
-    filter: grayscale(100%) brightness(.88) contrast(1.24);
-  }
-  56% {
-    opacity: 1;
-    transform: scaleX(1) scaleY(1);
-    filter: grayscale(100%) brightness(.96) contrast(1.16);
+    filter: grayscale(100%) brightness(.90) contrast(1.22);
   }
   100% {
     opacity: 1;
@@ -177,9 +172,9 @@ body[data-page="studio"] main {
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
-/* Header bar enters last at 5.40s -> 6.0s during 6s intro */
+/* Header bar enters last at 3.88s -> 4.5s during 4.5s intro */
 body[data-page="studio"][data-hd-intro="playing"] .site-header {
-  animation: hdHeaderDrop .62s cubic-bezier(.16, 1, .3, 1) 5.38s both;
+  animation: hdHeaderDrop .62s cubic-bezier(.16, 1, .3, 1) 3.88s both;
 }
 
 /* ---------- ACT I: 6s CRT Boot Opening -> Full Color Clash Loop + Robot Speech Bubble ---------- */
@@ -213,7 +208,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   object-fit: cover;
   object-position: 64% 48%;
   transform-origin: center center;
-  animation: hdHeroCrtPower 3.15s cubic-bezier(.22, .85, .24, 1) 0.15s both;
+  animation: hdHeroCrtPower 1.65s cubic-bezier(.22, .85, .24, 1) 0.10s both;
 }
 /* Lightweight GPU-only CRT scanline + subtle tube glass texture behind hero (0% CPU!) */
 .hd-hero-crt-fx {
@@ -224,7 +219,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   background:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, .14) 0px, rgba(0, 0, 0, .14) 1px, transparent 1px, transparent 3px),
     radial-gradient(ellipse 88% 82% at 58% 50%, transparent 48%, rgba(4, 5, 8, .52) 100%);
-  animation: hdHeroCrtFxIn .8s ease .35s both;
+  animation: hdHeroCrtFxIn .6s ease .20s both;
 }
 .hd-hero-clash-glow {
   position: absolute;
@@ -237,7 +232,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   background: radial-gradient(circle, rgba(255, 232, 128, .20) 0%, rgba(56, 198, 255, .12) 36%, rgba(255, 62, 74, .06) 62%, transparent 76%);
   mix-blend-mode: screen;
   filter: blur(18px);
-  animation: hdHeroCrtFxIn 1.1s ease 2.2s both, hdClashCorePulse 3.8s ease-in-out 3.3s infinite;
+  animation: hdHeroCrtFxIn .9s ease .90s both, hdClashCorePulse 3.8s ease-in-out 1.8s infinite;
 }
 .hd-hero-clash::after {
   content: "";
@@ -283,14 +278,14 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   width: clamp(72px, 6.8vw, 96px);
   height: auto;
   filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .86));
-  animation: hdHeroRobotIn .62s cubic-bezier(.22, 1.38, .36, 1) 3.15s both;
+  animation: hdHeroRobotIn .62s cubic-bezier(.22, 1.38, .36, 1) 1.65s both;
 }
 .hd-hero-word-img {
   display: block;
   width: clamp(210px, 23vw, 326px);
   height: auto;
   filter: drop-shadow(0 14px 32px rgba(0, 0, 0, .86));
-  animation: hdHeroWordIn .64s cubic-bezier(.16, 1, .3, 1) 3.65s both;
+  animation: hdHeroWordIn .64s cubic-bezier(.16, 1, .3, 1) 2.15s both;
 }
 
 .hd-hero-ktitle {
@@ -302,7 +297,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   letter-spacing: -.03em;
   line-height: 1.12;
   text-shadow: 0 4px 20px rgba(0, 0, 0, .82);
-  animation: hdHeroTitleIn .58s cubic-bezier(.16, 1, .3, 1) 4.20s both;
+  animation: hdHeroTitleIn .58s cubic-bezier(.16, 1, .3, 1) 2.70s both;
 }
 
 /* Clean dotless tagline (no glowing dot!) */
@@ -315,7 +310,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   letter-spacing: .06em;
   text-transform: uppercase;
   text-shadow: 0 2px 12px rgba(0, 0, 0, .75);
-  animation: hdHeroAsmrIn .54s cubic-bezier(.16, 1, .3, 1) 4.46s both;
+  animation: hdHeroAsmrIn .54s cubic-bezier(.16, 1, .3, 1) 2.96s both;
 }
 
 /* Snappy White Speech Bubble anchored DIRECTLY ABOVE the Keycap Robot Icon! */
@@ -326,7 +321,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   z-index: 6;
   display: inline-flex;
   transform-origin: 42px 100%;
-  animation: hdBubbleSnappyIn .62s cubic-bezier(.22, 1.56, .36, 1) 4.85s both;
+  animation: hdBubbleSnappyIn .62s cubic-bezier(.22, 1.56, .36, 1) 3.35s both;
   transition: opacity 260ms ease, visibility 260ms ease;
 }
 .hd-speech-wrap.is-hidden {
@@ -353,7 +348,7 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   line-height: 1.25;
   text-decoration: none;
   white-space: nowrap;
-  animation: hdBubbleFloat 2.4s ease-in-out 5.55s infinite;
+  animation: hdBubbleFloat 2.4s ease-in-out 4.05s infinite;
   transition: background-color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
 /* Downward-pointing crisp white speech tail aiming straight onto the Robot Icon's head */
@@ -1187,7 +1182,7 @@ body[data-page="studio"] .site-footer {
     text-align: center;
     cursor: pointer;
     overflow: hidden;
-    animation: hdDockIn .55s cubic-bezier(.22, 1.32, .36, 1) 5.55s both, hdDockBob 3.8s ease-in-out 6.2s infinite;
+    animation: hdDockIn .55s cubic-bezier(.22, 1.32, .36, 1) 4.05s both, hdDockBob 3.8s ease-in-out 4.70s infinite;
     transition: transform 90ms cubic-bezier(.2, .8, .2, 1), filter 150ms ease, box-shadow 90ms ease;
   }
   .hd-side-trigger::after {
@@ -1197,7 +1192,7 @@ body[data-page="studio"] .site-footer {
     width: 54%;
     background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
     pointer-events: none;
-    animation: hdDockSheen 3.8s cubic-bezier(.4, 0, .2, 1) 6.1s infinite;
+    animation: hdDockSheen 3.8s cubic-bezier(.4, 0, .2, 1) 4.60s infinite;
   }
   .hd-side-trigger strong {
     font-size: 13.5px;

@@ -46,7 +46,7 @@
       syncScrollLock();
       return;
     }
-    var TOTAL_MS = 6000;
+    var TOTAL_MS = 4500;
     var FAST_RATE = 5.5;
     var startAt = performance.now();
     var accelerated = false;
