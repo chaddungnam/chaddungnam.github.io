@@ -26,23 +26,38 @@
     return { query: text.slice(0, 100) };
   }
 
-  const sevBadge = (kind) => (typeof T.severityBadge === "function" ? T.severityBadge(kind, "crash") : '<span class="tk-sev" data-sev="critical">Critical</span>');
+  const triageState = (t) => (typeof T.triageState === "function" ? T.triageState(t) : { resolved: false, pendingRelease: false, regressed: false, fixedBuild: null });
+  const sevBadge = (kind, triage = null) => (typeof T.severityBadge === "function" ? T.severityBadge(kind, "crash", "", triage) : '<span class="tk-sev" data-sev="critical">Critical</span>');
 
   function groupRow(g) {
     const selected = state.group === g.key;
-    return `<tr data-tk-group="${esc(g.key)}" tabindex="0" aria-selected="${selected}">
-      <td data-label="등급">${sevBadge(g.kinds?.[0] || g.key)}</td>
-      <td class="tk-wrap" data-label="묶음"><strong>${esc(state.groupBy === "kind" ? kindName(g.key) : g.key)}</strong>${g.said && state.groupBy === "message" ? `<span class="tk-sub">${esc(g.said)}</span>` : ""}<span class="tk-sub">${esc((g.kinds || []).map(kindName).join(" · "))} · ${esc((g.platforms || []).map((p) => platformName(String(p).toLowerCase())).join(", "))}</span></td>
+    const st = triageState(g.triage);
+    const fixNote = st.resolved && g.triage?.note ? `<span class="tk-sub">${esc(g.triage.note)}</span>` : "";
+    return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-group="${esc(g.key)}" tabindex="0" aria-selected="${selected}">
+      <td data-label="등급">${sevBadge(g.kinds?.[0] || g.key, g.triage)}</td>
+      <td class="tk-wrap" data-label="묶음"><strong>${esc(state.groupBy === "kind" ? kindName(g.key) : g.key)}</strong>${g.said && state.groupBy === "message" ? `<span class="tk-sub">${esc(g.said)}</span>` : ""}${fixNote}<span class="tk-sub">${esc((g.kinds || []).map(kindName).join(" · "))} · ${esc((g.platforms || []).map((p) => platformName(String(p).toLowerCase())).join(", "))}</span></td>
       <td class="tk-num" data-label="횟수"><strong>${esc(num(g.times))}</strong></td><td class="tk-num" data-label="보고">${esc(num(g.rows))}</td>
       <td class="tk-num" data-label="설치 수" title="설치 번호를 보낸 보고만 셉니다. 웹과 옛 빌드는 번호를 보내지 않아 —">${esc(g.installs ? num(g.installs) : "—")}</td><td class="tk-num" data-label="기기">${esc(num(g.devices))}</td><td class="tk-num" data-label="버전">${esc(num(g.versions))}</td>
       <td data-label="처음">${esc(time(g.first_at))}</td><td data-label="마지막">${esc(time(g.last_at))}</td></tr>`;
   }
 
+  function crashTriageFor(c) {
+    const match = state.groups.find((g) => {
+      if (!g.triage) return false;
+      if (state.groupBy === "message") return g.key === c.message || (c.kind === "anr_suspect" && g.key === "anr_suspect");
+      if (state.groupBy === "kind") return g.key === c.kind;
+      return false;
+    });
+    return match?.triage || null;
+  }
+
   function crashRow(c) {
-    return `<tr data-tk-crash="${esc(c.id)}" tabindex="0" style="cursor:pointer">
-      <td data-label="등급">${sevBadge(c.kind)}</td>
+    const tj = crashTriageFor(c);
+    const st = triageState(tj);
+    return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-crash="${esc(c.id)}" tabindex="0" style="cursor:pointer">
+      <td data-label="등급">${sevBadge(c.kind, tj)}</td>
       <td data-label="시각">${esc(time(c.received_at))}</td>
-      <td data-label="종류"><span class="tk-badge" data-tone="risk">${esc(kindName(c.kind))}</span></td>
+      <td data-label="종류"><span class="tk-badge" data-tone="${st.resolved ? "good" : "risk"}">${esc(kindName(c.kind))}</span></td>
       <td class="tk-wrap" data-label="오류 내용">${esc(c.message)}</td>
       <td data-label="버전">${esc(c.app_version || "—")}</td>
       <td data-label="기기 · OS">${esc(c.device_model || "—")}<span class="tk-sub">${esc(platformName(String(c.platform).toLowerCase()))} ${esc(c.os_version || "")}</span></td>
@@ -55,11 +70,18 @@
     byId("tenkeyCrashGroupsTitle").textContent = BY_TITLES[state.groupBy];
     const f = filters();
     const result = await T.call("crashes.groups", { days: f.days, by: state.groupBy, platform: f.platform, kind: f.kind });
-    state.groups = result.data.rows || [];
+    state.groups = [...(result.data.rows || [])].sort((a, b) => (triageState(a.triage).resolved ? 1 : 0) - (triageState(b.triage).resolved ? 1 : 0) || (Number(b.times || 0) - Number(a.times || 0)));
     byId("tenkeyCrashGroups").innerHTML = state.groups.length
       ? state.groups.map(groupRow).join("")
       : '<tr><td colspan="9" class="empty-panel">이 기간에 보고된 이슈발생이 없습니다.</td></tr>';
-    byId("tenkeyCrashGroupsTotal").innerHTML = `${esc(num(state.groups.length))}묶음${state.groups.length ? ' · <span class="tk-sev" data-sev="critical">Critical</span>' : ""}`;
+    const activeN = state.groups.filter((g) => !triageState(g.triage).resolved).length;
+    const nextN = state.groups.filter((g) => triageState(g.triage).pendingRelease).length;
+    const doneN = state.groups.filter((g) => { const s = triageState(g.triage); return s.resolved && !s.pendingRelease; }).length;
+    const parts = [`${esc(num(state.groups.length))}묶음`];
+    if (activeN > 0) parts.push(`<span class="tk-sev" data-sev="critical">Critical ${esc(num(activeN))}</span>`);
+    if (nextN > 0) parts.push(`<span class="tk-sev" data-sev="next-build">다음 빌드 해결 ${esc(num(nextN))}</span>`);
+    if (doneN > 0) parts.push(`<span class="tk-sev" data-sev="resolved">해결됨 ${esc(num(doneN))}</span>`);
+    byId("tenkeyCrashGroupsTotal").innerHTML = parts.join(" · ");
     const set = (name, value) => { byId("tenkeyCrashSummary").querySelector(`[data-crash-summary="${name}"]`).textContent = value; };
     const more = state.groups.length >= 50 ? "+" : "";
     set("rows", `${num(state.groups.reduce((s, g) => s + g.rows, 0))}${more}`);

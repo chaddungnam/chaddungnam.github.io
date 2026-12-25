@@ -37,17 +37,21 @@
   const STATUS = { open: "열림", seen: "확인함", fixed: "고침" };
   const STATUS_LONG = { open: "열림 (아직 안 봄)", seen: "확인함 (보는 중)", fixed: "고침" };
   const ASK_STATUS = { open: "open", seen: "seen", done: "fixed" };   // issue_reports.status -> the mark's word (고침 = done)
-  const state = { bound: false, tab: "crash", groups: [], rows: [], pick: null, open: null };
+  const state = { bound: false, tab: "crash", groups: [], rows: [], liveBuilds: {}, pick: null, open: null };
   const dash = (v) => (v === null || v === undefined || v === "" ? "—" : String(v));
   const kindName = (k) => KINDS[k] || dash(k);
   const groupKey = (g) => `${g.kind || ""}|${g.where || ""}`;
+  const triageKey = (kind, platform, where) => `${kind || ""}|${platform || ""}|${where || ""}`;
   const picked = () => (state.tab !== "ask" && state.pick !== null ? state.groups[state.pick] || null : null);
-  // One state badge: 열림 (gold: nobody looked yet), 확인함 (grey), 고침 (teal, with its build), and a red "고친 뒤 다시 N건" when a
-  // fixed group came back (rows from the fixed build or later; rows after the mark when the fix named no build).
+  const triageState = (t) => (typeof T.triageState === "function" ? T.triageState(t) : { resolved: false, pendingRelease: false, regressed: false, fixedBuild: null });
+  // One state badge: 열림 (gold), 확인함 (grey), 다음 빌드에서 해결 / 해결됨 (calm blue/teal), and red "고친 뒤 재발 N건" if regressed.
   function stateBadge(t, base = "open") {
     const s = t?.status || base;
-    const label = s === "fixed" && t?.fixed_in_build ? `고침 · 빌드 ${t.fixed_in_build}` : STATUS[s] || dash(s);
-    const back = t?.back ? ` <span class="tk-badge" data-tone="risk">고친 뒤 다시 ${esc(num(t.fixed_in_build ? t.rows_fixed_build : t.rows_after))}건</span>` : "";
+    const st = triageState(t);
+    const label = s === "fixed"
+      ? (st.pendingRelease ? `다음 빌드에서 해결 · 빌드 ${t.fixed_in_build}` : t?.fixed_in_build ? `해결됨 · 빌드 ${t.fixed_in_build}` : "해결됨")
+      : (STATUS[s] || dash(s));
+    const back = t?.back ? ` <span class="tk-badge" data-tone="risk">고친 뒤 재발 ${esc(num(t.fixed_in_build ? t.rows_fixed_build : t.rows_after))}건</span>` : "";
     return `<span class="tk-badge" data-tone="${s === "fixed" ? "good" : s === "seen" ? "quiet" : "watch"}">${esc(label)}</span>${back}`;
   }
   const facts = (items) => `<dl class="tk-detail-grid">${items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(dash(v))}</dd></div>`).join("")}</dl>`;
@@ -110,7 +114,7 @@
   }
   const clock = (v) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleTimeString("ko-KR", { hour12: false }) : "—"; };
 
-  const sevBadge = (kind, source, extra = "") => (typeof T.severityBadge === "function" ? T.severityBadge(kind, source, extra) : "");
+  const sevBadge = (kind, source, extra = "", triage = null) => (typeof T.severityBadge === "function" ? T.severityBadge(kind, source, extra, triage) : "");
   const sevRank = (kind, source, extra = "") => (typeof T.issueSeverity === "function" ? T.issueSeverity(kind, source, extra).rank : 0);
 
   function renderHead() {
@@ -127,19 +131,24 @@
 
   function groupRow(g, i) {
     const src = g.source || state.tab;
-    return `<tr data-tk-issue-group="${esc(groupKey(g))}" data-tk-index="${i}"${typeof g.sig === "string" ? ` data-tk-sig="${esc(g.sig)}"` : ""} tabindex="0" aria-selected="${state.pick === i}">
-      <td data-label="등급">${sevBadge(g.kind, src)}</td>
-      <td class="tk-wrap" data-label="어디서"><strong>${esc(dash(g.where))}</strong></td><td data-label="종류">${esc(kindName(g.kind))}</td>
+    const st = triageState(g.triage);
+    const noteLine = st.resolved && g.triage?.note ? `<span class="tk-sub tk-wrap">${esc(g.triage.note)}</span>` : "";
+    return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-issue-group="${esc(groupKey(g))}" data-tk-index="${i}"${typeof g.sig === "string" ? ` data-tk-sig="${esc(g.sig)}"` : ""} tabindex="0" aria-selected="${state.pick === i}">
+      <td data-label="등급">${sevBadge(g.kind, src, "", g.triage)}</td>
+      <td class="tk-wrap" data-label="어디서"><strong>${esc(dash(g.where))}</strong>${noteLine}</td><td data-label="종류">${esc(kindName(g.kind))}</td>
       <td class="tk-num" data-label="횟수"><strong>${esc(num(g.n))}</strong></td><td data-label="플랫폼">${esc(platformName(g.platform))}</td>
       <td data-label="버전">${esc(Array.isArray(g.versions) ? g.versions.join(", ") || "—" : dash(g.versions))}</td><td data-label="마지막">${esc(time(g.last_at))}</td>
       <td data-label="상태">${typeof g.sig === "string" ? stateBadge(g.triage) : "—"}</td></tr>`;
   }
-  function issueRow(r) {
+  function issueRow(r, triageMap) {
     const src = r.source || state.tab;
-    return `<tr data-tk-issue="${esc(r.id)}" tabindex="0" style="cursor:pointer">
-      <td data-label="등급">${sevBadge(r.kind, src)}</td>
+    const tj = triageMap ? triageMap.get(triageKey(r.kind, r.platform, r.where)) || null : null;
+    const st = triageState(tj);
+    const kindTone = st.resolved ? "good" : (src === "crash" ? "risk" : (r.kind === "hitch" || r.kind === "ux_fail" ? "watch" : "risk"));
+    return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-issue="${esc(r.id)}" tabindex="0" style="cursor:pointer">
+      <td data-label="등급">${sevBadge(r.kind, src, "", tj)}</td>
       <td data-label="시각">${esc(time(r.at))}</td>
-      <td data-label="종류"><span class="tk-badge" data-tone="${src === "crash" ? "risk" : (r.kind === "hitch" || r.kind === "ux_fail" ? "watch" : "risk")}">${esc(kindName(r.kind))}</span></td>
+      <td data-label="종류"><span class="tk-badge" data-tone="${kindTone}">${esc(kindName(r.kind))}</span></td>
       <td class="tk-wrap" data-label="어디서">${esc(dash(r.where))}${r.said ? `<span class="tk-sub">${esc(r.said)}</span>` : ""}</td>
       <td data-label="앱 · 기기">${esc(appText(r.app_version, r.build))}<span class="tk-sub">${esc(platformName(r.platform))} · ${esc(dash(r.device_model))}</span></td>
       <td class="tk-num" data-label="횟수">${esc(num(r.count ?? 1))}</td><td data-label="판 다시 만들기">${r.has_run ? '<span class="tk-badge" data-tone="good">있음</span>' : "—"}</td></tr>`;
@@ -148,8 +157,9 @@
     const meta = a.meta && typeof a.meta === "object" ? a.meta : {};
     const who = a.player_id ? `<a href="#/tenkey-players/${encodeURIComponent(a.player_id)}">${esc(a.display_name || "이름 없음")}</a>` : '<span class="tk-sub">플레이어 기록 없음</span>';
     const n = Array.isArray(a.ctx?.steps) ? a.ctx.steps.length : null;
-    return `<tr data-tk-ask="${esc(a.receipt)}" tabindex="0" style="cursor:pointer">
-      <td data-label="등급">${sevBadge(a.kind, "ask", a.body)}</td>
+    const st = triageState(a.triage);
+    return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-ask="${esc(a.receipt)}" tabindex="0" style="cursor:pointer">
+      <td data-label="등급">${sevBadge(a.kind, "ask", a.body, a.triage)}</td>
       <td data-label="시각">${esc(time(a.submitted_at))}</td><td data-label="플레이어">${who}</td>
       <td class="tk-wrap tk-report-body" data-label="내용">${esc(a.body)}</td><td data-label="앱 · 기기">${esc(appText(meta.version, meta.build))}<span class="tk-sub">${esc(platformName(meta.platform))} · ${esc(dash(meta.device))}</span></td>
       <td class="tk-num" data-label="앱 순서">${n === null ? "—" : `${num(n)}단계`}</td><td data-label="상태">${stateBadge(a.triage, ASK_STATUS[a.status] || "open")}</td></tr>`;
@@ -158,6 +168,7 @@
   function renderList() {
     const ask = state.tab === "ask";
     const g = picked();
+    const triageMap = ask ? null : new Map(state.groups.map((x) => [triageKey(x.kind, x.platform, x.where), x.triage || null]));
     const rows = ask || !g ? state.rows : state.rows.filter((r) => String(r.kind || "") === String(g.kind || "") && String(r.where || "") === String(g.where || "")
       && (!g.platform || !r.platform || r.platform === g.platform));
     if (ask) {
@@ -166,13 +177,19 @@
     } else {
       byId("tenkeyIssueTotal").textContent = `${num(rows.length)}건${g ? " (묶음 선택됨)" : ""}`;
     }
-    byId("tenkeyIssueTable").innerHTML = rows.length ? rows.map(ask ? askRow : issueRow).join("") : '<tr><td colspan="7" class="empty-panel">이 기간에 들어온 보고가 없습니다.</td></tr>';
+    byId("tenkeyIssueTable").innerHTML = rows.length ? rows.map((r) => (ask ? askRow(r) : issueRow(r, triageMap))).join("") : '<tr><td colspan="7" class="empty-panel">이 기간에 들어온 보고가 없습니다.</td></tr>';
     if (!ask) {
       byId("tenkeyIssueGroups").innerHTML = state.groups.length ? state.groups.map(groupRow).join("") : '<tr><td colspan="8" class="empty-panel">이 기간에 묶음이 없습니다.</td></tr>';
-      const openGroups = state.groups.filter((x) => (x.triage?.status || "open") === "open").length;
-      const critGroups = state.groups.filter((x) => sevRank(x.kind, x.source || state.tab) >= 4).length;
-      const critPart = critGroups > 0 ? ` · <span class="tk-sev" data-sev="critical">Critical ${esc(num(critGroups))}</span>` : "";
-      byId("tenkeyIssueGroupsTotal").innerHTML = `${esc(num(state.groups.length))}묶음${critPart} · <span class="tk-badge" data-tone="${openGroups > 0 ? "watch" : "good"}">${openGroups > 0 ? `열림 ${esc(num(openGroups))}건` : "모두 처리됨"}</span>`;
+      const openGroups = state.groups.filter((x) => !triageState(x.triage).resolved && (x.triage?.status || "open") !== "seen").length;
+      const critActive = state.groups.filter((x) => !triageState(x.triage).resolved && sevRank(x.kind, x.source || state.tab) >= 4).length;
+      const nextBuildN = state.groups.filter((x) => triageState(x.triage).pendingRelease).length;
+      const doneFixedN = state.groups.filter((x) => { const s = triageState(x.triage); return s.resolved && !s.pendingRelease; }).length;
+      const parts = [`${esc(num(state.groups.length))}묶음`];
+      if (critActive > 0) parts.push(`<span class="tk-sev" data-sev="critical">Critical ${esc(num(critActive))}</span>`);
+      if (nextBuildN > 0) parts.push(`<span class="tk-sev" data-sev="next-build">다음 빌드 해결 ${esc(num(nextBuildN))}</span>`);
+      if (doneFixedN > 0) parts.push(`<span class="tk-sev" data-sev="resolved">해결됨 ${esc(num(doneFixedN))}</span>`);
+      parts.push(`<span class="tk-badge" data-tone="${openGroups > 0 ? "watch" : "good"}">${openGroups > 0 ? `열림 ${esc(num(openGroups))}건` : "모두 대응됨"}</span>`);
+      byId("tenkeyIssueGroupsTotal").innerHTML = parts.join(" · ");
     }
   }
 
@@ -185,8 +202,14 @@
     const days = Number(byId("tenkeyIssueDays").value) || 1;
     try {
       const data = state.tab === "ask" ? await T.stats("issues.asks", { days }) : await T.stats("issues.list", { days, source: state.tab, limit: 200 });
+      state.liveBuilds = data?.live_builds && typeof data.live_builds === "object" ? data.live_builds : {};
       state.groups = Array.isArray(data?.groups)
-        ? [...data.groups].sort((a, b) => (sevRank(b.kind, b.source || state.tab) - sevRank(a.kind, a.source || state.tab)) || (Number(b.n || 0) - Number(a.n || 0)))
+        ? [...data.groups].sort((a, b) => {
+            const ar = triageState(a.triage).resolved ? 1 : 0;
+            const br = triageState(b.triage).resolved ? 1 : 0;
+            if (ar !== br) return ar - br;
+            return (sevRank(b.kind, b.source || state.tab) - sevRank(a.kind, a.source || state.tab)) || (Number(b.n || 0) - Number(a.n || 0));
+          })
         : [];
       state.rows = Array.isArray(data?.rows) ? data.rows : [];
       renderList();
@@ -215,8 +238,12 @@
       const d = r.detail && typeof r.detail === "object" ? r.detail : {};
       const extra = Object.entries(d).filter(([k]) => !["trail", "run", "save", "sid", "trace"].includes(k)).map(([k, v]) => [EXTRA[k] || k, typeof v === "object" ? JSON.stringify(v) : v]);
       const sev = typeof T.issueSeverity === "function" ? T.issueSeverity(r.kind, state.tab) : { label: "—" };
-      show(`${head(`${SOURCES[state.tab]} #${dash(r.id ?? id)}`, kindName(r.kind), [r.where, r.said || r.message].filter(Boolean).join(" · "), sevBadge(r.kind, state.tab))}
-        ${facts([["심각도 등급", sev.label], ["받은 시각", time(r.at || r.received_at)], ["앱", appText(r.app_version, r.build)], ["플랫폼 · OS", `${platformName(r.platform)} ${r.os_version || ""}`.trim()], ["기기", r.device_model],
+      const matchGroup = state.groups.find((x) => String(x.kind || "") === String(r.kind || "") && String(x.platform || "") === String(r.platform || "") && String(x.where || "") === String(r.where || ""));
+      const tj = matchGroup?.triage || null;
+      const st = triageState(tj);
+      const sevText = st.resolved ? (st.pendingRelease ? `다음 빌드 해결 (원래 ${sev.label} · 빌드 ${st.fixedBuild})` : `해결됨 (원래 ${sev.label})`) : sev.label;
+      show(`${head(`${SOURCES[state.tab]} #${dash(r.id ?? id)}`, kindName(r.kind), [r.where, r.said || r.message].filter(Boolean).join(" · "), sevBadge(r.kind, state.tab, "", tj))}
+        ${facts([["심각도 등급", sevText], ["받은 시각", time(r.at || r.received_at)], ["앱", appText(r.app_version, r.build)], ["플랫폼 · OS", `${platformName(r.platform)} ${r.os_version || ""}`.trim()], ["기기", r.device_model],
           ["언어", r.locale], ["횟수", num(r.count ?? (r.repeats != null ? 1 + Number(r.repeats) : null))], ["세션 번호", d.sid], ["판 흐름 번호", d.trace], ["기기 번호 (앞 8자)", r.install_short]])}
         ${runBox(d.run)}${steps(d.trail, "앱이 남긴 순서")}${saveBox(d.save)}
         ${extra.length ? `<div class="tk-section"><h3>그 밖의 값</h3>${facts(extra)}</div>` : ""}
@@ -246,18 +273,30 @@
   }
 
   // The mark form, under the picked group or inside an inquiry. 고침 takes the build that fixed it (blank = a server-side fix).
-  function triageForm(t, base) {
+  function nextBuildFor(platform) {
+    const p = String(platform || "").toLowerCase();
+    const live = p === "android" ? Number(state.liveBuilds?.android || 0) : p === "ios" ? Number(state.liveBuilds?.ios || 0) : 0;
+    return live > 0 ? live + 1 : null;
+  }
+  function triageForm(t, base, platform = "") {
     const s = t?.status || base;
-    const now = t ? `지금: ${STATUS[t.status]}${t.fixed_in_build ? ` (빌드 ${t.fixed_in_build})` : ""} · ${time(t.at)} · ${t.by || "—"}${t.note ? ` · 메모: ${t.note}` : ""}`
+    const st = triageState(t);
+    const statusText = s === "fixed" ? (st.pendingRelease ? `다음 빌드에서 해결 (빌드 ${t.fixed_in_build})` : t?.fixed_in_build ? `해결됨 (빌드 ${t.fixed_in_build})` : "해결됨") : STATUS[s];
+    const now = t ? `지금: ${statusText} · ${time(t.at)} · ${t.by || "—"}${t.note ? ` · 메모: ${t.note}` : ""}`
       : `지금: ${STATUS[s]} (콘솔에서 아직 아무도 표시하지 않음)`;
+    const nextB = nextBuildFor(platform);
+    const quickBtn = nextB
+      ? `<div class="tk-triage-quick"><button type="button" class="secondary-button" data-tk-quick-next="${nextB}">다음 빌드에서 해결로 채우기 (빌드 ${nextB})</button></div>`
+      : "";
     return `<form id="tenkeyTriageForm" class="admin-form tk-section impact-form">
       <p class="eyebrow">ISSUE STATE</p><h3>처리 상태 바꾸기</h3>
       <p class="tk-triage-now tk-wrap">${esc(now)}</p>
-      <p class="impact-note">콘솔 기록용입니다. 게임과 플레이어에게는 아무것도 바뀌지 않습니다. 고친 빌드 번호를 적어 두면 그 빌드 이상에서 같은 보고가 다시 들어올 때 「고친 뒤 다시」가 붙습니다. 서버 쪽에서 고쳤으면 비워 두고, 그때는 표시한 뒤에 들어온 보고로 셉니다. 바꾼 사람·시각·사유는 감사 기록에 남습니다.</p>
+      <p class="impact-note">콘솔 기록용입니다. 다음 빌드 번호(현재 라이브보다 큰 빌드)로 「고침」을 저장하면 스토어 배포 전까지 「다음 빌드에서 해결」로 표시되고 Critical 경고가 해제됩니다. 새 빌드가 배포되면 자동으로 「해결됨」으로 바뀌며, 그 빌드 이상에서 다시 발생하면 「고친 뒤 재발」이 뜹니다.</p>
+      ${quickBtn}
       <fieldset class="mail-audience"><legend>상태</legend>${Object.keys(STATUS).map((k) => `<label class="check-label"><input name="status" type="radio" value="${k}"${k === s ? " checked" : ""}> ${esc(STATUS_LONG[k])}</label>`).join("")}</fieldset>
-      <label>고친 빌드 번호 (고침일 때)<input name="build" type="number" min="1" max="999999999" step="1" inputmode="numeric" value="${esc(t?.fixed_in_build ?? "")}" placeholder="예: 31"></label>
-      <label>메모 (선택)<input name="note" maxlength="300" value="${esc(t?.note || "")}" placeholder="예: dig_main 경계 검사 추가"></label>
-      <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="예: 빌드 31에서 고친 것 확인"></label>
+      <label>고친 빌드 번호 (고침일 때)<input name="build" type="number" min="1" max="999999999" step="1" inputmode="numeric" value="${esc(t?.fixed_in_build ?? "")}" placeholder="${nextB ? `예: ${nextB} (다음 빌드)` : "예: 51"}"></label>
+      <label>메모 (선택)<input name="note" maxlength="300" value="${esc(t?.note || "")}" placeholder="예: 1.0.6 클라 대응 완료"></label>
+      <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="${nextB ? `예: 다음 빌드(${nextB})에서 해결 반영` : "예: 다음 빌드에서 해결 확인"}"></label>
       <p id="tenkeyTriageMessage" class="dashboard-message" role="status" aria-live="polite"></p>
       <div class="tk-actions"><button class="warning-button" type="submit">상태 저장</button></div>
     </form>`;
@@ -267,6 +306,15 @@
     const sync = () => { form.elements.build.disabled = form.elements.status.value !== "fixed"; };
     form.addEventListener("change", sync);
     sync();
+    form.querySelector("[data-tk-quick-next]")?.addEventListener("click", (event) => {
+      const b = event.currentTarget.dataset.tkQuickNext;
+      const fixedRadio = form.querySelector('input[name="status"][value="fixed"]');
+      if (fixedRadio) fixedRadio.checked = true;
+      sync();
+      form.elements.build.value = b;
+      if (!form.elements.reason.value.trim()) form.elements.reason.value = `다음 빌드(${b})에서 해결 반영`;
+      form.elements.note.focus();
+    });
     form.addEventListener("submit", (event) => submitTriage(event, target));
   }
   async function submitTriage(event, target) {
@@ -296,7 +344,7 @@
     const box = byId("tenkeyIssueTriage");
     const g = picked();
     if (!g || typeof g.sig !== "string") { box.hidden = true; box.innerHTML = ""; return; }
-    box.innerHTML = triageForm(g.triage, "open");
+    box.innerHTML = triageForm(g.triage, "open", g.platform);
     box.hidden = false;
     bindTriage(box, {
       what: `${dash(g.where)} · ${kindName(g.kind)} · ${platformName(g.platform)}`, was: g.triage?.status || "open",

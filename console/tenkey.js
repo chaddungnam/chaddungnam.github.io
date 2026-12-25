@@ -873,15 +873,38 @@
     if (/(warn|hitch|slow|ux)/i.test(k)) return SEV_META.medium;
     return SEV_META.low;
   }
-  function severityBadge(kind, source = "", extraText = "") {
+  function triageState(triage) {
+    if (!triage || triage.status !== "fixed") {
+      return { resolved: false, pendingRelease: false, regressed: false, fixedBuild: triage?.fixed_in_build ?? null };
+    }
+    if (triage.back) {
+      return { resolved: false, pendingRelease: false, regressed: true, fixedBuild: triage.fixed_in_build ?? null };
+    }
+    const pendingRelease = Boolean(
+      triage.pending_release
+      || (triage.fixed_in_build != null && triage.live_build != null && Number(triage.fixed_in_build) > Number(triage.live_build))
+    );
+    return { resolved: true, pendingRelease, regressed: false, fixedBuild: triage.fixed_in_build ?? null };
+  }
+  function severityBadge(kind, source = "", extraText = "", triage = null) {
     const s = issueSeverity(kind, source, extraText);
-    return `<span class="tk-sev" data-sev="${s.level}" title="${esc(s.help)}">${esc(s.label)}</span>`;
+    const st = triageState(triage);
+    if (st.resolved) {
+      if (st.pendingRelease) {
+        const tip = `원래 ${s.label} · 다음 빌드(${st.fixedBuild})에서 해결 예정${triage?.note ? ` · ${triage.note}` : ""}`;
+        return `<span class="tk-sev" data-sev="next-build" title="${esc(tip)}">다음 빌드 해결</span>`;
+      }
+      const tip = `원래 ${s.label} · 해결 완료${st.fixedBuild ? ` (빌드 ${st.fixedBuild})` : ""}${triage?.note ? ` · ${triage.note}` : ""}`;
+      return `<span class="tk-sev" data-sev="resolved" title="${esc(tip)}">해결됨</span>`;
+    }
+    const tip = st.regressed ? `${s.help} · 고친 뒤 재발` : s.help;
+    return `<span class="tk-sev" data-sev="${s.level}" title="${esc(tip)}">${esc(s.label)}</span>`;
   }
 
   root.ConsoleTenkey = {
     mountConfig, validate, PRICING_TIERS, GEM_PACK_GRANTS,
     call, stats, report, setMessage, errorText, pager, askReason,
-    issueSeverity, severityBadge,
+    issueSeverity, severityBadge, triageState,
     tr: { CORE_LANGS, PACK_LANGS, LANGS: ALL_TR_LANGS, browserTranslate },
     fmt: { esc, num, time, shortTime, dayText, duration, raceMs, bytes, pct, platformName, productName, cosmeticName, boardName, faceName, dummyChip, DUMMY_FACES },
   };

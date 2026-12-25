@@ -467,6 +467,19 @@ test("issue severity grading (Critical/High/Medium/Low), 이슈발생 rename, an
   assert.equal(T.issueSeverity("other", "ask", "결제 환불 문의").label, "High");
   assert.equal(T.issueSeverity("other", "ask", "재밌어요 응원합니다").label, "Low");
   assert.match(T.severityBadge("unclean_exit", "crash"), /data-sev="critical"[^>]*>Critical</);
+  // Next-build resolved crashes show calm '다음 빌드 해결' instead of alarming red Critical, unless regressed (back=true)
+  assert.match(
+    T.severityBadge("anr_suspect", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 50, pending_release: true, back: false }),
+    /data-sev="next-build"[^>]*>다음 빌드 해결</
+  );
+  assert.match(
+    T.severityBadge("script_error", "crash", "", { status: "fixed", fixed_in_build: 43, live_build: 43, pending_release: false, back: false }),
+    /data-sev="resolved"[^>]*>해결됨</
+  );
+  assert.match(
+    T.severityBadge("script_error", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 51, pending_release: false, back: true }),
+    /data-sev="critical"[^>]*>Critical</
+  );
 
   const html = source("index.html");
   assert.match(html, /id="tenkeyIssueDays"[^>]*><option value="1" selected>최근 1일<\/option>/);
