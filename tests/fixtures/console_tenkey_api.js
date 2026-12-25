@@ -515,6 +515,12 @@
         logAudit(action, p);
         return { ok: true, switches: next };
       }
+      case "hotfix.set": {
+        const next = { ...(p.hotfix || {}) };
+        config = { ...config, hotfix: next };
+        logAudit(action, p);
+        return { ok: true, hotfix: next };
+      }
       case "player.ad_free": {
         if (!p.player_id || typeof p.ad_free !== "boolean" || !p.reason) return { ok: false, error: "invalid_ad_free" };
         adFreeState[p.player_id] = p.ad_free;

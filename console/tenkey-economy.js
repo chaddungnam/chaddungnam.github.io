@@ -20,7 +20,13 @@
     growth_fund: "성장 펀드", starter_7d: "7일 스타터 패키지", module_oc: "모듈 오버클럭",
     roulette_reroll: "레벨업 룰렛 리롤", bug_swat: "나노버그 스매시", remove_ads_plus: "광고 제거 Plus",
     ad_gems: "보상형 광고 보석", race_ad_refill: "레이싱 광고 티켓 리필", race_season: "레이싱 2주 시즌 보상",
-    first2x: "첫 구매 2배 보너스", offline: "오프라인 보상",
+    first2x: "첫 구매 2배 보너스", offline: "오프라인 보상", offline_ad_2x: "오프라인 광고 2배",
+    free7d: "무료 7일·주간 출석", free7d_daily: "무료 7일·주간 출석",
+    free7d_d1: "출석 1일차", free7d_d2: "출석 2일차", free7d_d3: "출석 3일차", free7d_d4: "출석 4일차",
+    free7d_d5: "출석 5일차", free7d_d6: "출석 6일차", free7d_d7: "출석 7일차",
+    rune_dud_recycle: "가챠 꽝 부품 재활용", run_ad_2x: "게임오버 광고 2배 부품",
+    race_reward: "레이싱 완주 부품", race_pickup: "레이싱 고급부품 획득", race_2x_parts: "레이싱 광고 2배 부품",
+    bug_swat_2x: "고양이 앞발 광고 2배",
   };
   const reasonName = (r) => REASON[r] || r;
 
@@ -116,13 +122,13 @@
 
     const kpis = [
       kpi("스타터 → VIP 전환율", convPct != null ? `${convPct}%` : "—",
-        vipBuyers != null && starters != null ? `VIP ${num(vipBuyers)} / 스타터 ${num(starters)}명` : "1.0.3 VIP 집계 대기", convPct != null ? "good" : "quiet"),
+        vipBuyers != null && starters != null ? `VIP ${num(vipBuyers)} / 스타터 ${num(starters)}명` : "VIP 전환 집계 대기", convPct != null ? "good" : "quiet"),
       kpi("활성 30일 VIP 구독자", activeSubs != null ? `${num(activeSubs)}명` : "—",
         completed30 != null ? `30일 완주 ${num(completed30)}명` : "tk_vip_attendance 대기", activeSubs != null ? "good" : "quiet"),
       kpi("뽑기 1회 : 10회 비율", pct1 != null ? `${pct1}% : ${pct10}%` : "—",
         gSum > 0 ? `1회 ${num(g1)} · 10회 ${num(g10)}번` : "gacha_open 퍼널 대기", gSum > 0 ? "watch" : "quiet"),
       kpi("뽑기 재원 (무료 : 보석)", gFree != null && gGem != null ? `${num(gFree)} : ${num(gGem)}` : (boxLedger > 0 ? `${num(boxLedger)}건` : "—"),
-        gFree != null ? `일반 ${num(gacha?.basic ?? 0)} · 고급 ${num(gacha?.rare ?? 0)}${gacha?.parts != null ? ` · 조각 ${num(gacha.parts)}` : ""}` : (boxLedger > 0 ? "장부 기준 상자 소비/획득 합계" : "1.0.3 대기"), "neutral"),
+        gFree != null ? `일반 ${num(gacha?.basic ?? 0)} · 고급 ${num(gacha?.rare ?? 0)}${gacha?.parts != null ? ` · 조각 ${num(gacha.parts)}` : ""}` : (boxLedger > 0 ? "장부 기준 상자 소비/획득 합계" : "집계 대기"), "neutral"),
     ].join("");
 
     const curveHtml = curve.length

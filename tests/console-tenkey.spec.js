@@ -897,6 +897,21 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await expect.poll(async () => (await calls(page, "switches.set")).at(-1)?.params.switches).toEqual({
     race_open_103: true, race_open: false, hard_open: true, hard_sale_open: false, bug_swat_open: true, iap_open: true,
   });
+  // 1.0.6+ remote hotfix & kill-switch form
+  await page.locator('#tenkeyHotfixForm [name="hf_dis_gacha_50x"]').check();
+  await page.locator('#tenkeyHotfixForm [name="hf_gpu_safe"]').fill("adreno (tm) 8");
+  await page.locator('#tenkeyHotfixForm [name="hf_tier_android"]').selectOption("mid");
+  await page.locator('#tenkeyHotfixForm [name="hf_banner_ko"]').fill("임시 점검 안내");
+  await page.locator('#tenkeyHotfixForm [name="reason"]').fill("1.0.6 핫픽스 테스트");
+  await page.locator("#tenkeyHotfixForm button[type=submit]").click();
+  await page.locator("#confirmDialog button[value=confirm]").click();
+  await expect.poll(async () => (await calls(page, "hotfix.set")).at(-1)?.params.hotfix).toMatchObject({
+    disabled_features: ["gacha_50x"],
+    gpu_safe_prefixes: ["adreno (tm) 8"],
+    max_tier_android: "mid",
+    banner: { ko: "임시 점검 안내" },
+  });
+  await expect(page.locator("#tenkeyHotfixState")).toContainText("활성 항목 4개");
   // Auto dummy trickle settings
   await expect(page.locator("#tenkeyDummyTrickStats")).toContainText("b2026-12-20");
   await page.locator('#tenkeyDummyTrickForm [name="per_tick"]').fill("3");
@@ -926,6 +941,7 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   await page.evaluate(() => { window.location.hash = "#/tenkey-audit"; });
   await expect(page.locator("#tenkeyAuditList")).toContainText("플랫폼별 무료·광고 스위치 변경");
   await expect(page.locator("#tenkeyAuditList")).toContainText("전역 기능 스위치 변경");
+  await expect(page.locator("#tenkeyAuditList")).toContainText("1.0.6+ 원격 긴급 핫픽스 변경");
   await expect(page.locator("#tenkeyAuditList")).toContainText("자동 더미 랭킹 설정 변경");
   await expect(page.locator("#tenkeyAuditList")).toContainText("플레이어 광고 제거 권한 변경");
 

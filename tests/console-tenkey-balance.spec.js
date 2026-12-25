@@ -175,7 +175,7 @@ test("밸런스 page: the detailed dials come from the server table, show the ap
   const panel = page.locator("#tenkeyTunePanel");
   await expect(panel.locator("summary")).toContainText("8개 · 서버 적용 중 0개");
   await panel.locator("summary").click();
-  await expect(panel).toContainText("라이브 1.0.3+ / 1.0.4 / 1.0.5");
+  await expect(panel).toContainText("라이브 1.0.3+ / 1.0.5 / 1.0.6");
   for (const g of ["DRIFT", "로봇", "압박", "기판", "오버클럭", "강화 비용", "보상"]) await expect(panel.locator("h3.tk-tune-group", { hasText: g })).toHaveCount(1);
   await expect(panel.locator("h3.tk-tune-group", { hasText: "강화 비용" })).toContainText("마우스모드 포함");
   await expect(panel.locator("h3.tk-tune-group", { hasText: "보상" })).toContainText("퀘스트/광고/룰렛 보상");

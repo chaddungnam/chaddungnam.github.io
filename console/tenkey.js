@@ -396,6 +396,99 @@
       : `App Store에 나오면 저절로 바뀝니다${links.ios_checked_at ? ` · 마지막 확인 ${time(links.ios_checked_at)} (아직 없음)` : ""}.`;
   }
 
+  const HOTFIX_FEATURES = [
+    ["ad_double_result", "게임오버 광고 2배 부품"],
+    ["ad_double_race", "레이싱 광고 2배 부품"],
+    ["ad_double_offline", "오프라인 광고 2배 부품"],
+    ["ad_double_bugswat", "고양이 앞발 광고 2배"],
+    ["gacha_50x", "모듈 50연차 뽑기"],
+    ["temp_robot", "인게임 체험 로봇"],
+  ];
+
+  function fillHotfix(hf) {
+    const form = byId("tenkeyHotfixForm");
+    if (!form?.elements) return;
+    const data = hf && typeof hf === "object" ? hf : {};
+    const dis = Array.isArray(data.disabled_features) ? data.disabled_features.map((x) => String(x).toLowerCase()) : [];
+    HOTFIX_FEATURES.forEach(([k]) => {
+      if (form.elements[`hf_dis_${k}`]) form.elements[`hf_dis_${k}`].checked = dis.includes(k);
+    });
+    const joinList = (arr) => (Array.isArray(arr) ? arr.join(", ") : "");
+    if (form.elements.hf_gpu_low) form.elements.hf_gpu_low.value = joinList(data.gpu_low_tier_prefixes);
+    if (form.elements.hf_gpu_safe) form.elements.hf_gpu_safe.value = joinList(data.gpu_safe_prefixes);
+    if (form.elements.hf_gpu_ultra) form.elements.hf_gpu_ultra.value = joinList(data.gpu_ultra_prefixes);
+    if (form.elements.hf_tier_android) form.elements.hf_tier_android.value = data.max_tier_android || "";
+    if (form.elements.hf_tier_ios) form.elements.hf_tier_ios.value = data.max_tier_ios || "";
+    if (form.elements.hf_tier_web) form.elements.hf_tier_web.value = data.max_tier_web || "";
+    const bm = data.banner && typeof data.banner === "object" ? data.banner : {};
+    if (form.elements.hf_banner_ko) form.elements.hf_banner_ko.value = bm.ko || "";
+    if (form.elements.hf_banner_en) form.elements.hf_banner_en.value = bm.en || "";
+    const badge = byId("tenkeyHotfixState");
+    if (badge) {
+      const n = Object.keys(data).length;
+      badge.dataset.tone = n > 0 ? "risk" : "good";
+      badge.textContent = n > 0 ? `활성 항목 ${n}개` : "적용 없음 (정상)";
+    }
+  }
+
+  function readHotfixForm(form) {
+    const parseCsv = (s) => String(s || "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const out = {};
+    const dis = HOTFIX_FEATURES.filter(([k]) => form.elements[`hf_dis_${k}`]?.checked).map(([k]) => k);
+    if (dis.length) out.disabled_features = dis;
+    const gLow = parseCsv(form.elements.hf_gpu_low?.value);
+    const gSafe = parseCsv(form.elements.hf_gpu_safe?.value);
+    const gUltra = parseCsv(form.elements.hf_gpu_ultra?.value);
+    if (gLow.length) out.gpu_low_tier_prefixes = gLow;
+    if (gSafe.length) out.gpu_safe_prefixes = gSafe;
+    if (gUltra.length) out.gpu_ultra_prefixes = gUltra;
+    for (const [el, key] of [["hf_tier_android", "max_tier_android"], ["hf_tier_ios", "max_tier_ios"], ["hf_tier_web", "max_tier_web"]]) {
+      const v = String(form.elements[el]?.value || "").trim().toLowerCase();
+      if (v) out[key] = v;
+    }
+    const bKo = String(form.elements.hf_banner_ko?.value || "").trim();
+    const bEn = String(form.elements.hf_banner_en?.value || "").trim();
+    if (bKo || bEn) {
+      out.banner = {};
+      if (bKo) out.banner.ko = bKo;
+      if (bEn) out.banner.en = bEn;
+    }
+    return out;
+  }
+
+  async function submitHotfix(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finishRequest = root.ConsoleUiState.beginRequest(form);
+    if (!finishRequest) return;
+    try {
+      if (!form.reportValidity()) return;
+      const reason = String(form.elements.reason.value ?? "").trim();
+      if (!reason) { setMessage("tenkeyHotfixMessage", errorText({ message: "reason_required" }), true); return; }
+      const hotfix = readHotfixForm(form);
+      const summaryLines = [
+        `차단 기능: ${hotfix.disabled_features?.length ? hotfix.disabled_features.join(", ") : "없음"}`,
+        `GPU 저사양/안전모드: ${[...(hotfix.gpu_low_tier_prefixes || []), ...(hotfix.gpu_safe_prefixes || []), ...(hotfix.gpu_ultra_prefixes || [])].join(", ") || "없음"}`,
+        `OS 품질 상한: Android=${hotfix.max_tier_android || "없음"} · iOS=${hotfix.max_tier_ios || "없음"} · Web=${hotfix.max_tier_web || "없음"}`,
+        `긴급 배너: ${hotfix.banner?.ko || hotfix.banner?.en || "없음"}`,
+        `사유: ${reason}`,
+      ];
+      if (!await root.ConsoleApp.confirmChange("1.0.6+ 원격 긴급 핫픽스 저장", summaryLines.join("\n"))) return;
+      setMessage("tenkeyHotfixMessage", "원격 핫픽스를 저장하는 중입니다...");
+      const result = await call("hotfix.set", { hotfix, reason }, form);
+      state.config = { ...(state.config || {}), hotfix: result.data?.hotfix ?? hotfix };
+      fillHotfix(state.config.hotfix);
+      form.elements.reason.value = "";
+      setMessage("tenkeyHotfixMessage", Object.keys(state.config.hotfix || {}).length
+        ? "원격 긴급 핫픽스를 저장했습니다. 1.0.6+ 앱이 다음 실행 시 즉시 반영합니다."
+        : "모든 원격 핫픽스를 해제했습니다 (정상 상태).");
+    } catch (error) {
+      report("tenkeyHotfixMessage", error);
+    } finally {
+      finishRequest();
+    }
+  }
+
   const SWITCH_KEYS = [
     ["race_open_103", "레이싱 모드 공개 (race_open_103)"],
     ["hard_open", "마우스모드 플레이 공개 (hard_open)"],
@@ -458,6 +551,7 @@
     }
     renderLinks(config);
     renderBuilds();
+    fillHotfix(config.hotfix);
   }
 
   async function submitFreeSale(event) {
@@ -670,6 +764,8 @@
       form.addEventListener("input", (event) => { if (NUMBER_FIELDS.includes(event.target?.name)) renderBuilds(); });
       byId("tenkeyFreeSaleForm")?.addEventListener("submit", submitFreeSale);
       byId("tenkeySwitchesForm")?.addEventListener("submit", submitSwitches);
+      byId("tenkeyHotfixForm")?.addEventListener("submit", submitHotfix);
+      byId("tenkeyHotfixReset")?.addEventListener("click", () => fillHotfix({}));
       byId("tenkeyDummyTrickForm")?.addEventListener("submit", submitDummyTrick);
     }
     loadConfig();

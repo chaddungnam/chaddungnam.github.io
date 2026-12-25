@@ -1136,7 +1136,7 @@
         <form id="tenkeyFreeSaleForm" class="panel admin-form impact-form impact-form-critical">
           <p class="eyebrow">PLATFORM FREE / AD GATE</p><h2>플랫폼별 무료화 · 광고 스위치</h2>
           <p class="tk-sub">요약 상태: <span id="tenkeyFreeSaleState" class="tk-badge" data-tone="quiet">—</span></p>
-          <p class="impact-note">Android는 영구 무료(신규 계정 광고 ON + 광고 제거 상품 노출), iOS는 기본 유료 앱(자동 광고 제거)으로 따로 관리합니다. 기존 유료 구매자(grandfathered)와 광고 제거 구매 계정은 스위치를 켜도 계속 광고가 없으며, 오프라인 보상은 광고 없음(ad_free) 계정 혜택으로 동작합니다.</p>
+          <p class="impact-note">Android는 영구 무료(신규 계정 광고 ON + 광고 제거 상품 노출), iOS는 기본 유료 앱(자동 광고 제거)으로 따로 관리합니다. 1.0.6부터 오프라인 보상은 전체 계정에 개방되며(광고 유저 50% 기본 + 광고 시청 2배 / 광고 제거 100%), 기존 유료 구매자(grandfathered)와 광고 제거 구매 계정은 스위치를 켜도 계속 광고가 없습니다.</p>
           <div class="tk-switch-grid">
             <div class="tk-switch-row"><label class="check-label"><input name="freeSaleAndroid" type="checkbox">Android 무료 · 신규 광고 ON</label><span id="tenkeyFreeAndroidState" class="tk-badge" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="freeSaleIos" type="checkbox">iOS 무료 세일 · 신규 광고 ON</label><span id="tenkeyFreeIosState" class="tk-badge" data-tone="quiet">—</span></div>
@@ -1156,9 +1156,40 @@
             <div class="tk-switch-row"><label class="check-label"><input name="iap_open" type="checkbox">인앱 결제 활성화 (iap_open)</label><span class="tk-badge" data-switch-state="iap_open" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="race_open" type="checkbox">구버전 1.0.2 레이싱 (race_open)</label><span class="tk-badge" data-switch-state="race_open" data-tone="quiet">—</span></div>
           </div>
-          <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 1.0.5 마우스모드·고양이 앞발 오픈"></label>
+          <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 1.0.6 마우스모드·고양이 앞발 오픈"></label>
           <p id="tenkeySwitchesMessage" class="dashboard-message" role="status" aria-live="polite"></p>
           <button class="danger-button" type="submit">전역 스위치 저장</button>
+        </form>
+        <form id="tenkeyHotfixForm" class="panel admin-form impact-form impact-form-critical">
+          <p class="eyebrow">1.0.6+ REMOTE HOTFIX &amp; KILL-SWITCH</p><h2>원격 긴급 핫픽스 · 킬스위치 · GPU 안전모드</h2>
+          <p class="tk-sub">현재 상태: <span id="tenkeyHotfixState" class="tk-badge" data-tone="quiet">—</span></p>
+          <p class="impact-note">스토어 업데이트 없이 1.0.6+ 앱의 특정 기능 차단, 특정 GPU 발열/크래시 안전모드 강제, OS별 그래픽 품질 상한, 긴급 안내 배너를 즉시 반영합니다. 1.0.5 구버전에는 영향이 없습니다.</p>
+          <fieldset class="tenkey-group">
+            <legend>긴급 기능 차단 (체크 = 즉시 비활성화)</legend>
+            <div class="tk-switch-grid">
+              <div class="tk-switch-row"><label class="check-label"><input name="hf_dis_ad_double_result" type="checkbox">게임오버 광고 2배 부품 차단 (ad_double_result)</label></div>
+              <div class="tk-switch-row"><label class="check-label"><input name="hf_dis_ad_double_race" type="checkbox">레이싱 광고 2배 부품 차단 (ad_double_race)</label></div>
+              <div class="tk-switch-row"><label class="check-label"><input name="hf_dis_ad_double_offline" type="checkbox">오프라인 광고 2배 부품 차단 (ad_double_offline)</label></div>
+              <div class="tk-switch-row"><label class="check-label"><input name="hf_dis_ad_double_bugswat" type="checkbox">고양이 앞발 광고 2배 차단 (ad_double_bugswat)</label></div>
+              <div class="tk-switch-row"><label class="check-label"><input name="hf_dis_gacha_50x" type="checkbox">모듈 50연차 뽑기 차단 (gacha_50x)</label></div>
+              <div class="tk-switch-row"><label class="check-label"><input name="hf_dis_temp_robot" type="checkbox">인게임 체험 로봇 차단 (temp_robot)</label></div>
+            </div>
+          </fieldset>
+          <div class="tk-dummy-grid">
+            <label>저사양 강제 GPU 접두사 (쉼표 구분)<input name="hf_gpu_low" maxlength="300" placeholder="예: mali-g52, powervr"></label>
+            <label>안전모드 1단계 GPU 접두사 (쉼표 구분)<input name="hf_gpu_safe" maxlength="300" placeholder="예: adreno (tm) 8"></label>
+            <label>안전모드 2단계 GPU 접두사 (쉼표 구분)<input name="hf_gpu_ultra" maxlength="300" placeholder="비워두면 미적용"></label>
+            <label>Android 품질 상한<select name="hf_tier_android"><option value="">제한 없음</option><option value="high">상 (high)</option><option value="mid">중 (mid)</option><option value="low">하 (low)</option></select></label>
+            <label>iOS 품질 상한<select name="hf_tier_ios"><option value="">제한 없음</option><option value="high">상 (high)</option><option value="mid">중 (mid)</option><option value="low">하 (low)</option></select></label>
+            <label>웹 품질 상한<select name="hf_tier_web"><option value="">제한 없음</option><option value="high">상 (high)</option><option value="mid">중 (mid)</option><option value="low">하 (low)</option></select></label>
+          </div>
+          <div class="form-pair">
+            <label>긴급 배너 (한국어 · 선택)<input name="hf_banner_ko" maxlength="240" placeholder="비워두면 미노출"></label>
+            <label>긴급 배너 (영어 · 선택)<input name="hf_banner_en" maxlength="240" placeholder="비워두면 미노출"></label>
+          </div>
+          <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 특정 GPU 안전모드 적용 또는 킬스위치 해제"></label>
+          <p id="tenkeyHotfixMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+          <div class="tk-actions"><button class="danger-button" type="submit">긴급 핫픽스 저장</button><button type="button" class="ghost-button" id="tenkeyHotfixReset">전부 초기화 (비우기)</button></div>
         </form>
         <form id="tenkeyDummyTrickForm" class="panel admin-form impact-form">
           <p class="eyebrow">AUTO DUMMY RANKING (2H CRON · 6M TTL)</p><h2>자동 더미 랭킹 (노멀 · 레이싱)</h2>
@@ -1192,7 +1223,7 @@
             </fieldset>
           </div>
           <p class="impact-note">켠 기기 = 최근 7일 안에 그 빌드로 앱을 켠 기기 수 · 판 한 사람 = 최근 30일 안에 그 빌드로 판을 끝낸 플레이어 수.</p>
-          <label><input name="offlineOpen" type="checkbox">오프라인 보상 켜기 (광고 없음 계정 전용 혜택)<small>끄면 모든 계정의 오프라인 보상 조회와 수령을 중단합니다.</small></label>
+          <label><input name="offlineOpen" type="checkbox">오프라인 보상 켜기 (1.0.6 전체 개방 · 광고 유저 50%+2배광고 / 광고 제거 100%)<small>끄면 모든 계정의 오프라인 보상 조회와 수령을 중단합니다.</small></label>
           <label>변경 이유<input name="reason" maxlength="300" required></label>
           <p id="tenkeyConfigFormMessage" class="dashboard-message" role="status" aria-live="polite"></p>
           <button class="danger-button" type="submit">앱 설정 저장</button>

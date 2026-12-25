@@ -360,7 +360,9 @@
       return ms > 0 ? `진행 중 (${Math.ceil(ms / 3600000)}시간 남음 · ${time(d.ad_offer_until)})` : `종료 (${time(d.ad_offer_until)})`;
     })() : "—";
     const signupPlatText = d.signup_platform ? platformName(d.signup_platform) : "기존 가입 (분류 전)";
-    const offlineEligText = d.offline_reward_eligible === undefined ? (adFree ? "가능 (광고 없음)" : "잠김 (광고 제거 필요)") : (d.offline_reward_eligible ? "가능 (광고 없음 혜택)" : "잠김 (광고 제거 필요)");
+    const offlineEligText = d.offline_reward_eligible === undefined
+      ? (adFree ? "100% 즉시 수령 (광고 없음)" : "50% 기본 + 광고 2배 (1.0.6)")
+      : (d.offline_reward_eligible ? "100% 즉시 수령 (광고 없음 혜택)" : "50% 기본 + 광고 2배 (1.0.6 · 1.0.5는 잠김)");
     const growthFundText = d.has_growth_fund ? "보유" : "미보유";
     const starter7dText = d.starter_7d ? `${num(d.starter_7d.claimed_days || 0)} / 7일 수령${d.starter_7d.completed_at ? " (완주)" : ""}` : "미구매";
     const adAct = d.ad_activity;
@@ -426,7 +428,7 @@
       ${hasAccount ? T.unlocks.panelMarkup(d, p) : ""}
       ${mobile ? `<form id="tenkeyAdFreeForm" class="admin-form tk-section impact-form">
         <p class="eyebrow">AD FREE ACCESS</p><h3>광고 제거 수동 부여/회수</h3>
-        <p class="impact-note">현재 상태: <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>. ${adFree ? "회수하면 무료 계정처럼 광고가 열리고 오프라인 보상 혜택도 함께 꺼집니다." : "부여하면 광고 없음(remove_ads)과 오프라인 보상 혜택을 함께 줍니다."}</p>
+        <p class="impact-note">현재 상태: <span class="tk-badge" data-tone="${adFree ? "good" : "risk"}">${esc(adFree ? "광고 없음" : "광고 있음")} (${esc(adSource)})</span>. ${adFree ? "회수하면 무료 계정처럼 광고가 열리고 오프라인 50%+2배광고·레이싱 2+3티켓으로 바뀝니다." : "부여하면 광고 없음(remove_ads), 오프라인 100% 즉시 수령, 레이싱 5티켓 혜택을 함께 줍니다."}</p>
         <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="${adFree ? "예: 테스트용 광고 계정 전환" : "예: 고객 문의 보상 광고 제거 부여"}"></label>
         <p id="tenkeyAdFreeMessage" class="dashboard-message" role="status" aria-live="polite"></p>
         <div class="tk-actions"><button class="${adFree ? "warning-button" : "primary-button"}" type="submit">${adFree ? "광고 제거 회수 (광고 켜기)" : "광고 제거 부여 (광고 끄기)"}</button></div>
@@ -524,7 +526,7 @@
       const next = state.detail.ad_free === false;
       const reason = form.elements.reason.value.trim();
       const title = next ? "광고 제거 부여" : "광고 제거 회수";
-      const desc = next ? "광고 없음(remove_ads)과 오프라인 보상 혜택을 부여합니다." : "광고 제거를 회수해 광고가 보이고 오프라인 보상 혜택이 꺼지도록 바꿉니다.";
+      const desc = next ? "광고 없음(remove_ads), 오프라인 100% 즉시 수령, 레이싱 5티켓 혜택을 부여합니다." : "광고 제거를 회수해 광고가 보이고 오프라인 50%+2배광고·레이싱 2+3티켓으로 전환합니다.";
       if (!await root.ConsoleApp.confirmChange(title, `${player.name || player.id}\n${desc}\n사유: ${reason}`)) return;
       T.setMessage("tenkeyAdFreeMessage", "처리하는 중입니다...");
       await T.call("player.ad_free", { player_id: player.id, ad_free: next, reason }, form);

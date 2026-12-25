@@ -122,7 +122,7 @@
     const strip = `<div class="tk-monet-strip">
       <span class="tk-badge" data-tone="${pm.free_sale_android ? "good" : "watch"}">Android ${pm.free_sale_android ? "영구 무료 + AdMob/IAP" : "유료 앱"}</span>
       <span class="tk-badge" data-tone="${pm.free_sale_ios ? "risk" : "good"}">iOS ${pm.free_sale_ios ? "무료 세일 + 광고 ON" : "유료 앱 · 자동 광고 제거"}</span>
-      <span class="tk-badge" data-tone="${pm.offline_open ? "good" : "quiet"}">오프라인 보상(광고제거 전용) ${pm.offline_open ? "ON" : "OFF"}</span>
+      <span class="tk-badge" data-tone="${pm.offline_open ? "good" : "quiet"}">오프라인 보상(1.0.6 전체 개방) ${pm.offline_open ? "ON" : "OFF"}</span>
       <span>AdMob 광고 매출은 Google AdMob 대시보드에서 별도 확인 (API 미연동)</span>
     </div>`;
     const kpis = `<div class="purchase-summary tenkey-summary">
@@ -611,6 +611,7 @@
     "knobs103.set": "라이브(1.0.3+) 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
     "free_event.set": "플랫폼별 무료·광고 스위치 변경", "dummy_trick.set": "자동 더미 랭킹 설정 변경",
     "player.ad_free": "플레이어 광고 제거 권한 변경", "switches.set": "전역 기능 스위치 변경",
+    "hotfix.set": "1.0.6+ 원격 긴급 핫픽스 변경",
     "rare_draws.delete": "레어 뽑기 서버 방송 내리기", "race.board": "레이싱 랭킹 조회",
     "ranking.dummy_save": "더미 랭킹 저장", "ranking.dummy_delete": "더미 랭킹 삭제",
     "community.set": "유튜브 소통 링크 변경", "links.set": "외부 SNS·소통 링크 변경", "players.rename": "닉네임 변경",
@@ -635,6 +636,7 @@
     if (a.action === "links.set") return `${p.id || ""} → ${p.url || "(기본값)"}`;
     if (a.action === "player.ad_free") return `광고 제거 ${p.ad_free ? "부여" : "회수"} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "switches.set") return Object.entries(p.switches || {}).map(([k, v]) => `${k}=${v ? "on" : "off"}`).join(", ");
+    if (a.action === "hotfix.set") return Object.keys(p.hotfix || {}).length ? JSON.stringify(p.hotfix) : "전체 해제 (정상)";
     if (a.action === "rare_draws.delete") return `방송 #${p.id ?? "?"}`;
     if (a.action === "ranking.dummy_save") return `${p.name || "(이름 없음)"} · ${num(p.score)}점 · ${faceName(p.face)}${p.banned ? " (숨김)" : ""}`;
     if (a.action === "ranking.dummy_delete") return `더미 ${String(p.player_id || "").slice(0, 8)}`;
