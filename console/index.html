@@ -480,6 +480,10 @@
             <div class="tk-glance-head"><h3 id="tenkeyGlanceWeekTitle">최근 7일</h3><small>오늘 포함 · 화살표는 바로 앞 같은 기간과 비교</small><div class="overview-segment tk-compare" role="group" aria-label="기간"><button class="overview-switch" type="button" data-tk-compare="d1" aria-pressed="true">1일</button><button class="overview-switch" type="button" data-tk-compare="d3" aria-pressed="false">3일</button><button class="overview-switch" type="button" data-tk-compare="w" aria-pressed="false">7일</button></div></div>
             <div id="tenkeyGlanceWeek" class="tk-glance-row" aria-live="polite"></div>
           </section>
+          <section id="tenkeyGlancePlaytimeWrap" class="tk-glance" aria-labelledby="tenkeyGlancePlaytimeTitle" hidden>
+            <div class="tk-glance-head"><h3 id="tenkeyGlancePlaytimeTitle">유저 평균 플레이시간</h3><small>신규 유입 유저(오늘 · 3일 · 7일) 및 오늘 활성 유저 1인당 누적 플레이시간 (AOS · iOS 구분)</small></div>
+            <div id="tenkeyGlancePlaytime" class="tk-glance-row" aria-live="polite"></div>
+          </section>
           <section class="tk-glance is-dau" aria-labelledby="tenkeyDauTitle">
             <div class="tk-glance-head"><h3 id="tenkeyDauTitle">최근 7일 DAU</h3><small>그날 모바일 플레이어(계정, Android + iOS) ÷ 그날까지 모바일 앱에서 들어온 계정</small></div>
             <ol id="tenkeyDauWeek" class="tk-dau-week" aria-live="polite"></ol>
@@ -1289,7 +1293,7 @@
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
   <script src="tenkey.js?v=20261221-105" defer></script>
-  <script src="tenkey-overview.js?v=20261221-105" defer></script>
+  <script src="tenkey-overview.js?v=20261225-106" defer></script>
   <script src="tenkey-unlocks.js?v=20261221-105" defer></script>
   <script src="tenkey-watch.js?v=20261221-105" defer></script>
   <script src="tenkey-signals.js?v=20261213-audit" defer></script>
@@ -1297,7 +1301,7 @@
   <script src="tenkey-retention.js?v=20261221-105" defer></script>
   <script src="tenkey-titles.js?v=20261221-105" defer></script>
   <script src="tenkey-crashes.js?v=20261124-build" defer></script>
-  <script src="tenkey-reports.js?v=20261221-105" defer></script>
+  <script src="tenkey-reports.js?v=20261225-106" defer></script>
   <script src="tenkey-mail.js?v=20261208-103" defer></script>
   <script src="tenkey-notices.js?v=20261208-103" defer></script>
   <script src="tenkey-more.js?v=20261221-105" defer></script>

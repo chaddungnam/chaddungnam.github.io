@@ -25,7 +25,24 @@
   // (mobile accounts first seen on / after the launch day, server launch_day), never the closed-test / TestFlight accounts;
   // and ("게임 설치가 곧 결제일텐데, 그거 안잡히는거도 이상하고"): the stores' own sales reports sit beside the in-app 결제
   // (tenkey-console-stats store.get), because the game server never sees a paid download.
-  const state = { bound: false, period: 7, platform: "", data: null, web: null, dau: null, store: null, reviews: null, money: null, compare: "d1", busy: false, req: 0 };
+  const state = { bound: false, period: 7, platform: "", data: null, web: null, dau: null, pulse: null, store: null, reviews: null, money: null, compare: "d1", busy: false, req: 0 };
+  const GADS_CAMP_NAME = {
+    "24659927928": "KR", "24659942088": "JP", "24664733021": "ZH",
+    "24671264371": "EN", "24671317102": "ZH-CN",
+  };
+  const durShort = (sec) => {
+    const s = Math.max(0, Math.round(Number(sec || 0)));
+    if (s <= 0) return "—";
+    const m = Math.floor(s / 60), r = s % 60;
+    return m > 0 ? `${m}분 ${r}초` : `${r}초`;
+  };
+  const durDelta = (cur, prev, label) => {
+    const c = Math.round(Number(cur || 0)), p = Math.round(Number(prev || 0));
+    if (c <= 0 || p <= 0) return { text: "", tone: "" };
+    const d = c - p;
+    if (d === 0) return { text: `${label}과 같음`, tone: "" };
+    return { text: `${d > 0 ? "▲" : "▼"} ${label}보다 ${durShort(Math.abs(d))}`, tone: d > 0 ? "good" : "bad" };
+  };
   const GROWTH_STORAGE_KEY = "hd_tenkey_growth_inputs_v1";
   const GROWTH_STATUS = { good: "좋음", warn: "보통", bad: "주의", pending: "측정 전" };
   const defaultGrowthInputs = () => ({ adSpendEur: "", adInstalls: "", customRevenueEur: "", aioChecked: "", aioCited: "", aeoChecked: "", aeoCited: "" });
@@ -677,22 +694,32 @@
         web ? "계정 기록을 불러오지 못함 (익명 번호는 방문마다 바뀌어 셀 수 없음)" : Number(ret.d1?.cohort) > 0 ? `설치한 ${num(ret.d1.cohort)}명 중 ${num(ret.d1.back)}명` : noSignal ? "새 빌드부터 셈" : "아직 셀 수 없음 (설치 이틀 뒤부터)",
         { help: "2~8일 전에 설치한 기기 가운데 설치한 다음 날 앱을 다시 연 비율. 7일 뒤·30일 뒤 비율은 ‘그래프 더 보기’에 있습니다." });
     }
+    const P = state.pulse;
+    const psToday = P?.platform_split?.today || null;
+    const psWin = P?.platform_split?.windows || null;
+    const psDays = new Map((P?.platform_split?.days || []).map((d) => [String(d.day), d]));
     if (W) {
+      const cAos = Number(psToday?.crashes_24h_android ?? 0), cIos = Number(psToday?.crashes_24h_ios ?? 0);
+      const instAos = Number(psToday?.installs_android ?? 0), instIos = Number(psToday?.installs_ios ?? 0);
+      const runAos = Number(psToday?.runs_android ?? 0), runIos = Number(psToday?.runs_ios ?? 0);
       byId("tenkeyGlanceToday").classList.remove("is-5");
       byId("tenkeyGlanceToday").innerHTML = [
-        glance("모바일 DAU", num(todayRow.people), "명", launchDay ? `출시 후 ${num(todayRow.launch)} · 테스터 ${num(todayRow.tester)} (어제 ${num(yRow.people)})` : `Android ${num(todayRow.dau_android)} · iOS ${num(todayRow.dau_ios)} (어제 ${num(yRow.people)})`,
-          { help: `오늘 ${MOBILE_HELP} 출시 후 = ${launchDay || "출시일"}부터 처음 들어온 계정(스토어로 받은 사람), 테스터 = 그 전부터 있던 비공개 테스트·TestFlight 계정. Android ${num(todayRow.dau_android)} · iOS ${num(todayRow.dau_ios)}.` }),
-        glance("새로 설치 (앱)", num(todayRow.app_new), "명", `어제 하루 ${num(yRow.app_new)}명 · 판매 수 아님`,
-          { help: "Android·iOS 앱이 그 기기에서 처음 접속 신호를 보낸 날 기준 (itch 방문 제외). 지우고 다시 깔거나, 테스터가 깔아도 새 설치로 셉니다. 실제 판매(유료 다운로드)는 아래 ‘앱 판매 (스토어 보고서)’입니다." }),
-        glance("플레이 (앱)", num(todayRow.app_runs), "판", `어제 하루 ${num(yRow.app_runs)}판`,
-          { help: "Android·iOS 앱의 판 수: 기기·날마다 앱이 알려준 판 수의 증가분과 판마다 오는 기록 중 큰 쪽. itch 판은 빠집니다." }),
+        glance("모바일 DAU", num(todayRow.people), "명", `AOS ${num(todayRow.dau_android)} · iOS ${num(todayRow.dau_ios)} (어제 ${num(yRow.people)})`,
+          { help: `오늘 ${MOBILE_HELP} 출시 후 ${num(todayRow.launch)}명 · 테스터 ${num(todayRow.tester)}명. Android ${num(todayRow.dau_android)} · iOS ${num(todayRow.dau_ios)}.` }),
+        glance("새로 설치 (앱)", num(todayRow.app_new), "명", psToday ? `AOS ${num(instAos)} · iOS ${num(instIos)} (어제 ${num(yRow.app_new)})` : `어제 하루 ${num(yRow.app_new)}명 · 판매 수 아님`,
+          { help: `Android·iOS 앱이 그 기기에서 처음 접속 신호를 보낸 날 기준 (itch 방문 제외). 오늘 Android ${num(instAos)} · iOS ${num(instIos)}. 실제 판매는 아래 스토어 보고서.` }),
+        glance("플레이 (앱)", num(todayRow.app_runs), "판", psToday ? `AOS ${num(runAos)} · iOS ${num(runIos)} (어제 ${num(yRow.app_runs)})` : `어제 하루 ${num(yRow.app_runs)}판`,
+          { help: `Android·iOS 앱의 판 수. 오늘 Android ${num(runAos)}판 · iOS ${num(runIos)}판. itch 판은 제외.` }),
         crashes > 0
-          ? glance("크래시 (24시간)", num(crashes), "건", "크래시 화면에서 확인 →", { tone: "risk", href: "#/tenkey-crashes", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산)." })
-          : glance("크래시 (24시간)", "0", "건", "없음", { tone: "good", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산)." }),
+          ? glance("크래시 (24시간)", num(crashes), "건", psToday ? `AOS ${num(cAos)} · iOS ${num(cIos)} · 확인 →` : "크래시 화면에서 확인 →", { tone: "risk", href: "#/tenkey-crashes", help: `최근 24시간 크래시·멈춤·오류 보고. Android ${num(cAos)}건 · iOS ${num(cIos)}건.` })
+          : glance("크래시 (24시간)", "0", "건", psToday ? "AOS 0 · iOS 0" : "없음", { tone: "good", help: "최근 24시간의 크래시·멈춤·오류 보고 (Android 0 · iOS 0)." }),
       ].join("");
     } else {
-    byId("tenkeyGlanceToday").classList.remove("is-5");
-    byId("tenkeyGlanceToday").innerHTML = [
+      const pKey = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
+      const pCrash = pKey && psToday ? Number(psToday[`crashes_24h_${pKey}`] ?? crashes) : crashes;
+      const crashScope = pKey && psToday ? "" : anyPlatform;
+      byId("tenkeyGlanceToday").classList.remove("is-5");
+      byId("tenkeyGlanceToday").innerHTML = [
         glance("앱을 연 사람", num(opened("d1")), "명", `어제 하루 ${num(opened("d1_prev"))}명${anyPlatform}`,
           { help: `오늘 게임에 들어온 사람. ${OPENED_HELP} 오늘은 아직 끝나지 않은 날이라 어제 하루 전체와 나란히만 보여 줍니다.` }),
         noSignal
@@ -705,10 +732,10 @@
             { help: "오늘 이번 주 자기 최고 기록을 넘겨 서버에 기록을 올린 사람. 게임은 최고 기록을 넘긴 판만 서버에 보냅니다. 몇 판 했는지는 접속 신호를 보내는 새 빌드부터 셉니다." })
           : glance("플레이", num(runs.d1), "판", `어제 하루 ${num(runs.d1_prev)}판`,
             { help: "기기·날마다 앱이 알려준 판 수의 증가분(열 때 값과 닫을 때 값의 차이)과 판마다 오는 기록 중 큰 쪽. 웹(itch)은 판마다 오는 기록으로 셉니다." }),
-        crashes > 0
-          ? glance("크래시 (최근 24시간)", num(crashes), "건", `크래시 화면에서 확인${anyPlatform} →`,
+        pCrash > 0
+          ? glance("크래시 (최근 24시간)", num(pCrash), "건", `크래시 화면에서 확인${crashScope} →`,
             { tone: "risk", href: "#/tenkey-crashes", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산). 홈 키나 최근 앱에서 끈 것은 세지 않습니다." })
-          : glance("크래시 (최근 24시간)", "0", "건", `없음${anyPlatform}`, { tone: "good", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산)." }),
+          : glance("크래시 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산)." }),
       ].join("");
     }
     const peopleWeek = versus(opened("d7"), opened("d7_prev"), "명");
@@ -743,21 +770,26 @@
       const span = N === 1 ? "어제" : `${N}일 동안 (어제까지)`;
       byId("tenkeyGlanceWeekTitle").textContent = `최근 ${N}일`;
       const sub = byId("tenkeyGlanceWeekTitle").nextElementSibling;
-      if (sub) sub.textContent = `오늘 포함 · 모바일(Android + iOS) · 화살표는 바로 앞 ${N}일과 비교`;
+      if (sub) sub.textContent = `오늘 포함 · 모바일(AOS · iOS 구분) · 화살표는 바로 앞 ${N}일과 비교`;
       const pc = vs(players, playersPrev, "명"), ic = vs(installs, installsPrev, "명"), bc = vs(buys, buysPrev, "건");
+      const wKey = N === 1 ? "d1" : N === 3 ? "d3" : "d7";
+      const pw = psWin?.[wKey] || null;
+      const splitLine = (a, i, base) => (pw ? `AOS ${num(a)} · iOS ${num(i)} · ${base.replace(/^앞 \d+일보다 /, "")}` : base);
       byId("tenkeyGlanceWeek").classList.remove("is-5");
       byId("tenkeyGlanceWeek").innerHTML = [
-        glance(`모바일 플레이어 (${N}일)`, num(players), "명", pc.note, { noteTone: pc.noteTone, help: `최근 ${N}일(오늘 포함) 동안 ${MOBILE_HELP} 앞 ${N}일: ${num(playersPrev)}명.` }),
-        glance("새로 설치 (앱)", num(installs), "명", ic.note, { noteTone: ic.noteTone, help: `최근 ${N}일(오늘 포함) Android·iOS 앱이 처음 접속 신호를 보낸 기기 수 (itch 방문 제외). 앞 ${N}일: ${num(installsPrev)}명.` }),
-        glance("인앱 결제", num(buys), "건", bc.note, { noteTone: bc.noteTone, help: `최근 ${N}일 게임 서버가 스토어에서 확인한 인앱 구매 (환불·테스트 결제 제외). 앱 자체 판매(유료 다운로드)는 게임 서버가 볼 수 없어 ‘앱 판매 (스토어 보고서)’에 따로 있습니다. 앞 ${N}일: ${num(buysPrev)}건.` }),
+        glance(`모바일 플레이어 (${N}일)`, num(players), "명", splitLine(pw?.players_android ?? todayRow.dau_android, pw?.players_ios ?? todayRow.dau_ios, pc.note), { noteTone: pc.noteTone, help: `최근 ${N}일(오늘 포함) 동안 ${MOBILE_HELP} Android ${num(pw?.players_android ?? 0)}명 · iOS ${num(pw?.players_ios ?? 0)}명 · 앞 ${N}일: ${num(playersPrev)}명.` }),
+        glance("새로 설치 (앱)", num(installs), "명", splitLine(pw?.installs_android, pw?.installs_ios, ic.note), { noteTone: ic.noteTone, help: `최근 ${N}일(오늘 포함) Android·iOS 앱 첫 접속 기기. Android ${num(pw?.installs_android ?? 0)}명 · iOS ${num(pw?.installs_ios ?? 0)}명 · 앞 ${N}일: ${num(installsPrev)}명.` }),
+        glance("인앱 결제", num(buys), "건", splitLine(pw?.purchases_android, pw?.purchases_ios, bc.note), { noteTone: bc.noteTone, help: `최근 ${N}일 스토어 확인 인앱 구매 (환불·테스트 제외). Android ${num(pw?.purchases_android ?? 0)}건 · iOS ${num(pw?.purchases_ios ?? 0)}건 · 앞 ${N}일: ${num(buysPrev)}건.` }),
         glance("다음 날 다시 온 비율", rate(grp.app) === null ? "—" : String(rate(grp.app)), rate(grp.app) === null ? "" : "%",
-          split ? `${part("Android", grp.android)} · ${part("iOS", grp.ios)}` : `모바일 ${grp.app.n > 0 ? `${num(grp.app.k)}/${num(grp.app.n)}명` : "—"}`,
+          split ? `${part("AOS", grp.android)} · ${part("iOS", grp.ios)}` : `모바일 ${grp.app.n > 0 ? `${num(grp.app.k)}/${num(grp.app.n)}명` : "—"}`,
           { help: `${span} 모바일 앱에서 처음 들어온 계정 가운데 다음 날 다시 들어온 비율. 모바일 ${num(grp.app.k)}/${num(grp.app.n)}명. 앞 ${N}일: ${rate(prevApp) === null ? "—" : `${rate(prevApp)}%`}. 오늘 다시 온 사람은 하루가 끝날 때까지 늘어납니다.` }),
       ].join("");
     } else {
-    byId("tenkeyGlanceWeekTitle").textContent = "최근 7일";
-    byId("tenkeyGlanceWeek").classList.remove("is-5");
-    byId("tenkeyGlanceWeek").innerHTML = [
+      const pKey = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
+      const pBuys = pKey && psWin?.d7 ? Number(psWin.d7[`purchases_${pKey}`] ?? 0) : week("purchases");
+      byId("tenkeyGlanceWeekTitle").textContent = "최근 7일";
+      byId("tenkeyGlanceWeek").classList.remove("is-5");
+      byId("tenkeyGlanceWeek").innerHTML = [
         glance("앱을 연 사람", num(opened("d7")), "명", `${peopleWeek.note}${anyPlatform}`,
           { noteTone: peopleWeek.noteTone, help: `최근 7일(오늘 포함) 동안 한 번이라도 게임에 들어온 사람. ${OPENED_HELP}` }),
         noSignal
@@ -765,10 +797,44 @@
             { noteTone: installWeek.noteTone, help: "최근 7일(오늘 포함) 동안 게임 서버에 처음 들어온 사람 (새 계정)." })
           : glance("새로 설치", num(fresh.d7), "명", installWeek.note,
             { noteTone: installWeek.noteTone, help: "최근 7일(오늘 포함) 동안 처음 신호를 보낸 기기 수." }),
-        glance("결제", num(week("purchases")), "건", `${buyWeek.note}${anyPlatform}`,
-          { noteTone: buyWeek.noteTone, help: "스토어가 확인한 구매 (환불·테스트 결제 제외). Android와 iOS를 합친 숫자입니다." }),
+        glance("결제", num(pBuys), "건", pKey && psWin?.d7 ? `${state.platform === "android" ? "Android" : "iOS"} 최근 7일` : `${buyWeek.note}${anyPlatform}`,
+          { noteTone: pKey && psWin?.d7 ? "" : buyWeek.noteTone, help: "스토어가 확인한 구매 (환불·테스트 결제 제외)." }),
         returnCard(),
       ].join("");
+    }
+
+    // Owner 2026-12-25: New-user & active-user average play time glance row (Today / 3d / 7d, AOS vs iOS)
+    const ptWrap = byId("tenkeyGlancePlaytimeWrap");
+    const ptHost = byId("tenkeyGlancePlaytime");
+    if (ptWrap && ptHost) {
+      const pt = P?.playtime;
+      if (pt && !web) {
+        ptWrap.hidden = false;
+        const pFilter = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
+        const pickS = (obj) => (pFilter ? Number(obj?.[`${pFilter}_s`] || 0) : Number(obj?.avg_user_s || 0));
+        const pickN = (obj) => (pFilter ? Number(obj?.[`${pFilter}_played`] ?? obj?.users ?? 0) : Number(obj?.played ?? obj?.users ?? 0));
+        const n1 = pt.new_users?.d1 || {}, n1p = pt.new_users?.d1_prev || {};
+        const n3 = pt.new_users?.d3 || {}, n3p = pt.new_users?.d3_prev || {};
+        const n7 = pt.new_users?.d7 || {}, n7p = pt.new_users?.d7_prev || {};
+        const a1 = pt.active_users?.d1 || {};
+        const d3v = durDelta(pickS(n3), pickS(n3p), "앞 3일");
+        const d7v = durDelta(pickS(n7), pickS(n7p), "앞 7일");
+        const subSplit = (o, tail = "") => (pFilter
+          ? `${pFilter === "android" ? "Android" : "iOS"} 플레이 ${num(pickN(o))}명${tail ? ` · ${tail}` : ""}`
+          : `AOS ${durShort(o.android_s)} · iOS ${durShort(o.ios_s)}${tail ? ` · ${tail}` : ""}`);
+        ptHost.innerHTML = [
+          glance("오늘 신규 유저 평균", durShort(pickS(n1)), "", subSplit(n1, `플레이 ${num(pickN(n1))}명`),
+            { help: `오늘 처음 설치해 1판 이상 플레이한 신규 유저의 1인당 누적 플레이시간 (베를린 날짜). 전체 신규 ${num(n1.installs)}명 중 ${num(n1.played)}명 플레이 (판당 ${durShort(n1.avg_run_s)} · 어제 신규 ${durShort(pickS(n1p))}).` }),
+          glance("3일 신규 유저 평균", durShort(pickS(n3)), "", subSplit(n3, d3v.text),
+            { noteTone: d3v.tone, help: `최근 3일 신규 유저의 첫날 누적 플레이시간 평균. AOS ${durShort(n3.android_s)} (${num(n3.android_played)}명) · iOS ${durShort(n3.ios_s)} (${num(n3.ios_played)}명) · 판당 ${durShort(n3.avg_run_s)}.` }),
+          glance("7일 신규 유저 평균", durShort(pickS(n7)), "", subSplit(n7, d7v.text),
+            { noteTone: d7v.tone, help: `최근 7일 신규 유저의 첫날 누적 플레이시간 평균. AOS ${durShort(n7.android_s)} (${num(n7.android_played)}명) · iOS ${durShort(n7.ios_s)} (${num(n7.ios_played)}명) · 판당 ${durShort(n7.avg_run_s)}.` }),
+          glance("오늘 활성 유저 평균", durShort(pickS(a1)), "", pFilter ? `판당 ${durShort(a1.avg_run_s)} · ${num(a1.runs)}판` : `AOS ${durShort(a1.android_s)} · iOS ${durShort(a1.ios_s)} · 판당 ${durShort(a1.avg_run_s)}`,
+            { help: `오늘 1판 이상 플레이한 전체 활성 모바일 유저(${num(a1.users)}명, ${num(a1.runs)}판)의 1인당 누적 플레이시간. 최근 3일 ${durShort(pt.active_users?.d3?.avg_user_s)} · 최근 7일 ${durShort(pt.active_users?.d7?.avg_user_s)}.` }),
+        ].join("");
+      } else {
+        ptWrap.hidden = true;
+      }
     }
 
     const today = String(data.today || all.at(-1)?.day || "");
@@ -792,21 +858,41 @@
           ? [["플레이한 출시 후 계정", `${num(r.launch)}명`], ["출시 후 들어온 계정 (그날까지)", `${num(r.players_launch)}명`], ["비율", text], ["참고: 테스터", `${num(r.tester)}명`], ["  Android / iOS (전체)", `${num(r.dau_android)} / ${num(r.dau_ios)}명`]]
           : [[W ? "모바일 플레이어" : "앱을 연 사람", `${num(r.people)}명`], [W ? "그날까지 모바일 계정" : "그날까지 가입한 플레이어", `${num(r.players)}명`], ["비율", text]],
           L && String(r.day) === launchDay ? "출시 첫날은 들어온 사람이 모두 그날 플레이해서 100%에 가깝습니다. 다음 날부터 의미가 있습니다." : isToday ? "오늘은 아직 끝나지 않은 날" : "")}">
-        <strong>${esc(text)}</strong><span>${d > 0 ? `${esc(num(n))} / ${esc(num(d))}명` : "가입자 없음"}</span><small>${isToday ? "오늘" : esc(dayLabel(r.day))}</small></li>`;
+        <strong>${esc(text)}</strong><span>${d > 0 ? `${esc(num(n))} / ${esc(num(d))}명` : "가입자 없음"}</span>${W ? `<small>A ${esc(num(r.dau_android))} · i ${esc(num(r.dau_ios))}</small>` : ""}<small>${isToday ? "오늘" : esc(dayLabel(r.day))}</small></li>`;
     }).join("");
 
     const dailyRows = daily.slice(-state.period);
+    const splitRows = dailyRows.map((r) => {
+      const s = psDays.get(String(r.day)) || {};
+      return {
+        day: r.day,
+        inst_aos: Number(s.installs_android || 0), inst_ios: Number(s.installs_ios || 0),
+        run_aos: Number(s.runs_android || 0), run_ios: Number(s.runs_ios || 0),
+        buy_aos: Number(s.purchases_android || 0), buy_ios: Number(s.purchases_ios || 0),
+        crash_aos: Number(s.crashes_android || 0), crash_ios: Number(s.crashes_ios || 0),
+        new_accounts: r.new_accounts, web_runs: r.web_runs,
+      };
+    });
+    const AOS_IOS = [{ key: "aos", color: COLOR.app, label: "Android" }, { key: "ios", color: COLOR.ko, label: "iOS" }];
     const dauTips = dailyRows.map((r) => tip(dayLabel(r.day), [["앱을 연 사람", `${num(r.people)}명`], share(r) === null ? null : ["가입한 플레이어 중", `${share(r)}%`],
       ["새 플레이어", `${num(r.new_accounts)}명`], noSignal ? null : ["플레이", `${num(r.runs)}판`]]));
     const dauLine = lineChart(dailyRows, "people", dauTips);
-    const newCols = W
-      ? columns(dailyRows.map((r) => r.app_new), dailyRows.map((r) => tip(dayLabel(r.day), [["새로 설치 (앱)", `${num(r.app_new)}명`], ["새 계정", `${num(r.new_accounts)}명`]])))
-      : columns(rows.map((r) => Number(r.new_installs || 0)), rows.map((r) => tip(dayLabel(r.day), [["새로 설치", `${num(r.new_installs)}명`], ["새 계정", `${num(r.new_accounts)}명`]])));
-    const runCols = W
-      ? columns(dailyRows.map((r) => r.app_runs), dailyRows.map((r) => tip(dayLabel(r.day), [["플레이 (앱)", `${num(r.app_runs)}판`], ["참고: itch", `${num(r.web_runs)}판`]])))
-      : columns(rows.map((r) => Number(r.runs || 0)), rows.map((r) => tip(dayLabel(r.day), [["플레이", `${num(r.runs)}판`], ["서버에 남은 기록(신기록)", `${num(r.stored_runs)}판`]])));
-    const crashCols = columns(rows.map((r) => Number(r.crashes || 0)), rows.map((r) => tip(dayLabel(r.day), [["크래시", `${num(r.crashes)}건`]])), "is-v2");
-    const buyCols = columns(rows.map((r) => Number(r.purchases || 0)), rows.map((r) => tip(dayLabel(r.day), [["결제 완료", `${num(r.purchases)}건`]])));
+    const newCols = W && P
+      ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.inst_aos, ios: r.inst_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["새로 설치 (앱)", `${num(r.inst_aos + r.inst_ios)}명`], ["Android", `${num(r.inst_aos)}명`], ["iOS", `${num(r.inst_ios)}명`], ["새 계정", `${num(r.new_accounts)}명`]])))
+      : W
+        ? columns(dailyRows.map((r) => r.app_new), dailyRows.map((r) => tip(dayLabel(r.day), [["새로 설치 (앱)", `${num(r.app_new)}명`], ["새 계정", `${num(r.new_accounts)}명`]])))
+        : columns(rows.map((r) => Number(r.new_installs || 0)), rows.map((r) => tip(dayLabel(r.day), [["새로 설치", `${num(r.new_installs)}명`], ["새 계정", `${num(r.new_accounts)}명`]])));
+    const runCols = W && P
+      ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.run_aos, ios: r.run_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["플레이 (앱)", `${num(r.run_aos + r.run_ios)}판`], ["Android", `${num(r.run_aos)}판`], ["iOS", `${num(r.run_ios)}판`], ["참고: itch", `${num(r.web_runs)}판`]])))
+      : W
+        ? columns(dailyRows.map((r) => r.app_runs), dailyRows.map((r) => tip(dayLabel(r.day), [["플레이 (앱)", `${num(r.app_runs)}판`], ["참고: itch", `${num(r.web_runs)}판`]])))
+        : columns(rows.map((r) => Number(r.runs || 0)), rows.map((r) => tip(dayLabel(r.day), [["플레이", `${num(r.runs)}판`], ["서버에 남은 기록(신기록)", `${num(r.stored_runs)}판`]])));
+    const crashCols = W && P
+      ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.crash_aos, ios: r.crash_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["크래시", `${num(r.crash_aos + r.crash_ios)}건`], ["Android", `${num(r.crash_aos)}건`], ["iOS", `${num(r.crash_ios)}건`]])))
+      : columns(rows.map((r) => Number(r.crashes || 0)), rows.map((r) => tip(dayLabel(r.day), [["크래시", `${num(r.crashes)}건`]])), "is-v2");
+    const buyCols = W && P
+      ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.buy_aos, ios: r.buy_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["결제 완료", `${num(r.buy_aos + r.buy_ios)}건`], ["Android", `${num(r.buy_aos)}건`], ["iOS", `${num(r.buy_ios)}건`]])))
+      : columns(rows.map((r) => Number(r.purchases || 0)), rows.map((r) => tip(dayLabel(r.day), [["결제 완료", `${num(r.purchases)}건`]])));
     const activeTotal = (data.platforms || []).reduce((s, r) => s + r.n, 0);
     const distCard = `<article class="ov-card"><header class="ov-card-head"><h3>누가 쓰나 (7일 동안 앱을 연 기기)</h3></header><div class="overview-drill-body" style="padding:0">${distribution("플랫폼", data.platforms || [], activeTotal, T.fmt.platformName)}${distribution("앱 버전", data.versions || [], activeTotal)}${distribution("언어 (30일)", data.langs || [], 0, (k) => LOCALE_NAME[k] || k)}<p class="overview-drill-note">언어는 앱(Android·iOS)만 보냅니다. 웹(itch) 판은 언어를 보내지 않아 ‘기록 없음 (웹)’으로 모이므로, 이 숫자는 앱 사용자의 언어와 따로 봐야 합니다.</p></div></article>`;
     renderGrowthKpis(data);
@@ -888,21 +974,94 @@
         ${specHtml}
         <p class="overview-drill-note">위 포털 타일은 오늘 로그인한 계정 수입니다 (베를린 날짜). 웹 데모→모바일 스토어는 기기가 달라 1:1 직접 추적이 불가능하므로 전환율은 최근 7일 합산 기준 참고 비율입니다. GamePix는 접속 신호를 보내지 않아 계정만 셉니다.</p></article>`;
     }
+    // Owner 2026-12-25: Play-time trend chart (new AOS / new iOS / active avg, in minutes) + Android today ads card (Server · Firebase · Google Ads/AdMob)
+    let playtimeChartHtml = "";
+    let aosAdsHtml = "";
+    if (P?.playtime?.days?.length && !web) {
+      const ptRows = P.playtime.days.slice(-state.period).map((r) => ({
+        ...r,
+        new_aos_m: Math.round(Number(r.new_android_s || 0) / 6) / 10,
+        new_ios_m: Math.round(Number(r.new_ios_s || 0) / 6) / 10,
+        act_all_m: Math.round(Number(r.active_all_s || 0) / 6) / 10,
+      }));
+      const ptSeries = state.platform === "android"
+        ? [{ key: "new_aos_m", color: COLOR.app, label: "신규 AOS (분)" }, { key: "act_all_m", color: COLOR.pre, label: "전체 활성 평균 (분)" }]
+        : state.platform === "ios"
+          ? [{ key: "new_ios_m", color: COLOR.ko, label: "신규 iOS (분)" }, { key: "act_all_m", color: COLOR.pre, label: "전체 활성 평균 (분)" }]
+          : [{ key: "new_aos_m", color: COLOR.app, label: "신규 AOS (분)" }, { key: "new_ios_m", color: COLOR.ko, label: "신규 iOS (분)" }, { key: "act_all_m", color: COLOR.pre, label: "전체 활성 평균 (분)" }];
+      const ptLine = multiLine(ptRows, ptSeries, ptRows.map((r) => tip(dayLabel(r.day), [
+        ["신규 유저 평균 (전체)", `${durShort(r.new_all_s)} (${num(r.new_played_n)}명)`],
+        ["  신규 Android", `${durShort(r.new_android_s)} (${num(r.new_android_n)}명)`],
+        ["  신규 iOS", `${durShort(r.new_ios_s)} (${num(r.new_ios_n)}명)`],
+        ["전체 활성 평균", `${durShort(r.active_all_s)} (${num(r.active_n)}명)`],
+        ["판당 평균 (AOS / iOS)", `${durShort(r.run_android_s)} / ${durShort(r.run_ios_s)}`],
+      ])));
+      playtimeChartHtml = `<article class="ov-card is-wide">
+        <header class="ov-card-head"><h3>평균 플레이시간 추이 (단위: 분 · ${state.period}일)</h3><span class="ov-legend">${ptSeries.map((sr) => swatch(sr.color, sr.label)).join("")}</span></header>
+        <figure class="ov-figure" tabindex="0" aria-label="날마다 신규 및 활성 유저 평균 플레이시간"><div class="ov-plot has-y">${ptLine.plot}</div>${xAxis(ptRows)}</figure>
+        <p class="overview-drill-note">신규 유저 평균은 그날 처음 설치해 1판 이상 플레이한 유저의 당일 누적 플레이시간 평균입니다 (베를린 날짜, 단위 분).</p></article>`;
+    }
+    if (P?.aos_ads && (state.platform === "" || state.platform === "android")) {
+      const srv = P.aos_ads.server || {};
+      const bd = srv.today_breakdown || {};
+      const gads = P.aos_ads.google_ads_cohort || {};
+      const fb = P.firebase_ga4 || null;
+      const admob = P.admob_api || null;
+      const campsToday = (gads.campaigns_today || []).map((c) => `${GADS_CAMP_NAME[c.campaign_id] || c.campaign_id} ${num(c.installs)}`).join(" · ");
+      const srvVal = `${num(srv.today_total || 0)}회`;
+      const srvSub = `3일 ${num(srv.d3_total || 0)}회 · 7일 ${num(srv.d7_total || 0)}회 · 부활 ${num(bd.revive || 0)} · 보석 ${num(bd.shop_gems || 0)} · 모듈 ${num(bd.module_box || 0)} · 레이싱 ${num(Number(bd.race_ticket || 0) + Number(bd.race_double || 0))}`;
+      const fbVal = fb?.ok ? `${num(fb.d1?.ad_impressions || 0)}회` : "권한 대기";
+      const fbSub = fb?.ok
+        ? `보상형 ${num(fb.d1?.ad_rewards || 0)}회 · 3일 ${num(fb.d3?.ad_impressions || 0)} · 7일 ${num(fb.d7?.ad_impressions || 0)} · 평균 참여 ${durShort(fb.d1?.avg_engagement_s)}`
+        : (fb?.note || "GA4 속성 565899155 뷰어 권한 추가 시 자동 표시");
+      const gadsVal = `${num(gads.d1?.installs || 0)}명`;
+      const gadsSub = `오늘 가입 ${num(gads.d1?.signed_up || 0)}명 · 3일 ${num(gads.d3?.installs || 0)}명 · 7일 ${num(gads.d7?.installs || 0)}명${campsToday ? ` · ${campsToday}` : ""}`;
+      const admobVal = admob?.ok ? `${num(admob.d1?.impressions || 0)}회` : "OAuth 대기";
+      const admobSub = admob?.ok
+        ? `클릭 ${num(admob.d1?.clicks || 0)} · 수익 $${Number(admob.d1?.earnings_usd || 0).toFixed(2)} · 3일 ${num(admob.d3?.impressions || 0)} · 7일 ${num(admob.d7?.impressions || 0)}`
+        : "AdMob 실시간 노출·수익은 OAuth 토큰 설정 시 표시 (상단 링크로 바로 확인)";
+      const adRows = (srv.days || []).slice(-state.period).map((r) => ({
+        day: r.day,
+        revive: Number(r.revive || 0),
+        etc: Number(r.shop_gems || 0) + Number(r.module_box || 0) + Number(r.race_ticket || 0) + Number(r.race_double || 0),
+        total: Number(r.total || 0),
+        r,
+      }));
+      const AD_PARTS = [{ key: "revive", color: COLOR.app, label: "광고 부활" }, { key: "etc", color: COLOR.pre, label: "보석·모듈·레이싱" }];
+      const adCols = stacked(adRows, AD_PARTS, adRows.map((x) => tip(dayLabel(x.day), [
+        ["Android 서버 광고 합계", `${num(x.total)}회`],
+        ["광고 부활", `${num(x.r.revive || 0)}회`],
+        ["상점 보석", `${num(x.r.shop_gems || 0)}회`],
+        ["모듈 상자", `${num(x.r.module_box || 0)}회`],
+        ["레이싱 충전·2배", `${num(Number(x.r.race_ticket || 0) + Number(x.r.race_double || 0))}회`],
+      ])));
+      aosAdsHtml = `<article class="ov-card is-wide">
+        <header class="ov-card-head"><h3>Android 광고 시청 · Google Ads 유입 (오늘 · ${state.period}일)</h3><span class="ov-legend"><a href="https://analytics.google.com/analytics/web/#/p565899155/reports/intelligenthome" target="_blank" rel="noopener">Firebase GA4</a> · <a href="https://admob.google.com/v2/home" target="_blank" rel="noopener">AdMob</a> · <a href="https://ads.google.com/aw/overview?ocid=8093177444" target="_blank" rel="noopener">Google Ads</a></span></header>
+        <div class="lab-facts tk-more-facts">
+          <div><dt>AOS 오늘 광고 (서버 실측)</dt><dd><span class="tk-store-est">${esc(srvVal)}</span><span class="tk-sub">${esc(srvSub)}</span></dd></div>
+          <div><dt>AOS 오늘 광고 (Firebase GA4)</dt><dd><span class="tk-store-est">${esc(fbVal)}</span><span class="tk-sub">${esc(fbSub)}</span></dd></div>
+          <div><dt>Google Ads 유입 AOS (오늘)</dt><dd><span class="tk-store-est">${esc(gadsVal)}</span><span class="tk-sub">${esc(gadsSub)}</span></dd></div>
+          <div><dt>AdMob 네트워크 노출 (AOS)</dt><dd><span class="tk-store-est">${esc(admobVal)}</span><span class="tk-sub">${esc(admobSub)}</span></dd></div>
+        </div>
+        ${adRows.some((x) => x.total > 0) ? `<figure class="ov-figure" tabindex="0" aria-label="날마다 Android 서버 광고 시청"><div class="ov-plot has-y">${adCols.plot}</div>${xAxis(adRows)}</figure>` : ""}
+        <p class="overview-drill-note">서버 실측은 Android 광고 유저의 부활·보석·모듈·레이싱 완료 건수(실시간)입니다. Firebase(GA4)는 AdMob 자동 ad_impression 및 클라 ad_reward_complete(최대 24~48h 반영 지연), Google Ads 유입은 Play 리퍼러 gclid/gbraid 기준 실시간 설치·가입 집계입니다.</p></article>`;
+    }
     const storeHtml = W ? storeCard(state.store, dailyRows.length) + reviewsCard(state.reviews) : "";
     byId("tenkeyOverviewCharts").innerHTML = `<article class="ov-card is-wide">
       <header class="ov-card-head"><h3>날마다 한눈에</h3><span class="ov-legend">${mainSeries.map((sr) => swatch(sr.color, sr.label)).join("")}</span><div class="overview-segment" role="group" aria-label="그래프 기간">${periods}</div></header>
-      <figure class="ov-figure" tabindex="0" aria-label="${esc(`날마다 ${mainSeries.map((sr) => sr.label).join(", ")}`)}"><div class="ov-plot has-y">${mainLine.plot}</div>${xAxis(dailyRows)}</figure></article>${storeHtml}${dauHtml}${itchHtml}`;
+      <figure class="ov-figure" tabindex="0" aria-label="${esc(`날마다 ${mainSeries.map((sr) => sr.label).join(", ")}`)}"><div class="ov-plot has-y">${mainLine.plot}</div>${xAxis(dailyRows)}</figure></article>${playtimeChartHtml}${aosAdsHtml}${storeHtml}${dauHtml}${itchHtml}`;
     const facts = [
       W ? ["모바일 계정 (지금까지)", `${num(todayRow.players)}명`] : ["30일 동안 앱을 연 사람", `${num(opened("d30"))}명`], ["지금까지 설치", W ? `${num(Math.max(0, Number(fresh.all || 0) - Number(state.web?.new_installs?.all || 0)))}명 (앱)` : `${num(fresh.all)}명`], ["전체 계정", `${num(totals.accounts)}개`],
       noSignal ? ["7일 동안 기록을 올린 사람", `${num(played.d7)}명`] : W ? ["7일 동안 플레이 (앱)", `${num(sum(daily, "app_runs", 7))}판`] : ["7일 동안 플레이", `${num(runs.d7)}판`], ["7일 뒤 다시 온 비율", retRow(ret.d7)], ["30일 뒤 다시 온 비율", retRow(ret.d30)],
     ].map(([name, value]) => `<div><dt>${esc(name)}</dt><dd>${esc(value)}</dd></div>`).join("");
+    const splitLegend = W && P ? AOS_IOS.map((d) => swatch(d.color, d.label)).join("") : "";
     byId("tenkeyOverviewMoreCharts").innerHTML = [
       `<div class="lab-facts tk-more-facts">${facts}</div>`,
-      card(`새로 설치 (${state.period}일)`, key("", "bar", W ? "앱 기기만 (웹 방문 제외)" : "처음 신호를 받은 기기"), newCols.plot, rows, true, waiting),
-      card(`플레이 (${state.period}일)`, W ? key("", "bar", "앱 (Android·iOS)만 · itch는 참고 그래프") : key("", "bar", "신호와 판 기록 중 큰 쪽"), runCols.plot, rows, true, waiting),
+      card(`새로 설치 (${state.period}일)`, splitLegend || key("", "bar", W ? "앱 기기만 (웹 방문 제외)" : "처음 신호를 받은 기기"), newCols.plot, rows, true, waiting),
+      card(`플레이 (${state.period}일)`, splitLegend || (W ? key("", "bar", "앱 (Android·iOS)만 · itch는 참고 그래프") : key("", "bar", "신호와 판 기록 중 큰 쪽")), runCols.plot, rows, true, waiting),
       distCard,
-      card(`크래시 (${state.period}일)`, key("is-v2", "bar", "보고 + 반복 횟수"), crashCols.plot, rows, false, ""),
-      card(`결제 완료 (${state.period}일)`, key("", "bar", "스토어 확인된 구매"), buyCols.plot, rows, false, ""),
+      card(`크래시 (${state.period}일)`, splitLegend || key("is-v2", "bar", "보고 + 반복 횟수"), crashCols.plot, rows, false, ""),
+      card(`결제 완료 (${state.period}일)`, splitLegend || key("", "bar", "스토어 확인된 구매"), buyCols.plot, rows, false, ""),
     ].join("");
 
     byId("tenkeyOverviewServer").innerHTML = [
@@ -946,10 +1105,11 @@
       const moneyCall = (state.platform || (opts?.auto && state.money))
         ? Promise.resolve(state.platform ? null : { data: state.money })
         : stats("money.get", { unit: "month", periods: 12 }).catch(() => null);
-      const [result, webResult, dauResult, storeResult, reviewsResult, moneyResult] = await Promise.all([
+      const [result, webResult, dauResult, pulseResult, storeResult, reviewsResult, moneyResult] = await Promise.all([
         state.platform === "web_itch" ? webCall() : T.call("overview.get", { days: 90, platform: state.platform || undefined }),
         state.platform ? Promise.resolve(null) : webCall().catch(() => null),
         stats("dau.get", { days: 90 }).catch(() => null),
+        stats("overview.pulse", { days: 90, refresh: Boolean(opts?.reviews) }).catch(() => null),
         storeCall,
         state.platform ? Promise.resolve(null) : storeCall.then(() => stats("reviews.get", { limit: 30 })).catch(() => null),
         moneyCall,
@@ -958,6 +1118,7 @@
       state.reviews = reviewsResult?.data || null;
       state.store = storeResult?.data || null;
       state.dau = dauResult?.data || null;
+      state.pulse = pulseResult?.data || null;
       state.money = moneyResult?.data || null;
       state.data = result.data;
       state.web = webResult?.data || null;

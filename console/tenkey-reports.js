@@ -9,11 +9,13 @@
   const { esc, num, time, platformName } = T.fmt;
   const byId = (id) => document.getElementById(id);
   const LOCALES = {
-    ko: "한국어", en: "영어", ja: "일본어", de: "독일어", zh_TW: "중국어(번체)", zh_CN: "중국어(간체)",
-    fr: "프랑스어", es: "스페인어", pt: "포르투갈어", it: "이탈리아어", nl: "네덜란드어", pl: "폴란드어",
+    ko: "한국어", en: "영어 (글로벌 기본 폴백)", ja: "일본어", zh_TW: "중국어(번체)", zh_CN: "중국어(간체)",
+    de: "독일어", fr: "프랑스어", es: "스페인어", pt: "포르투갈어", it: "이탈리아어", nl: "네덜란드어", pl: "폴란드어",
     tr: "튀르키예어", ru: "러시아어", uk: "우크라이나어", sv: "스웨덴어", nb: "노르웨이어(보크몰)",
     id: "인도네시아어", vi: "베트남어", th: "태국어", ar: "아랍어",
   };
+  const CS_PRIMARY_LOCALES = ["ko", "en", "ja", "zh_TW", "zh_CN"];
+  const CS_ALL_LOCALES = Object.keys(LOCALES);
   const state = { bound: false, busy: false };
   const YOUTUBE_HOSTS = ["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"];
   const LINKS = {
@@ -21,24 +23,48 @@
     instagram: { label: "Instagram", url: "https://www.instagram.com/sergeant_houseduck/", hosts: ["instagram.com", "www.instagram.com"] },
     x: { label: "X (日本語)", url: "https://x.com/houseduckin", hosts: ["x.com", "twitter.com"] },
     threads: { label: "Threads", url: "https://www.threads.com/@houseduck_germany", hosts: ["threads.com", "www.threads.com", "threads.net"] },
-    community: { label: "유튜브 소통 페이지", url: "https://www.youtube.com/@Sergeant_Houseduck", hosts: YOUTUBE_HOSTS },
+    community: { label: "유튜브 소통 페이지 (레거시 기본)", url: "https://www.youtube.com/@Sergeant_Houseduck", hosts: YOUTUBE_HOSTS },
   };
+  const CS_SPEC = (lang) => ({
+    label: `CS 유튜브 (${LOCALES[lang] || lang} · ${lang})`,
+    url: "",
+    hosts: YOUTUBE_HOSTS,
+    lang,
+  });
+  const specOf = (id) => LINKS[id] || (id.startsWith("community_") && LOCALES[id.slice(10)] ? CS_SPEC(id.slice(10)) : null);
   const formId = (id) => id === "community" ? "tenkeyCommunityForm" : `tenkeyOutside_${id}`;
   const currentId = (id) => id === "community" ? "tenkeyCommunityCurrent" : `${formId(id)}Current`;
   const noteId = (id) => id === "community" ? "tenkeyCommunityNote" : `${formId(id)}Note`;
   const messageId = (id) => `${formId(id)}Message`;
 
   function validLink(id, url) {
+    const spec = specOf(id);
     const match = /^https:\/\/([^/?#]+)\/[^\s\\]+$/.exec(url);
-    return url.length <= 300 && !/[\x00-\x20\x7f]/.test(url) && !!match && LINKS[id].hosts.includes(match[1]);
+    return !!spec && url.length <= 300 && !/[\x00-\x20\x7f]/.test(url) && !!match && spec.hosts.includes(match[1]);
+  }
+
+  function csLocaleForm(lang) {
+    const id = `community_${lang}`;
+    const spec = CS_SPEC(lang);
+    const fallbackNote = lang === "en" ? "미설정 시 기본 소통 링크 사용" : (lang === "ko" ? "미설정 시 레거시 소통 링크 사용" : "미설정 시 영어(en) 일부공개 영상으로 자동 이동");
+    return `<form id="${formId(id)}" class="admin-form impact-form" data-outside-link="${id}" novalidate>`
+      + `<h4>${esc(spec.label)}</h4><p class="tk-update-link">지금 값: <a id="${currentId(id)}" target="_blank" rel="noopener noreferrer">불러오는 중</a><small id="${noteId(id)}"></small></p>`
+      + `<label>새 주소<input name="url" type="url" maxlength="300" placeholder="https://www.youtube.com/shorts/..." autocomplete="off"><small>${esc(fallbackNote)}. 비우고 저장하면 초기화됩니다.</small></label>`
+      + `<label>변경 이유<input name="reason" maxlength="300" required></label><p id="${messageId(id)}" class="dashboard-message" role="status" aria-live="polite"></p>`
+      + '<div class="form-actions"><button class="primary-button" type="submit" value="save" disabled>저장</button> <button class="secondary-button" type="submit" value="reset" disabled>비우기</button></div></form>';
   }
 
   function linkRows() {
-    return Object.entries(LINKS).map(([id, spec]) => `<form id="${formId(id)}" class="admin-form impact-form" data-outside-link="${id}" novalidate>`
+    const core = Object.entries(LINKS).map(([id, spec]) => `<form id="${formId(id)}" class="admin-form impact-form" data-outside-link="${id}" novalidate>`
       + `<h3>${esc(spec.label)}</h3><p class="tk-update-link">지금 값: <a id="${currentId(id)}" target="_blank" rel="noopener noreferrer">불러오는 중</a><small id="${noteId(id)}"></small></p>`
       + `<label>새 주소<input name="url" type="url" maxlength="300" placeholder="${esc(spec.url)}" autocomplete="off"><small>허용 주소: ${esc(spec.hosts.join(" · "))}. 비우고 저장해도 기본 주소로 돌아갑니다.</small></label>`
       + `<label>변경 이유<input name="reason" maxlength="300" required></label><p id="${messageId(id)}" class="dashboard-message" role="status" aria-live="polite"></p>`
       + '<div class="form-actions"><button class="primary-button" type="submit" value="save" disabled>저장</button> <button class="secondary-button" type="submit" value="reset" disabled>기본 주소로 되돌리기</button></div></form>').join("");
+    const primary = CS_PRIMARY_LOCALES.map(csLocaleForm).join("");
+    const extra = CS_ALL_LOCALES.filter((l) => !CS_PRIMARY_LOCALES.includes(l)).map(csLocaleForm).join("");
+    return `${core}<section class="tk-cs-locales"><h3>언어별 CS 유튜브 영상 (일부공개 · 미지원 언어는 영어 자동 폴백)</h3>`
+      + '<p class="tk-sub">클라이언트 설정 언어에 맞춰 일부공개 쇼츠로 연결해 채널 알고리즘 훼손 없이 글로벌 CS 유입을 처리합니다.</p>'
+      + `${primary}<details class="tk-more-locales"><summary>기타 글로벌 언어 16종 추가 설정 (미설정 시 영어 영상으로 자동 연결)</summary>${extra}</details></section>`;
   }
 
   const localeName = (value) => LOCALES[value] || LOCALES[String(value || "").split(/[_-]/)[0]] || String(value || "—");
@@ -95,7 +121,25 @@
     setTimeout(() => { button.textContent = "복사"; }, 1500);
   }
 
-  function showLinks(values) {
+  function showCsLocale(lang, raw) {
+    const id = `community_${lang}`;
+    const form = byId(formId(id));
+    if (!form) return;
+    const val = typeof raw === "string" && validLink(id, raw) ? raw : "";
+    const link = byId(currentId(id));
+    if (val) {
+      link.textContent = val; link.href = val;
+      byId(noteId(id)).textContent = "";
+    } else {
+      link.textContent = lang === "en" ? "(미설정 · 기본 소통 링크)" : (lang === "ko" ? "(미설정 · 기본 소통 링크)" : "(미설정 · 영어 영상 폴백)");
+      link.removeAttribute("href");
+      byId(noteId(id)).textContent = "";
+    }
+    form.elements.url.value = val;
+    form.querySelectorAll("button").forEach((button) => { button.disabled = false; });
+  }
+
+  function showLinks(values, csLocales) {
     for (const [id, spec] of Object.entries(LINKS)) {
       const raw = typeof values[id] === "string" ? values[id] : "";
       const value = validLink(id, raw) ? raw : spec.url;
@@ -107,10 +151,15 @@
       byId(formId(id)).elements.url.value = isDefault ? "" : value;
       byId(formId(id)).querySelectorAll("button").forEach((button) => { button.disabled = false; });
     }
+    const locMap = csLocales && typeof csLocales === "object" && !Array.isArray(csLocales) ? csLocales : {};
+    for (const lang of CS_ALL_LOCALES) showCsLocale(lang, locMap[lang] || "");
   }
 
   async function loadCommunity() {
-    for (const id of Object.keys(LINKS)) byId(formId(id)).querySelectorAll("button").forEach((button) => { button.disabled = true; });
+    for (const id of [...Object.keys(LINKS), ...CS_ALL_LOCALES.map((l) => `community_${l}`)]) {
+      const f = byId(formId(id));
+      if (f) f.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+    }
     try {
       const result = await T.call("config.get", {});
       const data = result?.data, values = data?.outside_links;
@@ -121,7 +170,7 @@
           && typeof values[id] === "string" && (!values[id] || validLink(id, values[id])))
         && values.community === data.community_url);
       if (!legacyValid || !mapValid) throw new Error("console_invalid_response");
-      showLinks({ community: data.community_url, ...(values || {}) });
+      showLinks({ community: data.community_url, ...(values || {}) }, data?.community_locales || {});
     } catch (error) {
       T.report(messageId("community"), error);
     }
@@ -132,35 +181,44 @@
     const form = event.target.closest("[data-outside-link]");
     if (!form) return;
     const id = form.dataset.outsideLink;
+    const spec = specOf(id);
+    if (!spec) return;
+    const isCsLocale = id.startsWith("community_");
     const url = event.submitter?.value === "reset" ? "" : String(form.elements.url.value || "").trim();
     const reason = String(form.elements.reason.value || "").trim();
     if (!reason) { T.setMessage(messageId(id), "변경 이유를 입력해 주세요.", true); form.elements.reason.reportValidity(); return; }
     if (url && !validLink(id, url)) {
-      T.setMessage(messageId(id), `${LINKS[id].label}: 허용된 https 주소를 입력해 주세요.`, true);
+      T.setMessage(messageId(id), `${spec.label}: 허용된 https 주소를 입력해 주세요.`, true);
       return;
     }
     const finish = root.ConsoleUiState.beginRequest(form);
     if (!finish) return;
     try {
-      if (!await root.ConsoleApp.confirmChange(`10KEY ${LINKS[id].label} 변경`, [`새 주소: ${url || `(기본값) ${LINKS[id].url}`}`, `변경 이유: ${reason}`].join("\n"))) return;
+      const preview = url || (isCsLocale ? "(비움 · 폴백 적용)" : `(기본값) ${spec.url}`);
+      if (!await root.ConsoleApp.confirmChange(`10KEY ${spec.label} 변경`, [`새 주소: ${preview}`, `변경 이유: ${reason}`].join("\n"))) return;
       T.setMessage(messageId(id), "저장하는 중입니다...");
       const result = await T.call("links.set", { id, url, reason }, form);
-      const values = result?.data?.links;
-      if (result?.data?.ok !== true || !values || typeof values !== "object" || Array.isArray(values)
-          || !Object.prototype.hasOwnProperty.call(values, id) || typeof values[id] !== "string") {
-        throw new Error(result?.data?.error || "console_invalid_response");
+      if (result?.data?.ok !== true) throw new Error(result?.data?.error || "console_invalid_response");
+      if (isCsLocale) {
+        const locMap = result?.data?.community_locales || {};
+        showCsLocale(spec.lang, locMap[spec.lang] || "");
+      } else {
+        const values = result?.data?.links;
+        if (!values || typeof values !== "object" || Array.isArray(values)
+            || !Object.prototype.hasOwnProperty.call(values, id) || typeof values[id] !== "string") {
+          throw new Error("console_invalid_response");
+        }
+        const current = byId(currentId(id));
+        const value = values[id] || spec.url;
+        if (!validLink(id, value) || value !== (url || spec.url)) throw new Error("console_invalid_response");
+        current.textContent = value; current.href = value;
+        byId(noteId(id)).textContent = value === spec.url ? " (기본값)" : "";
+        form.elements.url.value = value === spec.url ? "" : value;
       }
-      // Only update this row: another row may have an unsaved edit or an in-flight request.
-      const current = byId(currentId(id));
-      const value = values[id] || LINKS[id].url;
-      if (!validLink(id, value) || value !== (url || LINKS[id].url)) throw new Error("console_invalid_response");
-      current.textContent = value; current.href = value;
-      byId(noteId(id)).textContent = value === LINKS[id].url ? " (기본값)" : "";
-      form.elements.url.value = value === LINKS[id].url ? "" : value;
       form.elements.reason.value = "";
       T.setMessage(messageId(id), "저장했습니다. 스토어 앱을 다음에 켤 때 적용됩니다.");
     } catch (error) {
-      if (error.message === "invalid_url") T.setMessage(messageId(id), `${LINKS[id].label}: 허용된 https 주소를 입력해 주세요.`, true);
+      if (error.message === "invalid_url") T.setMessage(messageId(id), `${spec.label}: 허용된 https 주소를 입력해 주세요.`, true);
       else T.report(messageId(id), error);
     } finally {
       finish();
