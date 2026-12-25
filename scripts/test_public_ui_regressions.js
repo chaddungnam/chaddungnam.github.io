@@ -163,10 +163,11 @@ test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball,
     const hero = html.match(/<section class="hd-hero"[\s\S]*?<\/section>/)[0];
     const tenkey = html.match(/<section class="hd-tenkey"[\s\S]*?<\/section>/)[0];
     const quirky = html.match(/<section class="hd-quirky"[\s\S]*?<\/section>/)[0];
-    assert.match(hero, /class="hd-hero-clash"/, `${file} hero renders Option 1 wide clash stage`);
-    assert.doesNotMatch(hero, /class="hd-crt-stage"/, `${file} hero does not wrap in CRT box`);
-    assert.ok(hero.includes(`href="${expectedItch[file]}"`), `${file} hero itch CTA passes expected locale hash`);
-    assert.match(hero, /data-speech-cue/, `${file} hero includes the scroll invitation speech bubble`);
+    assert.match(hero, /class="hd-hero-clash"/, `${file} hero renders Option 1 slow-mo wide clash loop`);
+    assert.doesNotMatch(hero, /class="hd-crt-stage"|class="hd-hero-cta"/, `${file} hero stays clean without CRT or duplicate play button`);
+    assert.match(tenkey, /class="hd-crt-stage"/, `${file} #games renders CRT stage on right`);
+    assert.ok(tenkey.includes(`href="${expectedItch[file]}"`), `${file} #games CRT itch CTA passes expected locale hash`);
+    assert.match(hero, /data-speech-cue/, `${file} hero includes the white scroll invitation speech bubble`);
     assert.doesNotMatch(html, /data-studio-hero|class="section-rail"|class="(?:hero-hook|studio-signature)"/);
     assert.match(hero, /id="studio-title"/, `${file} hero title`);
     assert.doesNotMatch(hero, /Quirky|google-play-badge|app-store-badge|data-playable/, `${file} hero focuses on 10key Survival only`);

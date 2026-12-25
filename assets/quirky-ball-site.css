@@ -1,36 +1,57 @@
-/* Quirky Ball product page. The page reuses the House Duck home components from studio-home.css
-   (header, hero, project cards, phone shells, community band, YouTube cards, support list, footer).
-   This file only places those components in the few spots the home page does not use them. */
+/* Quirky Ball minimal product page — uses ONLY studio-home.css tokens (no raw hex, no extra animations). */
 
-/* Hero: the video pause control reuses the home FX toggle; its ON/OFF follows the button state. */
 .qb-video-toggle strong::before { content: "ON"; }
 .qb-video-toggle[data-paused="true"] strong::before { content: "OFF"; }
 .qb-video-toggle[data-paused="true"] strong { color: var(--studio-red); }
 
-/* Story band: two text lines around a large "VS". */
-.qb-story .community-main h2 strong { font-size: clamp(3rem, 8vw, 7rem); }
+/* Minimal tighter editorial rhythm matching itch.io */
+body[data-page="quirky-ball"] .studio-hero {
+  min-height: auto;
+  padding-block: clamp(84px, 9vh, 112px) clamp(44px, 5vw, 68px);
+}
+body[data-page="quirky-ball"] .release-heading {
+  justify-content: flex-start;
+  align-items: baseline;
+  gap: 14px;
+}
+body[data-page="quirky-ball"] .hero-quirky {
+  opacity: .16;
+}
+body[data-page="quirky-ball"] .project-zone {
+  padding-block: clamp(44px, 5vw, 72px);
+}
+body[data-page="quirky-ball"] .youtube-section {
+  padding-block: clamp(44px, 5vw, 72px);
+}
+body[data-page="quirky-ball"] .home-support {
+  padding-block: clamp(36px, 4.5vw, 56px);
+}
+body[data-page="quirky-ball"] .section-heading {
+  margin-bottom: clamp(20px, 2.8vw, 32px);
+}
+body[data-page="quirky-ball"] .project-copy h2 {
+  margin-bottom: 10px;
+}
+body[data-page="quirky-ball"] .project-keywords {
+  margin: 0 0 18px;
+}
 
-/* Screens: the home phone shell, laid out as a gallery. */
-.qb-screen-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px) clamp(16px, 2.4vw, 34px); }
+/* Screens gallery */
+.qb-screen-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px) clamp(14px, 2vw, 24px); }
 .qb-screen { min-width: 0; margin: 0; }
-.qb-screen .project-phone { margin: 0; transform: rotate(-1.2deg); }
-.qb-screen:nth-child(even) .project-phone { transform: rotate(1.2deg); }
-.qb-screen .project-phone:hover { transform: translateY(-10px) rotate(0); }
+.qb-screen .project-phone { margin: 0; }
+.qb-screen .project-phone:hover { transform: translateY(-6px); }
 .qb-screen .project-phone .iphone-shell { width: 100%; }
-.qb-screen figcaption { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; color: var(--studio-ink); font-family: "Do Hyeon", "Montserrat", sans-serif; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.25; }
-.qb-screen figcaption small { color: var(--studio-red); font-family: "Montserrat", sans-serif; font-size: .58rem; font-weight: 900; letter-spacing: .14em; }
 
-/* Trailer: two YouTube cards, the trailer twice as wide; it turns into the player on click. */
+/* Trailer: two YouTube cards */
 .qb-video-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .qb-trailer-media { position: relative; display: block; }
 .qb-video-grid .youtube-card img { height: auto; }
-.qb-play { position: absolute; top: 50%; left: 50%; display: grid; width: 64px; height: 64px; place-items: center; border: 3px solid var(--studio-ink); border-radius: 20px; background: var(--studio-yellow); box-shadow: 4px 5px 0 rgba(16,24,39,.22); transform: translate(-50%, -50%); }
+.qb-play { position: absolute; top: 50%; left: 50%; display: grid; width: 64px; height: 64px; place-items: center; border: 3px solid var(--studio-ink); border-radius: 20px; background: var(--studio-yellow); transform: translate(-50%, -50%); }
 .qb-play::before { content: ""; margin-left: 5px; border-left: 18px solid var(--studio-ink); border-block: 11px solid transparent; }
 .youtube-card iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-bottom: 1px solid var(--studio-line); }
-#trailer .store-disclosure { margin-top: 18px; }
-#how-it-plays, #story, #gallery, #trailer, #download { scroll-margin-top: 86px; }
+#how-it-plays, #gallery, #trailer, #download { scroll-margin-top: 86px; }
 
-/* Download: the store badges sit on the support section's background. */
 .home-support .google-play-badge { background: transparent; }
 
 @media (max-width: 900px) {
@@ -38,7 +59,7 @@
 }
 
 @media (max-width: 700px) {
-  .qb-screen-grid { display: flex; gap: 18px; margin-inline: calc(var(--gutter) * -1); padding: 12px var(--gutter) 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+  .qb-screen-grid { display: flex; gap: 16px; margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter) 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
   .qb-screen { flex: 0 0 min(62vw, 240px); scroll-snap-align: start; }
   .qb-video-grid { grid-template-columns: 1fr; }
   .youtube-card.qb-trailer { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }

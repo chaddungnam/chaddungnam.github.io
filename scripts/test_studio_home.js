@@ -215,15 +215,17 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.doesNotMatch(html.replace(/<head>[\s\S]*<\/head>/, ""), /id="comrade"|comrade-gameplay\.mp4|동무와 멋진신세계|Comrade and the Brave New World/i, `${file} removes Comrade completely`);
 
   assert.match(hero, /^<section class="hd-hero" id="studio" data-theme="night" aria-labelledby="studio-title">/, `${file} night hero`);
-  assert.match(hero, /class="hd-hero-clash"/, `${file} hero mounts Option 1 Boss Mouse vs 10KEY Robot wide clash stage`);
-  assert.doesNotMatch(hero, /class="hd-crt-stage"/, `${file} hero does not use CRT monitor box`);
-  assert.match(hero, /class="hd-hero-cta"/, `${file} hero mounts itch.io play keycap CTA`);
-  assert.match(hero, /data-speech-cue/, `${file} hero mounts scroll-guide speech bubble`);
+  assert.match(hero, /class="hd-hero-clash"/, `${file} hero mounts Option 1 slow-mo wide clash loop`);
+  assert.match(hero, /tenkey-hero-clash-loop\.mp4/, `${file} hero plays slow-mo clash loop`);
+  assert.doesNotMatch(hero, /class="hd-crt-stage"|class="hd-hero-cta"/, `${file} hero stays pure theatrical poster without CRT or duplicate CTA`);
+  assert.match(hero, /data-speech-cue/, `${file} hero mounts white scroll-guide speech bubble`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file} needs exactly one h1`);
 
+  assert.match(tenkey, /class="hd-crt-stage"/, `${file} #games mounts roulette CRT + itch.io play CTA on right`);
+  assert.match(tenkey, /class="hd-crt-cta"/, `${file} #games mounts itch.io play keycap CTA`);
   assert.equal((tenkey.match(/class="hd-trailer-pill"/g) || []).length, 1, `${file} exposes exactly one language-matched trailer`);
   assert.ok(tenkey.includes(`href="${l.tenkeyHref}"`), `${file} 10key details route`);
-  assert.match(tenkey, /assets\/media\/tenkey-clips\/trailer\.mp4/, `${file} keeps 10key gameplay clips`);
+  assert.match(tenkey, /assets\/media\/tenkey-clips\/trailer\.mp4/, `${file} keeps 10key gameplay clips below left`);
 
   assert.equal((quirky.match(/class="hd-qb-piece"/g) || []).length, 13, `${file} Quirky Ball logo keeps 13 animated pieces`);
   assert.doesNotMatch(quirky, /data-community-stats/, `${file} Quirky Ball drops unread community stats essay`);
@@ -240,9 +242,10 @@ assert.match(homeCss, /\.hd-lab-grid\s*\{[^}]*repeat\(3,/s, "lab notes are three
 assert.match(homeCss, /\.hd-qb-logo\s*\{[^}]*aspect-ratio:\s*861\s*\/\s*551/s, "Quirky Ball logo keeps aspect ratio");
 assert.match(homeCss, /body\[data-page="studio"\]\s*\{[^}]*--bar-bg:\s*rgba\(17,\s*20,\s*25,\s*\.97\)/s, "studio header bar is dark by default");
 assert.match(homeCss, /body\[data-page="studio"\]\[data-hd-over-hero\]\s*\{[^}]*--bar-bg:\s*transparent/s, "bar turns transparent over hero");
-assert.match(deskCss, /\.hd-hero-clash\s*\{/, "Option 1 wide clash hero styled");
-assert.match(deskCss, /\.hd-hero-cta\s*\{/, "Option 1 itch.io keycap CTA styled");
-assert.match(deskCss, /\.hd-speech-cue\s*\{/, "scroll speech bubble styled");
+assert.match(deskCss, /\.hd-hero-clash\s*\{/, "Option 1 slow-mo clash hero styled");
+assert.match(deskCss, /\.hd-crt-stage\s*\{/, "#games CRT stage styled");
+assert.match(deskCss, /\.hd-crt-cta\s*\{/, "#games itch.io keycap CTA styled");
+assert.match(deskCss, /\.hd-speech-cue\s*\{/, "white scroll speech bubble styled");
 assert.match(deskCss, /\.hd-side-dock\s*\{/, "side drawer styled");
 assert.match(deskCss, /@media \(prefers-reduced-motion: reduce\)/, "reduced motion honored");
 assert.match(deskCss, /\.hd-visually-hidden\s*\{[^}]*clip-path:\s*inset\(50%\)/s, "sr-only helper preserved");

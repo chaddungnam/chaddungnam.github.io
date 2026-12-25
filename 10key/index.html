@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script>/* 10key language routing (owner 2026-11-04): ?lang=ko|en|de|ja|zh picks the page; without it the browser's first language does (Traditional Chinese zh-TW/HK/MO/Hant, Japanese, German, Korean; everything else English). */try{var q=new URLSearchParams(location.search),l=q.get("lang"),h=location.pathname.split("/").pop()||"index.html",P={ko:"index.html",en:"index_en.html",de:"index_de.html",ja:"index_ja.html",zh:"index_zh.html"};if(!l&&/bot|crawl|spider|slurp|inspectiontool|lighthouse|yeti|facebookexternalhit/i.test(navigator.userAgent||""))l="-";if(!l){var n=String(navigator.language||"").toLowerCase();l=n.indexOf("ko")===0?"ko":/^zh-(tw|hk|mo|hant)/.test(n)?"zh":n.indexOf("ja")===0?"ja":n.indexOf("de")===0?"de":"en";}if(P[l]&&P[l]!==h)location.replace(P[l]+location.search+location.hash);}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#08090c">
   <title>딸깍 서바이벌 (10key Survival) iOS·Android 출시 · 데모 플레이 | House Duck</title>
   <meta name="description" content="키보드와 함께하는 쾌감액션 ASMR! 살아 있는 텐키가 되어 3D 키보드를 파고 내려가고, 오버클럭 레이싱을 질주하세요. iOS·Android 정식 출시, PC는 itch.io 무료 데모(10KEY Lv 8 · 레이싱 하루 5판) 지원.">
   <meta property="og:title" content="딸깍 서바이벌 (10key Survival) iOS·Android 출시 · 데모 플레이 | House Duck"><meta property="og:description" content="키보드와 함께하는 쾌감액션 ASMR! iOS·Android 정식 출시, PC는 itch.io 무료 데모(10KEY Lv 8 · 레이싱 하루 5판)를 바로 플레이하세요."><meta property="og:type" content="website"><meta property="og:site_name" content="House Duck"><meta property="og:locale" content="ko_KR"><meta property="og:url" content="https://houseduck.in/10key/"><meta property="og:image" content="https://houseduck.in/assets/media/share/tenkey-share-ko.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="딸깍 서바이벌 공유 그림: 3D 키보드 위의 텐키와 마우스"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image:alt" content="딸깍 서바이벌 공유 그림: 3D 키보드 위의 텐키와 마우스">
@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/assets/brand-site.css">
   <link rel="stylesheet" href="/assets/share-sheet.css?v=20261202-polish">
   <link rel="stylesheet" href="/assets/tenkey-page.css?v=20261216-tk734">
+  <link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v1">
   <link rel="stylesheet" href="/assets/tenkey-launch.css?v=20261201-polish">
   <link rel="stylesheet" href="/assets/tenkey-studio-fx.css?v=20261216-tk734">
   <script>try{var _l=new URLSearchParams(location.search).get("launch");if(_l==="preview"||Date.now()>=1795021200000)document.documentElement.classList.add("tk-launch","tk-itch-open","tk-sale-event");}catch(e){}</script>
@@ -40,124 +41,101 @@
     <a class="brand-lockup" href="../?lang=ko" aria-label="House Duck 홈"><img class="brand-duck-image" src="/assets/house-duck-logo-96.webp" width="96" height="96" alt="" decoding="async"><img class="brand-wordmark-image" src="/assets/house-duck-wordmark-360.webp" width="360" height="84" alt="House Duck" decoding="async"></a>
     <nav class="tk-nav" aria-label="주요 메뉴">
       <a class="tk-nav-link" href="../?lang=ko#games">게임</a>
-      <a class="tk-nav-link" href="#prereg" data-itch-gate>데모 플레이</a>
+      <a class="tk-nav-link" href="https://houseduck.itch.io/10key-survival#custom-l-ko" target="_blank" rel="noopener">데모 플레이</a>
       <a class="tk-nav-link" href="#devlog">개발일지</a>
       <a class="tk-nav-link tk-nav-press" href="press/">프레스킷</a>
       <a class="tk-nav-link" href="/support/?game=tenkey&amp;lang=ko">고객지원</a>
       <a class="tk-nav-link tk-nav-social" href="https://www.youtube.com/@Sergeant_Houseduck" target="_blank" rel="noopener" aria-label="YouTube"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span class="tk-nav-social-label">YouTube</span></a>
-      <a class="tk-nav-link tk-nav-social" href="https://www.threads.com/@houseduck_germany" target="_blank" rel="noopener" aria-label="Threads"><svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.195 47.292 9.643 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.19 18.963-18.944 18.392-42.691 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.552zm-43.091 40.919c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274z"/></svg><span class="tk-nav-social-label">Threads</span></a>
-      <a class="tk-nav-link tk-nav-cta" href="#prereg" data-prereg-jump data-prelaunch>사전예약</a><a class="tk-nav-link tk-nav-cta" href="#download" data-launch>다운로드</a>
+      <a class="tk-nav-link tk-nav-social" href="https://www.threads.com/@houseduck_germany" target="_blank" rel="noopener" aria-label="Threads"><svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.195 47.292 9.643 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.19 18.963-18.944 18.392-42.691 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.552zm-43.091 40.919c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274z"/></svg><span class="tk-nav-social-label">Threads</span></a><a class="tk-nav-link tk-nav-cta" href="#download" data-launch>다운로드</a>
       <span class="tk-lang" role="group" aria-label="언어 선택"><a href="index.html?lang=ko" lang="ko" hreflang="ko" data-lang-link="ko" aria-current="page">KO</a><a href="index_en.html?lang=en" lang="en" hreflang="en" data-lang-link="en">EN</a><a href="index_de.html?lang=de" lang="de" hreflang="de" data-lang-link="de">DE</a><a href="index_ja.html?lang=ja" lang="ja" hreflang="ja" data-lang-link="ja">JA</a><a href="index_zh.html?lang=zh" lang="zh-Hant" hreflang="zh-Hant" data-lang-link="zh">中文</a></span>
     </nav>
   </div></header>
 
   <main id="main-content">
-    <section class="tk-hero" aria-labelledby="game-title">
-      <div class="tk-wrap tk-hero-grid">
-        <div class="tk-hero-copy">
-          <picture class="tk-logo"><img src="/assets/media/tenkey-itch/banner.webp" width="960" height="300" alt="10key Survival 로고와 3D 키보드 위의 텐키, 마우스" decoding="async" fetchpriority="high"></picture>
+    <section class="tk-hero tkm-hero" id="download" aria-labelledby="game-title">
+      <div class="tk-wrap tkm-hero-grid">
+        <div class="tkm-copy">
+          <img class="tkm-logo-img" src="/assets/media/home/tenkey-logo-horiz.png" width="1100" height="269" alt="10key Survival" decoding="async">
           <h1 id="game-title"><span class="tk-title-alt" lang="en">10key Survival</span> <span class="tk-title-main">딸깍 서바이벌</span></h1>
-          <p class="tk-pitch">키보드와 함께하는 쾌감액션 ASMR!</p>
-          <p class="tk-lede">실제 녹음한 기계식 타건음과 함께 3D 키보드를 부수고, 오버클럭 레이싱 서킷을 질주하세요.</p>
-          <ul class="tk-chips" data-launch aria-label="한눈에 보기"><li class="is-gold">무료 데모 · Lv 8 + 레이싱 5판</li><li>실제 타건음 · ASMR</li><li>21개 언어</li><li>1.0.4 오버클럭 레이싱</li></ul>
-          <section class="tk-dl" id="download" aria-labelledby="download-title" data-launch>
-            <div class="tk-dl-mobile"><div class="tk-dl-mobile-copy"><h2 id="download-title"><span data-store-out>지금 출시!</span><span data-store-wait>곧 출시!</span></h2>
-            <div class="tk-dl-stores"><span class="tk-badge-item is-soon"><a class="tk-badge" data-launch-store="ios" data-ct="site_ko" hidden><img src="/assets/store-badges/app-store-ko.svg" width="144" height="48" alt="App Store에서 다운로드" decoding="async"></a><span class="tk-badge-soon">App Store 준비 중</span></span><span class="tk-badge-item is-soon"><a class="tk-badge" data-launch-store="android" data-ct="site_ko" hidden><img src="/assets/store-badges/google-play-ko.svg" width="162" height="48" alt="Google Play에서 다운로드" decoding="async"></a><span class="tk-badge-soon">Google Play 준비 중</span></span></div>
-            <p class="tk-dl-sub">iPhone은 App Store, Android는 Google Play에서 받아요.</p></div>
-            <a class="tk-dl-qr-wrap" href="/10key/get/?src=site_ko&amp;lang=ko"><span class="tk-dl-qr"><img src="/assets/media/tenkey-get/qr-get.svg" width="104" height="104" alt="휴대폰 다운로드 QR 코드: houseduck.in/10key/get/" loading="lazy" decoding="async"></span><span class="tk-dl-qr-cap">폰 카메라로 스캔</span></a></div>
-            <div class="tk-dl-pc"><p class="tk-dl-label" lang="en">DEMO ON PC</p><div class="tk-dl-pc-row"><a class="tk-dl-itch" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener"><span class="tk-key-face"><svg class="tk-itch-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 4.95v1.03c0 1.303 1.22 2.45 2.325 2.45 1.33 0 2.436-1.102 2.436-2.41 0 1.308 1.07 2.41 2.4 2.41 1.328 0 2.362-1.102 2.362-2.41 0 1.308 1.137 2.41 2.466 2.41h.024c1.33 0 2.466-1.102 2.466-2.41 0 1.308 1.034 2.41 2.363 2.41 1.33 0 2.4-1.102 2.4-2.41 0 1.308 1.106 2.41 2.435 2.41C22.78 8.43 24 7.282 24 5.98V4.95c-.02-.62-2.082-2.99-3.13-3.612-3.253-.114-5.508-.134-8.87-.133-3.362 0-7.945.053-8.87.133zm6.376 6.477a2.74 2.74 0 0 1-.468.602c-.5.49-1.19.795-1.947.795a2.786 2.786 0 0 1-1.95-.795c-.182-.178-.32-.37-.446-.59-.127.222-.303.412-.486.59a2.788 2.788 0 0 1-1.95.795c-.092 0-.187-.025-.264-.052-.107 1.113-.152 2.175-.168 2.95v.005l-.006 1.167c.02 2.334-.23 7.564 1.03 8.85 1.952.454 5.545.662 9.15.663 3.605 0 7.198-.21 9.15-.664 1.26-1.284 1.01-6.514 1.03-8.848l-.006-1.167v-.004c-.016-.776-.06-1.838-.168-2.951-.077.027-.172.052-.263.052a2.788 2.788 0 0 1-1.95-.795c-.184-.178-.36-.368-.486-.59-.127.22-.265.412-.447.59a2.786 2.786 0 0 1-1.95.794c-.756 0-1.446-.304-1.946-.794a2.74 2.74 0 0 1-.469-.602 2.78 2.78 0 0 1-.49.602 2.786 2.786 0 0 1-1.95.794h-.12a2.786 2.786 0 0 1-1.95-.794 2.78 2.78 0 0 1-.49-.602zm-.448 2.576c.794 0 1.503.001 2.382.93h1.12c.879-.93 1.588-.93 2.382-.93 1.258 0 2.362 1.06 2.362 2.362 0 .454-.12.9-.356 1.298l.95 3.694c.233.903-.043 1.883-.912 2.132-.868.248-1.693-.18-2.062-1.014l-.932-2.094c-.787.12-1.565.174-2.062.174-.497 0-1.275-.054-2.062-.174l-.932 2.094c-.37.834-1.194 1.262-2.062 1.014-.869-.25-1.145-1.23-.912-2.132l.95-3.694a2.473 2.473 0 0 1-.356-1.298c0-1.302 1.104-2.362 2.362-2.362zm2.942 2.323l-1.95 2.043h1.16v1.696h1.58v-1.696h1.16l-1.95-2.043z"/></svg><span>itch.io에서 데모 플레이</span><span class="tk-itch-arrow" aria-hidden="true">↗</span></span></a><span class="tk-steam-soon"><span class="tk-steam-name"><svg class="tk-steam-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Steam</span><span>2027 출시 예정</span></span></div><p class="tk-dl-note">브라우저 즉시 실행 · 10KEY Lv 8 + 레이싱 하루 5판 · 설치 없음</p><a class="tk-text-link" href="/10key/get/?src=site_ko&amp;lang=ko">휴대폰으로 받기 (QR 코드) →</a></div>
-          </section>
-          <section class="tk-prereg" id="prereg" data-prelaunch aria-labelledby="prereg-title" data-prereg data-endpoint="https://frepunpqswciugwoyvxo.supabase.co/functions/v1/tenkey-prereg" data-locale="ko" data-consent-version="2026-11-04b" data-msgs='{"sending": "보내는 중…", "ok": "사전예약 완료! 출시되는 날 이 주소로 다운로드 링크를 보내 드릴게요. 완료 안내 메일도 보냈어요. 바로 아래 링크로 itch.io에서 데모를 플레이해 보세요.", "invalid": "이메일 주소를 다시 확인해 주세요.", "consent": "동의 항목에 체크해 주세요.", "busy": "신청이 많아 잠시 뒤에 다시 시도해 주세요.", "mail": "확인 메일을 보내지 못했어요. 잠시 뒤에 다시 시도해 주세요.", "error": "연결에 실패했어요. 잠시 뒤에 다시 시도해 주세요.", "offline": "사전예약 기능을 불러오지 못했어요. 잠시 후 페이지를 새로 고쳐 다시 시도해 주세요."}'>
-            <h2 id="prereg-title">출시 알림 사전예약</h2>
-            <p class="tk-prereg-sub">이메일을 남기면 출시되는 날 iOS·Android 다운로드 링크를 메일 한 통으로 보내 드려요.</p>
-            <form class="tk-form-body" method="post" novalidate data-prereg-form>
-              <div class="tk-form-row">
-                <label class="tk-field"><span class="tk-hp">이메일 주소</span><input class="tk-input" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="이메일 주소" aria-label="이메일 주소" aria-describedby="prereg-status"></label>
-                <button class="tk-key" type="submit" disabled><span class="tk-key-face">사전예약하기</span></button>
-              </div>
-              <label class="tk-hp" aria-hidden="true">website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-              <label class="tk-consent"><input type="checkbox" name="consent" required><span>출시 알림 메일을 받기 위해 이메일 주소를 보내는 데 동의해요. 같은 주소가 해시되어 Google Ads에서 나와 비슷한 이용자에게 광고를 보여 주는 데에도 쓰여요. 주소는 사전예약 명단에 계속 보관하고, 수신 거부하면 30일 안에 지워요. <a href="/privacy/ko.html#10key-prereg">개인정보처리방침</a></span></label>
-            </form>
-            <p class="tk-status" id="prereg-status" role="status" aria-live="polite" data-prereg-status></p>
-            <noscript><p class="tk-status" data-tone="err">사전예약은 자바스크립트가 켜진 브라우저에서 할 수 있어요.</p></noscript>
-            <script>addEventListener("load",function(){var b=document.getElementById("prereg");if(!b||b.hasAttribute("data-ready"))return;b.classList.add("is-offline");var s=b.querySelector("[data-prereg-status]");try{s.textContent=JSON.parse(b.getAttribute("data-msgs")).offline;s.setAttribute("data-tone","err");}catch(e){}});</script>
-            <ul class="tk-facts"><li>iOS · Android</li><li>실제 타건음 ASMR</li><li>21개 언어</li></ul>
-          </section>
-          <div class="hd-share-row" role="group" aria-label="이 페이지를 친구에게 공유하거나 주소를 복사해요" data-share-row hidden><button class="hd-share-key" type="button" data-share-open>공유하기</button><button class="hd-share-key" type="button" data-share-copy>링크 복사</button><span class="hd-share-note" role="status" aria-live="polite" data-share-status></span></div>
-          <p class="tk-paid"><span class="tk-paid-chip">Android 무료 · iOS 유료</span><span class="tk-paid-text">Android 무료(광고·인앱 구매 포함), iOS 유료 앱(선택형 인앱 구매 포함). itch.io는 10KEY Lv 8 + 레이싱 하루 5판 무료 데모예요.</span></p>
-          <ul class="tk-where" aria-label="플레이 환경" data-prelaunch><li><span class="tk-where-k">컴퓨터</span><span>itch.io 데모 · <b>PC 권장</b></span></li><li data-prelaunch><span class="tk-where-k">휴대폰</span><span>Google Play · App Store (준비 중)</span></li><li data-launch><span class="tk-where-k">휴대폰</span><span>Google Play · App Store</span></li></ul>
-          <div class="tk-itch-slot" id="itch-demo" data-prelaunch>
-          <div class="tk-preview-row" data-itch-locked>
-            <p class="tk-perk"><span class="tk-lock-icon" aria-hidden="true"></span><span><strong>사전예약 특전</strong> 사전예약을 마치면 itch.io 무료 데모 링크가 바로 떠요. PC 브라우저 권장.</span></p>
+          <p class="tkm-pitch">키보드 액션 ASMR</p>
+          <div class="tkm-stores">
+            <div class="tkm-store-item">
+              <a class="tkm-rgb" href="https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival" data-launch-store="android" data-ct="site_ko" target="_blank" rel="noopener" aria-label="Google Play에서 다운로드"><img src="/assets/store-badges/google-play-ko.svg" width="155" height="46" alt="Google Play에서 다운로드" decoding="async"></a>
+              <span class="tkm-cap tkm-cap-free">풀버전 무료</span>
+            </div>
+            <div class="tkm-store-item">
+              <a class="tkm-rgb" href="https://apps.apple.com/app/10key-survival/id6824972492" data-launch-store="ios" data-ct="site_ko" target="_blank" rel="noopener" aria-label="App Store에서 다운로드"><img src="/assets/store-badges/app-store-ko.svg" width="138" height="46" alt="App Store에서 다운로드" decoding="async"></a>
+              <span class="tkm-cap tkm-cap-event">무료 이벤트</span>
+            </div>
+            <div class="tkm-store-item">
+              <span class="tkm-steam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.67l6.43 2.66a3.43 3.43 0 0 1 1.94-.6c.06 0 .13 0 .19.01l2.86-4.14v-.06a4.58 4.58 0 1 1 4.58 4.58h-.11l-4.08 2.91v.14a3.44 3.44 0 0 1-6.82.68L.46 14.9A12 12 0 1 0 11.98 0z"/></svg><span><small>COMING SOON</small><strong>Steam</strong></span></span>
+              <span class="tkm-cap">2027</span>
+            </div>
           </div>
-          <div class="tk-preview-row tk-unlock" data-itch-unlock hidden>
-            <a class="tk-preview" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener"><span class="tk-play-icon" aria-hidden="true"></span>itch.io에서 데모 플레이하기</a>
-            <p class="tk-play-note">10KEY Lv 8 + 레이싱 하루 5판 무료 체험. PC 브라우저에서 설치 없이 바로 시작해요.</p>
+          <div class="tkm-trailer-row">
+            <svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            <img class="tkm-duck" src="/assets/house-duck-logo-96.webp" width="28" height="28" alt="" decoding="async">
+            <button type="button" class="tkm-trailer-btn" data-tk-play-trailer="ko">▶ 한국어 예고편</button>
           </div>
+          <div class="hd-share-row" role="group" data-share-row hidden><button class="hd-share-key" type="button" data-share-open>공유</button><button class="hd-share-key" type="button" data-share-copy>링크 복사</button><span class="hd-share-note" role="status" aria-live="polite" data-share-status></span></div>
+          <p class="tkm-fine">Android 무료 · iOS 유료(프로모션 변동) · 인앱·확률형 포함 · <a href="odds/ko.html">확률 정보</a></p>
+        </div>
+        <div class="tkm-crt-wrap">
+          <div class="tkm-crt">
+            <div class="tkm-crt-screen">
+              <video class="tkm-crt-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/home/tenkey-title-poster.webp" aria-hidden="true"><source src="/assets/media/home/tenkey-title-loop.mp4" type="video/mp4"></video>
+              <a class="tkm-crt-cta" href="https://houseduck.itch.io/10key-survival#custom-l-ko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>itch.io에서 플레이</span></a>
+            </div>
           </div>
         </div>
-
-        <figure class="tk-screen">
-          <span class="tk-trio"><span class="tk-phone"><span class="tk-phone-shell"><video class="tk-screen-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/tenkey-clips/trailer-poster.webp" width="360" height="640" aria-label="딸깍 서바이벌 10KEY 모드: 키보드를 부수며 내려가는 플레이"><source src="/assets/media/tenkey-clips/trailer.mp4" type="video/mp4"></video></span></span><span class="tk-phone"><span class="tk-phone-shell"><video class="tk-screen-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/tenkey-clips/overclock-poster.webp" width="360" height="640" aria-label="오버클럭 레이싱: 푸른 기판 서킷 드리프트와 오버클럭 질주"><source src="/assets/media/tenkey-clips/overclock.mp4" type="video/mp4"></video></span></span><span class="tk-phone"><span class="tk-phone-shell"><video class="tk-screen-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/tenkey-clips/speeding-poster.webp" width="360" height="640" aria-label="마우스모드(준비 중): 붉은 곡면 기판 위 마우스 질주와 구체 오라"><source src="/assets/media/tenkey-clips/speeding.mp4" type="video/mp4"></video></span></span></span>
-          <figcaption><span>실제 플레이 화면</span><button class="tk-video-toggle" type="button" data-tk-video-toggle data-pause-label="영상 일시정지" data-play-label="영상 재생" aria-label="영상 일시정지"><span aria-hidden="true"></span></button></figcaption>
-        </figure>
       </div>
     </section>
 
-    <section class="tk-trailer" aria-labelledby="trailer-title">
-      <div class="tk-wrap tk-trailer-inner">
-        <h2 class="tk-trailer-title" id="trailer-title"><span class="tk-kicker" lang="en">TRAILER</span><span>언어를 골라 예고편을 보세요</span></h2>
-        <ul class="tk-trailer-list"><li><a class="tk-trailer-chip is-mine" data-trailer-lang="ko" data-trailer-id="zu7ADdtnHeA" href="https://www.youtube.com/shorts/zu7ADdtnHeA" target="_blank" rel="noopener" lang="ko" aria-label="한국어 예고편 재생"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>한국어</a></li><li><a class="tk-trailer-chip" data-trailer-lang="en" data-trailer-id="DLD_NYvc4oE" href="https://www.youtube.com/shorts/DLD_NYvc4oE" target="_blank" rel="noopener" lang="en" aria-label="English 예고편 재생"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>English</a></li><li><a class="tk-trailer-chip" data-trailer-lang="ja" data-trailer-id="f5Jjwq0-doo" href="https://www.youtube.com/shorts/f5Jjwq0-doo" target="_blank" rel="noopener" lang="ja" aria-label="日本語 예고편 재생"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>日本語</a></li><li><a class="tk-trailer-chip" data-trailer-lang="zh" data-trailer-id="_0IX_JzNKt8" href="https://www.youtube.com/shorts/_0IX_JzNKt8" target="_blank" rel="noopener" lang="zh-Hant" aria-label="繁體中文 예고편 재생"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>繁體中文</a></li><li><a class="tk-trailer-chip" data-trailer-lang="zh-cn" data-trailer-id="WxXnBfOUdQk" href="https://www.youtube.com/shorts/WxXnBfOUdQk" target="_blank" rel="noopener" lang="zh-Hans" aria-label="简体中文 예고편 재생"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>简体中文</a></li></ul>
-      </div>
-    </section>
-
-    <section class="tk-section" id="modes" aria-labelledby="modes-title">
+    <section class="tkm-sec" id="modes" aria-labelledby="modes-title">
       <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">THREE MODES · ONE DESK</p>
-        <h2 class="tk-h2 tk-reveal" id="modes-title">세 가지 모드, 한 대의 책상 위<small>키보드를 부수는 10KEY 모드, 서킷을 가르는 레이싱, 준비 중인 마우스모드까지.</small></h2>
-        <div class="tk-modes-grid is-three">
-          <article class="tk-mode-card tk-reveal" style="--i:0">
-            <div class="tk-mode-media is-single">
-              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-10key-poster.webp" aria-label="10KEY 모드 실제 플레이: 키캡을 부수고 충격파 스킬을 터뜨리는 장면"><source src="/assets/media/tenkey-page/v4/mode-10key.mp4" type="video/mp4"></video>
-            </div>
-            <div class="tk-mode-body">
-              <div class="tk-mode-head"><h3>10KEY 모드</h3><span class="tk-mode-badge">데모 Lv 1–8 · 정식 Lv 30+</span></div>
-              <p>키캡을 깨부수고 레벨업 룰렛으로 스킬을 쌓아 드리프트·로봇으로 진화하는 채굴 생존.</p>
-              <ul class="tk-mode-pills"><li>실제 타건음</li><li>액티브 드리프트</li><li>로봇 변신</li></ul>
-            </div>
+        <div class="tkm-head"><h2 id="modes-title">3 Modes</h2></div>
+        <div class="tkm-grid-3">
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-10key-poster.webp"><source src="/assets/media/tenkey-page/v4/mode-10key.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>10KEY 모드</h3><span class="tkm-tag">데모 Lv 1–8 · 정식 Lv 30+</span></div>
           </article>
-          <article class="tk-mode-card is-race tk-reveal" style="--i:1">
-            <div class="tk-mode-media is-single">
-              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-racing-poster.webp" aria-label="오버클럭 레이싱 실제 플레이: 드리프트 차징 뒤 오버클럭 질주와 레이저 슬롯 당첨"><source src="/assets/media/tenkey-page/v4/mode-racing.mp4" type="video/mp4"></video>
-            </div>
-            <div class="tk-mode-body">
-              <div class="tk-mode-head"><h3>오버클럭 레이싱</h3><span class="tk-mode-badge">1.0.4 · 데모 하루 5판</span></div>
-              <p>좌우 드리프트 차징으로 오버클럭 발동. 4종 아이템 슬롯과 2주 시즌 랭킹.</p>
-              <ul class="tk-mode-pills"><li>드리프트 부스트</li><li>아이템 슬롯</li><li>시즌 랭킹</li></ul>
-            </div>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-racing-poster.webp"><source src="/assets/media/tenkey-page/v4/mode-racing.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>오버클럭 레이싱</h3><span class="tkm-tag">데모 하루 5판</span></div>
           </article>
-          <article class="tk-mode-card is-mouse tk-reveal" style="--i:2">
-            <div class="tk-mode-media is-single">
-              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-mouse-poster.webp" aria-label="마우스모드 개발 중 실제 플레이: 붉은 곡면 기판 위 쿨러와 구체 오라 질주"><source src="/assets/media/tenkey-page/v4/mode-mouse.mp4" type="video/mp4"></video>
-            </div>
-            <div class="tk-mode-body">
-              <div class="tk-mode-head"><h3>마우스모드</h3><span class="tk-mode-badge">곧 출시 예정</span></div>
-              <p>붉은 곡면 기판에서 마우스가 주인공이 되어 PC 부품 몹과 보스를 돌파하는 고속 모드.</p>
-              <ul class="tk-mode-pills"><li>곡면 기판</li><li>점프대 활공</li><li>업데이트 예정</li></ul>
-            </div>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-mouse-poster.webp"><source src="/assets/media/tenkey-page/v4/mode-mouse.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>마우스모드</h3><span class="tkm-tag">곧 출시</span></div>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="tk-section tk-devlog" id="devlog" aria-labelledby="devlog-title">
+    <section class="tkm-sec tkm-sec-alt" id="inside" aria-labelledby="inside-title">
       <div class="tk-wrap">
-        <div class="tk-devlog-head tk-reveal">
-          <div>
-            <p class="tk-kicker" lang="en">DEVLOG</p>
-            <h2 class="tk-h2" id="devlog-title">유튜브 개발일지<small>만들면서 겪은 일과 업데이트 과정을 영상으로 올려요.</small></h2>
-          </div>
-          <a class="tk-devlog-all" href="https://www.youtube.com/playlist?list=PLEgRhG8dEn6c" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>재생목록 전체 보기 ↗</a>
+        <div class="tkm-head"><h2 id="inside-title">Gameplay</h2></div>
+        <div class="tkm-grid-3">
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-loading-poster.webp"><source src="/assets/media/tenkey-page/v4/feat-loading.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>3D 키캡 로딩</h3></div>
+          </article>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-upgrade-poster.webp"><source src="/assets/media/tenkey-page/v4/feat-upgrade.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>영구 강화</h3></div>
+          </article>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-gacha-poster.webp"><source src="/assets/media/tenkey-page/v4/feat-gacha.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>모듈 뽑기</h3></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tkm-sec tk-devlog" id="devlog" aria-labelledby="devlog-title">
+      <div class="tk-wrap">
+        <div class="tkm-head">
+          <h2 id="devlog-title">YouTube Devlog</h2>
+          <a class="tk-devlog-all" href="https://www.youtube.com/playlist?list=PLEgRhG8dEn6c" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>전체 보기 ↗</a>
         </div>
         <div class="tk-devlog-grid" data-tenkey-devlog-feed>
                               <a class="tk-devlog-card" data-devlog-card data-tk-play-trailer="ko" data-trailer-id="zu7ADdtnHeA" href="https://www.youtube.com/shorts/zu7ADdtnHeA" target="_blank" rel="noopener"><span class="tk-devlog-thumb"><img src="https://i.ytimg.com/vi/zu7ADdtnHeA/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="tk-devlog-play" aria-hidden="true"></span></span><span class="tk-devlog-body"><strong>대놓고 광고영상임 ㅋㅋ [딸깍 서바이벌]</strong></span></a>
@@ -165,153 +143,10 @@
           <a class="tk-devlog-card" data-devlog-card href="https://www.youtube.com/watch?v=RMcTfQngfiU" target="_blank" rel="noopener"><span class="tk-devlog-thumb"><img src="https://i.ytimg.com/vi/RMcTfQngfiU/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="tk-devlog-play" aria-hidden="true"></span></span><span class="tk-devlog-body"><strong>내 게임은 왜 유독 '애니프사'가 악플을 달까?</strong></span></a>
         </div>
         <div class="tk-devlog-foot">
-          <button class="tk-devlog-more" type="button" data-tenkey-devlog-more hidden>개발일지 더 보기</button>
+          <button class="tk-devlog-more" type="button" data-tenkey-devlog-more hidden>더 보기</button>
         </div>
       </div>
     </section>
-
-    <section class="tk-section" id="how" aria-labelledby="how-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">HOW TO PLAY</p>
-        <h2 class="tk-h2 tk-reveal" id="how-title">파고, 돌리고, 살아남기<small>나갈 길은 아래뿐. 텐키가 부서지기 전에 최대한 깊이 내려가세요.</small></h2>
-        <ol class="tk-steps">
-          <li class="tk-step tk-reveal" style="--i:0"><figure><img src="/assets/media/tenkey-itch/shot-dig-ko.webp?v=20261218" width="540" height="960" alt="키보드를 부수며 파고들기" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">1</span></figure><h3>파고들기</h3><p>방향을 누르고 있으면 키가 금 가고 부서져요. 부품, 황금 키캡, 상자가 튀어나와요.</p></li>
-          <li class="tk-step tk-reveal" style="--i:1"><figure><img src="/assets/media/tenkey-itch/shot-levelup-ko.webp?v=20261218" width="540" height="960" alt="레벨업 룰렛" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">2</span></figure><h3>레벨업 룰렛</h3><p>레벨업마다 3D 룰렛이 돌아가요. 스킬·패시브·수리를 뽑고 마음에 안 들면 다시 돌릴 수 있어요.</p></li>
-          <li class="tk-step tk-reveal" style="--i:2"><figure><img src="/assets/media/tenkey-itch/shot-numlock-ko.webp?v=20261218" width="540" height="960" alt="코드를 입력해 NUM LOCK 철창에서 탈출" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">3</span></figure><h3>NUM LOCK 탈출</h3><p>철창에 갇히면 화면의 숫자를 입력해 빠져나와요.</p></li>
-          <li class="tk-step tk-reveal" style="--i:3"><figure><img src="/assets/media/tenkey-itch/shot-fever-ko.webp?v=20261218" width="540" height="960" alt="황금 피버: 점수 2배" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">4</span></figure><h3>황금 피버</h3><p>피버가 켜진 동안 점수가 2배예요.</p></li>
-        </ol>
-      </div>
-    </section>
-    <section class="tk-section" id="evolve" aria-labelledby="evolve-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">SURVIVE &amp; EVOLVE</p>
-        <h2 class="tk-h2 tk-reveal" id="evolve-title">버티고, 진화하기<small>깊이 갈수록 키보드 밑에서 무언가 올라와요. 대신 텐키도 진화해요.</small></h2>
-        <h3 class="tk-h3 tk-reveal">이런 게 쫓아와요</h3>
-        <div class="tk-threats">
-          <article class="tk-threat tk-reveal" style="--i:0"><img src="/assets/media/tenkey-page/v2/threat-mouse-ko.webp?v=20261218" width="480" height="600" alt="빨간 길로 돌진하는 마우스" loading="lazy" decoding="async"><div><h4>마우스</h4><p>빨간 길이 보이면 마우스가 돌진해요. 피하고, 잡히면 좌우로 연타!</p></div></article>
-          <article class="tk-threat tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/v2/threat-spacebar-ko.webp?v=20261218" width="480" height="600" alt="내려찍기 직전의 스페이스바" loading="lazy" decoding="async"><div><h4>스페이스바</h4><p>스페이스바가 위에서 쾅 내려찍어요. 경고가 뜨면 떨어질 자리를 보고 피하세요.</p></div></article>
-        </div>
-        <h3 class="tk-h3 tk-reveal">텐키의 진화</h3>
-        <ol class="tk-evo">
-          <li class="tk-evo-step tk-reveal" style="--i:0"><img src="/assets/media/tenkey-page/v2/evo-tenkey-ko.webp?v=20261218" width="600" height="500" alt="키보드 위의 텐키" loading="lazy" decoding="async"><p class="tk-tag">START</p><h4>텐키</h4><p>시작은 살아 있는 숫자 키패드.</p></li>
-          <li class="tk-evo-step tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/v2/evo-drift-ko.webp?v=20261218" width="600" height="500" alt="드리프트 키보드가 키를 부수며 달리는 화면" loading="lazy" decoding="async"><p class="tk-tag">LV 7</p><h4>드리프트</h4><p>Lv 7 변신 분기에서 드리프트 키보드로 진화해요.</p></li>
-          <li class="tk-evo-step tk-reveal" style="--i:2"><img src="/assets/media/tenkey-page/v2/evo-robot.webp" width="600" height="500" alt="로봇으로 변신한 텐키" loading="lazy" decoding="async"><p class="tk-tag is-full">LV 14 · 정식판</p><h4>로봇</h4><p>드리프트 상태에서 Lv 14 로봇 변신에 도전할 수 있어요. 쓰러져도 드리프트로 돌아가 판이 이어져요.</p></li>
-        </ol>
-        <p class="tk-evo-note tk-reveal">판이 끝나면 부품으로 영구 강화하고, 다시 내려가 기간제 랭킹에 도전하세요.</p>
-      </div>
-    </section>
-    <section class="tk-section" id="inside" aria-labelledby="inside-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">LOADING · UPGRADE · MODULES</p>
-        <h2 class="tk-h2 tk-reveal" id="inside-title">로딩부터 강화·모듈 뽑기까지<small>기계식 키보드 손맛을 게임 안팎의 연출에 그대로 담았어요.</small></h2>
-        <div class="tk-feat-grid">
-          <article class="tk-feat-card tk-reveal" style="--i:0">
-            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-loading-poster.webp" aria-label="3D 키캡이 스위치 위에 조립되는 로딩 연출"><source src="/assets/media/tenkey-page/v4/feat-loading.mp4" type="video/mp4"></video></figure>
-            <div class="tk-feat-body"><h3>3D 키캡 조립 로딩</h3><p>축과 키캡이 착착 끼워지며 판이 시작돼요.</p></div>
-          </article>
-          <article class="tk-feat-card tk-reveal" style="--i:1">
-            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-upgrade-poster.webp" aria-label="작업대 위 회전 텐키 영구 강화 화면"><source src="/assets/media/tenkey-page/v4/feat-upgrade.mp4" type="video/mp4"></video></figure>
-            <div class="tk-feat-body"><h3>영구 강화</h3><p>판에서 모은 부품으로 텐키 스펙을 올려요.</p></div>
-          </article>
-          <article class="tk-feat-card tk-reveal" style="--i:2">
-            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-gacha-poster.webp" aria-label="레어 모듈 상자 길게 눌러 개봉 후 SSR 획득 연출"><source src="/assets/media/tenkey-page/v4/feat-gacha.mp4" type="video/mp4"></video></figure>
-            <div class="tk-feat-body"><h3>모듈 뽑기</h3><p>상자를 꾹 눌러 차징하고 PC 부품 모듈을 수집해요.</p></div>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section class="tk-section" id="full" aria-labelledby="full-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">DEMO VS FULL</p>
-        <h2 class="tk-h2 tk-reveal" id="full-title">데모로 손맛 확인, 정식판으로 끝까지<small>itch.io 데모는 10KEY Lv 8 + 레이싱 하루 5판까지. 정식판은 무한 진행과 모든 진화를 열어요.</small></h2>
-        <div class="tk-full-grid">
-          <table class="tk-compare tk-reveal"><caption class="tk-sr">무료 데모와 정식판 비교</caption>
-            <thead><tr><td></td><th scope="col">무료 데모</th><th scope="col" class="is-full">정식판</th></tr></thead>
-            <tbody>
-            <tr><th scope="row">10KEY 모드</th><td>Lv 1 – 8</td><td class="is-full">Lv 30 클리어 후 무한</td></tr>
-            <tr><th scope="row">오버클럭 레이싱</th><td>하루 5판 무료</td><td class="is-full">무제한 · 랭킹 · 강화</td></tr>
-            <tr><th scope="row">드리프트 &amp; 로봇 <small>Lv 7 · Lv 14</small></th><td>드리프트 <small>Lv 7</small></td><td class="is-full"><span class="tk-yes"><span class="tk-sr">있음</span></span></td></tr>
-            <tr><th scope="row">모듈 수집</th><td><span class="tk-yes"><span class="tk-sr">있음</span></span></td><td class="is-full"><span class="tk-yes"><span class="tk-sr">있음</span></span></td></tr>
-            <tr><th scope="row">고양이의 샷건 · 마우스모드</th><td><span class="tk-no"><span class="tk-sr">없음</span></span></td><td class="is-full"><span class="tk-yes"><span class="tk-sr">있음</span></span></td></tr>
-            <tr><th scope="row">지원 언어</th><td>21개 언어</td><td class="is-full">21개 언어</td></tr>
-            <tr><th scope="row">어디서</th><td>itch.io <small>PC 브라우저</small></td><td class="is-full">App&nbsp;Store · Google&nbsp;Play<small>Steam 2027 예정</small></td></tr>
-            </tbody>
-          </table>
-          <div class="tk-updates">
-            <h3 class="tk-h3 tk-reveal">정식판과 업데이트</h3>
-            <article class="tk-update tk-reveal" style="--i:0"><img src="/assets/media/tenkey-page/v2/up-cat-ko.webp" width="600" height="500" alt="기판을 내려치는 고양이 앞발" loading="lazy" decoding="async"><div><p class="tk-tag is-full">정식판 수록</p><h4>고양이의 샷건</h4><p>거대한 고양이 앞발이 기판을 쾅! 붉은 원이 다 차기 전에 빠져나오세요.</p></div></article>
-            <article class="tk-update tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/v4/mode-mouse-poster.webp" width="600" height="500" alt="마우스모드: 붉은 기판 위 마우스 플레이" loading="lazy" decoding="async"><div><p class="tk-tag is-soon">준비 중</p><h4>마우스모드</h4><p>이번엔 마우스가 주인공! 텐키와 로봇에게 쫓기며 살아남으세요.</p></div></article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="tk-section" id="controls" aria-labelledby="controls-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">CONTROLS</p>
-        <h2 class="tk-h2 tk-reveal" id="controls-title">조작법<small>키보드로도, 마우스·터치로도 할 수 있어요.</small></h2>
-        <dl class="tk-controls tk-reveal">
-          <div><dt>10KEY 이동·파기</dt><dd>숫자패드 <kbd>8</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> · 방향키 · <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dd></div>
-          <div><dt>오버클럭 레이싱 (PC)</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 또는 방향키 · <kbd>Ctrl</kbd> 드리프트 · <kbd>Shift</kbd> 레이저</dd></div>
-          <div><dt>스킬 · 드리프트</dt><dd>숫자패드 <kbd>7</kbd> <kbd>9</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> (<kbd>Q</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd>) · <kbd>Ctrl</kbd> 드리프트</dd></div>
-          <div><dt>NUM LOCK · 룰렛</dt><dd>철창 숫자 입력(<kbd>Backspace</kbd>) · 룰렛 확정 <kbd>Enter</kbd> · <kbd>Esc</kbd> 일시정지</dd></div>
-          <div><dt>모바일 터치</dt><dd>왼손 조이스틱 이동 · 오른손 스킬·드리프트·레이저 탭</dd></div>
-          <div><dt>드리프트 부스트 팁</dt><dd><kbd>Ctrl</kbd> 진입 → 좌우 연타 차징 → 전진 키로 오버클럭 돌진</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="tk-section" id="facts" aria-labelledby="facts-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">GOOD TO KNOW</p>
-        <h2 class="tk-h2 tk-reveal" id="facts-title">알아 두면 좋은 것</h2>
-        <dl class="tk-sheet tk-reveal">
-          <div class="is-key" data-prelaunch><dt>플랫폼</dt><dd>iOS · Android 출시 준비 중<span>Android 무료(광고·인앱 구매 포함) · iOS 유료 앱(인앱 구매 포함). 출시 일정은 아직 정해지지 않았어요.</span></dd></div><div class="is-key" data-launch><dt>플랫폼</dt><dd>iOS · Android <span class="tk-state" data-store-out>출시</span><span class="tk-state" data-store-wait>곧 출시</span><span>Android 무료(광고·인앱 구매 포함) · iOS 유료 앱(인앱 구매 포함). 최종 가격은 각 스토어 표시 기준이며 프로모션에 따라 달라질 수 있어요.</span></dd></div>
-          <div><dt>데모 플레이</dt><dd>10KEY Lv 8 + 레이싱 5판<span>itch.io에서 설치·가입 없이 PC 브라우저로 즉시 체험해요.</span></dd></div>
-          <div><dt>PC 확장</dt><dd>Steam 2027 예정<span>모바일 정식판과 동일한 풀버전으로 준비 중이에요.</span></dd></div>
-          <div><dt>소리</dt><dd>진짜 키보드 타건음<span>실제로 녹음한 기계식 사운드. 헤드폰 착용을 추천해요.</span></dd></div>
-          <div><dt>저장</dt><dd>브라우저는 기기 저장<span>사이트 데이터를 지우면 초기화되며 기기 간 이전되지 않아요.</span></dd></div>
-          <div><dt>언어</dt><dd>21개 언어<span>한국어·영어·일본어·중국어(번체/간체)·독일어·프랑스어·스페인어·포르투갈어 외 12개 언어</span></dd></div>
-        </dl>
-      </div>
-    </section>
-
-        <section class="tk-section" id="odds-info" aria-labelledby="odds-title">
-      <div class="tk-wrap tk-odds">
-        <div class="tk-reveal">
-          <p class="tk-kicker" lang="en">ODDS</p><h2 class="tk-h2" id="odds-title">확률 정보</h2>
-          <a class="tk-text-link" href="odds/ko.html">확률 보기 →</a>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="tk-section" id="faq" aria-labelledby="faq-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">FAQ</p>
-        <h2 class="tk-h2 tk-reveal" id="faq-title">자주 묻는 질문</h2>
-        <div class="tk-faq tk-reveal">
-          <details data-launch><summary>가격은 얼마인가요?</summary><p>Android는 무료(광고·선택형 인앱 구매 포함)이고, iOS는 유료 앱(선택형 인앱 구매 포함)이에요. iOS 정가는 나라별 통화로 스토어에 표시되며, 세일·프로모션이나 Steam 출시에 따라 달라질 수 있어요.</p></details><details data-prelaunch><summary>가격은 얼마인가요?</summary><p>Android는 무료(광고·선택형 인앱 구매 포함), iOS는 유료 앱(선택형 인앱 구매 포함)이에요. 가격은 나라별 통화로 스토어에 표시돼요.</p></details>
-          <details data-launch><summary>컴퓨터에서도 할 수 있나요?</summary><p>네. itch.io에서 10KEY Lv 8 + 오버클럭 레이싱 하루 5판 무료 데모를 브라우저로 바로 즐길 수 있어요. Steam 정식판은 2027년 출시 예정이에요.</p></details><details data-prelaunch><summary>출시 전에 해 볼 수 있나요?</summary><p>네, itch.io에서 10KEY Lv 8 + 레이싱 하루 5판 무료 데모를 PC 브라우저로 바로 플레이할 수 있어요.</p></details>
-          <details><summary>브라우저 버전 진행 상황은 어디에 저장되나요?</summary><p>브라우저 버전은 게스트로 플레이하고, 진행 상황은 그 브라우저에만 저장돼요. 사이트 데이터를 지우면 사라지고 다른 기기로 옮겨지지 않아요. 랭킹 탭에서 온라인 순위는 볼 수 있지만 내 기록은 그 기기에만 남아요.</p></details>
-          <details data-prelaunch><summary>사전예약하면 무엇을 받나요?</summary><p>출시되는 날 다운로드 링크가 담긴 메일을 받아요. 링크 하나로 아이폰은 App Store, 안드로이드는 Google Play가 열려요. 이메일 알림은 언제든 수신 거부할 수 있어요.</p></details>
-          <details data-prelaunch><summary>완료 메일이 오지 않아요.</summary><p>사전예약은 사전예약하기를 누른 순간 끝나요. support@houseduck.in에서 보낸 완료 안내 메일이 안 보이면 스팸함을 확인해 주세요. 그 메일이 없어도 출시 알림은 그대로 보내 드려요.</p></details>
-          <details data-prelaunch><summary>신청을 취소하고 싶어요.</summary><p>완료 안내 메일의 사전예약 취소 링크를 누르거나 support@houseduck.in으로 알려 주세요. 취소한 주소는 30일 안에 지워져요.</p></details>
-        </div>
-      </div>
-    </section>
-
-    <section class="tk-section" aria-labelledby="final-title">
-      <div class="tk-wrap tk-final">
-        <div class="tk-reveal">
-          <p class="tk-kicker" lang="en">GET IT</p><h2 class="tk-h2" id="final-title" data-prelaunch>출시 날, 메일로 알려 드릴게요<small>이메일 주소 하나면 충분해요.</small></h2><h2 class="tk-h2" id="final-title-launch" data-launch><span data-store-out>지금 다운로드하세요</span><span data-store-wait>곧 출시돼요</span><small>iPhone · Android</small></h2>
-          <div class="tk-final-links" data-launch><a class="tk-key" href="/10key/get/?src=site_ko_final&amp;lang=ko"><span class="tk-key-face">다운로드하기</span></a><a class="tk-preview" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener"><span class="tk-play-icon" aria-hidden="true"></span>itch.io에서 데모 플레이</a><a class="tk-pill" href="https://www.youtube.com/@Sergeant_Houseduck" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span>유튜브에서 영상 보기</span></a><a class="tk-pill" href="https://www.threads.com/@houseduck_germany" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.195 47.292 9.643 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.19 18.963-18.944 18.392-42.691 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.552zm-43.091 40.919c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274z"/></svg><span>Threads에서 소식 받기</span></a></div><div class="tk-final-links" data-prelaunch><a class="tk-key" href="#prereg" data-prereg-jump><span class="tk-key-face">사전예약하러 가기</span></a><a class="tk-preview" href="#prereg" data-itch-gate><span class="tk-lock-icon" aria-hidden="true"></span><span data-gate-label data-unlocked-label="itch.io에서 데모 플레이하기">사전예약하고 itch.io에서 데모 플레이</span></a><a class="tk-text-link" href="https://www.youtube.com/@Sergeant_Houseduck">개발 영상 보기 ↗</a></div>
-        </div>
-        <figure class="tk-keyart tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/keyart-ko.webp" width="960" height="469" alt="딸깍 서바이벌 대표 이미지. 3D 키보드 위의 텐키와 마우스" loading="lazy" decoding="async"></figure>
-      </div>
-    </section>
-
-  <button class="tk-scroll-ribbon" type="button" data-tk-scroll-cue><span class="tk-scroll-ribbon-label">아래로 스크롤해서 모험을 떠나보세요!</span><svg class="tk-scroll-ribbon-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
   </main>
 
   <footer class="tk-footer"><div class="tk-wrap tk-footer-inner">

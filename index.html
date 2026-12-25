@@ -21,13 +21,13 @@
   <link rel="preload" href="assets/media/home/tenkey-hero-clash.jpg" as="image">
   <link rel="preload" href="/assets/fonts/Montserrat-Variable-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/site-fonts.css">
   <link rel="stylesheet" href="assets/brand-site.css">
-  <link rel="stylesheet" href="assets/home.css?v=20261225-v2"><link rel="stylesheet" href="assets/tenkey-launch.css?v=20261201-polish"><script>try{var _l=new URLSearchParams(location.search).get("launch");if(_l==="preview"||Date.now()>=1795021200000)document.documentElement.classList.add("tk-launch","tk-itch-open","tk-sale-event");}catch(e){}</script><script src="assets/tenkey-launch.js?v=20261213-defer" defer></script>
-  <link rel="stylesheet" href="assets/home-desk.css?v=20261225-v2">
+  <link rel="stylesheet" href="assets/home.css?v=20261225-v3"><link rel="stylesheet" href="assets/tenkey-launch.css?v=20261201-polish"><script>try{var _l=new URLSearchParams(location.search).get("launch");if(_l==="preview"||Date.now()>=1795021200000)document.documentElement.classList.add("tk-launch","tk-itch-open","tk-sale-event");}catch(e){}</script><script src="assets/tenkey-launch.js?v=20261213-defer" defer></script>
+  <link rel="stylesheet" href="assets/home-desk.css?v=20261225-v3">
   <link rel="stylesheet" href="assets/share-sheet.css?v=20261202-polish">
   <link rel="stylesheet" href="assets/studio-music.css?v=20260907-icons">
   <link rel="stylesheet" href="assets/home-studio-fx.css?v=20261216-tk734">
   <script src="assets/brand-site.js?v=20261119-crawler" defer></script>
-  <script src="assets/home.js?v=20261225-v2" defer></script>
+  <script src="assets/home.js?v=20261225-v3" defer></script>
   <script src="assets/share-sheet.js?v=20261202-polish" defer></script>
   <script src="assets/studio-music.js?v=20261126" defer></script>
   <script src="assets/home-studio-fx.js?v=20261216-tk734" defer></script>
@@ -48,7 +48,7 @@
 
     <section class="hd-hero" id="studio" data-theme="night" aria-labelledby="studio-title">
       <div class="hd-hero-clash" aria-hidden="true">
-        <img class="hd-hero-clash-img" src="assets/media/home/tenkey-hero-clash.jpg" width="1920" height="1080" alt="" decoding="async">
+        <video class="hd-hero-clash-video" autoplay muted loop playsinline preload="auto" poster="assets/media/home/tenkey-hero-clash.jpg" width="1440" height="810" aria-hidden="true"><source src="assets/media/home/tenkey-hero-clash-loop.mp4" type="video/mp4"></video>
         <span class="hd-hero-clash-glow"></span>
       </div>
       <div class="container hd-hero-stage">
@@ -60,10 +60,9 @@
           <p class="hd-hero-ktitle">딸깍 서바이벌</p>
           <div class="hd-hero-asmr-row">
             <span class="hd-hero-asmr">키보드 액션 ASMR</span>
-            <a class="hd-speech-cue" href="#games" data-speech-cue>아래로 스크롤해서 확인해보세요! ↓</a>
-          </div>
-          <div class="hd-hero-cta-wrap">
-            <a class="hd-hero-cta" href="https://houseduck.itch.io/10key-survival#custom-l-ko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>itch.io에서 플레이</span></a>
+            <span class="hd-speech-wrap" data-speech-cue>
+              <a class="hd-speech-cue" href="#games">아래로 스크롤해서 확인해보세요! ↓</a>
+            </span>
           </div>
         </div>
       </div>
@@ -96,11 +95,21 @@
             <a class="hd-arrow-link hd-tk-more" href="10key/">자세히 보기</a>
             <div class="hd-share-row" role="group" aria-label="이 페이지를 친구에게 공유하거나 주소를 복사해요" data-share-row hidden><button class="hd-share-key" type="button" data-share-open>공유</button><button class="hd-share-key" type="button" data-share-copy>링크 복사</button><span class="hd-share-note" role="status" aria-live="polite" data-share-status></span></div>
           </div>
+          <figure class="hd-tk-screen hd-tk-clips-left">
+            <span class="hd-tk-trio"><span class="hd-tk-screen-frame"><video class="hd-tk-video" data-hero-gameplay muted loop playsinline preload="none" width="360" height="640" poster="assets/media/tenkey-clips/trailer-poster.webp" aria-label="딸깍 서바이벌 트레일러"><source src="assets/media/tenkey-clips/trailer.mp4" type="video/mp4"></video></span><span class="hd-tk-screen-frame"><video class="hd-tk-video" data-hero-gameplay muted loop playsinline preload="none" width="360" height="640" poster="assets/media/tenkey-clips/speeding-poster.webp" aria-label="오버클럭 과속: 점프대에서 판이 뒤집히는 장면"><source src="assets/media/tenkey-clips/speeding.mp4" type="video/mp4"></video></span><span class="hd-tk-screen-frame"><video class="hd-tk-video" data-hero-gameplay muted loop playsinline preload="none" width="360" height="640" poster="assets/media/tenkey-clips/overclock-poster.webp" aria-label="오버클럭 모드: 기판 위를 질주하는 장면"><source src="assets/media/tenkey-clips/overclock.mp4" type="video/mp4"></video></span></span>
+          </figure>
           <p class="hd-tk-fine">Android 무료 · iOS 유료(프로모션 변동) · 인앱·확률형 포함 · <a href="10key/odds/ko.html">확률 정보</a></p>
         </div>
-        <figure class="hd-tk-screen">
-          <span class="hd-tk-trio"><span class="hd-tk-screen-frame"><video class="hd-tk-video" data-hero-gameplay muted loop playsinline preload="none" width="360" height="640" poster="assets/media/tenkey-clips/trailer-poster.webp" aria-label="딸깍 서바이벌 트레일러"><source src="assets/media/tenkey-clips/trailer.mp4" type="video/mp4"></video></span><span class="hd-tk-screen-frame"><video class="hd-tk-video" data-hero-gameplay muted loop playsinline preload="none" width="360" height="640" poster="assets/media/tenkey-clips/speeding-poster.webp" aria-label="오버클럭 과속: 점프대에서 판이 뒤집히는 장면"><source src="assets/media/tenkey-clips/speeding.mp4" type="video/mp4"></video></span><span class="hd-tk-screen-frame"><video class="hd-tk-video" data-hero-gameplay muted loop playsinline preload="none" width="360" height="640" poster="assets/media/tenkey-clips/overclock-poster.webp" aria-label="오버클럭 모드: 기판 위를 질주하는 장면"><source src="assets/media/tenkey-clips/overclock.mp4" type="video/mp4"></video></span></span>
-        </figure>
+
+        <div class="hd-tk-crt-col">
+          <div class="hd-crt-stage">
+            <div class="hd-crt-screen">
+              <video class="hd-crt-video" autoplay muted loop playsinline preload="metadata" poster="assets/media/home/tenkey-title-poster.webp" aria-hidden="true"><source src="assets/media/home/tenkey-title-loop.mp4" type="video/mp4"></video>
+              <span class="hd-crt-glass" aria-hidden="true"></span>
+              <a class="hd-crt-cta" href="https://houseduck.itch.io/10key-survival#custom-l-ko" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>itch.io에서 플레이</span></a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 

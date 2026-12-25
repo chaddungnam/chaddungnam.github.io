@@ -1,7 +1,8 @@
-/* House Duck Home — Option 1 Wide Clash Hero (Boss Mouse vs 10KEY Robot) + Minimal itch.io-Grade Studio Flow */
+/* House Duck Home — Slow-Mo Option 1 Clash Loop + White Speech Bubble + CRT-Right / Clips-Left #games + Seamless Dissolves */
 html {
   background: #08090c !important;
   color-scheme: dark;
+  scroll-behavior: auto !important;
 }
 
 body[data-page="studio"] {
@@ -58,26 +59,37 @@ body[data-page="studio"] main {
   .hd-edge-bot { animation: hdEdgeBotBloom linear both; animation-timeline: scroll(root); }
 }
 
-/* ---------- Option 1 Hero Motion Choreography (Fast, Crisp, Alive!) ---------- */
+/* ---------- Motion Keyframes ---------- */
 @keyframes hdClashReveal {
-  from { opacity: 0; transform: scale(1.065); }
+  from { opacity: 0; transform: scale(1.055); }
   to { opacity: 1; transform: scale(1); }
 }
 @keyframes hdClashCorePulse {
-  0%, 100% { opacity: .48; transform: translate(-50%, -50%) scale(1); }
-  50% { opacity: .88; transform: translate(-50%, -50%) scale(1.14); }
+  0%, 100% { opacity: .42; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: .78; transform: translate(-50%, -50%) scale(1.12); }
 }
 @keyframes hdLockupIn {
   from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
-@keyframes hdCtaPop {
-  0% { opacity: 0; transform: translateY(20px) scale(.86); }
-  70% { opacity: 1; transform: translateY(-3px) scale(1.03); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes hdBubbleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes hdCrtIdleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes hdDemoPulse {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .44), 0 3px 0 #5b0912, 0 6px 16px rgba(239, 59, 72, .42); }
+  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 3px 0 #5b0912, 0 8px 24px rgba(255, 72, 86, .68); }
+}
+@keyframes hdCrtBandDrift {
+  0%, 100% { background-position: 0 0, 0 0, 0 0, 0 -18%; }
+  50% { background-position: 0 0, 0 0, 0 0, 0 118%; }
 }
 @keyframes hdKeycapBreathe {
-  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .82)) drop-shadow(0 0 16px rgba(255, 210, 63, .16)); }
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .82)) drop-shadow(0 0 14px rgba(255, 210, 63, .16)); }
   28% { transform: translateY(-5px) scale(1.028) rotate(-0.35deg); filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .86)) drop-shadow(0 0 28px rgba(255, 210, 63, .40)); }
   54% { transform: translateY(-1.5px) scale(1.005) rotate(0.18deg); }
   78% { transform: translateY(-4px) scale(1.02) rotate(0.28deg); }
@@ -87,20 +99,6 @@ body[data-page="studio"] main {
   66% { opacity: .88; }
   84% { transform: translateX(165%) skewX(-24deg); opacity: 0; }
   100% { transform: translateX(165%) skewX(-24deg); opacity: 0; }
-}
-@keyframes hdBubblePop {
-  0% { opacity: 0; transform: translateX(-12px) scale(.86); }
-  70% { opacity: 1; transform: translateX(2px) scale(1.03); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
-}
-@keyframes hdBubbleFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes hdDockPop {
-  0% { opacity: 0; transform: translateY(24px) scale(.80); }
-  70% { opacity: 1; transform: translateY(-4px) scale(1.04); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hdDockBob {
   0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .82)) drop-shadow(0 0 12px rgba(255, 210, 63, .16)); }
@@ -130,7 +128,7 @@ body[data-page="studio"] main {
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
-/* ---------- ACT I: Option 1 Full-Bleed Wide Clash Hero (Left Logo · Right Boss Mouse vs 10KEY Robot) ---------- */
+/* ---------- ACT I: Pure Theatrical Option 1 Slow-Mo Clash Poster (Zero PC Hero Button Clutter!) ---------- */
 .hd-hero {
   position: relative;
   min-height: 100vh;
@@ -153,34 +151,32 @@ body[data-page="studio"] main {
   pointer-events: none;
   overflow: hidden;
 }
-.hd-hero-clash-img {
+.hd-hero-clash-video {
   width: 100%;
   height: 100%;
   display: block;
   object-fit: cover;
   object-position: 64% 48%;
-  animation: hdClashReveal 1.25s cubic-bezier(.16, 1, .3, 1) both;
+  animation: hdClashReveal 1.2s cubic-bezier(.16, 1, .3, 1) both;
 }
-/* Subtle kinetic plasma glow right on the laser clash impact core */
 .hd-hero-clash-glow {
   position: absolute;
-  left: 64%;
+  left: 65%;
   top: 48%;
-  width: min(560px, 46vw);
+  width: min(520px, 42vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 232, 128, .22) 0%, rgba(56, 198, 255, .14) 36%, rgba(255, 62, 74, .08) 62%, transparent 76%);
+  background: radial-gradient(circle, rgba(255, 232, 128, .20) 0%, rgba(56, 198, 255, .12) 36%, rgba(255, 62, 74, .06) 62%, transparent 76%);
   mix-blend-mode: screen;
   filter: blur(18px);
-  animation: hdClashCorePulse 3.8s ease-in-out 1.2s infinite;
+  animation: hdClashCorePulse 3.8s ease-in-out 1.1s infinite;
 }
-/* Clean atmospheric left & bottom scrims so typography stays 100% razor-legible at any viewport width */
 .hd-hero-clash::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 9, 12, .94) 0%, rgba(8, 9, 12, .80) 32%, rgba(8, 9, 12, .28) 54%, transparent 72%),
+    linear-gradient(90deg, rgba(8, 9, 12, .94) 0%, rgba(8, 9, 12, .78) 32%, rgba(8, 9, 12, .26) 54%, transparent 72%),
     linear-gradient(180deg, rgba(8, 9, 12, .62) 0%, transparent 18%, transparent 80%, #09090b 100%);
 }
 
@@ -191,7 +187,7 @@ body[data-page="studio"] main {
 }
 
 .hd-hero-lockup {
-  max-width: 540px;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -204,39 +200,39 @@ body[data-page="studio"] main {
 }
 .hd-hero-wordmark img {
   display: block;
-  width: min(418px, 82vw);
+  width: min(432px, 84vw);
   height: auto;
   filter: drop-shadow(0 16px 38px rgba(0, 0, 0, .86));
-  animation: hdLockupIn .85s cubic-bezier(.16, 1, .3, 1) .18s both;
+  animation: hdLockupIn .85s cubic-bezier(.16, 1, .3, 1) .16s both;
 }
 
 .hd-hero-ktitle {
   margin: 14px 0 0;
   color: #ffd23f;
   font-family: var(--hd-font);
-  font-size: clamp(1.55rem, 2.7vw, 2.35rem);
+  font-size: clamp(1.6rem, 2.8vw, 2.45rem);
   font-weight: 900;
   letter-spacing: -.03em;
   line-height: 1.12;
   text-shadow: 0 4px 20px rgba(0, 0, 0, .82);
-  animation: hdLockupIn .78s cubic-bezier(.16, 1, .3, 1) .36s both;
+  animation: hdLockupIn .76s cubic-bezier(.16, 1, .3, 1) .34s both;
 }
 
 .hd-hero-asmr-row {
-  margin-top: 14px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
-  animation: hdLockupIn .74s cubic-bezier(.16, 1, .3, 1) .52s both;
+  gap: 10px 16px;
+  animation: hdLockupIn .74s cubic-bezier(.16, 1, .3, 1) .50s both;
 }
 .hd-hero-asmr {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: rgba(245, 242, 234, .88);
+  color: rgba(245, 242, 234, .90);
   font-family: var(--hd-font);
-  font-size: clamp(14px, 1.2vw, 16px);
+  font-size: clamp(14.5px, 1.22vw, 16.5px);
   font-weight: 800;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -252,155 +248,82 @@ body[data-page="studio"] main {
   flex-shrink: 0;
 }
 
-/* Interactive Speech Bubble right beside "키보드 액션 ASMR" guiding visitors to scroll down! */
-.hd-speech-cue {
-  position: relative;
+/* Clean White Speech Bubble — wrapper controls one-time appearance & scroll hide so :hover NEVER restarts entrance or disappears! */
+.hd-speech-wrap {
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 15px;
-  border: 1.5px solid rgba(255, 210, 63, .62);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(28, 27, 35, .96) 0%, rgba(15, 15, 20, .97) 100%);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 210, 63, .22), inset 0 1px 0 rgba(255, 255, 255, .12);
-  color: #ffd23f;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  text-decoration: none;
-  white-space: nowrap;
-  animation: hdBubblePop .55s cubic-bezier(.22, 1.35, .36, 1) 1.35s both, hdBubbleFloat 2.4s ease-in-out 2.0s infinite;
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, opacity 240ms ease, visibility 240ms ease;
+  opacity: 0;
+  transform: translateX(-10px) scale(.92);
+  transition: opacity 480ms ease, transform 520ms cubic-bezier(.22, 1.32, .36, 1), visibility 300ms ease;
 }
-/* Left-pointing speech-bubble tail attaching directly to "키보드 액션 ASMR" */
-.hd-speech-cue::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  background: #14141a;
-  border-left: 1.5px solid rgba(255, 210, 63, .62);
-  border-bottom: 1.5px solid rgba(255, 210, 63, .62);
-  transform: translateY(-50%) rotate(45deg);
-  pointer-events: none;
-}
-.hd-speech-cue:hover,
-.hd-speech-cue:focus-visible {
-  animation: none;
+.hd-speech-wrap.is-ready {
   opacity: 1;
-  border-color: #ffd23f;
-  background: rgba(36, 34, 44, .98);
-  color: #fff6cf;
-  transform: translateY(2px);
+  transform: translateX(0) scale(1);
 }
-.hd-speech-cue.is-hidden {
+.hd-speech-wrap.is-hidden {
   opacity: 0 !important;
   visibility: hidden;
   pointer-events: none;
 }
 
-/* Primary 3D Sculpted Gold PBT Keycap CTA ("itch.io에서 플레이") */
-.hd-hero-cta-wrap {
-  margin-top: clamp(26px, 3.6vh, 38px);
-}
-.hd-hero-cta {
+.hd-speech-cue {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  overflow: hidden;
-  min-width: clamp(244px, 28vw, 316px);
-  min-height: 68px;
-  padding: 15px 32px 17px;
-  box-sizing: border-box;
-  border: 2px solid #261d09;
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse 84% 58% at 50% 20%, rgba(255, 254, 240, .54) 0%, rgba(255, 254, 240, 0) 68%),
-    linear-gradient(180deg, #ffeb8a 0%, #ffd23f 34%, #f2b416 86%, #d99406 100%);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 253, 238, .92),
-    inset 0 -4px 0 rgba(168, 102, 4, .56),
-    inset 2px 0 0 rgba(255, 246, 200, .48),
-    inset -2px 0 0 rgba(180, 118, 8, .38),
-    0 8px 0 #9f6706,
-    0 10px 0 #1a1306,
-    0 20px 38px rgba(0, 0, 0, .86),
-    0 0 26px rgba(255, 210, 63, .28);
-  color: #161106;
-  font-family: var(--hd-font);
-  font-size: clamp(17.5px, 1.65vw, 21px);
-  font-weight: 900;
-  letter-spacing: .02em;
-  line-height: 1;
+  gap: 6px;
+  padding: 9px 17px;
+  border: 1.5px solid #ffffff;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .58), 0 0 0 1px rgba(0, 0, 0, .06);
+  color: #111318;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -.015em;
   text-decoration: none;
-  text-shadow: 0 1px 0 rgba(255, 250, 224, .62);
   white-space: nowrap;
-  cursor: pointer;
-  animation: hdCtaPop .58s cubic-bezier(.22, 1.35, .36, 1) .78s both, hdKeycapBreathe 3.8s ease-in-out 1.5s infinite;
-  transition: transform 90ms cubic-bezier(.2, .8, .2, 1), filter 160ms ease, box-shadow 90ms ease;
+  animation: hdBubbleFloat 2.4s ease-in-out infinite;
+  transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
 }
-.hd-hero-cta::before {
+/* Crisp solid white left-pointing speech tail */
+.hd-speech-cue::before {
   content: "";
   position: absolute;
-  inset: 0;
-  width: 54%;
-  background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
+  left: -6px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  background: #ffffff;
+  transform: translateY(-50%) rotate(45deg);
   pointer-events: none;
-  animation: hdKeycapGleam 3.8s cubic-bezier(.4, 0, .2, 1) 1.4s infinite;
 }
-.hd-hero-cta svg {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  fill: none;
-  stroke: #161106;
-  stroke-width: 2.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 1px 0 rgba(255, 250, 220, .55));
+.hd-speech-cue:hover,
+.hd-speech-cue:focus-visible {
+  animation-play-state: paused;
+  background: #fff9e6;
+  border-color: #ffd23f;
+  color: #0e1015;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .68), 0 0 22px rgba(255, 210, 63, .38);
 }
-.hd-hero-cta:hover,
-.hd-hero-cta:focus-visible {
-  animation: none;
-  opacity: 1;
-  color: #161106;
-  filter: brightness(1.07);
-  transform: translateY(-4px) scale(1.028);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 253, 238, .96),
-    inset 0 -4px 0 rgba(168, 102, 4, .56),
-    inset 2px 0 0 rgba(255, 246, 200, .55),
-    inset -2px 0 0 rgba(180, 118, 8, .38),
-    0 10px 0 #9f6706,
-    0 12px 0 #1a1306,
-    0 26px 46px rgba(0, 0, 0, .90),
-    0 0 38px rgba(255, 210, 63, .48);
-}
-.hd-hero-cta:active {
-  animation: none;
-  opacity: 1;
-  transform: translateY(4px) scale(.992);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 253, 238, .75),
-    inset 0 -2px 0 rgba(168, 102, 4, .65),
-    0 3px 0 #9f6706,
-    0 5px 0 #1a1306,
-    0 8px 18px rgba(0, 0, 0, .82);
+.hd-speech-cue:hover::before,
+.hd-speech-cue:focus-visible::before {
+  background: #fff9e6;
 }
 
-/* ---------- ACT II: Minimal Obsidian #games (Zero Fluff Prose · Store Badges · Single Trailer · 3 Clips) ---------- */
+/* ---------- ACT II: #games — Left: Downloads + Trailer + 3 Clips Below | Right: Roulette CRT + itch.io Play ---------- */
 .hd-tenkey {
   margin-top: 0 !important;
-  padding: clamp(56px, 6.5vw, 88px) 0 clamp(68px, 8vw, 108px) !important;
+  padding: clamp(78px, 8.5vh, 104px) 0 clamp(48px, 6vw, 76px) !important;
   background: #09090b !important;
   border-top: 1px solid rgba(245, 242, 234, .08);
 }
 .hd-tenkey::before {
   display: none !important;
+}
+.hd-tenkey-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.02fr) !important;
+  align-items: center !important;
+  gap: clamp(32px, 4.5vw, 60px) !important;
 }
 .hd-tenkey .hd-title {
   color: #f5f2ea;
@@ -425,7 +348,7 @@ body[data-page="studio"] main {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 14px 12px;
-  margin-top: 26px;
+  margin-top: 24px;
 }
 .hd-tk-store-item {
   display: inline-flex;
@@ -472,7 +395,7 @@ body[data-page="studio"] main {
   position: relative;
   z-index: 1;
   display: block;
-  height: 48px;
+  height: 46px;
   width: auto;
   border-radius: 10px;
   background: #0b0b0e;
@@ -481,7 +404,7 @@ body[data-page="studio"] main {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 0 16px;
+  padding: 0 15px;
   box-sizing: border-box;
   border: 1px solid rgba(245, 242, 234, .16);
   color: rgba(245, 242, 234, .68);
@@ -490,8 +413,8 @@ body[data-page="studio"] main {
   white-space: nowrap;
 }
 .hd-steam-pill svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   fill: currentColor;
   flex-shrink: 0;
   opacity: .72;
@@ -502,13 +425,13 @@ body[data-page="studio"] main {
   text-align: left;
 }
 .hd-steam-pill small {
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 700;
   letter-spacing: .08em;
   opacity: .75;
 }
 .hd-steam-pill strong {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -.01em;
   color: rgba(245, 242, 234, .82);
@@ -527,8 +450,8 @@ body[data-page="studio"] main {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: 20px;
+  padding-top: 16px;
   border-top: 1px solid rgba(245, 242, 234, .10);
 }
 .hd-trailer-brand {
@@ -579,18 +502,18 @@ body[data-page="studio"] main {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 14px;
 }
 .hd-tenkey .hd-tk-more {
   margin-top: 0 !important;
-  min-height: 40px;
-  padding: 0 18px;
+  min-height: 38px;
+  padding: 0 16px;
   border: 1px solid rgba(245, 242, 234, .22);
   border-radius: 999px;
   background: rgba(245, 242, 234, .05);
   color: #f5f2ea;
   font-family: inherit;
-  font-size: .88rem;
+  font-size: .86rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -622,8 +545,35 @@ body[data-page="studio"] main {
   background: rgba(255, 210, 63, .10) !important;
   color: #fff !important;
 }
+
+/* 3 Gameplay Clips moved cleanly BELOW on the LEFT column! */
+.hd-tk-clips-left {
+  margin: 22px 0 0 !important;
+  max-width: 500px;
+}
+.hd-tk-clips-left .hd-tk-trio {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  width: 100% !important;
+}
+.hd-tk-clips-left .hd-tk-screen-frame {
+  border-radius: 14px !important;
+  overflow: hidden;
+  border: 1px solid rgba(245, 242, 234, .14) !important;
+  background: #0d0e12;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .55);
+  aspect-ratio: 9 / 16;
+}
+.hd-tk-clips-left .hd-tk-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .hd-tenkey .hd-tk-fine {
-  margin-top: 16px;
+  margin-top: 14px;
   max-width: none;
   font-size: 11.5px;
   color: rgba(245, 242, 234, .44);
@@ -632,9 +582,193 @@ body[data-page="studio"] main {
   color: rgba(245, 242, 234, .66);
 }
 
-/* ---------- ACT III: Compact Zero-Essay Quirky Ball Band ---------- */
+/* Right Column of #games: Signature Roulette CRT Monitor + Sculpted Gold "itch.io에서 플레이" Keycap! */
+.hd-tk-crt-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.hd-crt-stage {
+  --crt-w: min(590px, 100%);
+  position: relative;
+  width: var(--crt-w);
+  max-width: 100%;
+  margin: 0 auto;
+  padding:
+    calc(var(--crt-w) * 0.046642)
+    calc(var(--crt-w) * 0.052239)
+    calc(var(--crt-w) * 0.126866);
+  box-sizing: border-box;
+  filter: drop-shadow(0 28px 58px rgba(0, 0, 0, .86));
+  animation: hdCrtIdleFloat 5.2s ease-in-out infinite;
+}
+.hd-crt-stage::before {
+  content: "● DEMO";
+  position: absolute;
+  top: calc(var(--crt-w) * 0.068);
+  right: calc(var(--crt-w) * 0.084);
+  z-index: 8;
+  pointer-events: none;
+  padding: 5px 10px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ef3b48 0%, #b51524 100%);
+  border: 1.5px solid rgba(255, 174, 180, .68);
+  color: #fff6f6;
+  font-family: var(--hd-font);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(60, 0, 8, .75);
+  animation: hdDemoPulse 2.8s ease-in-out infinite;
+}
+.hd-crt-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("media/home/crt-roulette-frame.png") center top / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 6;
+}
+.hd-crt-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #07080a;
+  box-shadow: 0 0 0 8px #111114;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.hd-crt-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+  filter: grayscale(100%) contrast(1.12) brightness(.84);
+}
+.hd-crt-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 76% 70% at 50% 48%, rgba(8, 9, 12, .12) 0%, rgba(6, 7, 10, .44) 68%, rgba(4, 5, 7, .74) 100%),
+    linear-gradient(128deg, rgba(255, 250, 235, .05) 0%, rgba(255, 250, 235, .015) 18%, transparent 36%),
+    repeating-linear-gradient(0deg, rgba(17, 17, 20, .065) 0px, rgba(17, 17, 20, .065) 1px, transparent 1px, transparent 3px),
+    linear-gradient(180deg, transparent 0%, rgba(255, 245, 210, .05) 50%, transparent 100%);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 24%;
+  animation: hdCrtBandDrift 9.5s ease-in-out infinite;
+}
+.hd-crt-cta {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  overflow: hidden;
+  min-width: clamp(220px, 24vw, 310px);
+  min-height: 68px;
+  padding: 15px 30px 17px;
+  box-sizing: border-box;
+  border: 2px solid #261d09;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 84% 58% at 50% 20%, rgba(255, 254, 240, .54) 0%, rgba(255, 254, 240, 0) 68%),
+    linear-gradient(180deg, #ffeb8a 0%, #ffd23f 34%, #f2b416 86%, #d99406 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 253, 238, .92),
+    inset 0 -4px 0 rgba(168, 102, 4, .56),
+    inset 2px 0 0 rgba(255, 246, 200, .48),
+    inset -2px 0 0 rgba(180, 118, 8, .38),
+    0 8px 0 #9f6706,
+    0 10px 0 #1a1306,
+    0 20px 38px rgba(0, 0, 0, .86),
+    0 0 24px rgba(255, 210, 63, .28);
+  color: #161106;
+  font-family: var(--hd-font);
+  font-size: clamp(16.5px, 1.55vw, 20.5px);
+  font-weight: 900;
+  letter-spacing: .02em;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: 0 1px 0 rgba(255, 250, 224, .62);
+  white-space: nowrap;
+  cursor: pointer;
+  animation: hdKeycapBreathe 3.8s ease-in-out infinite;
+  transition: transform 90ms cubic-bezier(.2, .8, .2, 1), filter 160ms ease, box-shadow 90ms ease;
+}
+.hd-crt-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 54%;
+  background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
+  pointer-events: none;
+  animation: hdKeycapGleam 3.8s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.hd-crt-cta svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #161106;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 220, .55));
+}
+.hd-crt-cta:hover,
+.hd-crt-cta:focus-visible {
+  animation-play-state: paused;
+  color: #161106;
+  filter: brightness(1.07);
+  transform: translateY(-4px) scale(1.028);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 253, 238, .96),
+    inset 0 -4px 0 rgba(168, 102, 4, .56),
+    inset 2px 0 0 rgba(255, 246, 200, .55),
+    inset -2px 0 0 rgba(180, 118, 8, .38),
+    0 10px 0 #9f6706,
+    0 12px 0 #1a1306,
+    0 26px 46px rgba(0, 0, 0, .90),
+    0 0 38px rgba(255, 210, 63, .48);
+}
+.hd-crt-cta:active {
+  animation-play-state: paused;
+  transform: translateY(4px) scale(.992);
+}
+
+/* ---------- ACT III: Quirky Ball with Silky Atmospheric Top & Bottom Dissolves (ZERO Hard Edges!) ---------- */
 .hd-quirky {
-  padding: clamp(54px, 6vw, 84px) 0 !important;
+  padding: clamp(170px, 18vw, 235px) 0 clamp(170px, 18vw, 235px) !important;
+  border: 0 !important;
+  background:
+    linear-gradient(180deg,
+      #09090b 0px,
+      #101116 24px,
+      #1f212a 56px,
+      #424652 96px,
+      #7e828c 138px,
+      #bebfc0 176px,
+      #e2e1dc 210px,
+      #f2f1ec 244px,
+      #f2f1ec calc(100% - 244px),
+      #e2e1dc calc(100% - 210px),
+      #bebfc0 calc(100% - 176px),
+      #7e828c calc(100% - 138px),
+      #424652 calc(100% - 96px),
+      #1f212a calc(100% - 56px),
+      #101116 calc(100% - 24px),
+      #0b0c10 100%) !important;
 }
 .hd-qb-tag {
   margin: 12px 0 0;
@@ -662,12 +796,12 @@ body[data-page="studio"] main {
   margin-top: 18px;
 }
 
-/* ---------- ACT IV: Minimal Obsidian YouTube & 1-Row Support ---------- */
+/* ---------- ACT IV: Minimal Obsidian YouTube & 1-Row Support (Seamless Entry from Quirky Fade!) ---------- */
 .hd-lab {
-  padding: clamp(54px, 6vw, 80px) 0 !important;
+  padding: clamp(32px, 4vw, 56px) 0 clamp(56px, 6vw, 80px) !important;
   background: #0b0c10 !important;
   color: #f5f2ea !important;
-  border-top: 1px solid rgba(245, 242, 234, .08);
+  border-top: 0 !important;
 }
 .hd-lab .hd-section-head {
   align-items: center;
@@ -774,7 +908,7 @@ body[data-page="studio"] .site-footer {
   color: #ffd23f;
 }
 
-/* ---------- Floating Side Drawer (PC >= 1024px, cleanly above Music pill · Minimal Action-Only!) ---------- */
+/* ---------- Floating Side Drawer (PC >= 1024px) ---------- */
 .hd-side-dock {
   display: none;
 }
@@ -814,7 +948,7 @@ body[data-page="studio"] .site-footer {
     text-align: center;
     cursor: pointer;
     overflow: hidden;
-    animation: hdDockPop .55s cubic-bezier(.22, 1.32, .36, 1) 1.6s both, hdDockBob 3.8s ease-in-out 2.3s infinite;
+    animation: hdDockBob 3.8s ease-in-out infinite;
     transition: transform 90ms cubic-bezier(.2, .8, .2, 1), filter 150ms ease, box-shadow 90ms ease;
   }
   .hd-side-trigger::after {
@@ -824,7 +958,7 @@ body[data-page="studio"] .site-footer {
     width: 54%;
     background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
     pointer-events: none;
-    animation: hdDockSheen 3.8s cubic-bezier(.4, 0, .2, 1) 2.1s infinite;
+    animation: hdDockSheen 3.8s cubic-bezier(.4, 0, .2, 1) infinite;
   }
   .hd-side-trigger strong {
     font-size: 13.5px;
@@ -842,8 +976,7 @@ body[data-page="studio"] .site-footer {
   }
   .hd-side-trigger:hover,
   .hd-side-trigger:focus-visible {
-    animation: none;
-    opacity: 1;
+    animation-play-state: paused;
     filter: brightness(1.07);
     transform: translateY(-4px) scale(1.04);
     box-shadow:
@@ -855,8 +988,7 @@ body[data-page="studio"] .site-footer {
       0 0 34px rgba(255, 210, 63, .50);
   }
   .hd-side-trigger:active {
-    animation: none;
-    opacity: 1;
+    animation-play-state: paused;
     transform: translateY(4px) scale(.99);
   }
 
@@ -998,7 +1130,6 @@ body[data-page="studio"] .site-footer {
     color: #fff;
   }
 
-  /* KO & JA ONLY minimal YouTube button */
   .hd-side-yt-pfp {
     width: 32px;
     height: 32px;
@@ -1048,18 +1179,19 @@ body[data-page="studio"] .site-footer {
     animation-timeline: view();
     animation-range: entry 4% cover 24%;
   }
-  .hd-tk-trio .hd-tk-screen-frame,
+  .hd-tk-clips-left .hd-tk-screen-frame,
+  .hd-tk-crt-col,
   .hd-qb-phone,
   .hd-lab-grid .youtube-card {
     animation: hdMediaRise linear both;
     animation-timeline: view();
     animation-range: entry 5% cover 28%;
   }
-  .hd-tk-trio .hd-tk-screen-frame:nth-child(2),
+  .hd-tk-clips-left .hd-tk-screen-frame:nth-child(2),
   .hd-lab-grid .youtube-card:nth-child(2) {
     animation-range: entry 10% cover 32%;
   }
-  .hd-tk-trio .hd-tk-screen-frame:nth-child(3),
+  .hd-tk-clips-left .hd-tk-screen-frame:nth-child(3),
   .hd-lab-grid .youtube-card:nth-child(3) {
     animation-range: entry 15% cover 36%;
   }
@@ -1070,15 +1202,30 @@ body[data-page="studio"] .site-footer {
   }
 }
 
-/* ---------- Mobile Responsive (Clean Top Clash Art + Bottom Left Lockup, Zero Overlap!) ---------- */
+/* ---------- Tablet & Mobile Responsive ---------- */
+@media (max-width: 960px) {
+  .hd-tenkey-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .hd-tk-crt-col {
+    order: -1;
+  }
+  .hd-crt-stage {
+    --crt-w: min(560px, 94vw);
+  }
+  .hd-tk-clips-left {
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 780px) {
   .hd-hero {
-    min-height: 92svh;
+    min-height: 86svh;
     align-items: flex-end;
-    padding: 0 0 38px;
+    padding: 0 0 42px;
   }
-  .hd-hero-clash-img {
-    height: 58%;
+  .hd-hero-clash-video {
+    height: 60%;
     object-position: 64% 38%;
   }
   .hd-hero-clash-glow {
@@ -1088,21 +1235,21 @@ body[data-page="studio"] .site-footer {
   }
   .hd-hero-clash::after {
     background:
-      linear-gradient(180deg, rgba(8, 9, 12, .56) 0%, transparent 18%, rgba(8, 9, 12, .22) 38%, rgba(8, 9, 12, .92) 54%, #08090c 64%, #09090b 100%);
+      linear-gradient(180deg, rgba(8, 9, 12, .56) 0%, transparent 18%, rgba(8, 9, 12, .22) 38%, rgba(8, 9, 12, .92) 56%, #08090c 66%, #09090b 100%);
   }
   .hd-hero-lockup {
     max-width: 100%;
     align-items: flex-start;
   }
   .hd-hero-wordmark img {
-    width: min(296px, 78vw);
+    width: min(300px, 78vw);
   }
   .hd-hero-ktitle {
     margin-top: 10px;
-    font-size: 1.45rem;
+    font-size: 1.48rem;
   }
   .hd-hero-asmr-row {
-    margin-top: 10px;
+    margin-top: 12px;
     gap: 10px;
   }
   .hd-hero-asmr {
@@ -1110,36 +1257,45 @@ body[data-page="studio"] .site-footer {
   }
   .hd-speech-cue {
     font-size: 12.5px;
-    padding: 7px 14px;
+    padding: 8px 14px;
   }
-  /* On narrow mobile wrap, switch speech tail to top-pointing if wrapped onto second line */
   .hd-speech-cue::before {
     display: none;
   }
-  .hd-hero-cta-wrap {
-    margin-top: 20px;
-    width: 100%;
+  .hd-crt-cta {
+    min-width: 205px;
+    min-height: 56px;
+    padding: 12px 22px 14px;
+    font-size: 15.5px;
   }
-  .hd-hero-cta {
-    width: 100%;
-    min-width: 0;
-    min-height: 60px;
-    font-size: 17px;
-  }
-  .hd-tk-stores {
-    justify-content: flex-start;
+  .hd-quirky {
+    padding: 120px 0 !important;
+    background:
+      linear-gradient(180deg,
+        #09090b 0px,
+        #22242d 38px,
+        #7f838d 82px,
+        #f2f1ec 132px,
+        #f2f1ec calc(100% - 132px),
+        #7f838d calc(100% - 82px),
+        #22242d calc(100% - 38px),
+        #0b0c10 100%) !important;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hd-hero-clash-img,
+  .hd-hero-clash-video,
   .hd-hero-clash-glow,
   .hd-hero-wordmark img,
   .hd-hero-ktitle,
   .hd-hero-asmr-row,
-  .hd-hero-cta,
-  .hd-hero-cta::before,
+  .hd-speech-wrap,
   .hd-speech-cue,
+  .hd-crt-stage,
+  .hd-crt-stage::before,
+  .hd-crt-glass,
+  .hd-crt-cta,
+  .hd-crt-cta::before,
   .hd-side-trigger,
   .hd-side-trigger::after,
   .hd-trailer-pill,
@@ -1148,7 +1304,8 @@ body[data-page="studio"] .site-footer {
   .hd-tenkey .hd-tk-stores,
   .hd-tenkey .hd-trailer-row,
   .hd-tenkey .hd-tk-actions,
-  .hd-tk-trio .hd-tk-screen-frame,
+  .hd-tk-clips-left .hd-tk-screen-frame,
+  .hd-tk-crt-col,
   .hd-quirky .hd-qb-tag,
   .hd-quirky .project-stores,
   .hd-quirky .hd-cta-row,
@@ -1163,6 +1320,9 @@ body[data-page="studio"] .site-footer {
     opacity: 1;
     filter: none;
     transform: none;
+  }
+  .hd-crt-video {
+    filter: grayscale(100%) contrast(1.12) brightness(.84);
   }
   .hd-edge-top,
   .hd-edge-bot,

@@ -127,7 +127,7 @@
 
   /* ---------- gameplay video: plays only on screen, never with reduced motion ---------- */
   function setupVideos(reduced) {
-    const videos = [...document.querySelectorAll("[data-hero-gameplay], .hd-crt-video")];
+    const videos = [...document.querySelectorAll("[data-hero-gameplay], .hd-crt-video, .hd-hero-clash-video")];
     if (!videos.length) return;
     if (reduced) {
       for (const video of videos) { video.autoplay = false; video.pause(); }
@@ -607,9 +607,89 @@
     });
   }
 
+  /* ---------- Half-beat silky inertia scroll (subtle editorial lag, zero fight on touch/scrollbar/sidebar) ---------- */
+  function setupSmoothScroll(reduced) {
+    if (reduced || typeof window === "undefined") return;
+    if (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches) return;
+    let currentY = window.scrollY;
+    let targetY = currentY;
+    let rafId = 0;
+    let lastT = 0;
+    let wheelActive = false;
+
+    const maxY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const tick = (now) => {
+      const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
+      lastT = now;
+      const diff = targetY - currentY;
+      if (Math.abs(diff) < 0.45) {
+        currentY = targetY;
+        window.scrollTo({ top: Math.round(currentY), left: 0, behavior: "instant" });
+        rafId = 0;
+        lastT = 0;
+        wheelActive = false;
+        return;
+      }
+      // Half-beat inertia damping (frame-rate independent across 60/120Hz)
+      const factor = 1 - Math.exp(-dt * 7.2);
+      currentY += diff * factor;
+      window.scrollTo({ top: currentY, left: 0, behavior: "instant" });
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (!rafId) {
+        lastT = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    addEventListener("wheel", (ev) => {
+      if (ev.ctrlKey || ev.defaultPrevented) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".hd-side-panel, [role='dialog'], .tk-trailer-modal")) return;
+      if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+      ev.preventDefault();
+      if (!wheelActive) {
+        currentY = window.scrollY;
+        targetY = currentY;
+        wheelActive = true;
+      }
+      const modeMult = ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? window.innerHeight : 1;
+      targetY = clamp(targetY + ev.deltaY * modeMult, 0, maxY());
+      start();
+    }, { passive: false });
+
+    addEventListener("scroll", () => {
+      if (!rafId) {
+        currentY = window.scrollY;
+        targetY = currentY;
+      }
+    }, { passive: true });
+
+    // Smooth anchor jumps (white speech bubble -> #games, nav Games, etc.) use the exact same half-beat curve!
+    document.addEventListener("click", (ev) => {
+      const link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+      if (!link || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+      const id = link.getAttribute("href").slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      ev.preventDefault();
+      currentY = window.scrollY;
+      wheelActive = true;
+      targetY = clamp(Math.round(el.getBoundingClientRect().top + window.scrollY - (id === "studio" ? 0 : 68)), 0, maxY());
+      start();
+      history.replaceState(null, "", `#${id}`);
+    });
+  }
+
   function setupSpeechCueAndDrawer() {
     const cue = document.querySelector("[data-speech-cue]");
     if (cue) {
+      const reveal = () => cue.classList.add("is-ready");
+      if (reducedMotion()) reveal();
+      else setTimeout(reveal, 1050);
       const updateCue = () => cue.classList.toggle("is-hidden", window.scrollY > 90);
       addEventListener("scroll", updateCue, { passive: true });
       updateCue();
@@ -641,6 +721,7 @@
     setupLiveVersion();
     setupHeaderTheme();
     setupHeroGlide(reduced);
+    setupSmoothScroll(reduced);
     setupSpeechCueAndDrawer();
     setupVideos(reduced);
     setupPressables();

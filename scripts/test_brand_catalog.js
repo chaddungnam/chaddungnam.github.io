@@ -145,8 +145,9 @@ for (const [file, locale] of marketingPages.filter(([name]) => /^index(?:_[a-z]{
   assert.doesNotMatch(html, /European Restroom Map/, `${file} must not reveal non-game projects`);
   assert.doesNotMatch(html, /project-k\/|\bproject k\b/i, `${file} must not reference the retired project`);
   assert.match(html, /data-youtube-feed/, `${file} synchronized YouTube feed`);
-  assert.match(html, /<section class="hd-hero" id="studio"[\s\S]*?class="hd-hero-clash"/, `${file} Option 1 wide clash hero`);
-  assert.doesNotMatch(html, /class="hd-crt-stage"/, `${file} no CRT monitor box on home hero`);
+  assert.match(html, /<section class="hd-hero" id="studio"[\s\S]*?class="hd-hero-clash"/, `${file} Option 1 slow-mo clash hero`);
+  assert.match(html, /assets\/media\/home\/tenkey-hero-clash-loop\.mp4/, `${file} slow-mo laser clash loop`);
+  assert.match(html, /<section class="hd-tenkey" id="games"[\s\S]*?class="hd-crt-stage"/, `${file} #games mounts CRT stage on right`);
   assert.match(html, /data-speech-cue/, `${file} scroll invitation speech bubble`);
   assert.match(html, /data-side-dock/, `${file} floating side drawer`);
   assert.match(html, /https:\/\/www\.threads\.com\/@houseduck_germany/, `${file} updated Threads handle`);
@@ -158,7 +159,7 @@ for (const [file, locale] of marketingPages.filter(([name]) => /^index(?:_[a-z]{
   assert.match(html, /data-project="quirky-ball"/, `${file} Quirky Ball zone`);
   assert.ok(html.indexOf("data-tenkey") < html.indexOf('data-project="quirky-ball"'), `${file} 10key Survival comes first`);
   assert.equal((html.match(/data-hero-gameplay/g) || []).length, 4, `${file} four phone loops: three 10key Survival clips and Quirky Ball`);
-  assert.match(html, /assets\/media\/home\/tenkey-hero-clash\.jpg/, `${file} Option 1 wide clash hero artwork`);
+  assert.match(html, /assets\/media\/home\/tenkey-hero-clash\.jpg/, `${file} Option 1 wide clash poster`);
   assert.match(html, /assets\/media\/tenkey-clips\/trailer\.mp4[\s\S]*tenkey-clips\/speeding\.mp4[\s\S]*tenkey-clips\/overclock\.mp4/, `${file} 10key Survival clips: trailer, speeding flip, OVERCLOCK race`);
   assert.match(quirkyBlock, /<video\b[^>]*data-hero-gameplay[^>]*poster="quirky-ball\/v2\/loop-poster\.webp"[^>]*><source src="quirky-ball\/v2\/loop\.mp4" type="video\/mp4"><source src="quirky-ball\/v2\/loop\.webm" type="video\/webm">/, `${file} Quirky Ball section plays its own 2.0 loop in a phone`);
   assert.doesNotMatch(html.replace(/<head>[\s\S]*<\/head>/, ""), /id="comrade"|comrade-gameplay\.mp4|comrade|동무|genosse/i, `${file} Comrade is completely removed from home`);

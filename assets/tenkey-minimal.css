@@ -1,0 +1,454 @@
+/* 10key Survival Detail Page — Minimal itch.io-Grade Obsidian Override */
+html,
+body.tk-page {
+  background: #08090c !important;
+  color: #f5f2ea !important;
+  color-scheme: dark;
+}
+
+body.tk-page .site-header {
+  background: rgba(8, 9, 12, .88) !important;
+  border-bottom: 1px solid rgba(245, 242, 234, .08) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+body.tk-page .tk-nav-link {
+  color: rgba(245, 242, 234, .80) !important;
+}
+body.tk-page .tk-nav-link:hover {
+  color: #ffd23f !important;
+}
+body.tk-page .tk-lang a {
+  color: rgba(245, 242, 234, .68) !important;
+}
+body.tk-page .tk-lang a[aria-current="page"] {
+  color: #ffd23f !important;
+  border-color: rgba(255, 210, 63, .52) !important;
+}
+
+@keyframes tkmRgbSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes tkmKeyBreathe {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .82)) drop-shadow(0 0 14px rgba(255, 210, 63, .16)); }
+  45% { transform: translateY(-5px) scale(1.026); filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .88)) drop-shadow(0 0 28px rgba(255, 210, 63, .42)); }
+}
+@keyframes tkmGleam {
+  0%, 58% { transform: translateX(-145%) skewX(-24deg); opacity: 0; }
+  66% { opacity: .88; }
+  84%, 100% { transform: translateX(165%) skewX(-24deg); opacity: 0; }
+}
+@keyframes tkmDemoPulse {
+  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .44), 0 3px 0 #5b0912, 0 6px 16px rgba(239, 59, 72, .42); }
+  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 3px 0 #5b0912, 0 8px 24px rgba(255, 72, 86, .68); }
+}
+
+/* ---------- Minimal Obsidian Hero: Left Stores & Trailer | Right Roulette CRT + itch.io Play ---------- */
+.tk-hero.tkm-hero {
+  position: relative;
+  padding: clamp(92px, 10vh, 118px) 0 clamp(56px, 7vw, 88px) !important;
+  background:
+    radial-gradient(ellipse 76% 62% at 72% 38%, rgba(255, 210, 63, .07) 0%, transparent 66%),
+    #08090c !important;
+  border-bottom: 1px solid rgba(245, 242, 234, .08);
+}
+.tk-hero.tkm-hero::before,
+.tk-hero.tkm-hero::after {
+  display: none !important;
+}
+.tkm-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.02fr);
+  align-items: center;
+  gap: clamp(32px, 4.8vw, 64px);
+}
+.tkm-logo-img {
+  display: block;
+  width: min(360px, 78vw);
+  height: auto;
+  filter: drop-shadow(0 14px 32px rgba(0, 0, 0, .75));
+}
+.tkm-hero #game-title {
+  margin: 14px 0 0;
+  color: #f5f2ea;
+  font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.tkm-hero #game-title .tk-title-alt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tk-ticker {
+  display: none !important;
+}
+.tkm-pitch {
+  margin: 10px 0 0;
+  color: #ffd23f;
+  font-size: clamp(.98rem, 1.25vw, 1.1rem);
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.tkm-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 12px;
+  margin-top: 26px;
+}
+.tkm-store-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.tkm-rgb {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(245, 242, 234, .18);
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 200ms ease;
+}
+.tkm-rgb::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240%;
+  aspect-ratio: 1;
+  background: conic-gradient(from 0deg, #ff385c, #ffb800, #38ef7d, #00d2ff, #8a4bff, #ff385c);
+  transform: translate(-50%, -50%) rotate(0deg);
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.tkm-rgb:hover,
+.tkm-rgb:focus-visible {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .72), 0 0 22px rgba(255, 210, 63, .22);
+}
+.tkm-rgb:hover::before,
+.tkm-rgb:focus-visible::before {
+  opacity: 1;
+  animation: tkmRgbSpin 2.4s linear infinite;
+}
+.tkm-rgb > img,
+.tkm-steam {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 46px;
+  width: auto;
+  border-radius: 10px;
+  background: #0b0b0e;
+}
+.tkm-steam {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px;
+  box-sizing: border-box;
+  border: 1px solid rgba(245, 242, 234, .16);
+  color: rgba(245, 242, 234, .70);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.tkm-steam svg { width: 22px; height: 22px; fill: currentColor; opacity: .74; flex-shrink: 0; }
+.tkm-steam span { display: flex; flex-direction: column; text-align: left; }
+.tkm-steam small { font-size: 8.5px; font-weight: 700; letter-spacing: .08em; opacity: .75; }
+.tkm-steam strong { font-size: 15px; font-weight: 800; color: rgba(245, 242, 234, .84); }
+.tkm-cap { font-size: 12px; font-weight: 700; color: rgba(245, 242, 234, .56); }
+.tkm-cap-free { color: #46c86e; }
+.tkm-cap-event { color: #ffd23f; }
+
+.tkm-trailer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(245, 242, 234, .10);
+}
+.tkm-duck {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 210, 63, .55);
+}
+.tkm-trailer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 78, 88, .38);
+  border-radius: 999px;
+  background: rgba(255, 56, 72, .09);
+  color: #f5f2ea;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.tkm-trailer-btn:hover,
+.tkm-trailer-btn:focus-visible {
+  border-color: rgba(255, 210, 63, .88);
+  background: linear-gradient(135deg, rgba(255, 42, 68, .30) 0%, rgba(255, 210, 63, .22) 100%);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(255, 42, 68, .36);
+}
+.tkm-hero .hd-share-row {
+  margin-top: 16px;
+  gap: 8px;
+}
+.tkm-hero .hd-share-row .hd-share-key,
+.tkm-hero .hd-share-row button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid rgba(245, 242, 234, .16) !important;
+  border-radius: 999px !important;
+  background: rgba(245, 242, 234, .05) !important;
+  color: rgba(245, 242, 234, .76) !important;
+  box-shadow: none !important;
+  font-size: 12.5px !important;
+}
+.tkm-fine {
+  margin: 16px 0 0;
+  font-size: 11.5px;
+  color: rgba(245, 242, 234, .46);
+  line-height: 1.5;
+}
+.tkm-fine a {
+  color: rgba(245, 242, 234, .72);
+  text-decoration: underline;
+}
+
+/* Signature CRT Monitor + Gold Keycap on Detail Page Right Column */
+.tkm-crt {
+  --crt-w: min(580px, 100%);
+  position: relative;
+  width: var(--crt-w);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: calc(var(--crt-w) * 0.046642) calc(var(--crt-w) * 0.052239) calc(var(--crt-w) * 0.126866);
+  box-sizing: border-box;
+  filter: drop-shadow(0 28px 56px rgba(0, 0, 0, .86));
+}
+.tkm-crt::before {
+  content: "● DEMO";
+  position: absolute;
+  top: calc(var(--crt-w) * 0.068);
+  right: calc(var(--crt-w) * 0.084);
+  z-index: 8;
+  pointer-events: none;
+  padding: 5px 10px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ef3b48 0%, #b51524 100%);
+  border: 1.5px solid rgba(255, 174, 180, .68);
+  color: #fff6f6;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .14em;
+  line-height: 1;
+  animation: tkmDemoPulse 2.8s ease-in-out infinite;
+}
+.tkm-crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/media/home/crt-roulette-frame.png") center top / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: 6;
+}
+.tkm-crt-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #07080a;
+  box-shadow: 0 0 0 8px #111114;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tkm-crt-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.12) brightness(.84);
+}
+.tkm-crt-cta {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  overflow: hidden;
+  min-width: clamp(220px, 24vw, 300px);
+  min-height: 66px;
+  padding: 15px 28px 17px;
+  box-sizing: border-box;
+  border: 2px solid #261d09;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffeb8a 0%, #ffd23f 34%, #f2b416 86%, #d99406 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 253, 238, .92), inset 0 -4px 0 rgba(168, 102, 4, .56), 0 8px 0 #9f6706, 0 10px 0 #1a1306, 0 20px 36px rgba(0, 0, 0, .86);
+  color: #161106;
+  font-size: clamp(16.5px, 1.5vw, 20px);
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+  animation: tkmKeyBreathe 3.8s ease-in-out infinite;
+  transition: transform 90ms ease, filter 160ms ease;
+}
+.tkm-crt-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 54%;
+  background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
+  pointer-events: none;
+  animation: tkmGleam 3.8s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+.tkm-crt-cta svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: #161106;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.tkm-crt-cta:hover {
+  animation-play-state: paused;
+  filter: brightness(1.07);
+  transform: translateY(-4px) scale(1.028);
+  color: #161106;
+}
+
+/* ---------- Minimal Visual Media Grids (Zero Prose!) ---------- */
+.tkm-sec {
+  padding: clamp(52px, 6vw, 84px) 0 !important;
+  background: #09090b !important;
+  border-bottom: 1px solid rgba(245, 242, 234, .07);
+}
+.tkm-sec-alt {
+  background: #0c0d12 !important;
+}
+.tkm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.tkm-head h2 {
+  margin: 0;
+  color: #f5f2ea;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+.tkm-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+.tkm-card {
+  background: #12141b;
+  border: 1px solid rgba(245, 242, 234, .09);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+.tkm-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 210, 63, .42);
+}
+.tkm-card-vid {
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  background: #08090c;
+  overflow: hidden;
+}
+.tkm-card-vid video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tkm-card-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.tkm-card-cap h3 {
+  margin: 0;
+  color: #f5f2ea;
+  font-size: 15.5px;
+  font-weight: 800;
+}
+.tkm-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 210, 63, .12);
+  border: 1px solid rgba(255, 210, 63, .28);
+  color: #ffd23f;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Devlog & Footer Dark Polish */
+.tkm-sec .tk-devlog-all {
+  color: rgba(245, 242, 234, .78);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.tkm-sec .tk-devlog-card {
+  background: #12141b !important;
+  border: 1px solid rgba(245, 242, 234, .09) !important;
+  border-radius: 14px !important;
+}
+.tkm-sec .tk-devlog-body strong {
+  color: #f5f2ea !important;
+}
+body.tk-page .tk-footer {
+  background: #08090c !important;
+  border-top: 1px solid rgba(245, 242, 234, .08) !important;
+}
+
+@media (max-width: 960px) {
+  .tkm-hero-grid { grid-template-columns: 1fr; }
+  .tkm-crt { --crt-w: min(560px, 94vw); }
+}
+@media (max-width: 720px) {
+  .tkm-grid-3 { grid-template-columns: 1fr; }
+  .tkm-card-vid { aspect-ratio: 9 / 12; }
+  .tkm-crt-cta { min-width: 205px; min-height: 56px; font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tkm-crt::before, .tkm-crt-cta, .tkm-crt-cta::before, .tkm-rgb::before { animation: none !important; }
+}

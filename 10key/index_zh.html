@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#141414">
+  <meta name="theme-color" content="#08090c">
   <title>咔噠求生（10key Survival）iOS 與 Android 版及試玩 | House Duck</title>
   <meta name="description" content="與鍵盤一起享受爽快動作 ASMR！化身活生生的數字鍵盤挖穿 3D 鍵盤，還能挑戰超頻競速賽道。iOS、Android 正式推出，PC 瀏覽器可至 itch.io 免費試玩（10KEY Lv 1–8・競速每日 5 場）。">
   <meta property="og:title" content="咔噠求生（10key Survival）iOS 與 Android 版及試玩 | House Duck"><meta property="og:description" content="與鍵盤一起享受爽快動作 ASMR！iOS・Android 推出，itch.io 免費試玩（10KEY Lv 1–8・競速每日 5 場）。"><meta property="og:type" content="website"><meta property="og:site_name" content="House Duck"><meta property="og:locale" content="zh_TW"><meta property="og:url" content="https://houseduck.in/10key/index_zh.html"><meta property="og:image" content="https://houseduck.in/assets/media/share/tenkey-share-zh.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="《咔噠求生》分享圖片：3D 鍵盤上的數字鍵與滑鼠"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image:alt" content="《咔噠求生》分享圖片：3D 鍵盤上的數字鍵與滑鼠">
@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/assets/brand-site.css">
   <link rel="stylesheet" href="/assets/share-sheet.css?v=20261202-polish">
   <link rel="stylesheet" href="/assets/tenkey-page.css?v=20261216-tk734">
+  <link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v1">
   <link rel="stylesheet" href="/assets/tenkey-launch.css?v=20261201-polish">
   <link rel="stylesheet" href="/assets/tenkey-studio-fx.css?v=20261216-tk734">
   <script>try{var _l=new URLSearchParams(location.search).get("launch");if(_l==="preview"||Date.now()>=1795021200000)document.documentElement.classList.add("tk-launch","tk-itch-open","tk-sale-event");}catch(e){}</script>
@@ -38,85 +39,101 @@
     <a class="brand-lockup" href="../index_en.html?lang=en" aria-label="House Duck"><img class="brand-duck-image" src="/assets/house-duck-logo-96.webp" width="96" height="96" alt="" decoding="async"><img class="brand-wordmark-image" src="/assets/house-duck-wordmark-360.webp" width="360" height="84" alt="House Duck" decoding="async"></a>
     <nav class="tk-nav" aria-label="主選單">
       <a class="tk-nav-link" href="../index_en.html?lang=en#games">遊戲</a>
-      <a class="tk-nav-link" href="#prereg" data-itch-gate>試玩</a>
+      <a class="tk-nav-link" href="https://houseduck.itch.io/10key-survival#custom-l-zhtw" target="_blank" rel="noopener">試玩</a>
       <a class="tk-nav-link" href="#devlog">開發日誌</a>
       <a class="tk-nav-link tk-nav-press" href="press/en.html">媒體資料</a>
       <a class="tk-nav-link" href="/support/?game=tenkey&amp;lang=en">客服</a>
       <a class="tk-nav-link tk-nav-social" href="https://www.youtube.com/@Sergeant_Houseduck" target="_blank" rel="noopener" aria-label="YouTube"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span class="tk-nav-social-label">YouTube</span></a>
-      <a class="tk-nav-link tk-nav-social" href="https://www.threads.com/@houseduck_germany" target="_blank" rel="noopener" aria-label="Threads"><svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.195 47.292 9.643 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.19 18.963-18.944 18.392-42.691 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.552zm-43.091 40.919c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274z"/></svg><span class="tk-nav-social-label">Threads</span></a>
-      <a class="tk-nav-link tk-nav-cta" href="#prereg" data-prereg-jump data-prelaunch>事前預約</a><a class="tk-nav-link tk-nav-cta" href="#download" data-launch>下載</a>
+      <a class="tk-nav-link tk-nav-social" href="https://www.threads.com/@houseduck_germany" target="_blank" rel="noopener" aria-label="Threads"><svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.195 47.292 9.643 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.19 18.963-18.944 18.392-42.691 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.552zm-43.091 40.919c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274z"/></svg><span class="tk-nav-social-label">Threads</span></a><a class="tk-nav-link tk-nav-cta" href="#download" data-launch>下載</a>
       <span class="tk-lang" role="group" aria-label="語言"><a href="index.html?lang=ko" lang="ko" hreflang="ko" data-lang-link="ko">KO</a><a href="index_en.html?lang=en" lang="en" hreflang="en" data-lang-link="en">EN</a><a href="index_de.html?lang=de" lang="de" hreflang="de" data-lang-link="de">DE</a><a href="index_ja.html?lang=ja" lang="ja" hreflang="ja" data-lang-link="ja">JA</a><a href="index_zh.html?lang=zh" lang="zh-Hant" hreflang="zh-Hant" data-lang-link="zh" aria-current="page">中文</a></span>
     </nav>
   </div></header>
 
   <main id="main-content">
-    <section class="tk-hero" aria-labelledby="game-title">
-      <div class="tk-wrap tk-hero-grid">
-        <div class="tk-hero-copy">
-          <picture class="tk-logo"><img src="/assets/media/tenkey-itch/banner.webp" width="960" height="300" alt="咔噠求生標誌，以及 3D 鍵盤上的數字鍵盤與滑鼠" decoding="async" fetchpriority="high"></picture>
+    <section class="tk-hero tkm-hero" id="download" aria-labelledby="game-title">
+      <div class="tk-wrap tkm-hero-grid">
+        <div class="tkm-copy">
+          <img class="tkm-logo-img" src="/assets/media/home/tenkey-logo-horiz.png" width="1100" height="269" alt="10key Survival" decoding="async">
           <h1 id="game-title"><span class="tk-title-main">10key Survival</span> <span class="tk-title-alt" lang="zh-Hant">咔噠求生</span></h1>
-          <p class="tk-pitch">與鍵盤一起享受爽快動作 ASMR！</p>
-          <p class="tk-lede">每敲碎一顆鍵帽都響起真實機械鍵盤聲。在 3D 鍵盤上暢快挖掘求生，還能切入超頻競速賽道甩尾衝刺、抽道具箱。</p>
-          <ul class="tk-chips" data-launch aria-label="一眼看懂"><li class="is-gold">免費試玩 · LV 1-3 · 競速每日 5 場</li><li>全新模式 · 超頻競速</li><li>真實鍵盤聲 · ASMR</li><li>支援 21 種語言</li></ul>
-          <section class="tk-dl" id="download" aria-labelledby="download-title" data-launch>
-            <div class="tk-dl-mobile"><div class="tk-dl-mobile-copy"><h2 id="download-title"><span data-store-out>現已上市！</span><span data-store-wait>即將上市！</span></h2>
-            <div class="tk-dl-stores"><span class="tk-badge-item is-soon"><a class="tk-badge" data-launch-store="ios" data-ct="site_zh" hidden><img src="/assets/store-badges/app-store-zh.svg" width="144" height="48" alt="在 App Store 下載" decoding="async"></a><span class="tk-badge-soon">App Store 版準備中</span></span><span class="tk-badge-item is-soon"><a class="tk-badge" data-launch-store="android" data-ct="site_zh" hidden><img class="is-padded" src="/assets/store-badges/google-play-zh.png" width="161" height="62" alt="立即前往 Google Play 下載"></a><span class="tk-badge-soon">Google Play 版準備中</span></span></div>
-            <p class="tk-dl-sub">iPhone 請到 App Store，Android 請到 Google Play 下載。</p></div>
-            <a class="tk-dl-qr-wrap" href="/10key/get/?src=site_zh&amp;lang=zh"><span class="tk-dl-qr"><img src="/assets/media/tenkey-get/qr-get.svg" width="104" height="104" alt="手機下載 QR 碼：houseduck.in/10key/get/" loading="lazy" decoding="async"></span><span class="tk-dl-qr-cap">手機掃碼下載</span></a></div>
-            <div class="tk-dl-pc"><p class="tk-dl-label" lang="en">DEMO ON PC</p><div class="tk-dl-pc-row"><a class="tk-dl-itch" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener"><span class="tk-key-face"><svg class="tk-itch-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 4.95v1.03c0 1.303 1.22 2.45 2.325 2.45 1.33 0 2.436-1.102 2.436-2.41 0 1.308 1.07 2.41 2.4 2.41 1.328 0 2.362-1.102 2.362-2.41 0 1.308 1.137 2.41 2.466 2.41h.024c1.33 0 2.466-1.102 2.466-2.41 0 1.308 1.034 2.41 2.363 2.41 1.33 0 2.4-1.102 2.4-2.41 0 1.308 1.106 2.41 2.435 2.41C22.78 8.43 24 7.282 24 5.98V4.95c-.02-.62-2.082-2.99-3.13-3.612-3.253-.114-5.508-.134-8.87-.133-3.362 0-7.945.053-8.87.133zm6.376 6.477a2.74 2.74 0 0 1-.468.602c-.5.49-1.19.795-1.947.795a2.786 2.786 0 0 1-1.95-.795c-.182-.178-.32-.37-.446-.59-.127.222-.303.412-.486.59a2.788 2.788 0 0 1-1.95.795c-.092 0-.187-.025-.264-.052-.107 1.113-.152 2.175-.168 2.95v.005l-.006 1.167c.02 2.334-.23 7.564 1.03 8.85 1.952.454 5.545.662 9.15.663 3.605 0 7.198-.21 9.15-.664 1.26-1.284 1.01-6.514 1.03-8.848l-.006-1.167v-.004c-.016-.776-.06-1.838-.168-2.951-.077.027-.172.052-.263.052a2.788 2.788 0 0 1-1.95-.795c-.184-.178-.36-.368-.486-.59-.127.22-.265.412-.447.59a2.786 2.786 0 0 1-1.95.794c-.756 0-1.446-.304-1.946-.794a2.74 2.74 0 0 1-.469-.602 2.78 2.78 0 0 1-.49.602 2.786 2.786 0 0 1-1.95.794h-.12a2.786 2.786 0 0 1-1.95-.794 2.78 2.78 0 0 1-.49-.602zm-.448 2.576c.794 0 1.503.001 2.382.93h1.12c.879-.93 1.588-.93 2.382-.93 1.258 0 2.362 1.06 2.362 2.362 0 .454-.12.9-.356 1.298l.95 3.694c.233.903-.043 1.883-.912 2.132-.868.248-1.693-.18-2.062-1.014l-.932-2.094c-.787.12-1.565.174-2.062.174-.497 0-1.275-.054-2.062-.174l-.932 2.094c-.37.834-1.194 1.262-2.062 1.014-.869-.25-1.145-1.23-.912-2.132l.95-3.694a2.473 2.473 0 0 1-.356-1.298c0-1.302 1.104-2.362 2.362-2.362zm2.942 2.323l-1.95 2.043h1.16v1.696h1.58v-1.696h1.16l-1.95-2.043z"/></svg><span>在 itch.io 試玩</span><span class="tk-itch-arrow" aria-hidden="true">↗</span></span></a><span class="tk-steam-soon"><span class="tk-steam-name"><svg class="tk-steam-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/></svg>Steam</span><span>2027 年推出</span></span></div><p class="tk-dl-note">直接在 PC 瀏覽器開玩：10KEY Lv 1–8＋競速每日 5 場，不用安裝。</p><a class="tk-text-link" href="/10key/get/?src=site_zh&amp;lang=zh">傳到手機（QR 碼）→</a></div>
-          </section>
-          <section class="tk-prereg" id="prereg" data-prelaunch aria-labelledby="prereg-title" data-prereg data-endpoint="https://frepunpqswciugwoyvxo.supabase.co/functions/v1/tenkey-prereg" data-locale="zh" data-consent-version="2026-11-04b" data-msgs='{"sending": "傳送中…", "ok": "事前預約完成！上市當天會把下載連結寄到這個信箱。確認信已寄出，itch.io 試玩連結就在下方。", "invalid": "請確認電子郵件地址。", "consent": "請勾選同意方塊。", "busy": "目前預約人數過多，請稍後再試。", "mail": "確認信寄送失敗，請稍後再試。", "error": "連線失敗，請稍後再試。", "offline": "無法載入事前預約，請稍後重新整理頁面再試一次。"}'>
-            <h2 id="prereg-title">事前預約進行中</h2>
-            <p class="tk-prereg-sub">留下電子郵件，上市當天只寄一封信給你，附上 iOS 與 Android 下載連結。</p>
-            <form class="tk-form-body" method="post" novalidate data-prereg-form>
-              <div class="tk-form-row">
-                <label class="tk-field"><span class="tk-hp">電子郵件地址</span><input class="tk-input" type="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@example.com" aria-label="電子郵件地址" aria-describedby="prereg-status"></label>
-                <button class="tk-key" type="submit" disabled><span class="tk-key-face">立即預約</span></button>
-              </div>
-              <label class="tk-hp" aria-hidden="true">website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-              <label class="tk-consent"><input type="checkbox" name="consent" required><span>我同意提供電子郵件地址以接收上市通知信，並同意 House Duck 將其雜湊值用於 Google Ads，向興趣相近的人顯示這款遊戲。地址會保留在事前預約名單中，取消訂閱後 30 天內刪除。<a href="/privacy/en.html#10key-prereg">隱私權政策（英文）</a></span></label>
-            </form>
-            <p class="tk-status" id="prereg-status" role="status" aria-live="polite" data-prereg-status></p>
-            <noscript><p class="tk-status" data-tone="err">事前預約需要在瀏覽器中開啟 JavaScript。</p></noscript>
-            <script>addEventListener("load",function(){var b=document.getElementById("prereg");if(!b||b.hasAttribute("data-ready"))return;b.classList.add("is-offline");var s=b.querySelector("[data-prereg-status]");try{s.textContent=JSON.parse(b.getAttribute("data-msgs")).offline;s.setAttribute("data-tone","err");}catch(e){}});</script>
-            <ul class="tk-facts"><li>iOS · Android</li><li>Steam 2027</li><li>支援 21 種語言</li></ul>
-          </section>
-          <div class="hd-share-row" role="group" aria-label="把這個頁面分享給朋友，或複製網址" data-share-row hidden><button class="hd-share-key" type="button" data-share-open>分享</button><button class="hd-share-key" type="button" data-share-copy>複製連結</button><span class="hd-share-note" role="status" aria-live="polite" data-share-status></span></div>
-          <p class="tk-paid"><span class="tk-paid-chip">Android 免費 · iOS 付費</span><span class="tk-paid-text">Android 免費遊玩（含廣告與 App 內購買），iOS 為付費 App（含 App 內購買；Steam 預計 2027）。itch.io 提供免費試玩（10KEY Lv 1–8・競速每日 5 場）。</span></p>
-          <ul class="tk-where" aria-label="遊玩環境" data-prelaunch><li><span class="tk-where-k">電腦</span><span>itch.io 試玩版・<b>建議用 PC 玩</b></span></li><li data-prelaunch><span class="tk-where-k">手機</span><span>Google Play・App Store（準備中）</span></li><li data-launch><span class="tk-where-k">手機</span><span>Google Play・App Store</span></li></ul>
-          <div class="tk-itch-slot" id="itch-demo" data-prelaunch>
-          <div class="tk-preview-row" data-itch-locked>
-            <p class="tk-perk"><span class="tk-lock-icon" aria-hidden="true"></span><span><strong>事前預約特典</strong> 完成預約後，立刻顯示 itch.io 免費試玩版（10KEY Lv 1–8・競速每日 5 場）連結。</span></p>
+          <p class="tkm-pitch">鍵盤動作 ASMR</p>
+          <div class="tkm-stores">
+            <div class="tkm-store-item">
+              <a class="tkm-rgb" href="https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival" data-launch-store="android" data-ct="site_zh" target="_blank" rel="noopener" aria-label="Google Play 下載"><img src="/assets/store-badges/google-play-en.svg" width="155" height="46" alt="Google Play 下載" decoding="async"></a>
+              <span class="tkm-cap tkm-cap-free">完整版免費</span>
+            </div>
+            <div class="tkm-store-item">
+              <a class="tkm-rgb" href="https://apps.apple.com/app/10key-survival/id6824972492" data-launch-store="ios" data-ct="site_zh" target="_blank" rel="noopener" aria-label="App Store 下載"><img src="/assets/store-badges/app-store-zh.svg" width="138" height="46" alt="App Store 下載" decoding="async"></a>
+              <span class="tkm-cap tkm-cap-event">限時免費</span>
+            </div>
+            <div class="tkm-store-item">
+              <span class="tkm-steam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.67l6.43 2.66a3.43 3.43 0 0 1 1.94-.6c.06 0 .13 0 .19.01l2.86-4.14v-.06a4.58 4.58 0 1 1 4.58 4.58h-.11l-4.08 2.91v.14a3.44 3.44 0 0 1-6.82.68L.46 14.9A12 12 0 1 0 11.98 0z"/></svg><span><small>COMING SOON</small><strong>Steam</strong></span></span>
+              <span class="tkm-cap">2027</span>
+            </div>
           </div>
-          <div class="tk-preview-row tk-unlock" data-itch-unlock hidden>
-            <a class="tk-preview" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener"><span class="tk-play-icon" aria-hidden="true"></span>在 itch.io 試玩</a>
-            <p class="tk-play-note">PC 瀏覽器直接體驗10KEY 模式 Lv 1–8 與超頻競速每日 5 場，免下載免註冊。</p>
+          <div class="tkm-trailer-row">
+            <svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
+            <img class="tkm-duck" src="/assets/house-duck-logo-96.webp" width="28" height="28" alt="" decoding="async">
+            <button type="button" class="tkm-trailer-btn" data-tk-play-trailer="zh">▶ 繁體中文預告</button>
           </div>
+          <div class="hd-share-row" role="group" data-share-row hidden><button class="hd-share-key" type="button" data-share-open>分享</button><button class="hd-share-key" type="button" data-share-copy>複製連結</button><span class="hd-share-note" role="status" aria-live="polite" data-share-status></span></div>
+          <p class="tkm-fine">Android 免費 · iOS 付費（特惠浮動）· 含內購與抽獎 · <a href="odds/zh.html">機率資訊</a></p>
+        </div>
+        <div class="tkm-crt-wrap">
+          <div class="tkm-crt">
+            <div class="tkm-crt-screen">
+              <video class="tkm-crt-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/home/tenkey-title-poster.webp" aria-hidden="true"><source src="/assets/media/home/tenkey-title-loop.mp4" type="video/mp4"></video>
+              <a class="tkm-crt-cta" href="https://houseduck.itch.io/10key-survival#custom-l-zhtw" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>在 itch.io 試玩</span></a>
+            </div>
           </div>
         </div>
-
-        <figure class="tk-screen">
-          <span class="tk-trio"><span class="tk-phone"><span class="tk-phone-shell"><video class="tk-screen-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/tenkey-clips/trailer-poster.webp" width="360" height="640" aria-label="10KEY 模式實機畫面：敲碎鍵帽並施放衝擊波"><source src="/assets/media/tenkey-clips/trailer.mp4" type="video/mp4"></video></span></span><span class="tk-phone"><span class="tk-phone-shell"><video class="tk-screen-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/tenkey-clips/overclock-poster.webp" width="360" height="640" aria-label="超頻競速實機畫面：甩尾充能直衝超頻加速"><source src="/assets/media/tenkey-clips/overclock.mp4" type="video/mp4"></video></span></span><span class="tk-phone"><span class="tk-phone-shell"><video class="tk-screen-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/tenkey-clips/speeding-poster.webp" width="360" height="640" aria-label="滑鼠模式（即將推出）：在暗紅曲面電路板上高速奔馳"><source src="/assets/media/tenkey-clips/speeding.mp4" type="video/mp4"></video></span></span></span>
-          <figcaption><span>實際遊玩畫面</span><button class="tk-video-toggle" type="button" data-tk-video-toggle data-pause-label="暫停影片" data-play-label="播放影片" aria-label="暫停影片"><span aria-hidden="true"></span></button></figcaption>
-        </figure>
       </div>
     </section>
 
-    <section class="tk-trailer" aria-labelledby="trailer-title">
-      <div class="tk-wrap tk-trailer-inner">
-        <h2 class="tk-trailer-title" id="trailer-title"><span class="tk-kicker" lang="en">TRAILER</span><span>選擇語言觀看預告片</span></h2>
-        <ul class="tk-trailer-list"><li><a class="tk-trailer-chip is-mine" data-trailer-lang="zh" data-trailer-id="_0IX_JzNKt8" href="https://www.youtube.com/shorts/_0IX_JzNKt8" target="_blank" rel="noopener" lang="zh-Hant" aria-label="播放繁體中文預告片"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>繁體中文</a></li><li><a class="tk-trailer-chip" data-trailer-lang="zh-cn" data-trailer-id="WxXnBfOUdQk" href="https://www.youtube.com/shorts/WxXnBfOUdQk" target="_blank" rel="noopener" lang="zh-Hans" aria-label="播放简体中文預告片"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>简体中文</a></li><li><a class="tk-trailer-chip" data-trailer-lang="en" data-trailer-id="DLD_NYvc4oE" href="https://www.youtube.com/shorts/DLD_NYvc4oE" target="_blank" rel="noopener" lang="en" aria-label="播放English預告片"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>English</a></li><li><a class="tk-trailer-chip" data-trailer-lang="ja" data-trailer-id="f5Jjwq0-doo" href="https://www.youtube.com/shorts/f5Jjwq0-doo" target="_blank" rel="noopener" lang="ja" aria-label="播放日本語預告片"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>日本語</a></li><li><a class="tk-trailer-chip" data-trailer-lang="ko" data-trailer-id="zu7ADdtnHeA" href="https://www.youtube.com/shorts/zu7ADdtnHeA" target="_blank" rel="noopener" lang="ko" aria-label="播放한국어預告片"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>한국어</a></li></ul>
-      </div>
-    </section>
-
-    <section class="tk-section tk-devlog" id="devlog" aria-labelledby="devlog-title">
+    <section class="tkm-sec" id="modes" aria-labelledby="modes-title">
       <div class="tk-wrap">
-        <div class="tk-devlog-head tk-reveal">
-          <div>
-            <p class="tk-kicker" lang="en">DEVLOG</p>
-            <h2 class="tk-h2" id="devlog-title">YouTube 開發日誌<small>記錄開發過程與每次更新的短片。</small></h2>
-          </div>
-          <a class="tk-devlog-all" href="https://www.youtube.com/playlist?list=PLEgRhG8dEn6c" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>查看完整播放清單 ↗</a>
+        <div class="tkm-head"><h2 id="modes-title">3 種模式</h2></div>
+        <div class="tkm-grid-3">
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-10key-poster.webp"><source src="/assets/media/tenkey-page/v4/mode-10key.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>10KEY 模式</h3><span class="tkm-tag">試玩 Lv 1–8 · 正式 Lv 30+</span></div>
+          </article>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-racing-poster.webp"><source src="/assets/media/tenkey-page/v4/mode-racing.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>超頻競速</h3><span class="tkm-tag">試玩 每日5次</span></div>
+          </article>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-mouse-poster.webp"><source src="/assets/media/tenkey-page/v4/mode-mouse.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>滑鼠模式</h3><span class="tkm-tag">即將推出</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tkm-sec tkm-sec-alt" id="inside" aria-labelledby="inside-title">
+      <div class="tk-wrap">
+        <div class="tkm-head"><h2 id="inside-title">Gameplay</h2></div>
+        <div class="tkm-grid-3">
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-loading-poster.webp"><source src="/assets/media/tenkey-page/v4/feat-loading.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>3D 鍵帽載入</h3></div>
+          </article>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-upgrade-poster.webp"><source src="/assets/media/tenkey-page/v4/feat-upgrade.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>永久強化</h3></div>
+          </article>
+          <article class="tkm-card">
+            <div class="tkm-card-vid"><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-gacha-poster.webp"><source src="/assets/media/tenkey-page/v4/feat-gacha.mp4" type="video/mp4"></video></div>
+            <div class="tkm-card-cap"><h3>模組抽卡</h3></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tkm-sec tk-devlog" id="devlog" aria-labelledby="devlog-title">
+      <div class="tk-wrap">
+        <div class="tkm-head">
+          <h2 id="devlog-title">YouTube Devlog</h2>
+          <a class="tk-devlog-all" href="https://www.youtube.com/playlist?list=PLEgRhG8dEn6c" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>播放清單 ↗</a>
         </div>
         <div class="tk-devlog-grid" data-tenkey-devlog-feed>
                               <a class="tk-devlog-card" data-devlog-card data-tk-play-trailer="zh" data-trailer-id="_0IX_JzNKt8" href="https://www.youtube.com/shorts/_0IX_JzNKt8" target="_blank" rel="noopener"><span class="tk-devlog-thumb"><img src="https://i.ytimg.com/vi/_0IX_JzNKt8/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="tk-devlog-play" aria-hidden="true"></span></span><span class="tk-devlog-body"><strong>不演了這就是廣告片笑死 [咔噠求生]</strong></span></a>
@@ -124,191 +141,10 @@
           <a class="tk-devlog-card" data-devlog-card href="https://www.youtube.com/watch?v=KQL2ljT4IoE" target="_blank" rel="noopener"><span class="tk-devlog-thumb"><img src="https://i.ytimg.com/vi_lc/KQL2ljT4IoE/maxresdefault_zh-Hant.jpg?sqp=CKCdptkGovOX_wMyEjBodHRwczovL2kueXRpbWcuY29tL3ZpL0tRTDJsalQ0SW9FL2hxZGVmYXVsdC5qcGc=&amp;rs=AOn4CLCt3S-N59GF-Aiux1RAidRSypvfTw" width="1280" height="720" alt="" loading="lazy" decoding="async"><span class="tk-devlog-play" aria-hidden="true"></span></span><span class="tk-devlog-body"><strong>為什麼Slotbound爆紅，我的遊戲卻不行？【獨立遊戲開發】</strong></span></a>
         </div>
         <div class="tk-devlog-foot">
-          <button class="tk-devlog-more" type="button" data-tenkey-devlog-more hidden>查看更多</button>
+          <button class="tk-devlog-more" type="button" data-tenkey-devlog-more hidden>載入更多</button>
         </div>
       </div>
     </section>
-
-    <section class="tk-section" id="how" aria-labelledby="how-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">HOW TO PLAY</p>
-        <h2 class="tk-h2 tk-reveal" id="how-title">挖、轉、活下去<small>唯一的出路就是往下。在數字鍵盤壞掉之前，盡量挖得越深越好。</small></h2>
-        <ol class="tk-steps">
-          <li class="tk-step tk-reveal" style="--i:0"><figure><img src="/assets/media/tenkey-itch/shot-dig-zh.webp?v=20261218" width="540" height="960" alt="敲碎鍵盤往下挖" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">1</span></figure><h3>挖掘</h3><p>按住方向，按鍵會裂開碎掉，掉出零件、金色鍵帽和寶箱。</p></li>
-          <li class="tk-step tk-reveal" style="--i:1"><figure><img src="/assets/media/tenkey-itch/shot-levelup-zh.webp?v=20261218" width="540" height="960" alt="升級轉盤" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">2</span></figure><h3>升級轉盤</h3><p>每次升級轉動 3D 技能轉盤，抽新技能、強化或修理，不滿意也能重轉。</p></li>
-          <li class="tk-step tk-reveal" style="--i:2"><figure><img src="/assets/media/tenkey-itch/shot-numlock-zh.webp?v=20261218" width="540" height="960" alt="輸入密碼逃出 NUM LOCK 牢籠" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">3</span></figure><h3>逃出 NUM LOCK</h3><p>被關住了？輸入畫面上的數字就能逃出。</p></li>
-          <li class="tk-step tk-reveal" style="--i:3"><figure><img src="/assets/media/tenkey-itch/shot-fever-zh.webp?v=20261218" width="540" height="960" alt="GOLDEN FEVER：分數加倍" loading="lazy" decoding="async"><span class="tk-step-num" aria-hidden="true">4</span></figure><h3>黃金狂熱</h3><p>狂熱期間分數 2 倍！</p></li>
-        </ol>
-      </div>
-    </section>
-    <section class="tk-section" id="evolve" aria-labelledby="evolve-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">SURVIVE &amp; EVOLVE</p>
-        <h2 class="tk-h2 tk-reveal" id="evolve-title">撐下去，再進化<small>挖得越深，鍵盤底下冒出的東西越多。不過你的數字鍵盤也會進化。</small></h2>
-        <h3 class="tk-h3 tk-reveal">追著你的傢伙</h3>
-        <div class="tk-threats">
-          <article class="tk-threat tk-reveal" style="--i:0"><img src="/assets/media/tenkey-page/v2/threat-mouse-en.webp?v=20261218" width="480" height="600" alt="沿著紅色路線衝撞的滑鼠" loading="lazy" decoding="async"><div><h4>滑鼠</h4><p>紅色路線一亮，滑鼠就會衝過來。閃開它；被抓住就左右連打！</p></div></article>
-          <article class="tk-threat tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/v2/threat-spacebar-en.webp?v=20261218" width="480" height="600" alt="即將砸下的空白鍵" loading="lazy" decoding="async"><div><h4>空白鍵</h4><p>空白鍵會從上方重重砸下。看到警告就看準落點閃開。</p></div></article>
-        </div>
-        <h3 class="tk-h3 tk-reveal">數字鍵盤的進化</h3>
-        <ol class="tk-evo">
-          <li class="tk-evo-step tk-reveal" style="--i:0"><img src="/assets/media/tenkey-page/v2/evo-tenkey-en.webp?v=20261218" width="600" height="500" alt="鍵盤上的數字鍵盤" loading="lazy" decoding="async"><p class="tk-tag">START</p><h4>數字鍵盤</h4><p>一開始是活生生的數字鍵盤。</p></li>
-          <li class="tk-evo-step tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/v2/evo-drift-en.webp?v=20261218" width="600" height="500" alt="甩尾鍵盤撞碎按鍵的畫面" loading="lazy" decoding="async"><p class="tk-tag">LV 7</p><h4>DRIFT</h4><p>Lv 7 進化分歧就能變成一路甩尾的鍵盤。</p></li>
-          <li class="tk-evo-step tk-reveal" style="--i:2"><img src="/assets/media/tenkey-page/v2/evo-robot.webp" width="600" height="500" alt="變身成機器人的數字鍵盤" loading="lazy" decoding="async"><p class="tk-tag is-full">LV 14 · 正式版</p><h4>機器人</h4><p>處於 DRIFT 狀態時，Lv 14 可挑戰機器人變身。倒下一次就退回 DRIFT，同一輪繼續。</p></li>
-        </ol>
-        <p class="tk-evo-note tk-reveal">一輪結束後，用零件做永久強化，再挖一次，挑戰賽季制排行榜。</p>
-      </div>
-    </section>
-    <section class="tk-section" id="modes" aria-labelledby="modes-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">THREE MODES · ONE DESK</p>
-        <h2 class="tk-h2 tk-reveal" id="modes-title">三種模式，同一張書桌<small>向下開挖的 10KEY 模式、藍色賽道超頻競速，以及即將登場的滑鼠模式。</small></h2>
-        <div class="tk-modes-grid is-three">
-          <article class="tk-mode-card tk-reveal" style="--i:0">
-            <div class="tk-mode-media is-single">
-              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-10key-poster.webp" aria-label="10KEY 模式實機畫面：敲碎鍵帽與衝擊波連擊"><source src="/assets/media/tenkey-page/v4/mode-10key.mp4" type="video/mp4"></video>
-            </div>
-            <div class="tk-mode-body">
-              <div class="tk-mode-head"><h3>10KEY 模式</h3><span class="tk-mode-badge">試玩 Lv 1–8 · 正式 Lv 30+</span></div>
-              <p>敲碎鍵帽、轉動升級轉盤疊加技能，一路進化成甩尾與機器人型態。</p>
-              <ul class="tk-mode-pills"><li>真實鍵盤聲</li><li>主動甩尾</li><li>機器人變身</li></ul>
-            </div>
-          </article>
-          <article class="tk-mode-card is-race tk-reveal" style="--i:1">
-            <div class="tk-mode-media is-single">
-              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-racing-poster.webp" aria-label="超頻競速實機畫面：甩尾充能發動超頻與雷射道具箱"><source src="/assets/media/tenkey-page/v4/mode-racing.mp4" type="video/mp4"></video>
-            </div>
-            <div class="tk-mode-body">
-              <div class="tk-mode-head"><h3>超頻競速</h3><span class="tk-mode-badge">1.0.4 · 每日 5 場</span></div>
-              <p>左右甩尾充能直衝超頻，轉出道具箱與雙週賽季排行對決。</p>
-              <ul class="tk-mode-pills"><li>甩尾加速</li><li>道具老虎機</li><li>賽季排行</li></ul>
-            </div>
-          </article>
-          <article class="tk-mode-card is-mouse tk-reveal" style="--i:2">
-            <div class="tk-mode-media is-single">
-              <video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/mode-mouse-poster.webp" aria-label="滑鼠模式開發中實機畫面：暗紅曲面電路板與球形力場"><source src="/assets/media/tenkey-page/v4/mode-mouse.mp4" type="video/mp4"></video>
-            </div>
-            <div class="tk-mode-body">
-              <div class="tk-mode-head"><h3>滑鼠模式</h3><span class="tk-mode-badge">即將推出</span></div>
-              <p>換滑鼠當主角，在暗紅曲面電路板上閃過電腦零件怪物與散熱風扇。</p>
-              <ul class="tk-mode-pills"><li>曲面電路板</li><li>跳台滑翔</li><li>後續更新</li></ul>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="tk-section" id="inside" aria-labelledby="inside-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">LOADING · UPGRADE · MODULES</p>
-        <h2 class="tk-h2 tk-reveal" id="inside-title">載入、強化、模組開箱<small>從開場組裝到抽箱育成，把機械鍵盤的手感做到每個細節。</small></h2>
-        <div class="tk-feat-grid">
-          <article class="tk-feat-card tk-reveal" style="--i:0">
-            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-loading-poster.webp" aria-label="3D 鍵帽逐一扣上軸體的載入動畫"><source src="/assets/media/tenkey-page/v4/feat-loading.mp4" type="video/mp4"></video></figure>
-            <div class="tk-feat-body"><h3>3D 組裝載入</h3><p>每局開始前，鍵帽一顆顆扣上軸體完成組裝。</p></div>
-          </article>
-          <article class="tk-feat-card tk-reveal" style="--i:1">
-            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-upgrade-poster.webp" aria-label="旋轉 3D 數字鍵盤的永久強化工作台"><source src="/assets/media/tenkey-page/v4/feat-upgrade.mp4" type="video/mp4"></video></figure>
-            <div class="tk-feat-body"><h3>永久強化</h3><p>用局內零件升級旋轉 3D 數字鍵盤各項數值。</p></div>
-          </article>
-          <article class="tk-feat-card tk-reveal" style="--i:2">
-            <figure><video data-card-video autoplay muted loop playsinline preload="none" width="280" height="498" poster="/assets/media/tenkey-page/v4/feat-gacha-poster.webp" aria-label="長按充能開啟稀有模組箱並抽中 SSR 記憶體"><source src="/assets/media/tenkey-page/v4/feat-gacha.mp4" type="video/mp4"></video></figure>
-            <div class="tk-feat-body"><h3>模組開箱</h3><p>長按充能打開軸體寶箱，收集各式電腦零件模組。</p></div>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section class="tk-section" id="full" aria-labelledby="full-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">DEMO VS FULL</p>
-        <h2 class="tk-h2 tk-reveal" id="full-title">試玩先爽手感，正式版無限開挖<small>itch.io 免費試玩10KEY Lv 1–8＋競速每日 5 場。正式版解鎖全進化、模組與無上限排行。</small></h2>
-        <div class="tk-full-grid">
-          <table class="tk-compare tk-reveal"><caption class="tk-sr">免費試玩與正式版比較</caption>
-            <thead><tr><td></td><th scope="col">免費試玩</th><th scope="col" class="is-full">正式版</th></tr></thead>
-            <tbody>
-            <tr><th scope="row">10KEY 模式</th><td>Lv 1 – 8</td><td class="is-full">過第 30 關後無盡深挖</td></tr>
-            <tr><th scope="row">超頻競速</th><td>每日 5 場</td><td class="is-full">無上限 · 排行 · 強化</td></tr>
-            <tr><th scope="row">DRIFT・機器人 <small>Lv 7 · Lv 14</small></th><td>DRIFT <small>Lv 7</small></td><td class="is-full"><span class="tk-yes"><span class="tk-sr">有</span></span></td></tr>
-            <tr><th scope="row">模組收集</th><td><span class="tk-yes"><span class="tk-sr">有</span></span></td><td class="is-full"><span class="tk-yes"><span class="tk-sr">有</span></span></td></tr>
-            <tr><th scope="row">貓貓拳・滑鼠模式</th><td><span class="tk-no"><span class="tk-sr">無</span></span></td><td class="is-full"><span class="tk-yes"><span class="tk-sr">有</span></span></td></tr>
-            <tr><th scope="row">支援語言</th><td>21 種語言</td><td class="is-full">21 種語言</td></tr>
-            <tr><th scope="row">平台</th><td>itch.io <small>PC 瀏覽器</small></td><td class="is-full">App&nbsp;Store · Google&nbsp;Play<small>Steam 2027</small></td></tr>
-            </tbody>
-          </table>
-          <div class="tk-updates">
-            <h3 class="tk-h3 tk-reveal">正式版與後續更新</h3>
-            <article class="tk-update tk-reveal" style="--i:0"><img src="/assets/media/tenkey-page/v2/up-cat-en.webp" width="600" height="500" alt="拍向電路板的巨大貓掌" loading="lazy" decoding="async"><div><p class="tk-tag is-full">正式版現已推出</p><h4>貓貓拳</h4><p>巨大的貓掌重重拍向電路板！在紅圈填滿前逃出去。</p></div></article>
-            <article class="tk-update tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/v4/mode-mouse-poster.webp" width="600" height="500" alt="滑鼠模式：暗紅電路板上的滑鼠" loading="lazy" decoding="async"><div><p class="tk-tag is-soon">即將推出</p><h4>滑鼠模式</h4><p>這次換你當滑鼠！在數字鍵盤和機器人的追擊下活下去。</p></div></article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="tk-section" id="controls" aria-labelledby="controls-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">CONTROLS</p>
-        <h2 class="tk-h2 tk-reveal" id="controls-title">操作方式<small>鍵盤、滑鼠或觸控皆可。</small></h2>
-        <dl class="tk-controls tk-reveal">
-          <div><dt>10KEY 移動・挖掘</dt><dd>數字鍵 <kbd>8</kbd> <kbd>4</kbd> <kbd>5</kbd> <kbd>6</kbd> · 方向鍵 · <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dd></div>
-          <div><dt>超頻競速 (PC)</dt><dd><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向鍵 · <kbd>Ctrl</kbd> 甩尾 · <kbd>Shift</kbd> 雷射</dd></div>
-          <div><dt>技能・甩尾</dt><dd>數字鍵 <kbd>7</kbd> <kbd>9</kbd> <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> (<kbd>Q</kbd> <kbd>E</kbd> <kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd>) · <kbd>Ctrl</kbd> 甩尾</dd></div>
-          <div><dt>NUM LOCK・轉盤</dt><dd>輸入數字 (<kbd>Backspace</kbd>) · 轉盤確認 <kbd>Enter</kbd> · <kbd>Esc</kbd> 暫停</dd></div>
-          <div><dt>手機觸控</dt><dd>左拇指搖桿移動 · 右拇指技能、甩尾與雷射</dd></div>
-          <div><dt>甩尾加速秘訣</dt><dd>按 <kbd>Ctrl</kbd> → 左右連點充能 → 按前進鍵直衝超頻</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="tk-section" id="facts" aria-labelledby="facts-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">GOOD TO KNOW</p>
-        <h2 class="tk-h2 tk-reveal" id="facts-title">須知</h2>
-        <dl class="tk-sheet tk-reveal">
-          <div class="is-key" data-prelaunch><dt>平台</dt><dd>iOS · Android 即將推出<span>Android 免費（含廣告與 App 內購買）· iOS 付費 App（含 App 內購買）。Steam 預計 2027。</span></dd></div><div class="is-key" data-launch><dt>平台</dt><dd>iOS · Android <span class="tk-state" data-store-out>現已上市</span><span class="tk-state" data-store-wait>即將上市</span><span>Android 免費（含廣告與 App 內購買）· iOS 付費 App（含 App 內購買）。Steam 版預計 2027 年推出。</span></dd></div>
-          <div><dt>免費試玩</dt><dd>10KEY Lv 1–8 · 競速每日 5 場<span>在 itch.io PC 瀏覽器直接玩，不用下載、不用註冊。</span></dd></div>
-          <div><dt>音效</dt><dd>真實機械鍵盤聲<span>實際錄製的清脆鍵盤 ASMR，敲每一顆鍵都過癮。</span></dd></div>
-          <div><dt>存檔</dt><dd>瀏覽器版：只存在這個瀏覽器<span>清除網站資料就會消失，也無法轉移到其他裝置。</span></dd></div>
-          <div><dt>語言</dt><dd>21 種語言<span>繁體中文、簡體中文、韓文、英文、日文、德文、法文、西班牙文、葡萄牙文、義大利文、荷蘭文、波蘭文、土耳其文、俄文、烏克蘭文、瑞典文、挪威文、印尼文、越南文、泰文、阿拉伯文</span></dd></div>
-        </dl>
-      </div>
-    </section>
-
-        <section class="tk-section" id="odds-info" aria-labelledby="odds-title">
-      <div class="tk-wrap tk-odds">
-        <div class="tk-reveal">
-          <p class="tk-kicker" lang="en">ODDS</p><h2 class="tk-h2" id="odds-title">機率資訊</h2>
-          <a class="tk-text-link" href="odds/zh.html">查看機率 →</a>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="tk-section" id="faq" aria-labelledby="faq-title">
-      <div class="tk-wrap">
-        <p class="tk-kicker tk-reveal" lang="en">FAQ</p>
-        <h2 class="tk-h2 tk-reveal" id="faq-title">常見問題</h2>
-        <div class="tk-faq tk-reveal">
-          <details data-launch><summary>售價多少？</summary><p>Android 版免費遊玩（含選擇性廣告與 App 內購買），iOS 版為付費 App（含 App 內購買）。最終價格以各商店當地貨幣顯示為準，並可能隨促銷活動或 Steam 上市調整。</p></details><details data-prelaunch><summary>售價多少？</summary><p>Android 版免費遊玩（含廣告與 App 內購買），iOS 版為付費 App（含 App 內購買），價格會在各商店以當地貨幣顯示。</p></details>
-          <details data-launch><summary>可以在電腦上玩嗎？</summary><p>可以。在 itch.io 用 PC 瀏覽器就能直接免費試玩（10KEY Lv 1–8＋超頻競速每日 5 場），免安裝免註冊。Steam 正式版預計 2027 年推出。</p></details><details data-prelaunch><summary>上市前可以玩嗎？</summary><p>可以。itch.io 提供免費 PC 瀏覽器試玩版（10KEY Lv 1–8＋超頻競速每日 5 場）。手機正式版在 App Store 與 Google Play 推出，Steam 版預計 2027 年。</p></details>
-          <details><summary>瀏覽器版的進度存在哪裡？</summary><p>瀏覽器試玩版以訪客身分遊玩，進度只存在這個瀏覽器，清除網站資料會消失，也無法跨裝置同步。模組收集與完整排行會於正式版解鎖。</p></details>
-          <details data-prelaunch><summary>事前預約可以得到什麼？</summary><p>上市當天會收到附有下載連結的通知信。同一個連結在 iPhone 會開啟 App Store，在 Android 會開啟 Google Play。你隨時可以取消訂閱電子郵件通知。</p></details>
-          <details data-prelaunch><summary>沒有收到確認信。</summary><p>按下「立即預約」的那一刻就完成預約了。如果收件匣裡沒有 support@houseduck.in 寄來的確認信，請看看垃圾郵件匣。無論如何，上市通知信都會寄給你。</p></details>
-          <details data-prelaunch><summary>如何取消？</summary><p>使用確認信裡的取消連結，或寫信到 support@houseduck.in。取消後的地址會在 30 天內刪除。</p></details>
-        </div>
-      </div>
-    </section>
-
-    <section class="tk-section" aria-labelledby="final-title">
-      <div class="tk-wrap tk-final">
-        <div class="tk-reveal">
-          <p class="tk-kicker" lang="en">GET IT</p><h2 class="tk-h2" id="final-title" data-prelaunch>上市當天寄信通知你<small>只需要一個電子郵件地址。</small></h2><h2 class="tk-h2" id="final-title-launch" data-launch><span data-store-out>立即下載</span><span data-store-wait>即將上市</span><small>iPhone・Android</small></h2>
-          <div class="tk-final-links" data-launch><a class="tk-key" href="/10key/get/?src=site_zh_final&amp;lang=zh"><span class="tk-key-face">下載</span></a><a class="tk-preview" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener"><span class="tk-play-icon" aria-hidden="true"></span>在 itch.io 試玩</a><a class="tk-pill" href="https://www.youtube.com/@Sergeant_Houseduck" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-yt" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.56A3.02 3.02 0 0 0 .5 6.2 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.56 9.38.56 9.38.56s7.5 0 9.38-.56a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.8z"/><path fill="#fff" d="M9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg><span>在 YouTube 看影片</span></a><a class="tk-pill" href="https://www.threads.com/@houseduck_germany" target="_blank" rel="noopener"><svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" width="17" height="17" fill="currentColor" aria-hidden="true" focusable="false"><path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.036l13.779 9.452c5.73-8.695 14.724-10.548 21.348-10.548h.229c8.249.053 14.474 2.452 18.503 7.129 2.932 3.405 4.893 8.111 5.864 14.05-7.314-1.243-15.224-1.626-23.68-1.14-23.82 1.371-39.134 15.264-38.105 34.568.522 9.792 5.4 18.216 13.735 23.719 7.047 4.652 16.124 6.927 25.557 6.412 12.458-.683 22.231-5.436 29.049-14.127 5.178-6.6 8.453-15.153 9.899-25.93 5.937 3.583 10.337 8.298 12.767 13.966 4.132 9.635 4.373 25.468-8.546 38.376-11.319 11.308-24.925 16.2-45.488 16.351-22.809-.169-40.06-7.484-51.275-21.742C35.236 139.966 29.808 120.682 29.605 96c.203-24.682 5.63-43.966 16.133-57.317C56.954 24.425 74.204 17.11 97.013 16.94c22.975.17 40.526 7.52 52.171 21.847 5.71 7.026 10.015 15.86 12.853 26.162l16.147-4.308c-3.44-12.68-8.853-23.606-16.219-32.668C147.036 9.607 125.202.195 97.07 0h-.113C68.882.195 47.292 9.643 32.788 28.08 19.882 44.485 13.224 67.315 13.001 95.932L13 96v.067c.224 28.617 6.882 51.447 19.788 67.854C47.292 182.358 68.882 191.806 96.957 192h.113c24.96-.173 42.554-6.708 57.048-21.19 18.963-18.944 18.392-42.691 12.142-57.27-4.484-10.454-13.033-18.945-24.723-24.552zm-43.091 40.919c-10.44.588-21.286-4.098-21.82-14.135-.397-7.442 5.296-15.746 22.461-16.735 1.966-.113 3.895-.169 5.79-.169 6.235 0 12.068.606 17.371 1.765-1.978 24.702-13.58 28.713-23.802 29.274z"/></svg><span>在 Threads 追蹤</span></a></div><div class="tk-final-links" data-prelaunch><a class="tk-key" href="#prereg" data-prereg-jump><span class="tk-key-face">前往事前預約</span></a><a class="tk-preview" href="#prereg" data-itch-gate><span class="tk-lock-icon" aria-hidden="true"></span><span data-gate-label data-unlocked-label="在 itch.io 試玩">完成預約即可在 itch.io 試玩</span></a><a class="tk-text-link" href="https://www.youtube.com/@Sergeant_Houseduck">觀看開發影片 ↗</a></div>
-        </div>
-        <figure class="tk-keyart tk-reveal" style="--i:1"><img src="/assets/media/tenkey-page/keyart-en.webp" width="960" height="469" alt="咔噠求生主視覺：3D 鍵盤上的數字鍵盤與滑鼠" loading="lazy" decoding="async"></figure>
-      </div>
-    </section>
-
-  <button class="tk-scroll-ribbon" type="button" data-tk-scroll-cue><span class="tk-scroll-ribbon-label">向下捲動，展開冒險！</span><svg class="tk-scroll-ribbon-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
   </main>
 
   <footer class="tk-footer"><div class="tk-wrap tk-footer-inner">
