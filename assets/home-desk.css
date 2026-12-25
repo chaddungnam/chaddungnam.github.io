@@ -1607,14 +1607,13 @@ body[data-page="studio"] .site-footer {
   opacity: 1;
 }
 .hd-tk-shorts-langs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
 }
 .hd-tk-shorts-lang {
   appearance: none;
-  padding: 6px 8.5px;
+  padding: 6px 4px;
   border-radius: 999px;
   border: 1px solid rgba(245, 242, 234, .18);
   background: rgba(245, 242, 234, .05);
@@ -1624,6 +1623,7 @@ body[data-page="studio"] .site-footer {
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
+  text-align: center;
   cursor: pointer;
   transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
 }

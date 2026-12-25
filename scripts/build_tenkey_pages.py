@@ -428,7 +428,7 @@ def update_head(head_html: str) -> str:
         HREFLANG_BLOCK,
         head_html,
     )
-    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-shorts1">', head_html)
+    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-ptth2">', head_html)
     head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261225-ptth1" defer></script>', head_html)
     head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261225-ptth1" defer></script>', head_html)
     head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261225-i18n" defer></script>', head_html)
