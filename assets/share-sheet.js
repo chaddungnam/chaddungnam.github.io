@@ -28,9 +28,9 @@
   var KAKAO_ON = LANG === "ko" && !!KAKAO_JS_KEY;
   var PATH = { ko: "/10key/", en: "/10key/index_en.html", de: "/10key/index_de.html", ja: "/10key/index_ja.html", zh: "/10key/index_zh.html", "zh-cn": "/10key/index_zh_cn.html", id: "/10key/index_id.html" };
   var IMAGE = {};
-  ["ko", "en", "de", "ja", "zh"].forEach(function (l) { IMAGE[l] = "/assets/media/share/tenkey-share-" + l + ".png"; });
-  IMAGE["zh-cn"] = "/assets/media/share/tenkey-share-en.png";
-  IMAGE.id = "/assets/media/share/tenkey-share-en.png";
+  ["ko", "en", "de", "ja", "zh"].forEach(function (l) { IMAGE[l] = "/assets/media/share/tenkey-share-" + l + ".png?v=20261225"; });
+  IMAGE["zh-cn"] = "/assets/media/share/tenkey-share-en.png?v=20261225";
+  IMAGE.id = "/assets/media/share/tenkey-share-en.png?v=20261225";
   var STR = {
     ko: { title: "공유하기", intro: "딸깍 서바이벌을 친구에게 알려 주세요.", phone: "휴대폰 공유창", x: "X에 올리기", threads: "Threads에 올리기", copyAll: "글과 링크 복사", copyLink: "링크 복사", save: "그림 저장", hint: "그림을 길게 눌러 저장하세요.", inapp: "이 앱 안에서는 복사가 가장 확실해요. 복사한 뒤 카카오톡이나 인스타그램에 붙여 넣으세요.", copied: "복사됨", copiedMsg: "복사했어요.", fail: "복사하지 못했어요. 위 주소를 길게 눌러 복사해 주세요.", close: "닫기", kakao: "카카오톡으로 공유", kakaoMore: "자세히 보기", imgAlt: "딸깍 서바이벌 공유 그림: 3D 키보드 위의 텐키와 마우스", text: "딸깍 서바이벌: 살아 있는 텐키가 되어 끝없는 키보드를 파고 내려가는 게임이에요. 컴퓨터에서는 무료 데모를 바로 해 볼 수 있어요!" },
     en: { title: "Share", intro: "Tell a friend about 10key Survival.", phone: "Phone share sheet", x: "Post on X", threads: "Post on Threads", copyAll: "Copy text and link", copyLink: "Copy link", save: "Save picture", hint: "Press and hold the picture to save it.", inapp: "Copying works best inside this app. Copy, then paste it into KakaoTalk or Instagram.", copied: "Copied", copiedMsg: "Copied.", fail: "Could not copy. Press and hold the address above to copy it.", close: "Close", imgAlt: "10key Survival share picture: the numpad and the mouse on a 3D keyboard", text: "10key Survival: a game where you dig down an endless keyboard as a living numpad. Play the free demo on a PC right now!" },

@@ -23,7 +23,7 @@ PAGES = []  # (file, lang, image path, (w, h), alt)
 for f, l in [("index.html", "ko"), ("index_en.html", "en"), ("index_de.html", "de"), ("index_ja.html", "ja")]:
     PAGES.append((f, l, "/assets/media/share/house-duck-share.png", (1200, 630), STUDIO_ALT[l]))
 for f, l in [("10key/index.html", "ko"), ("10key/index_en.html", "en"), ("10key/index_de.html", "de"), ("10key/index_ja.html", "ja"), ("10key/index_zh.html", "zh")]:
-    PAGES.append((f, l, f"/assets/media/share/tenkey-share-{l}.png", (1200, 630), TENKEY_ALT[l]))
+    PAGES.append((f, l, f"/assets/media/share/tenkey-share-{l}.png?v=20261225", (1200, 630), TENKEY_ALT[l]))
 for f, l in [("quirky-ball/index.html", "ko"), ("quirky-ball/index_en.html", "en"), ("quirky-ball/index_de.html", "de"), ("quirky-ball/index_ja.html", "ja")]:
     PAGES.append((f, l, "/quirky-ball/v2/og.jpg", (1024, 500), QB_ALT[l]))
 for f, l in [("hexaworld1984/index.html", "ko"), ("hexaworld1984/index_ko.html", "ko"), ("hexaworld1984/index_en.html", "en"), ("hexaworld1984/index_de.html", "de"), ("hexaworld1984/index_ja.html", "ja")]:

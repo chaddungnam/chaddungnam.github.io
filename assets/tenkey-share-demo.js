@@ -8,11 +8,11 @@
   var DEMO_URL = "https://houseduck.itch.io/10key-survival";
   var LANGS = { ko: 1, en: 1, de: 1, ja: 1, zh: 1 };
   var PREVIEW_IMG = {
-    ko: "/assets/media/share/tenkey-share-ko.png",
-    en: "/assets/media/share/tenkey-share-en.png",
-    de: "/assets/media/share/tenkey-share-de.png",
-    ja: "/assets/media/share/tenkey-share-ja.png",
-    zh: "/assets/media/share/tenkey-share-zh.png"
+    ko: "/assets/media/share/tenkey-share-ko.png?v=20261225",
+    en: "/assets/media/share/tenkey-share-en.png?v=20261225",
+    de: "/assets/media/share/tenkey-share-de.png?v=20261225",
+    ja: "/assets/media/share/tenkey-share-ja.png?v=20261225",
+    zh: "/assets/media/share/tenkey-share-zh.png?v=20261225"
   };
 
   var STR = {

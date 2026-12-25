@@ -35,25 +35,15 @@ def pixel_text(text, font_file, color, scale):
 
 
 def main():
+    # Full-bleed 1200x630 plasma laser clash + robot keycap icon + EN wordmark (owner 2026-12-25: drop legacy bottom bar)
     art = Image.open(ROOT / "assets/media/tenkey-og.jpg").convert("RGB")
+    if art.size != (W, H):
+        art = art.resize((W, H), Image.LANCZOS)
     OUT.mkdir(parents=True, exist_ok=True)
-    for lang, (tag, url, font) in CARDS.items():
-        card = Image.new("RGB", (W, H), DARK)
-        card.paste(art.crop((0, 40, W, 40 + H - BAR)), (0, 0))
-        d = ImageDraw.Draw(card)
-        d.rectangle((0, H - BAR, W, H - BAR + 5), fill=GOLD)          # gold rule between art and bar
-        t = pixel_text(tag, font, GOLD, 3)
-        u = pixel_text(url, font, INK, 3)
-        pad = 40
-        if t.width + u.width + pad * 3 > W:                           # long lines: stack the two
-            card.paste(t, (pad, H - BAR + 20), t)
-            card.paste(u, (pad, H - BAR + 20 + t.height + 8), u)
-        else:
-            card.paste(t, (pad, H - BAR // 2 - t.height // 2 + 3), t)
-            card.paste(u, (W - pad - u.width, H - BAR // 2 - u.height // 2 + 3), u)
-        q = card.quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
-        q.save(OUT / f"tenkey-share-{lang}.png", optimize=True)
-        print(lang, (OUT / f"tenkey-share-{lang}.png").stat().st_size)
+    for lang in CARDS:
+        out_p = OUT / f"tenkey-share-{lang}.png"
+        art.save(out_p, format="PNG", optimize=True)
+        print(lang, out_p.stat().st_size)
 
 
 def studio_card():
