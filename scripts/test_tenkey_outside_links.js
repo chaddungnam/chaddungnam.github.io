@@ -54,7 +54,9 @@ test("five rows read config, validate per host, save/reset one id, preserve unsa
     : fs.readFileSync(reports, "utf8");
   vm.runInNewContext(source, { window, document: { getElementById: node }, setTimeout });
   window.ConsoleTenkey.mountReports(); await tick();
-  assert.equal((node("tenkeyOutsideLinks").innerHTML.match(/data-outside-link=/g) || []).length, 5, "panel must render five link rows");
+  assert.equal((node("tenkeyOutsideLinks").innerHTML.match(/data-outside-link=/g) || []).length, 26, "panel must render five core rows plus 21 CS locale rows");
+  assert.ok(node("tenkeyOutsideLinks").innerHTML.includes('data-outside-link="community_ko"'));
+  assert.ok(node("tenkeyOutsideLinks").innerHTML.includes('data-outside-link="community_id"'));
   assert.equal(node(currentId("x")).textContent, "https://twitter.com/current");
   assert.equal(node(currentId("community")).textContent, "https://youtu.be/legacy");
   const submit = async (id, url, reset = false) => {

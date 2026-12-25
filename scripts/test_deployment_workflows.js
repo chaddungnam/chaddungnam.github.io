@@ -19,7 +19,8 @@ for (const name of fs.readdirSync(workflowDir).filter((entry) => /\.ya?ml$/.test
   }
 }
 
-assert.doesNotMatch(workflows, /actions\/checkout@(?!v5)|actions\/setup-node@(?!v6)|actions\/setup-python@(?!v6)/);
+assert.doesNotMatch(workflows, /actions\/(?:checkout|setup-node|setup-python)@(?!([0-9a-f]{40}\s+#\s*v[56]))/, "all GitHub Actions must be pinned to 40-char commit SHAs");
+assert.match(workflows, /timeout-minutes:/, "workflows must declare timeout-minutes");
 assert.equal(youtubeWorkflow.match(/https:\/\/www\.youtube\.com\/feeds\/videos\.xml\?channel_id=UCVeNEKtmPXkSUuTslQKUKbw/g)?.length, 1, "YouTube feed must be fetched once per run");
 assert.match(youtubeWorkflow, /node scripts\/youtube-sync\.mjs/);
 assert.match(youtubeWorkflow, /assets\/youtube-feed\.json/);

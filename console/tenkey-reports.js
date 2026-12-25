@@ -47,7 +47,7 @@
     const id = `community_${lang}`;
     const spec = CS_SPEC(lang);
     const fallbackNote = lang === "en" ? "미설정 시 기본 소통 링크 사용" : (lang === "ko" ? "미설정 시 레거시 소통 링크 사용" : "미설정 시 영어(en) 일부공개 영상으로 자동 이동");
-    return `<form id="${formId(id)}" class="admin-form impact-form" data-outside-link="${id}" novalidate>`
+    return `<form id="${esc(formId(id))}" class="admin-form impact-form" data-outside-link="${esc(id)}" novalidate>`
       + `<h4>${esc(spec.label)}</h4><p class="tk-update-link">지금 값: <a id="${currentId(id)}" target="_blank" rel="noopener noreferrer">불러오는 중</a><small id="${noteId(id)}"></small></p>`
       + `<label>새 주소<input name="url" type="url" maxlength="300" placeholder="https://www.youtube.com/shorts/..." autocomplete="off"><small>${esc(fallbackNote)}. 비우고 저장하면 초기화됩니다.</small></label>`
       + `<label>변경 이유<input name="reason" maxlength="300" required></label><p id="${messageId(id)}" class="dashboard-message" role="status" aria-live="polite"></p>`
@@ -55,7 +55,7 @@
   }
 
   function linkRows() {
-    const core = Object.entries(LINKS).map(([id, spec]) => `<form id="${formId(id)}" class="admin-form impact-form" data-outside-link="${id}" novalidate>`
+    const core = Object.entries(LINKS).map(([id, spec]) => `<form id="${esc(formId(id))}" class="admin-form impact-form" data-outside-link="${esc(id)}" novalidate>`
       + `<h3>${esc(spec.label)}</h3><p class="tk-update-link">지금 값: <a id="${currentId(id)}" target="_blank" rel="noopener noreferrer">불러오는 중</a><small id="${noteId(id)}"></small></p>`
       + `<label>새 주소<input name="url" type="url" maxlength="300" placeholder="${esc(spec.url)}" autocomplete="off"><small>허용 주소: ${esc(spec.hosts.join(" · "))}. 비우고 저장해도 기본 주소로 돌아갑니다.</small></label>`
       + `<label>변경 이유<input name="reason" maxlength="300" required></label><p id="${messageId(id)}" class="dashboard-message" role="status" aria-live="polite"></p>`

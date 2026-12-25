@@ -136,8 +136,8 @@
     return records.length ? records.map((record) => `<tr>
       <td>${escapeHtml(time(record.played_at))}<small>${escapeHtml(record.source)}</small></td>
       <td>${number(record.score)}</td><td>${level(record.level)}</td><td>${record.excluded ? "제외됨" : "반영 중"}</td>
-      <td><details><summary>${disabled ? "보기" : "보정"}</summary><form class="score-form" data-record-id="${record.record_id}">
-        <div class="form-pair"><label>점수<input name="score" type="number" min="0" step="1" value="${record.score}" ${disabled ? "disabled" : ""}></label><label>레벨<input name="level" type="number" min="0" step="1" value="${record.level}" ${disabled ? "disabled" : ""}></label></div>
+      <td><details><summary>${disabled ? "보기" : "보정"}</summary><form class="score-form" data-record-id="${escapeHtml(record.record_id)}">
+        <div class="form-pair"><label>점수<input name="score" type="number" min="0" step="1" value="${Number(record.score || 0)}" ${disabled ? "disabled" : ""}></label><label>레벨<input name="level" type="number" min="0" step="1" value="${Number(record.level || 0)}" ${disabled ? "disabled" : ""}></label></div>
         <label class="check-label"><input name="excluded" type="checkbox" ${record.excluded ? "checked" : ""} ${disabled ? "disabled" : ""}> 랭킹에서 기록 제외</label>
         <label>보정 사유<input name="reason" maxlength="300" required ${disabled ? "disabled" : ""}></label><button class="primary-button" type="submit" ${disabled ? "disabled" : ""}>기록 보정</button>
       </form></details></td>
