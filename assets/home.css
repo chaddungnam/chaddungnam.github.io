@@ -372,7 +372,7 @@ body[data-page="studio"] .language-picker summary::after {
 body[data-page="studio"] .language-picker[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
 body[data-page="studio"] .language-menu {
   top: calc(100% + 8px);
-  min-width: 164px;
+  min-width: 204px;
   padding: 6px;
   border: 1px solid var(--bar-edge);
   border-radius: 14px;
@@ -382,7 +382,7 @@ body[data-page="studio"] .language-menu {
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
 }
 
-body[data-page="studio"] .site-nav .language-menu a { min-height: 40px; padding: 0 12px; border-radius: 9px; color: var(--bar-ink); font-size: .9rem; font-weight: 500; }
+body[data-page="studio"] .site-nav .language-menu a { min-height: 40px; padding: 0 14px; border-radius: 9px; color: var(--bar-ink); font-size: .9rem; font-weight: 500; white-space: nowrap; }
 body[data-page="studio"] .site-nav .language-menu a:hover,
 body[data-page="studio"] .site-nav .language-menu a:focus-visible { color: var(--bar-ink); background: var(--bar-hover); }
 body[data-page="studio"] .site-nav .language-menu a[aria-current="page"] { font-weight: 700; background: transparent; }
