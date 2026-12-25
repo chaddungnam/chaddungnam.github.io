@@ -41,7 +41,7 @@ assert.match(home, /\.hd-farewell-inner\s*\{[^}]*grid-template-columns:/s, "the 
 assert.match(home, /body\[data-page="studio"\]\[data-hd-over-hero\]\s*\{[^}]*--bar-bg:\s*transparent/s, "the header bar is clear only over the duck scene");
 assert.match(homeDesk, /\.hd-hero-clash\s*\{/, "the Option 1 slow-mo clash hero stage is styled");
 assert.match(homeDesk, /\.hd-crt-stage\s*\{/, "the #games CRT stage is styled");
-assert.match(homeDesk, /\.hd-crt-cta\s*\{/, "the #games itch.io keycap CTA is styled");
+assert.match(homeDesk, /\.hd-crt-cta\.hd-itch-key\s*\{/, "the #games itch.io keycap CTA is styled");
 assert.match(homeDesk, /\.hd-speech-cue\s*\{/, "the hero includes the white scroll invitation speech bubble");
 assert.match(homeDesk, /\.hd-side-dock\s*\{/, "the home includes the floating quick-download side drawer");
 assert.match(fonts, /font-family:\s*"Montserrat"/);

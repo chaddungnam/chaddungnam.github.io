@@ -180,8 +180,10 @@ test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball,
     assert.equal((quirky.match(/class="hd-qb-piece"/g) || []).length, 13, `${file} Quirky Ball title is its logo cut into thirteen pieces`);
     assert.ok(html.indexOf('class="hd-tenkey"') < html.indexOf('class="hd-quirky"'), `${file} 10key Survival comes first`);
     assert.doesNotMatch(html, /id="comrade"|comrade-gameplay\.mp4/, `${file} removes the retired Comrade farewell`);
-    const sideHasYt = html.includes('class="hd-side-sec hd-side-yt"');
+    const sideHasYt = html.includes('data-side-yt-only="ko,ja"');
     assert.equal(sideHasYt, file === "index.html" || file === "index_ja.html", `${file} sidebar YouTube block shown only on KO/JA`);
+    assert.equal(html.includes("data-ko-only-threads"), file === "index.html", `${file} Threads pill shown only on KO`);
+    assert.doesNotMatch(html, /studio-music\.(?:css|js)/, `${file} removes music player`);
     assert.equal((html.match(/data-youtube-card/g) || []).length, 3, `${file} YouTube cards`);
     assert.equal((html.match(/data-project="/g) || []).length, 1, `${file} one project zone (Quirky Ball); 10key Survival is the data-tenkey section`);
     assert.equal((html.match(/data-game-preview/g) || []).length, 0);

@@ -607,7 +607,85 @@
     });
   }
 
-  /* ---------- Half-beat silky inertia scroll (subtle editorial lag, zero fight on touch/scrollbar/sidebar) ---------- */
+  /* ---------- 6-second CRT Boot Opening Lock + Early-Interaction Fast-Forward ---------- */
+  const INTRO_NAMES = new Set([
+    "hdHeroCrtPower", "hdHeroCrtFxIn", "hdHeroRobotIn", "hdHeroWordIn",
+    "hdHeroTitleIn", "hdHeroAsmrIn", "hdBubbleSnappyIn", "hdHeaderDrop", "hdDockIn"
+  ]);
+  let introLocked = false;
+  let drawerOpen = false;
+
+  function syncScrollLock() {
+    document.documentElement.classList.toggle("hd-scroll-locked", introLocked || drawerOpen);
+  }
+
+  function setupOpeningIntro(reduced) {
+    const hero = document.querySelector(".hd-hero");
+    if (!hero || reduced || (location.hash && location.hash !== "#studio") || window.scrollY > 40) {
+      document.body.dataset.hdIntro = "done";
+      introLocked = false;
+      syncScrollLock();
+      return;
+    }
+    const TOTAL_MS = 6000;
+    const FAST_RATE = 5.5;
+    const startAt = performance.now();
+    let accelerated = false;
+    let done = false;
+    let unlockTimer = 0;
+
+    document.body.dataset.hdIntro = "playing";
+    introLocked = true;
+    syncScrollLock();
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(unlockTimer);
+      introLocked = false;
+      document.body.dataset.hdIntro = "done";
+      syncScrollLock();
+      removeListeners();
+    };
+
+    const accelerate = (ev) => {
+      if (done) return;
+      // Ignore passive modifier keys alone
+      if (ev && ev.type === "keydown" && /^(Shift|Control|Alt|Meta)$/.test(ev.key)) return;
+      if (ev && ev.type === "wheel" && ev.cancelable) ev.preventDefault();
+      if (accelerated) return;
+      accelerated = true;
+      const elapsed = performance.now() - startAt;
+      const remaining = Math.max(120, TOTAL_MS - elapsed);
+      try {
+        if (typeof document.getAnimations === "function") {
+          for (const anim of document.getAnimations()) {
+            if (INTRO_NAMES.has(anim.animationName)) {
+              anim.playbackRate = FAST_RATE;
+            }
+          }
+        }
+      } catch (e) {}
+      clearTimeout(unlockTimer);
+      unlockTimer = setTimeout(finish, Math.max(140, Math.round(remaining / FAST_RATE) + 60));
+    };
+
+    const removeListeners = () => {
+      removeEventListener("wheel", accelerate, { capture: true });
+      removeEventListener("touchstart", accelerate, { capture: true });
+      removeEventListener("pointerdown", accelerate, { capture: true });
+      removeEventListener("keydown", accelerate, { capture: true });
+    };
+
+    addEventListener("wheel", accelerate, { passive: false, capture: true });
+    addEventListener("touchstart", accelerate, { passive: true, capture: true });
+    addEventListener("pointerdown", accelerate, { passive: true, capture: true });
+    addEventListener("keydown", accelerate, { passive: true, capture: true });
+
+    unlockTimer = setTimeout(finish, TOTAL_MS);
+  }
+
+  /* ---------- Half-beat silky inertia scroll (respects intro lock & sidebar scroll lock!) ---------- */
   function setupSmoothScroll(reduced) {
     if (reduced || typeof window === "undefined") return;
     if (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches) return;
@@ -620,6 +698,12 @@
     const maxY = () => Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
     const tick = (now) => {
+      if (introLocked || drawerOpen) {
+        rafId = 0;
+        lastT = 0;
+        wheelActive = false;
+        return;
+      }
       const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
       lastT = now;
       const diff = targetY - currentY;
@@ -631,7 +715,6 @@
         wheelActive = false;
         return;
       }
-      // Half-beat inertia damping (frame-rate independent across 60/120Hz)
       const factor = 1 - Math.exp(-dt * 7.2);
       currentY += diff * factor;
       window.scrollTo({ top: currentY, left: 0, behavior: "instant" });
@@ -645,9 +728,43 @@
       }
     };
 
+    const edgeTop = document.querySelector(".hd-edge-top");
+    const edgeBot = document.querySelector(".hd-edge-bot");
+    let edgeTopT = 0;
+    let edgeBotT = 0;
+    const pulseEdge = (el, isTop) => {
+      if (!el) return;
+      el.classList.add("is-hit");
+      if (isTop) {
+        clearTimeout(edgeTopT);
+        edgeTopT = setTimeout(() => el.classList.remove("is-hit"), 360);
+      } else {
+        clearTimeout(edgeBotT);
+        edgeBotT = setTimeout(() => el.classList.remove("is-hit"), 360);
+      }
+    };
+
     addEventListener("wheel", (ev) => {
       if (ev.ctrlKey || ev.defaultPrevented) return;
-      if (ev.target && ev.target.closest && ev.target.closest(".hd-side-panel, [role='dialog'], .tk-trailer-modal")) return;
+      if (introLocked) {
+        if (ev.cancelable) ev.preventDefault();
+        return;
+      }
+      if (drawerOpen) {
+        const panel = ev.target && ev.target.closest ? ev.target.closest(".hd-side-panel") : null;
+        if (!panel) {
+          if (ev.cancelable) ev.preventDefault();
+          return;
+        }
+        // Inside sidebar: scroll sidebar cleanly and block scroll chaining to the background page!
+        const atTop = panel.scrollTop <= 0 && ev.deltaY < 0;
+        const atBot = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1 && ev.deltaY > 0;
+        if (atTop || atBot) {
+          if (ev.cancelable) ev.preventDefault();
+        }
+        return;
+      }
+      if (ev.target && ev.target.closest && ev.target.closest("[role='dialog'], .tk-trailer-modal")) return;
       if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
       ev.preventDefault();
       if (!wheelActive) {
@@ -655,8 +772,11 @@
         targetY = currentY;
         wheelActive = true;
       }
+      const limit = maxY();
+      if (ev.deltaY < 0 && currentY <= 1 && targetY <= 1) pulseEdge(edgeTop, true);
+      else if (ev.deltaY > 0 && currentY >= limit - 1 && targetY >= limit - 1) pulseEdge(edgeBot, false);
       const modeMult = ev.deltaMode === 1 ? 32 : ev.deltaMode === 2 ? window.innerHeight : 1;
-      targetY = clamp(targetY + ev.deltaY * modeMult, 0, maxY());
+      targetY = clamp(targetY + ev.deltaY * modeMult, 0, limit);
       start();
     }, { passive: false });
 
@@ -667,8 +787,8 @@
       }
     }, { passive: true });
 
-    // Smooth anchor jumps (white speech bubble -> #games, nav Games, etc.) use the exact same half-beat curve!
     document.addEventListener("click", (ev) => {
+      if (introLocked || drawerOpen) return;
       const link = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
       if (!link || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
       const id = link.getAttribute("href").slice(1);
@@ -687,9 +807,6 @@
   function setupSpeechCueAndDrawer() {
     const cue = document.querySelector("[data-speech-cue]");
     if (cue) {
-      const reveal = () => cue.classList.add("is-ready");
-      if (reducedMotion()) reveal();
-      else setTimeout(reveal, 1050);
       const updateCue = () => cue.classList.toggle("is-hidden", window.scrollY > 90);
       addEventListener("scroll", updateCue, { passive: true });
       updateCue();
@@ -699,9 +816,31 @@
     const openBtn = dock.querySelector("[data-side-open]");
     const closeBtn = dock.querySelector("[data-side-close]");
     const dim = dock.querySelector("[data-side-dim]");
+    const shortsHost = dock.querySelector("[data-side-shorts]");
+
+    const mountShorts = () => {
+      if (!shortsHost || shortsHost.querySelector("iframe")) return;
+      const id = shortsHost.getAttribute("data-side-shorts");
+      if (!id) return;
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1`;
+      iframe.title = shortsHost.getAttribute("data-side-shorts-title") || "10key Survival Trailer";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      shortsHost.replaceChildren(iframe);
+    };
+    const unmountShorts = () => {
+      if (shortsHost) shortsHost.replaceChildren();
+    };
+
     const setOpen = (on) => {
-      dock.classList.toggle("is-open", on);
-      if (openBtn) openBtn.setAttribute("aria-expanded", on ? "true" : "false");
+      drawerOpen = !!on;
+      dock.classList.toggle("is-open", drawerOpen);
+      if (openBtn) openBtn.setAttribute("aria-expanded", drawerOpen ? "true" : "false");
+      syncScrollLock();
+      if (drawerOpen) mountShorts();
+      else unmountShorts();
     };
     if (openBtn) openBtn.addEventListener("click", () => setOpen(true));
     if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
@@ -717,6 +856,7 @@
   function init() {
     const reduced = reducedMotion();
     document.body.dataset.hdMotion = reduced ? "reduce" : "full";
+    setupOpeningIntro(reduced);
     setupYouTube();
     setupLiveVersion();
     setupHeaderTheme();

@@ -193,10 +193,10 @@ assert.deepEqual(Object.keys(home).sort(), ["EASE", "applyLiveVersion", "bayerTh
 
 // ---------- the four home pages ----------
 const expectedCopy = {
-  "index.html": ["https://apps.apple.com/app/id6797996754", "딸깍 서바이벌", "키보드 액션 ASMR", "itch.io에서 플레이", "아래로 스크롤해서 확인해보세요!", "▶ 한국어 예고편", "https://houseduck.itch.io/10key-survival#custom-l-ko", "https://www.threads.com/@houseduck_germany"],
-  "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "KEYBOARD ACTION ASMR", "PLAY ON ITCH.IO", "Scroll down to check it out!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival", "https://www.threads.com/@houseduck_germany"],
-  "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "TASTATUR-ACTION ASMR", "AUF ITCH.IO SPIELEN", "Nach unten scrollen und ansehen!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival#custom-l-de", "https://www.threads.com/@houseduck_germany"],
-  "index_ja.html": ["https://apps.apple.com/app/id6797996754", "ポチサバイバー", "キーボードアクションASMR", "itch.ioでプレイ", "下にスクロールしてチェック！", "▶ 日本語トレーラー", "https://houseduck.itch.io/10key-survival#custom-l-ja", "https://www.threads.com/@houseduck_germany"],
+  "index.html": ["https://apps.apple.com/app/id6797996754", "딸깍 서바이벌", "키보드 액션 ASMR", "itch.io에서 플레이", "아래로 스크롤해서 확인해보세요!", "▶ 한국어 예고편", "https://houseduck.itch.io/10key-survival#custom-l-ko", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
+  "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "KEYBOARD ACTION ASMR", "Play on itch.io", "Scroll down to check it out!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
+  "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "TASTATUR-ACTION ASMR", "Auf itch.io spielen", "Nach unten scrollen und ansehen!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival#custom-l-de", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
+  "index_ja.html": ["https://apps.apple.com/app/id6797996754", "ポチサバイバー", "キーボードアクションASMR", "itch.ioでプレイ", "下にスクロールしてチェック！", "▶ 日本語トレーラー", "https://houseduck.itch.io/10key-survival#custom-l-ja", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
 };
 
 for (const [file, copy] of Object.entries(expectedCopy)) {
@@ -222,7 +222,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file} needs exactly one h1`);
 
   assert.match(tenkey, /class="hd-crt-stage"/, `${file} #games mounts roulette CRT + itch.io play CTA on right`);
-  assert.match(tenkey, /class="hd-crt-cta"/, `${file} #games mounts itch.io play keycap CTA`);
+  assert.match(tenkey, /class="hd-crt-cta hd-itch-key"/, `${file} #games mounts official itch.io play keycap CTA`);
   assert.equal((tenkey.match(/class="hd-trailer-pill"/g) || []).length, 1, `${file} exposes exactly one language-matched trailer`);
   assert.ok(tenkey.includes(`href="${l.tenkeyHref}"`), `${file} 10key details route`);
   assert.match(tenkey, /assets\/media\/tenkey-clips\/trailer\.mp4/, `${file} keeps 10key gameplay clips below left`);
@@ -230,8 +230,13 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.equal((quirky.match(/class="hd-qb-piece"/g) || []).length, 13, `${file} Quirky Ball logo keeps 13 animated pieces`);
   assert.doesNotMatch(quirky, /data-community-stats/, `${file} Quirky Ball drops unread community stats essay`);
 
-  const hasSideYt = html.includes('class="hd-side-sec hd-side-yt"');
+  const hasSideYt = html.includes('data-side-yt-only="ko,ja"');
   assert.equal(hasSideYt, file === "index.html" || file === "index_ja.html", `${file} sidebar YouTube promo only on KO/JA`);
+  const hasKoThreads = html.includes("data-ko-only-threads");
+  assert.equal(hasKoThreads, file === "index.html", `${file} Threads pill beside trailer & in sidebar only on KO`);
+  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : "DLD_NYvc4oE";
+  assert.ok(html.includes(`data-side-shorts="${expectedShorts}"`), `${file} sidebar embeds language-matched unlisted Shorts ${expectedShorts}`);
+  assert.doesNotMatch(html, /studio-music\.(?:css|js)/, `${file} removes music player`);
 }
 
 const homeCss = read("assets/home.css");
@@ -244,7 +249,7 @@ assert.match(homeCss, /body\[data-page="studio"\]\s*\{[^}]*--bar-bg:\s*rgba\(17,
 assert.match(homeCss, /body\[data-page="studio"\]\[data-hd-over-hero\]\s*\{[^}]*--bar-bg:\s*transparent/s, "bar turns transparent over hero");
 assert.match(deskCss, /\.hd-hero-clash\s*\{/, "Option 1 slow-mo clash hero styled");
 assert.match(deskCss, /\.hd-crt-stage\s*\{/, "#games CRT stage styled");
-assert.match(deskCss, /\.hd-crt-cta\s*\{/, "#games itch.io keycap CTA styled");
+assert.match(deskCss, /\.hd-crt-cta\.hd-itch-key\s*\{/, "#games itch.io keycap CTA styled");
 assert.match(deskCss, /\.hd-speech-cue\s*\{/, "white scroll speech bubble styled");
 assert.match(deskCss, /\.hd-side-dock\s*\{/, "side drawer styled");
 assert.match(deskCss, /@media \(prefers-reduced-motion: reduce\)/, "reduced motion honored");

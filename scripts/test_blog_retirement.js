@@ -26,7 +26,7 @@ for (const file of pages.slice(0, 4)) {
   assert.match(html, /youtube\.com\/@Sergeant_Houseduck/);
   assert.match(html, /threads\.com\/@houseduck_germany/);
   assert.match(html, /data-youtube-feed/);
-  assert.match(html, /studio-music\.js/);
+  assert.doesNotMatch(html, /studio-music\.js/, `${file} removes studio music player per owner 2026-12-25`);
   assert.match(html, /data-live-version/);
 }
 for (const file of ["privacy/ko.html", "terms/ko.html", "support/index.html", "impressum/index.html"]) {

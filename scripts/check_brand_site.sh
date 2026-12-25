@@ -91,7 +91,12 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   require_token "$page" 'class="hd-hero-clash"'
   require_token "$page" 'assets/media/home/tenkey-hero-clash-loop.mp4'
   require_token "$page" 'class="hd-crt-stage"'
+  require_token "$page" 'hd-itch-key'
+  require_token "$page" 'data-side-shorts'
   require_token "$page" 'https://www.threads.com/@houseduck_germany'
+  require_token "$page" 'https://www.instagram.com/sergeant_houseduck/'
+  reject_token "$page" 'studio-music.js'
+  reject_token "$page" 'studio-music.css'
   require_token "$page" 'data-speech-cue'
   require_token "$page" 'data-side-dock'
   require_token "$page" 'data-tenkey'
@@ -132,7 +137,7 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   reject_token "$page" "European Restroom Map"
 done
 
-for asset in assets/home.css assets/home-desk.css assets/home.js assets/tenkey-minimal.css assets/media/home/tenkey-hero-clash.jpg assets/media/home/tenkey-hero-clash-loop.mp4 assets/media/home/crt-roulette-frame.png assets/media/home/tenkey-logo-horiz.png; do
+for asset in assets/home.css assets/home-desk.css assets/home.js assets/tenkey-minimal.css assets/media/home/tenkey-hero-clash.jpg assets/media/home/tenkey-hero-clash-loop.mp4 assets/media/home/crt-roulette-frame.png assets/media/home/tenkey-logo-horiz.png assets/media/home/tenkey-robot-icon.png assets/media/home/tenkey-wordmark.png; do
   test -s "$repo_dir/$asset" || fail "$asset is missing"
 done
 

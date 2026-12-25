@@ -20,7 +20,7 @@ LANGS = ("en", "de", "ja")
 # Korean -> (English, German, Japanese). Matched against whole text nodes and attribute values.
 TEXT = {
     "House Duck — 딸깍 서바이벌": ("House Duck — 10key Survival", "House Duck — 10key Survival", "House Duck — 10key Survival"),
-    "itch.io에서 플레이": ("PLAY ON ITCH.IO", "AUF ITCH.IO SPIELEN", "itch.ioでプレイ"),
+    "itch.io에서 플레이": ("Play on itch.io", "Auf itch.io spielen", "itch.ioでプレイ"),
     "itch.io에서 플레이 ↗": ("Play on itch.io ↗", "Auf itch.io spielen ↗", "itch.ioでプレイ ↗"),
     "키보드 액션 ASMR": ("KEYBOARD ACTION ASMR", "TASTATUR-ACTION ASMR", "キーボードアクションASMR"),
     "아래로 스크롤해서 확인해보세요! ↓": (
@@ -28,8 +28,10 @@ TEXT = {
         "Nach unten scrollen und ansehen! ↓",
         "下にスクロールしてチェック！ ↓"),
     "▶ 한국어 예고편": ("▶ English Trailer", "▶ English Trailer", "▶ 日本語トレーラー"),
+    "한국어 예고편": ("English Trailer", "English Trailer", "日本語トレーラー"),
     "빠른 다운로드 사이드바": ("Quick download sidebar", "Schnell-Download-Seitenleiste", "クイックダウンロードサイドバー"),
     "« 앱 받기": ("« GET APP", "« APP LADEN", "« アプリ"),
+    "다운로드 · 예고편": ("MOBILE · SHORTS", "MOBIL · SHORTS", "無料 · 動画"),
     "다운로드 · 유튜브": ("MOBILE · DEMO", "MOBIL · DEMO", "無料 · YouTube"),
     "딸깍 서바이벌 다운로드": ("Download 10key Survival", "10key Survival herunterladen", "10key Survival ダウンロード"),
     "✕ 닫기": ("✕ Close", "✕ Schließen", "✕ 閉じる"),
@@ -261,9 +263,14 @@ def translate_main(main, lang, badges):
     # Auto language deep-link to itch.io: supported languages pass #custom-l-<lang>; EN/unsupported uses English default!
     itch_hash = {"en": "", "de": "#custom-l-de", "ja": "#custom-l-ja"}.get(lang, "")
     main = main.replace("https://houseduck.itch.io/10key-survival#custom-l-ko", f"https://houseduck.itch.io/10key-survival{itch_hash}")
+    # Inline language-matched unlisted Shorts trailer in sidebar (ko: zu7ADdtnHeA, en/de: DLD_NYvc4oE, ja: f5Jjwq0-doo)
+    shorts_id = {"en": "DLD_NYvc4oE", "de": "DLD_NYvc4oE", "ja": "f5Jjwq0-doo"}.get(lang, "DLD_NYvc4oE")
+    main = main.replace('data-side-shorts="zu7ADdtnHeA"', f'data-side-shorts="{shorts_id}"')
+    # Threads quick-link pill in #games & sidebar is Korean page ONLY (owner 2026-12-25)
+    main = re.sub(r'\s*<a[^>]*data-ko-only-threads[^>]*>[\s\S]*?</a>', "", main)
     # YouTube sidebar invite is ONLY shown for Korean & Japanese visitors (omitted on EN & DE!)
     if lang not in ("ko", "ja"):
-        main = re.sub(r'\s*<div class="hd-side-sec hd-side-yt"[^>]*>[\s\S]*?</div>\s*(?=</div>\s*</aside>)', "\n", main)
+        main = re.sub(r'\s*<a[^>]*data-side-yt-only="ko,ja"[^>]*>[\s\S]*?</a>', "", main)
     main = re.sub(r'(assets/media/tenkey-itch/shot-[a-z]+)-ko\.webp', rf'\1-{lang}.webp', main)  # the store screenshots exist per language
     main = main.replace('href="quirky-ball/privacy/delete_ko.html"', f'href="quirky-ball/privacy/delete_{lang}.html"')
     main = main.replace('href="privacy/ko.html"', f'href="privacy/{lang}.html"')
@@ -291,14 +298,14 @@ def home_tags(ko):
 
 def align_head(page, css, js):
     """Swap the old home tags (studio-home.*) or earlier home.* tags for the Korean page's current ones."""
-    page = re.sub(r'<link rel="stylesheet" href="assets/(?:studio-home|home-desk)\.css[^"]*">', "", page)
-    page = re.sub(r'<script src="assets/(?:studio-home|home-desk)\.js[^"]*" defer></script>', "", page)
+    page = re.sub(r'<link rel="stylesheet" href="assets/(?:studio-home|home-desk|studio-music)\.css[^"]*">\s*', "", page)
+    page = re.sub(r'<script src="assets/(?:studio-home|home-desk|studio-music)\.js[^"]*" defer></script>\s*', "", page)
     page = re.sub(r'<link rel="stylesheet" href="assets/(?:home|share-sheet)\.css[^"]*">', "", page)
     page = re.sub(r'<script src="assets/(?:home|share-sheet)\.js[^"]*" defer></script>', "", page)
     page = re.sub(r'<link rel="preload" href="assets/media/home/[^"]+" as="image">\s*', "", page)
     page = re.sub(r'<script src="assets/community-stats\.js[^"]*" defer></script>\s*', "", page)
     page = page.replace('<link rel="manifest" href="assets/icons/house-duck.webmanifest">', '<link rel="manifest" href="assets/icons/house-duck.webmanifest">\n  <link rel="preload" href="assets/media/home/tenkey-hero-clash.jpg" as="image">', 1)
-    page = re.sub(r'<meta name="theme-color" content="[^"]+">', '<meta name="theme-color" content="#09090b">', page)
+    page = re.sub(r'<meta name="theme-color" content="[^"]+">', '<meta name="theme-color" content="#08090c">', page)
     brand_css = re.search(r'<link rel="stylesheet" href="assets/brand-site\.css[^"]*">', page).group(0)
     brand_js = re.search(r'<script src="assets/brand-site\.js[^"]*" defer></script>', page).group(0)
     page = page.replace(brand_css, brand_css + css, 1).replace(brand_js, brand_js + js, 1)
