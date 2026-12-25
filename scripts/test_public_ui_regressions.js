@@ -151,7 +151,7 @@ test("product navigation keeps the remaining game and support routes", () => {
   }
 });
 
-test("home leads with 10key Survival CRT hero, streamlined 10key downloads, Quirky Ball, and YouTube (no Comrade)", () => {
+test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball, and YouTube (no Comrade)", () => {
   const expectedItch = {
     "index.html": "https://houseduck.itch.io/10key-survival#custom-l-ko",
     "index_en.html": "https://houseduck.itch.io/10key-survival",
@@ -163,12 +163,13 @@ test("home leads with 10key Survival CRT hero, streamlined 10key downloads, Quir
     const hero = html.match(/<section class="hd-hero"[\s\S]*?<\/section>/)[0];
     const tenkey = html.match(/<section class="hd-tenkey"[\s\S]*?<\/section>/)[0];
     const quirky = html.match(/<section class="hd-quirky"[\s\S]*?<\/section>/)[0];
-    assert.match(hero, /class="hd-crt-stage"/, `${file} hero renders the 10key CRT stage`);
+    assert.match(hero, /class="hd-hero-clash"/, `${file} hero renders Option 1 wide clash stage`);
+    assert.doesNotMatch(hero, /class="hd-crt-stage"/, `${file} hero does not wrap in CRT box`);
     assert.ok(hero.includes(`href="${expectedItch[file]}"`), `${file} hero itch CTA passes expected locale hash`);
     assert.match(hero, /data-speech-cue/, `${file} hero includes the scroll invitation speech bubble`);
     assert.doesNotMatch(html, /data-studio-hero|class="section-rail"|class="(?:hero-hook|studio-signature)"/);
     assert.match(hero, /id="studio-title"/, `${file} hero title`);
-    assert.doesNotMatch(hero, /Quirky|google-play-badge|app-store-badge|data-playable/, `${file} hero focuses on 10key CRT only`);
+    assert.doesNotMatch(hero, /Quirky|google-play-badge|app-store-badge|data-playable/, `${file} hero focuses on 10key Survival only`);
     assert.equal((tenkey.match(/class="hd-trailer-pill"/g) || []).length, 1, `${file} exposes exactly one language-matched trailer`);
     assert.match(quirky, /<a class="store-button google-play-badge" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.quirkyball\.app"/, `${file} Quirky Ball section keeps the Google Play button`);
     assert.match(quirky, /<a class="store-button app-store-badge" href="https:\/\/apps\.apple\.com\/app\/id6797996754"/, `${file} Quirky Ball section keeps the App Store button`);

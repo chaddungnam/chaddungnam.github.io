@@ -39,8 +39,8 @@ assert.match(home, /\.hd-farewell\s*\{[^}]*background:\s*var\(--hd-night\)/s, "t
 assert.match(home, /\.hd-quirky-grid\s*\{[^}]*grid-template-columns:/s, "Quirky Ball copy and its phone sit in a two-column grid");
 assert.match(home, /\.hd-farewell-inner\s*\{[^}]*grid-template-columns:/s, "the Comrade farewell lays its phone beside its line");
 assert.match(home, /body\[data-page="studio"\]\[data-hd-over-hero\]\s*\{[^}]*--bar-bg:\s*transparent/s, "the header bar is clear only over the duck scene");
-assert.match(homeDesk, /\.hd-crt-stage\s*\{[^}]*--crt-w:/s, "the 10key roulette CRT hero defines its proportional width");
-assert.match(homeDesk, /\.hd-crt-video\s*\{[^}]*grayscale\(100%\)/s, "the CRT hero renders its inner title loop in monochrome");
+assert.match(homeDesk, /\.hd-hero-clash\s*\{/, "the Option 1 wide clash hero stage is styled");
+assert.match(homeDesk, /\.hd-hero-cta\s*\{/, "the Option 1 itch.io keycap CTA is styled");
 assert.match(homeDesk, /\.hd-speech-cue\s*\{/, "the hero includes the scroll invitation speech bubble");
 assert.match(homeDesk, /\.hd-side-dock\s*\{/, "the home includes the floating quick-download side drawer");
 assert.match(fonts, /font-family:\s*"Montserrat"/);
@@ -83,7 +83,8 @@ assert.match(studio, /body:is\(\[data-page="studio"\], \[data-page="quirky-ball"
 for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html"]) {
   const html = fs.readFileSync(path.join(root, file), "utf8");
   assert.match(html, /class="hd-hero"/);
-  assert.match(html, /class="hd-crt-stage"/);
+  assert.match(html, /class="hd-hero-clash"/);
+  assert.doesNotMatch(html, /class="hd-crt-stage"/);
   assert.match(html, /data-speech-cue/);
   assert.match(html, /data-side-dock/);
   assert.doesNotMatch(html, /id="comrade"|comrade-gameplay\.mp4/, "Comrade farewell is removed from the home");

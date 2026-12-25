@@ -41,7 +41,7 @@ test("five rows read config, validate per host, save/reset one id, preserve unsa
         if (fail) throw new Error("offline");
         if (action === "config.get") return { data: configAnswer === undefined ? { community_url: "https://youtu.be/legacy", outside_links: {
           youtube: "https://www.youtube.com/@Sergeant_Houseduck", instagram: "https://www.instagram.com/sergeant_houseduck/",
-          x: "https://twitter.com/current", threads: "https://www.threads.com/@sergeant_houseduck", community: "https://youtu.be/legacy",
+          x: "https://twitter.com/current", threads: "https://www.threads.com/@houseduck_germany", community: "https://youtu.be/legacy",
         } } : configAnswer };
         if (saveAnswer !== undefined) return { data: saveAnswer };
         return { data: { ok: true, links: { [params.id]: params.url } } };

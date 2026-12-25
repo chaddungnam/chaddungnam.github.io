@@ -193,10 +193,10 @@ assert.deepEqual(Object.keys(home).sort(), ["EASE", "applyLiveVersion", "bayerTh
 
 // ---------- the four home pages ----------
 const expectedCopy = {
-  "index.html": ["https://apps.apple.com/app/id6797996754", "딸깍 서바이벌", "키보드와 함께하는 쾌감액션 ASMR!", "itch.io에서 플레이", "아래로 스크롤해서 확인해보세요!", "▶ 한국어 예고편", "https://houseduck.itch.io/10key-survival#custom-l-ko"],
-  "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "Feel-good mechanical keyboard action ASMR!", "PLAY ON ITCH.IO", "Scroll down to check it out!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival"],
-  "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "Befriedigende Tastatur-Action & ASMR!", "AUF ITCH.IO SPIELEN", "Nach unten scrollen und ansehen!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival#custom-l-de"],
-  "index_ja.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "キーボードで味わう爽快アクションASMR！", "itch.ioでプレイ", "下にスクロールしてチェック！", "▶ 日本語トレーラー", "https://houseduck.itch.io/10key-survival#custom-l-ja"],
+  "index.html": ["https://apps.apple.com/app/id6797996754", "딸깍 서바이벌", "키보드 액션 ASMR", "itch.io에서 플레이", "아래로 스크롤해서 확인해보세요!", "▶ 한국어 예고편", "https://houseduck.itch.io/10key-survival#custom-l-ko", "https://www.threads.com/@houseduck_germany"],
+  "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "KEYBOARD ACTION ASMR", "PLAY ON ITCH.IO", "Scroll down to check it out!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival", "https://www.threads.com/@houseduck_germany"],
+  "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "TASTATUR-ACTION ASMR", "AUF ITCH.IO SPIELEN", "Nach unten scrollen und ansehen!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival#custom-l-de", "https://www.threads.com/@houseduck_germany"],
+  "index_ja.html": ["https://apps.apple.com/app/id6797996754", "ポチサバイバー", "キーボードアクションASMR", "itch.ioでプレイ", "下にスクロールしてチェック！", "▶ 日本語トレーラー", "https://houseduck.itch.io/10key-survival#custom-l-ja", "https://www.threads.com/@houseduck_germany"],
 };
 
 for (const [file, copy] of Object.entries(expectedCopy)) {
@@ -215,8 +215,9 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.doesNotMatch(html.replace(/<head>[\s\S]*<\/head>/, ""), /id="comrade"|comrade-gameplay\.mp4|동무와 멋진신세계|Comrade and the Brave New World/i, `${file} removes Comrade completely`);
 
   assert.match(hero, /^<section class="hd-hero" id="studio" data-theme="night" aria-labelledby="studio-title">/, `${file} night hero`);
-  assert.match(hero, /class="hd-crt-stage"/, `${file} hero mounts 10key roulette CRT stage`);
-  assert.match(hero, /class="hd-crt-cta"/, `${file} hero mounts itch.io play keycap CTA`);
+  assert.match(hero, /class="hd-hero-clash"/, `${file} hero mounts Option 1 Boss Mouse vs 10KEY Robot wide clash stage`);
+  assert.doesNotMatch(hero, /class="hd-crt-stage"/, `${file} hero does not use CRT monitor box`);
+  assert.match(hero, /class="hd-hero-cta"/, `${file} hero mounts itch.io play keycap CTA`);
   assert.match(hero, /data-speech-cue/, `${file} hero mounts scroll-guide speech bubble`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file} needs exactly one h1`);
 
@@ -225,7 +226,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.match(tenkey, /assets\/media\/tenkey-clips\/trailer\.mp4/, `${file} keeps 10key gameplay clips`);
 
   assert.equal((quirky.match(/class="hd-qb-piece"/g) || []).length, 13, `${file} Quirky Ball logo keeps 13 animated pieces`);
-  assert.match(quirky, /data-community-stats/, `${file} Quirky Ball keeps live community stats`);
+  assert.doesNotMatch(quirky, /data-community-stats/, `${file} Quirky Ball drops unread community stats essay`);
 
   const hasSideYt = html.includes('class="hd-side-sec hd-side-yt"');
   assert.equal(hasSideYt, file === "index.html" || file === "index_ja.html", `${file} sidebar YouTube promo only on KO/JA`);
@@ -239,8 +240,8 @@ assert.match(homeCss, /\.hd-lab-grid\s*\{[^}]*repeat\(3,/s, "lab notes are three
 assert.match(homeCss, /\.hd-qb-logo\s*\{[^}]*aspect-ratio:\s*861\s*\/\s*551/s, "Quirky Ball logo keeps aspect ratio");
 assert.match(homeCss, /body\[data-page="studio"\]\s*\{[^}]*--bar-bg:\s*rgba\(17,\s*20,\s*25,\s*\.97\)/s, "studio header bar is dark by default");
 assert.match(homeCss, /body\[data-page="studio"\]\[data-hd-over-hero\]\s*\{[^}]*--bar-bg:\s*transparent/s, "bar turns transparent over hero");
-assert.match(deskCss, /\.hd-crt-stage\s*\{[^}]*--crt-w:/s, "CRT stage defines proportional width");
-assert.match(deskCss, /\.hd-crt-video\s*\{[^}]*grayscale\(100%\)/s, "CRT inner loop is monochrome");
+assert.match(deskCss, /\.hd-hero-clash\s*\{/, "Option 1 wide clash hero styled");
+assert.match(deskCss, /\.hd-hero-cta\s*\{/, "Option 1 itch.io keycap CTA styled");
 assert.match(deskCss, /\.hd-speech-cue\s*\{/, "scroll speech bubble styled");
 assert.match(deskCss, /\.hd-side-dock\s*\{/, "side drawer styled");
 assert.match(deskCss, /@media \(prefers-reduced-motion: reduce\)/, "reduced motion honored");

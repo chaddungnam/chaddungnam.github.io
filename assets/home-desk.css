@@ -1,11 +1,11 @@
-/* House Duck Home — Act I: 10key Survival Full-Bleed 4K Keycap & 5s Monochrome CRT Hero + Streamlined #games Overrides */
+/* House Duck Home — Option 1 Wide Clash Hero (Boss Mouse vs 10KEY Robot) + Minimal itch.io-Grade Studio Flow */
 html {
-  background: #09090b !important;
+  background: #08090c !important;
   color-scheme: dark;
 }
 
 body[data-page="studio"] {
-  background: #09090b;
+  background: #08090c;
 }
 
 body[data-page="studio"] main {
@@ -22,7 +22,7 @@ body[data-page="studio"] main {
   white-space: nowrap;
 }
 
-/* ---------- Top & Bottom Rubber-Band Boundary Energy Glows ---------- */
+/* ---------- Top & Bottom Rubber-Band Boundary Glows ---------- */
 .hd-edge-top,
 .hd-edge-bot {
   position: fixed;
@@ -34,15 +34,15 @@ body[data-page="studio"] main {
 }
 .hd-edge-top {
   top: 0;
-  height: 96px;
-  background: radial-gradient(ellipse 76% 100% at 50% 0%, rgba(255, 210, 63, .24) 0%, rgba(255, 145, 36, .09) 44%, transparent 80%);
-  border-top: 2px solid rgba(255, 210, 63, .44);
+  height: 92px;
+  background: radial-gradient(ellipse 76% 100% at 50% 0%, rgba(255, 210, 63, .22) 0%, rgba(255, 145, 36, .08) 44%, transparent 80%);
+  border-top: 2px solid rgba(255, 210, 63, .42);
 }
 .hd-edge-bot {
   bottom: 0;
-  height: 108px;
-  background: radial-gradient(ellipse 76% 100% at 50% 100%, rgba(255, 210, 63, .26) 0%, rgba(255, 100, 48, .10) 44%, transparent 80%);
-  border-bottom: 2px solid rgba(255, 210, 63, .46);
+  height: 100px;
+  background: radial-gradient(ellipse 76% 100% at 50% 100%, rgba(255, 210, 63, .24) 0%, rgba(255, 100, 48, .09) 44%, transparent 80%);
+  border-bottom: 2px solid rgba(255, 210, 63, .44);
 }
 @keyframes hdEdgeTopBloom {
   0% { opacity: 1; transform: scaleX(1); }
@@ -58,51 +58,29 @@ body[data-page="studio"] main {
   .hd-edge-bot { animation: hdEdgeBotBloom linear both; animation-timeline: scroll(root); }
 }
 
-/* ---------- 5-SECOND CINEMATIC OPENING SEQUENCE (matching houseduck.itch.io/10key-survival) ---------- */
-@keyframes hdDeskWake {
-  from { opacity: 0; transform: scale(1.045); }
+/* ---------- Option 1 Hero Motion Choreography (Fast, Crisp, Alive!) ---------- */
+@keyframes hdClashReveal {
+  from { opacity: 0; transform: scale(1.065); }
   to { opacity: 1; transform: scale(1); }
 }
-@keyframes hdLogoDrop {
-  from { opacity: 0; transform: translateY(-20px) scale(.94); filter: blur(5px) drop-shadow(0 18px 42px rgba(0, 0, 0, .88)); }
-  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) drop-shadow(0 18px 42px rgba(0, 0, 0, .88)); }
+@keyframes hdClashCorePulse {
+  0%, 100% { opacity: .48; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: .88; transform: translate(-50%, -50%) scale(1.14); }
 }
-@keyframes hdCrtEnter {
-  from { opacity: 0; transform: translateY(34px) scale(.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@keyframes hdLockupIn {
+  from { opacity: 0; transform: translateY(18px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
-@keyframes hdCrtIdleFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-@keyframes hdDemoSnap {
-  from { opacity: 0; transform: translateY(-8px) scale(.85); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes hdDemoPulse {
-  0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .44), 0 3px 0 #5b0912, 0 6px 16px rgba(239, 59, 72, .42); }
-  50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .52), 0 3px 0 #5b0912, 0 8px 24px rgba(255, 72, 86, .68); }
-}
-@keyframes hdTubeWarm {
-  0% { opacity: 0; filter: grayscale(100%) brightness(.12) contrast(1.45) blur(4px); transform: scaleY(.86) scaleX(.98); }
-  35% { opacity: .56; filter: grayscale(100%) brightness(.76) contrast(1.26) blur(1.5px); transform: scaleY(.97) scaleX(1); }
-  72% { opacity: .96; filter: grayscale(100%) brightness(1.06) contrast(1.14) blur(0); transform: scaleY(1.004) scaleX(1); }
-  100% { opacity: 1; filter: grayscale(100%) brightness(.86) contrast(1.12) blur(0); transform: scale(1); }
-}
-@keyframes hdTubeGlassIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes hdStartPop {
-  0% { opacity: 0; transform: translateY(24px) scale(.72); }
-  68% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+@keyframes hdCtaPop {
+  0% { opacity: 0; transform: translateY(20px) scale(.86); }
+  70% { opacity: 1; transform: translateY(-3px) scale(1.03); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hdKeycapBreathe {
   0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .82)) drop-shadow(0 0 16px rgba(255, 210, 63, .16)); }
-  28% { transform: translateY(-6px) scale(1.032) rotate(-0.4deg); filter: drop-shadow(0 26px 40px rgba(0, 0, 0, .88)) drop-shadow(0 0 30px rgba(255, 210, 63, .42)); }
-  52% { transform: translateY(-1.5px) scale(1.006) rotate(0.2deg); filter: drop-shadow(0 19px 30px rgba(0, 0, 0, .83)) drop-shadow(0 0 20px rgba(255, 210, 63, .22)); }
-  76% { transform: translateY(-5px) scale(1.024) rotate(0.3deg); filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .86)) drop-shadow(0 0 26px rgba(255, 210, 63, .36)); }
+  28% { transform: translateY(-5px) scale(1.028) rotate(-0.35deg); filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .86)) drop-shadow(0 0 28px rgba(255, 210, 63, .40)); }
+  54% { transform: translateY(-1.5px) scale(1.005) rotate(0.18deg); }
+  78% { transform: translateY(-4px) scale(1.02) rotate(0.28deg); }
 }
 @keyframes hdKeycapGleam {
   0%, 58% { transform: translateX(-145%) skewX(-24deg); opacity: 0; }
@@ -110,38 +88,34 @@ body[data-page="studio"] main {
   84% { transform: translateX(165%) skewX(-24deg); opacity: 0; }
   100% { transform: translateX(165%) skewX(-24deg); opacity: 0; }
 }
-@keyframes hdCrtBandDrift {
-  0%, 100% { background-position: 0 0, 0 0, 0 0, 0 -18%; }
-  50% { background-position: 0 0, 0 0, 0 0, 0 118%; }
-}
-@keyframes hdRgbSpin {
-  to { transform: translate(-50%, -50%) rotate(360deg); }
-}
 @keyframes hdBubblePop {
-  0% { opacity: 0; transform: translateY(10px) scale(.86); }
-  70% { opacity: 1; transform: translateY(-2px) scale(1.03); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% { opacity: 0; transform: translateX(-12px) scale(.86); }
+  70% { opacity: 1; transform: translateX(2px) scale(1.03); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes hdBubbleFloat {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
 }
 @keyframes hdDockPop {
-  0% { opacity: 0; transform: translateY(26px) scale(.78); }
+  0% { opacity: 0; transform: translateY(24px) scale(.80); }
   70% { opacity: 1; transform: translateY(-4px) scale(1.04); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hdDockBob {
   0%, 100% { transform: translateY(0) scale(1) rotate(0deg); filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .82)) drop-shadow(0 0 12px rgba(255, 210, 63, .16)); }
-  30% { transform: translateY(-5px) scale(1.028) rotate(-0.7deg); filter: drop-shadow(0 20px 32px rgba(0, 0, 0, .86)) drop-shadow(0 0 24px rgba(255, 210, 63, .42)); }
-  55% { transform: translateY(-1.5px) scale(1.006) rotate(0.35deg); }
-  78% { transform: translateY(-4px) scale(1.02) rotate(0.45deg); }
+  30% { transform: translateY(-5px) scale(1.028) rotate(-0.65deg); filter: drop-shadow(0 20px 32px rgba(0, 0, 0, .86)) drop-shadow(0 0 24px rgba(255, 210, 63, .42)); }
+  55% { transform: translateY(-1.5px) scale(1.006) rotate(0.3deg); }
+  78% { transform: translateY(-4px) scale(1.02) rotate(0.4deg); }
 }
 @keyframes hdDockSheen {
   0%, 56% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
   66% { opacity: .88; }
   84% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
   100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+}
+@keyframes hdRgbSpin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 @keyframes hdTrailerWave {
   0%, 100% { border-color: rgba(255, 78, 88, .30); background: rgba(255, 56, 72, .08); color: #f5f2ea; box-shadow: none; transform: translateY(0); }
@@ -152,174 +126,198 @@ body[data-page="studio"] main {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hdTextRise {
-  from { opacity: 0; transform: translateY(20px); filter: blur(3px); }
+  from { opacity: 0; transform: translateY(18px); filter: blur(3px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
-/* ---------- ACT I: Full-Bleed 4K Keycap & Roulette CRT Hero ---------- */
+/* ---------- ACT I: Option 1 Full-Bleed Wide Clash Hero (Left Logo · Right Boss Mouse vs 10KEY Robot) ---------- */
 .hd-hero {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
   margin: 0;
-  padding: clamp(72px, 8vh, 88px) clamp(16px, 3vw, 32px) clamp(24px, 3.6vh, 42px);
+  padding: clamp(82px, 10vh, 112px) 0 clamp(44px, 6vh, 68px);
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: #09090b;
+  background: #08090c;
   color: #f5f2ea;
   overflow: clip;
   isolation: isolate;
 }
 
-.hd-hero::before {
+.hd-hero-clash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hd-hero-clash-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: 64% 48%;
+  animation: hdClashReveal 1.25s cubic-bezier(.16, 1, .3, 1) both;
+}
+/* Subtle kinetic plasma glow right on the laser clash impact core */
+.hd-hero-clash-glow {
+  position: absolute;
+  left: 64%;
+  top: 48%;
+  width: min(560px, 46vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 232, 128, .22) 0%, rgba(56, 198, 255, .14) 36%, rgba(255, 62, 74, .08) 62%, transparent 76%);
+  mix-blend-mode: screen;
+  filter: blur(18px);
+  animation: hdClashCorePulse 3.8s ease-in-out 1.2s infinite;
+}
+/* Clean atmospheric left & bottom scrims so typography stays 100% razor-legible at any viewport width */
+.hd-hero-clash::after {
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: min(760px, 92%);
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    linear-gradient(180deg, rgba(9, 9, 11, .34) 0%, rgba(9, 9, 11, .36) 38%, rgba(9, 9, 11, .92) 82%, #09090b 96%, #09090b 100%),
-    radial-gradient(ellipse 92% 64% at 50% 24%, transparent 28%, rgba(9, 9, 11, .84) 100%),
-    url("media/home/tenkey-hero-desk.jpg");
-  background-repeat: no-repeat;
-  background-position: center top, center top, center 22%;
-  background-size: 100% 100%, 100% 100%, cover;
-  animation: hdDeskWake 1.8s cubic-bezier(.16, 1, .3, 1) both;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 9, 12, .94) 0%, rgba(8, 9, 12, .80) 32%, rgba(8, 9, 12, .28) 54%, transparent 72%),
+    linear-gradient(180deg, rgba(8, 9, 12, .62) 0%, transparent 18%, transparent 80%, #09090b 100%);
 }
 
-.hd-hero-inner {
+.hd-hero-stage {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 980px;
+}
+
+.hd-hero-lockup {
+  max-width: 540px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  text-align: left;
 }
 
 .hd-hero-wordmark {
-  margin: 0 0 clamp(10px, 1.8vh, 18px);
+  margin: 0;
   line-height: 0;
 }
 .hd-hero-wordmark img {
   display: block;
-  width: min(356px, 72vw);
+  width: min(418px, 82vw);
   height: auto;
-  filter: drop-shadow(0 18px 42px rgba(0, 0, 0, .88));
-  animation: hdLogoDrop 1.6s cubic-bezier(.16, 1, .3, 1) .55s both;
+  filter: drop-shadow(0 16px 38px rgba(0, 0, 0, .86));
+  animation: hdLockupIn .85s cubic-bezier(.16, 1, .3, 1) .18s both;
 }
 
-/* Signature 10key Roulette CRT Chassis */
-.hd-crt-stage {
-  --crt-w: min(770px, 92vw, calc((100dvh - 210px) * 1.183));
-  position: relative;
-  width: var(--crt-w);
-  max-width: 100%;
-  margin: 0 auto;
-  padding:
-    calc(var(--crt-w) * 0.046642)
-    calc(var(--crt-w) * 0.052239)
-    calc(var(--crt-w) * 0.126866);
-  box-sizing: border-box;
-  filter: drop-shadow(0 30px 64px rgba(0, 0, 0, .88));
-  animation: hdCrtEnter 2.1s cubic-bezier(.16, 1, .3, 1) 1.25s both, hdCrtIdleFloat 5.2s ease-in-out 3.6s infinite;
-}
-
-/* Top-right crimson hardware DEMO indicator */
-.hd-crt-stage::before {
-  content: "● DEMO";
-  position: absolute;
-  top: calc(var(--crt-w) * 0.068);
-  right: calc(var(--crt-w) * 0.084);
-  z-index: 8;
-  pointer-events: none;
-  padding: 5px 11px 6px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #ef3b48 0%, #b51524 100%);
-  border: 1.5px solid rgba(255, 174, 180, .68);
-  color: #fff6f6;
+.hd-hero-ktitle {
+  margin: 14px 0 0;
+  color: #ffd23f;
   font-family: var(--hd-font);
-  font-size: clamp(10px, 1.05vw, 12.5px);
+  font-size: clamp(1.55rem, 2.7vw, 2.35rem);
   font-weight: 900;
-  letter-spacing: .14em;
-  line-height: 1;
-  text-shadow: 0 1px 2px rgba(60, 0, 8, .75);
-  animation: hdDemoSnap .55s cubic-bezier(.16, 1, .3, 1) 3.55s both, hdDemoPulse 2.8s ease-in-out 4.15s infinite;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, .82);
+  animation: hdLockupIn .78s cubic-bezier(.16, 1, .3, 1) .36s both;
 }
 
-/* Foreground roulette CRT bezel */
-.hd-crt-stage::after {
+.hd-hero-asmr-row {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  animation: hdLockupIn .74s cubic-bezier(.16, 1, .3, 1) .52s both;
+}
+.hd-hero-asmr {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(245, 242, 234, .88);
+  font-family: var(--hd-font);
+  font-size: clamp(14px, 1.2vw, 16px);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .75);
+}
+.hd-hero-asmr::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffd23f;
+  box-shadow: 0 0 10px rgba(255, 210, 63, .82);
+  flex-shrink: 0;
+}
+
+/* Interactive Speech Bubble right beside "키보드 액션 ASMR" guiding visitors to scroll down! */
+.hd-speech-cue {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border: 1.5px solid rgba(255, 210, 63, .62);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(28, 27, 35, .96) 0%, rgba(15, 15, 20, .97) 100%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .65), 0 0 18px rgba(255, 210, 63, .22), inset 0 1px 0 rgba(255, 255, 255, .12);
+  color: #ffd23f;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  animation: hdBubblePop .55s cubic-bezier(.22, 1.35, .36, 1) 1.35s both, hdBubbleFloat 2.4s ease-in-out 2.0s infinite;
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, opacity 240ms ease, visibility 240ms ease;
+}
+/* Left-pointing speech-bubble tail attaching directly to "키보드 액션 ASMR" */
+.hd-speech-cue::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: url("media/home/crt-roulette-frame.png") center top / 100% 100% no-repeat;
+  left: -6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: #14141a;
+  border-left: 1.5px solid rgba(255, 210, 63, .62);
+  border-bottom: 1.5px solid rgba(255, 210, 63, .62);
+  transform: translateY(-50%) rotate(45deg);
   pointer-events: none;
-  z-index: 6;
+}
+.hd-speech-cue:hover,
+.hd-speech-cue:focus-visible {
+  animation: none;
+  opacity: 1;
+  border-color: #ffd23f;
+  background: rgba(36, 34, 44, .98);
+  color: #fff6cf;
+  transform: translateY(2px);
+}
+.hd-speech-cue.is-hidden {
+  opacity: 0 !important;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.hd-crt-screen {
+/* Primary 3D Sculpted Gold PBT Keycap CTA ("itch.io에서 플레이") */
+.hd-hero-cta-wrap {
+  margin-top: clamp(26px, 3.6vh, 38px);
+}
+.hd-hero-cta {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #07080a;
-  box-shadow: 0 0 0 9px #111114;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
-}
-
-/* Layer 1: Monochrome animated 3D title clash loop warming up at 4.0s */
-.hd-crt-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 1;
-  pointer-events: none;
-  filter: grayscale(100%) contrast(1.12) brightness(.86);
-  animation: hdTubeWarm 1.45s cubic-bezier(.16, 1, .3, 1) 4.0s both;
-}
-
-/* Layer 2: Monochrome CRT glass vignette + fine scanline sheen */
-.hd-crt-glass {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 76% 70% at 50% 48%, rgba(8, 9, 12, .12) 0%, rgba(6, 7, 10, .44) 68%, rgba(4, 5, 7, .74) 100%),
-    linear-gradient(128deg, rgba(255, 250, 235, .05) 0%, rgba(255, 250, 235, .015) 18%, transparent 36%),
-    repeating-linear-gradient(0deg, rgba(17, 17, 20, .065) 0px, rgba(17, 17, 20, .065) 1px, transparent 1px, transparent 3px),
-    linear-gradient(180deg, transparent 0%, rgba(255, 245, 210, .05) 50%, transparent 100%);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 24%;
-  animation: hdTubeGlassIn 1.45s cubic-bezier(.16, 1, .3, 1) 4.0s both, hdCrtBandDrift 9.5s ease-in-out 5.45s infinite;
-}
-
-/* Layer 3: Sculpted 3D Gold PBT Keycap CTA ("itch.io에서 플레이" / "PLAY ON ITCH.IO") — pops in full gold at 5.0s! */
-.hd-crt-cta {
-  position: relative;
-  z-index: 5;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   overflow: hidden;
-  min-width: clamp(248px, 34vw, 356px);
-  min-height: clamp(66px, 8.2vh, 86px);
-  padding: 16px 36px 18px;
+  min-width: clamp(244px, 28vw, 316px);
+  min-height: 68px;
+  padding: 15px 32px 17px;
   box-sizing: border-box;
   border: 2px solid #261d09;
-  border-radius: 17px;
+  border-radius: 16px;
   background:
     radial-gradient(ellipse 84% 58% at 50% 20%, rgba(255, 254, 240, .54) 0%, rgba(255, 254, 240, 0) 68%),
     linear-gradient(180deg, #ffeb8a 0%, #ffd23f 34%, #f2b416 86%, #d99406 100%);
@@ -328,13 +326,13 @@ body[data-page="studio"] main {
     inset 0 -4px 0 rgba(168, 102, 4, .56),
     inset 2px 0 0 rgba(255, 246, 200, .48),
     inset -2px 0 0 rgba(180, 118, 8, .38),
-    0 9px 0 #9f6706,
-    0 11px 0 #1a1306,
-    0 22px 40px rgba(0, 0, 0, .86),
-    0 0 26px rgba(255, 210, 63, .30);
+    0 8px 0 #9f6706,
+    0 10px 0 #1a1306,
+    0 20px 38px rgba(0, 0, 0, .86),
+    0 0 26px rgba(255, 210, 63, .28);
   color: #161106;
   font-family: var(--hd-font);
-  font-size: clamp(18px, 2vw, 24px);
+  font-size: clamp(17.5px, 1.65vw, 21px);
   font-weight: 900;
   letter-spacing: .02em;
   line-height: 1;
@@ -342,23 +340,21 @@ body[data-page="studio"] main {
   text-shadow: 0 1px 0 rgba(255, 250, 224, .62);
   white-space: nowrap;
   cursor: pointer;
-  animation: hdStartPop .62s cubic-bezier(.22, 1.35, .36, 1) 5.0s both, hdKeycapBreathe 3.6s ease-in-out 5.7s infinite;
+  animation: hdCtaPop .58s cubic-bezier(.22, 1.35, .36, 1) .78s both, hdKeycapBreathe 3.8s ease-in-out 1.5s infinite;
   transition: transform 90ms cubic-bezier(.2, .8, .2, 1), filter 160ms ease, box-shadow 90ms ease;
 }
-
-.hd-crt-cta::before {
+.hd-hero-cta::before {
   content: "";
   position: absolute;
   inset: 0;
   width: 54%;
   background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
   pointer-events: none;
-  animation: hdKeycapGleam 3.6s cubic-bezier(.4, 0, .2, 1) 5.55s infinite;
+  animation: hdKeycapGleam 3.8s cubic-bezier(.4, 0, .2, 1) 1.4s infinite;
 }
-
-.hd-crt-cta svg {
-  width: 26px;
-  height: 26px;
+.hd-hero-cta svg {
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
   fill: none;
   stroke: #161106;
@@ -367,9 +363,8 @@ body[data-page="studio"] main {
   stroke-linejoin: round;
   filter: drop-shadow(0 1px 0 rgba(255, 250, 220, .55));
 }
-
-.hd-crt-cta:hover,
-.hd-crt-cta:focus-visible {
+.hd-hero-cta:hover,
+.hd-hero-cta:focus-visible {
   animation: none;
   opacity: 1;
   color: #161106;
@@ -380,109 +375,27 @@ body[data-page="studio"] main {
     inset 0 -4px 0 rgba(168, 102, 4, .56),
     inset 2px 0 0 rgba(255, 246, 200, .55),
     inset -2px 0 0 rgba(180, 118, 8, .38),
-    0 11px 0 #9f6706,
-    0 13px 0 #1a1306,
-    0 28px 48px rgba(0, 0, 0, .90),
+    0 10px 0 #9f6706,
+    0 12px 0 #1a1306,
+    0 26px 46px rgba(0, 0, 0, .90),
     0 0 38px rgba(255, 210, 63, .48);
 }
-
-.hd-crt-cta:active {
+.hd-hero-cta:active {
   animation: none;
   opacity: 1;
-  transform: translateY(5px) scale(.992);
+  transform: translateY(4px) scale(.992);
   box-shadow:
     inset 0 2px 0 rgba(255, 253, 238, .75),
     inset 0 -2px 0 rgba(168, 102, 4, .65),
     0 3px 0 #9f6706,
     0 5px 0 #1a1306,
-    0 8px 18px rgba(0, 0, 0, .82),
-    0 0 18px rgba(255, 210, 63, .30);
+    0 8px 18px rgba(0, 0, 0, .82);
 }
 
-.hd-hero-sub {
-  margin: clamp(12px, 1.8vh, 20px) auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 14px;
-  color: rgba(245, 242, 234, .70);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: center;
-  word-break: keep-all;
-}
-.hd-hero-asmr {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(245, 242, 234, .82);
-  font-weight: 800;
-  letter-spacing: .04em;
-}
-.hd-hero-asmr::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #ffd23f;
-  box-shadow: 0 0 10px rgba(255, 210, 63, .75);
-}
-
-/* Interactive speech-bubble scroll guide popping in right after 5s hero reveal! */
-.hd-speech-cue {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 16px;
-  border: 1.5px solid rgba(255, 210, 63, .56);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(30, 29, 36, .95) 0%, rgba(16, 16, 20, .96) 100%);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .58), 0 0 18px rgba(255, 210, 63, .18), inset 0 1px 0 rgba(255, 255, 255, .10);
-  color: #ffd23f;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-  text-decoration: none;
-  white-space: nowrap;
-  animation: hdBubblePop .55s cubic-bezier(.22, 1.35, .36, 1) 5.45s both, hdBubbleFloat 2.4s ease-in-out 6.1s infinite;
-  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, opacity 240ms ease, visibility 240ms ease;
-}
-/* Crisp speech-bubble pointer tail pointing down toward #games */
-.hd-speech-cue::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -7px;
-  width: 11px;
-  height: 11px;
-  background: #101014;
-  border-right: 1.5px solid rgba(255, 210, 63, .56);
-  border-bottom: 1.5px solid rgba(255, 210, 63, .56);
-  transform: translateX(-50%) rotate(45deg);
-  pointer-events: none;
-}
-.hd-speech-cue:hover,
-.hd-speech-cue:focus-visible {
-  animation: none;
-  opacity: 1;
-  border-color: #ffd23f;
-  background: rgba(34, 32, 42, .98);
-  color: #fff6cf;
-  transform: translateY(2px);
-}
-.hd-speech-cue.is-hidden {
-  opacity: 0 !important;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* ---------- ACT II: Streamlined Obsidian #games (10key Overview + Official Store Downloads + View Details) ---------- */
+/* ---------- ACT II: Minimal Obsidian #games (Zero Fluff Prose · Store Badges · Single Trailer · 3 Clips) ---------- */
 .hd-tenkey {
   margin-top: 0 !important;
-  padding: clamp(56px, 7vw, 96px) 0 clamp(76px, 9vw, 120px) !important;
+  padding: clamp(56px, 6.5vw, 88px) 0 clamp(68px, 8vw, 108px) !important;
   background: #09090b !important;
   border-top: 1px solid rgba(245, 242, 234, .08);
 }
@@ -491,41 +404,34 @@ body[data-page="studio"] main {
 }
 .hd-tenkey .hd-title {
   color: #f5f2ea;
-  font-size: clamp(2.1rem, 3.4vw, 3.1rem);
+  font-size: clamp(2.1rem, 3.4vw, 3.05rem);
   font-family: var(--hd-font);
   font-weight: 900;
   letter-spacing: -.03em;
-  line-height: 1.12;
+  line-height: 1.1;
 }
 .hd-tenkey .hd-tk-pitch {
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   color: #ffd23f;
   font-family: var(--hd-font);
-  font-size: clamp(1.05rem, 1.5vw, 1.24rem);
+  font-size: clamp(.98rem, 1.3vw, 1.12rem);
   font-weight: 800;
-  line-height: 1.45;
-}
-.hd-tenkey .hd-lede {
-  max-width: 46ch;
-  margin-top: 14px;
-  color: rgba(245, 242, 234, .74);
-  font-size: 1rem;
-  line-height: 1.72;
+  letter-spacing: .04em;
+  text-transform: uppercase;
 }
 
-/* Official Store Download Row with 360-degree RGB rainbow border hover underglow (matching itch.io!) */
 .hd-tk-stores {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 16px 14px;
-  margin-top: 28px;
+  gap: 14px 12px;
+  margin-top: 26px;
 }
 .hd-tk-store-item {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
 }
 .hd-rgb-wrap {
   position: relative;
@@ -611,29 +517,24 @@ body[data-page="studio"] main {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .01em;
-  color: rgba(245, 242, 234, .58);
+  color: rgba(245, 242, 234, .56);
 }
 .hd-tk-store-cap-free { color: #46c86e; }
 .hd-tk-store-cap-event { color: #ffd23f; }
 
-/* Single language-matched YouTube Trailer row (matching itch.io YouTube icon + Muscle Duck PFP + kinetic crimson-gold pill!) */
 .hd-trailer-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
-  margin-top: 24px;
-  padding-top: 20px;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
   border-top: 1px solid rgba(245, 242, 234, .10);
 }
 .hd-trailer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  color: rgba(245, 242, 234, .76);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .02em;
+  gap: 8px;
 }
 .hd-trailer-duck {
   width: 28px;
@@ -677,19 +578,19 @@ body[data-page="studio"] main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
-  margin-top: 18px;
+  gap: 10px;
+  margin-top: 16px;
 }
 .hd-tenkey .hd-tk-more {
   margin-top: 0 !important;
-  min-height: 42px;
+  min-height: 40px;
   padding: 0 18px;
   border: 1px solid rgba(245, 242, 234, .22);
   border-radius: 999px;
   background: rgba(245, 242, 234, .05);
   color: #f5f2ea;
   font-family: inherit;
-  font-size: .9rem;
+  font-size: .88rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -705,12 +606,12 @@ body[data-page="studio"] main {
 }
 .hd-tenkey .hd-share-row .hd-share-key,
 .hd-tenkey .hd-share-row button {
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 13px;
   border: 1px solid rgba(245, 242, 234, .16) !important;
   border-radius: 999px !important;
   background: rgba(245, 242, 234, .05) !important;
-  color: rgba(245, 242, 234, .76) !important;
+  color: rgba(245, 242, 234, .74) !important;
   box-shadow: none !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;
@@ -722,12 +623,158 @@ body[data-page="studio"] main {
   color: #fff !important;
 }
 .hd-tenkey .hd-tk-fine {
-  margin-top: 18px;
+  margin-top: 16px;
   max-width: none;
-  color: rgba(245, 242, 234, .48);
+  font-size: 11.5px;
+  color: rgba(245, 242, 234, .44);
+}
+.hd-tenkey .hd-tk-fine a {
+  color: rgba(245, 242, 234, .66);
 }
 
-/* ---------- Floating Side Drawer (PC >= 1024px, cleanly 16px above Music pill! 10key Downloads + KO/JA-only YouTube CTA!) ---------- */
+/* ---------- ACT III: Compact Zero-Essay Quirky Ball Band ---------- */
+.hd-quirky {
+  padding: clamp(54px, 6vw, 84px) 0 !important;
+}
+.hd-qb-tag {
+  margin: 12px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(22, 26, 36, .72);
+  font-family: var(--hd-font);
+  font-size: .95rem;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.hd-qb-ver {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(22, 26, 36, .08);
+  color: rgba(22, 26, 36, .66);
+  font-size: 12px;
+  font-weight: 700;
+}
+.hd-quirky .project-stores {
+  margin-top: 22px;
+}
+.hd-quirky .hd-cta-row {
+  margin-top: 18px;
+}
+
+/* ---------- ACT IV: Minimal Obsidian YouTube & 1-Row Support ---------- */
+.hd-lab {
+  padding: clamp(54px, 6vw, 80px) 0 !important;
+  background: #0b0c10 !important;
+  color: #f5f2ea !important;
+  border-top: 1px solid rgba(245, 242, 234, .08);
+}
+.hd-lab .hd-section-head {
+  align-items: center;
+  margin-bottom: 24px;
+}
+.hd-lab-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #f5f2ea !important;
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem) !important;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
+.hd-lab .hd-arrow-link {
+  color: rgba(245, 242, 234, .76) !important;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.hd-lab .hd-arrow-link:hover {
+  color: #ffd23f !important;
+}
+.hd-lab .youtube-card {
+  background: #12141b !important;
+  border: 1px solid rgba(245, 242, 234, .09) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+.hd-lab .youtube-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 210, 63, .45) !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .62);
+}
+.hd-lab .youtube-card strong {
+  color: #f5f2ea !important;
+  font-size: 14.5px;
+}
+.hd-lab .hd-thumb canvas {
+  display: none !important;
+}
+
+.hd-support {
+  padding: 28px 0 !important;
+  background: #09090b !important;
+  color: #f5f2ea !important;
+  border-top: 1px solid rgba(245, 242, 234, .08);
+}
+body[data-page="studio"] .site-footer {
+  background: #08090c !important;
+  border-top: 1px solid rgba(245, 242, 234, .08) !important;
+}
+@media (min-width: 1024px) {
+  body[data-page="studio"] .site-footer .footer-inner {
+    padding-right: 176px;
+    box-sizing: border-box;
+  }
+}
+.hd-support-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+}
+.hd-support-title {
+  margin: 0;
+  color: rgba(245, 242, 234, .78);
+  font-family: var(--hd-font);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .02em;
+}
+.hd-support-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hd-support-pills a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(245, 242, 234, .14);
+  border-radius: 999px;
+  background: rgba(245, 242, 234, .04);
+  color: rgba(245, 242, 234, .82);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+.hd-support-pills a:hover,
+.hd-support-pills a:focus-visible {
+  border-color: rgba(255, 210, 63, .62);
+  background: rgba(255, 210, 63, .10);
+  color: #ffd23f;
+}
+.hd-support-pills a.hd-support-open {
+  border-color: rgba(255, 210, 63, .42);
+  background: rgba(255, 210, 63, .10);
+  color: #ffd23f;
+}
+
+/* ---------- Floating Side Drawer (PC >= 1024px, cleanly above Music pill · Minimal Action-Only!) ---------- */
 .hd-side-dock {
   display: none;
 }
@@ -767,7 +814,7 @@ body[data-page="studio"] main {
     text-align: center;
     cursor: pointer;
     overflow: hidden;
-    animation: hdDockPop .58s cubic-bezier(.22, 1.32, .36, 1) 5.65s both, hdDockBob 3.6s ease-in-out 6.3s infinite;
+    animation: hdDockPop .55s cubic-bezier(.22, 1.32, .36, 1) 1.6s both, hdDockBob 3.8s ease-in-out 2.3s infinite;
     transition: transform 90ms cubic-bezier(.2, .8, .2, 1), filter 150ms ease, box-shadow 90ms ease;
   }
   .hd-side-trigger::after {
@@ -777,7 +824,7 @@ body[data-page="studio"] main {
     width: 54%;
     background: linear-gradient(108deg, transparent 15%, rgba(255, 253, 240, .62) 50%, transparent 85%);
     pointer-events: none;
-    animation: hdDockSheen 3.6s cubic-bezier(.4, 0, .2, 1) 6.15s infinite;
+    animation: hdDockSheen 3.8s cubic-bezier(.4, 0, .2, 1) 2.1s infinite;
   }
   .hd-side-trigger strong {
     font-size: 13.5px;
@@ -823,7 +870,7 @@ body[data-page="studio"] main {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 280ms ease, visibility 280ms ease;
+    transition: opacity 260ms ease, visibility 260ms ease;
   }
   .hd-side-panel {
     position: fixed;
@@ -831,7 +878,7 @@ body[data-page="studio"] main {
     right: 0;
     bottom: 0;
     z-index: 120;
-    width: min(410px, 92vw);
+    width: min(390px, 92vw);
     padding: 24px 26px 32px;
     box-sizing: border-box;
     background: linear-gradient(180deg, #111218 0%, #0b0c10 100%);
@@ -842,7 +889,7 @@ body[data-page="studio"] main {
     scrollbar-color: rgba(255, 210, 63, .30) transparent;
     transform: translateX(106%);
     visibility: hidden;
-    transition: transform 320ms cubic-bezier(.16, 1, .3, 1), visibility 320ms ease;
+    transition: transform 300ms cubic-bezier(.16, 1, .3, 1), visibility 300ms ease;
   }
   .hd-side-dock.is-open .hd-side-dim {
     opacity: 1;
@@ -865,11 +912,6 @@ body[data-page="studio"] main {
     gap: 12px;
     padding-bottom: 18px;
     border-bottom: 1px solid rgba(245, 242, 234, .10);
-  }
-  .hd-side-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
   }
   .hd-side-brand img {
     height: 30px;
@@ -905,20 +947,6 @@ body[data-page="studio"] main {
   .hd-side-sec:last-child {
     border-bottom: 0;
   }
-  .hd-side-sec h3 {
-    margin: 0 0 6px;
-    color: #f5f2ea;
-    font-size: 18px;
-    font-weight: 900;
-    letter-spacing: -.02em;
-  }
-  .hd-side-sec p {
-    margin: 0 0 16px;
-    color: rgba(245, 242, 234, .68);
-    font-size: 13.5px;
-    line-height: 1.55;
-    word-break: keep-all;
-  }
   .hd-side-badges {
     display: flex;
     flex-direction: column;
@@ -938,7 +966,7 @@ body[data-page="studio"] main {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 16px;
+    margin-top: 18px;
   }
   .hd-side-link {
     display: inline-flex;
@@ -970,47 +998,29 @@ body[data-page="studio"] main {
     color: #fff;
   }
 
-  /* KO & JA ONLY YouTube Channel Invite Block */
-  .hd-side-yt-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
+  /* KO & JA ONLY minimal YouTube button */
   .hd-side-yt-pfp {
-    width: 48px;
-    height: 48px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid rgba(255, 210, 63, .62);
+    border: 1.5px solid rgba(255, 210, 63, .62);
     flex-shrink: 0;
-  }
-  .hd-side-yt-meta strong {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 800;
-  }
-  .hd-side-yt-meta span {
-    display: block;
-    margin-top: 2px;
-    color: rgba(245, 242, 234, .66);
-    font-size: 12.5px;
   }
   .hd-side-yt-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    min-height: 46px;
-    border: 1px solid rgba(255, 72, 84, .58);
-    border-radius: 12px;
-    background: linear-gradient(135deg, rgba(255, 28, 52, .24) 0%, rgba(255, 198, 42, .14) 100%);
+    min-height: 52px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 72, 84, .54);
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255, 28, 52, .22) 0%, rgba(255, 198, 42, .12) 100%);
     color: #fff;
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 800;
     text-decoration: none;
     transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
@@ -1026,34 +1036,32 @@ body[data-page="studio"] main {
 @supports (animation-timeline: view()) {
   .hd-tenkey .hd-title,
   .hd-tenkey .hd-tk-pitch,
-  .hd-tenkey .hd-lede,
   .hd-tenkey .hd-tk-stores,
   .hd-tenkey .hd-trailer-row,
   .hd-tenkey .hd-tk-actions,
-  .hd-quirky .hd-lede,
+  .hd-quirky .hd-qb-tag,
   .hd-quirky .project-stores,
   .hd-quirky .hd-cta-row,
   .hd-lab .hd-section-head,
-  .hd-support .hd-support-copy,
-  .hd-support .hd-topics a {
+  .hd-support .hd-support-bar {
     animation: hdTextRise linear both;
     animation-timeline: view();
-    animation-range: entry 4% cover 26%;
+    animation-range: entry 4% cover 24%;
   }
   .hd-tk-trio .hd-tk-screen-frame,
   .hd-qb-phone,
   .hd-lab-grid .youtube-card {
     animation: hdMediaRise linear both;
     animation-timeline: view();
-    animation-range: entry 5% cover 30%;
+    animation-range: entry 5% cover 28%;
   }
   .hd-tk-trio .hd-tk-screen-frame:nth-child(2),
   .hd-lab-grid .youtube-card:nth-child(2) {
-    animation-range: entry 10% cover 34%;
+    animation-range: entry 10% cover 32%;
   }
   .hd-tk-trio .hd-tk-screen-frame:nth-child(3),
   .hd-lab-grid .youtube-card:nth-child(3) {
-    animation-range: entry 15% cover 38%;
+    animation-range: entry 15% cover 36%;
   }
   .hd-trailer-pill {
     animation: hdTrailerWave linear both;
@@ -1062,45 +1070,61 @@ body[data-page="studio"] main {
   }
 }
 
-/* ---------- Mobile Responsive ---------- */
+/* ---------- Mobile Responsive (Clean Top Clash Art + Bottom Left Lockup, Zero Overlap!) ---------- */
 @media (max-width: 780px) {
   .hd-hero {
-    min-height: 0;
-    padding: 72px 14px 32px;
+    min-height: 92svh;
+    align-items: flex-end;
+    padding: 0 0 38px;
   }
-  .hd-hero::before {
-    height: 420px;
+  .hd-hero-clash-img {
+    height: 58%;
+    object-position: 64% 38%;
+  }
+  .hd-hero-clash-glow {
+    left: 62%;
+    top: 26%;
+    width: 280px;
+  }
+  .hd-hero-clash::after {
+    background:
+      linear-gradient(180deg, rgba(8, 9, 12, .56) 0%, transparent 18%, rgba(8, 9, 12, .22) 38%, rgba(8, 9, 12, .92) 54%, #08090c 64%, #09090b 100%);
+  }
+  .hd-hero-lockup {
+    max-width: 100%;
+    align-items: flex-start;
   }
   .hd-hero-wordmark img {
-    width: min(270px, 74vw);
+    width: min(296px, 78vw);
   }
-  .hd-crt-stage {
-    --crt-w: 96vw;
+  .hd-hero-ktitle {
+    margin-top: 10px;
+    font-size: 1.45rem;
   }
-  .hd-crt-stage::before {
-    font-size: 9.5px;
-    padding: 3px 7px 4px;
-    top: calc(var(--crt-w) * 0.064);
-    right: calc(var(--crt-w) * 0.072);
+  .hd-hero-asmr-row {
+    margin-top: 10px;
+    gap: 10px;
   }
-  .hd-crt-screen {
-    border-radius: 8px;
-    box-shadow: 0 0 0 6px #111114;
+  .hd-hero-asmr {
+    font-size: 13px;
   }
-  .hd-crt-cta {
-    min-width: 210px;
-    min-height: 58px;
-    padding: 12px 22px 14px;
-    border-radius: 13px;
-    gap: 8px;
-    font-size: 16px;
-  }
-  .hd-crt-cta svg {
-    width: 20px;
-    height: 20px;
-  }
-  .hd-hero-sub {
+  .hd-speech-cue {
     font-size: 12.5px;
+    padding: 7px 14px;
+  }
+  /* On narrow mobile wrap, switch speech tail to top-pointing if wrapped onto second line */
+  .hd-speech-cue::before {
+    display: none;
+  }
+  .hd-hero-cta-wrap {
+    margin-top: 20px;
+    width: 100%;
+  }
+  .hd-hero-cta {
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+    font-size: 17px;
   }
   .hd-tk-stores {
     justify-content: flex-start;
@@ -1108,33 +1132,30 @@ body[data-page="studio"] main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hd-hero::before,
+  .hd-hero-clash-img,
+  .hd-hero-clash-glow,
   .hd-hero-wordmark img,
-  .hd-crt-stage,
-  .hd-crt-stage::before,
-  .hd-crt-video,
-  .hd-crt-glass,
-  .hd-crt-cta,
-  .hd-crt-cta::before,
+  .hd-hero-ktitle,
+  .hd-hero-asmr-row,
+  .hd-hero-cta,
+  .hd-hero-cta::before,
   .hd-speech-cue,
   .hd-side-trigger,
   .hd-side-trigger::after,
   .hd-trailer-pill,
   .hd-tenkey .hd-title,
   .hd-tenkey .hd-tk-pitch,
-  .hd-tenkey .hd-lede,
   .hd-tenkey .hd-tk-stores,
   .hd-tenkey .hd-trailer-row,
   .hd-tenkey .hd-tk-actions,
   .hd-tk-trio .hd-tk-screen-frame,
-  .hd-quirky .hd-lede,
+  .hd-quirky .hd-qb-tag,
   .hd-quirky .project-stores,
   .hd-quirky .hd-cta-row,
   .hd-qb-phone,
   .hd-lab .hd-section-head,
   .hd-lab-grid .youtube-card,
-  .hd-support .hd-support-copy,
-  .hd-support .hd-topics a,
+  .hd-support .hd-support-bar,
   .hd-edge-top,
   .hd-edge-bot,
   .hd-rgb-wrap::before {
@@ -1142,9 +1163,6 @@ body[data-page="studio"] main {
     opacity: 1;
     filter: none;
     transform: none;
-  }
-  .hd-crt-video {
-    filter: grayscale(100%) contrast(1.12) brightness(.86);
   }
   .hd-edge-top,
   .hd-edge-bot,

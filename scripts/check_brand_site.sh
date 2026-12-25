@@ -86,15 +86,17 @@ done
 
 for page in index.html index_en.html index_de.html index_ja.html; do
   require_token "$page" 'data-page="studio"'
-  # Rebuilt home (owner 2026-12-25): 10key Survival 5s monochrome CRT hero, streamlined 10key overview/downloads, Quirky Ball, lab notes, support (Comrade removed).
+  # Rebuilt home (owner 2026-12-25): Option 1 Boss Mouse vs 10KEY Robot wide clash hero (no CRT), minimal 10key downloads, compact Quirky Ball, YouTube, support (Comrade removed).
   require_token "$page" 'class="hd-hero"'
-  require_token "$page" 'class="hd-crt-stage"'
-  require_token "$page" 'assets/media/home/tenkey-title-loop.mp4'
+  require_token "$page" 'class="hd-hero-clash"'
+  reject_token "$page" 'class="hd-crt-stage"'
+  require_token "$page" 'assets/media/home/tenkey-hero-clash.jpg'
+  require_token "$page" 'https://www.threads.com/@houseduck_germany'
   require_token "$page" 'data-speech-cue'
   require_token "$page" 'data-side-dock'
   require_token "$page" 'data-tenkey'
   require_token "$page" 'data-youtube-feed'
-  require_token "$page" 'data-community-stats'
+  reject_token "$page" 'data-community-stats'
   require_token "$page" 'data-project="quirky-ball"'
   require_token "$page" 'data-live-version'
   require_token "$page" 'assets/home.css'
@@ -130,7 +132,7 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   reject_token "$page" "European Restroom Map"
 done
 
-for asset in assets/home.css assets/home-desk.css assets/home.js assets/media/home/tenkey-hero-desk.jpg assets/media/home/crt-roulette-frame.png assets/media/home/tenkey-logo-horiz.png assets/media/home/tenkey-title-loop.mp4 assets/media/home/tenkey-title-poster.webp; do
+for asset in assets/home.css assets/home-desk.css assets/home.js assets/media/home/tenkey-hero-clash.jpg assets/media/home/tenkey-logo-horiz.png; do
   test -s "$repo_dir/$asset" || fail "$asset is missing"
 done
 

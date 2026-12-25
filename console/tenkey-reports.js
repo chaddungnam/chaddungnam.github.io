@@ -20,7 +20,7 @@
     youtube: { label: "YouTube 채널", url: "https://www.youtube.com/@Sergeant_Houseduck", hosts: YOUTUBE_HOSTS },
     instagram: { label: "Instagram", url: "https://www.instagram.com/sergeant_houseduck/", hosts: ["instagram.com", "www.instagram.com"] },
     x: { label: "X (日本語)", url: "https://x.com/houseduckin", hosts: ["x.com", "twitter.com"] },
-    threads: { label: "Threads", url: "https://www.threads.com/@sergeant_houseduck", hosts: ["threads.com", "www.threads.com", "threads.net"] },
+    threads: { label: "Threads", url: "https://www.threads.com/@houseduck_germany", hosts: ["threads.com", "www.threads.com", "threads.net"] },
     community: { label: "유튜브 소통 페이지", url: "https://www.youtube.com/@Sergeant_Houseduck", hosts: YOUTUBE_HOSTS },
   };
   const formId = (id) => id === "community" ? "tenkeyCommunityForm" : `tenkeyOutside_${id}`;

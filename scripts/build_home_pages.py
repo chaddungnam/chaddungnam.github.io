@@ -33,14 +33,21 @@ TEXT = {
     "다운로드 · 유튜브": ("MOBILE · DEMO", "MOBIL · DEMO", "無料 · YouTube"),
     "딸깍 서바이벌 다운로드": ("Download 10key Survival", "10key Survival herunterladen", "10key Survival ダウンロード"),
     "✕ 닫기": ("✕ Close", "✕ Schließen", "✕ 閉じる"),
-    "딸깍 서바이벌 앱 다운로드": ("Get 10key Survival", "10key Survival holen", "10key Survival を入手"),
-    "모바일 풀버전으로 3D 키캡 액션과 기계식 스위치 ASMR을 바로 즐기세요.": (
-        "Play the full 3D keycap action and real mechanical switch ASMR on mobile.",
-        "Hol dir die volle 3D-Tastatur-Action mit echtem Schalter-ASMR aufs Handy.",
-        "モバイル製品版で3Dキーキャップアクションと本物の打鍵音ASMRを満喫しよう。"),
-    "독일 집오리 YouTube": ("House Duck YouTube", "House Duck YouTube", "House Duck YouTube"),
-    "1인 개발 비하인드·업데이트 소식": ("Solo dev logs & updates", "Solo-Devlogs & Updates", "個人開発の裏話・最新アップデート"),
-    "유튜브 채널 보러가기 ↗": ("Visit YouTube Channel ↗", "YouTube-Kanal öffnen ↗", "YouTubeチャンネルを見る ↗"),
+    "독일 집오리 YouTube ↗": ("House Duck YouTube ↗", "House Duck YouTube ↗", "House Duck YouTube ↗"),
+    "무료 이벤트": ("FREE EVENT", "GRATIS-EVENT", "無料セール"),
+    "공유": ("Share", "Teilen", "シェア"),
+    "3D 물리 머지": ("3D Physics Merge", "3D-Physik-Merge", "3D物理マージ"),
+    "무료 · 광고·인앱 구매 포함": ("Free · Ads &amp; IAP", "Gratis · Werbung &amp; IAP", "無料 · 広告・課金あり"),
+    "채널 보기 ↗": ("Channel ↗", "Kanal ↗", "チャンネル ↗"),
+    "결제·복원": ("Purchases", "Käufe", "購入・復元"),
+    "버그 제보": ("Bugs", "Fehler", "不具合"),
+    "계정·데이터": ("Account", "Konto", "アカウント"),
+    "문의하기 ↗": ("Support ↗", "Support ↗", "サポート ↗"),
+    "개인정보": ("Privacy", "Datenschutz", "プライバシー"),
+    "Android 무료 · iOS 유료(프로모션 변동) · 인앱·확률형 포함 ·": (
+        "Android free · iOS paid (promo varies) · IAP &amp; draws ·",
+        "Android gratis · iOS kostenpflichtig (Aktion vorbehalten) · IAP ·",
+        "Android無料 · iOS有料（セール変動）· 課金・抽選あり ·"),
     "PC 브라우저 무료 데모 (10KEY Lv 8 · 레이싱 하루 5판) ·": (
         "Free PC browser demo (10KEY Lv 1–8 · Racing 5 runs/day) ·",
         "Kostenlose PC-Browser-Demo (10KEY Lv 1–8 · Racing 5 Läufe/Tag) ·",
@@ -231,6 +238,11 @@ def translate_main(main, lang, badges):
     main = re.sub(r">([^<>]+)<", lambda m: ">" + tr(m.group(1), i) + "<", main)
     main = re.sub(r'\b(aria-label|alt|title|data-[a-z-]+)="([^"]*)"', lambda m: f'{m.group(1)}="{tr(m.group(2), i)}"', main)
     main = re.sub(r'<span class="hd-title-alt"[^>]*>[^<]*</span>', "", main)  # the Latin name is already the title
+    # In EN/DE, 10key Survival is already in the logo — drop redundant hero sub-title; in JA, show ポチサバイバー!
+    if lang in ("en", "de"):
+        main = re.sub(r'\s*<p class="hd-hero-ktitle">[^<]*</p>', "", main)
+    elif lang == "ja":
+        main = re.sub(r'<p class="hd-hero-ktitle">[^<]*</p>', '<p class="hd-hero-ktitle">ポチサバイバー</p>', main)
     main = main.replace('href="quirky-ball/?lang=ko"', f'href="quirky-ball/?lang={lang}"')
     # The 10key Survival page exists in Korean and English only; the de/ja homes add ?lang=de|ja so the 10key page (and the
     # pre-registration mail) keeps the visitor's language (owner 2026-10-30).
@@ -283,6 +295,10 @@ def align_head(page, css, js):
     page = re.sub(r'<script src="assets/(?:studio-home|home-desk)\.js[^"]*" defer></script>', "", page)
     page = re.sub(r'<link rel="stylesheet" href="assets/(?:home|share-sheet)\.css[^"]*">', "", page)
     page = re.sub(r'<script src="assets/(?:home|share-sheet)\.js[^"]*" defer></script>', "", page)
+    page = re.sub(r'<link rel="preload" href="assets/media/home/[^"]+" as="image">\s*', "", page)
+    page = re.sub(r'<script src="assets/community-stats\.js[^"]*" defer></script>\s*', "", page)
+    page = page.replace('<link rel="manifest" href="assets/icons/house-duck.webmanifest">', '<link rel="manifest" href="assets/icons/house-duck.webmanifest">\n  <link rel="preload" href="assets/media/home/tenkey-hero-clash.jpg" as="image">', 1)
+    page = re.sub(r'<meta name="theme-color" content="[^"]+">', '<meta name="theme-color" content="#09090b">', page)
     brand_css = re.search(r'<link rel="stylesheet" href="assets/brand-site\.css[^"]*">', page).group(0)
     brand_js = re.search(r'<script src="assets/brand-site\.js[^"]*" defer></script>', page).group(0)
     page = page.replace(brand_css, brand_css + css, 1).replace(brand_js, brand_js + js, 1)
