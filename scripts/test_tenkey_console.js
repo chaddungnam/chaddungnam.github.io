@@ -451,3 +451,25 @@ test("growth KPIs (PUR/CPI/ROAS/AIO/AEO) compute live values, status chips, and 
   assert.match(balHtml, /0\.9%/, "lv10_14_reach_pct 0.9 stays 0.9%");
   assert.doesNotMatch(balHtml, /50\.0%|90\.0%/);
 });
+
+test("issue severity grading (Critical/High/Medium/Low), 이슈발생 rename, and 1-day default", () => {
+  const { window } = pageFixture(async () => ({ ok: true, data: SERVER_CONFIG }));
+  const T = window.ConsoleTenkey;
+  assert.equal(T.issueSeverity("script_error", "crash").label, "Critical");
+  assert.equal(T.issueSeverity("unclean_exit", "crash").label, "Critical");
+  assert.equal(T.issueSeverity("anr_suspect", "crash").label, "Critical");
+  assert.equal(T.issueSeverity("save_issue", "app").label, "Critical");
+  assert.equal(T.issueSeverity("script_error", "app").label, "High");
+  assert.equal(T.issueSeverity("server_error", "app").label, "High");
+  assert.equal(T.issueSeverity("stall", "app").label, "High");
+  assert.equal(T.issueSeverity("hitch", "app").label, "Medium");
+  assert.equal(T.issueSeverity("ux_fail", "app").label, "Medium");
+  assert.equal(T.issueSeverity("other", "ask", "결제 환불 문의").label, "High");
+  assert.equal(T.issueSeverity("other", "ask", "재밌어요 응원합니다").label, "Low");
+  assert.match(T.severityBadge("unclean_exit", "crash"), /data-sev="critical"[^>]*>Critical</);
+
+  const html = source("index.html");
+  assert.match(html, /id="tenkeyIssueDays"[^>]*><option value="1" selected>최근 1일<\/option>/);
+  assert.match(html, /id="tenkeyCrashDays"[^>]*><option value="1" selected>최근 1일<\/option>/);
+  assert.match(html, /data-issue-tab="crash"[^>]*>이슈발생<\/button>/);
+});

@@ -85,13 +85,13 @@
       <td data-label="마지막 화면">${esc(SCREEN[row.last_screen] || row.last_screen || "—")}</td>
       <td data-label="마지막 판">${esc(row.last_run_level ? `Lv ${row.last_run_level}` : "판 기록 없음")} · ${esc(row.last_run_cause || "—")}</td>
       <td data-label="판 / 활동일 · 마지막 7일" class="tk-num">${esc(num(row.runs_7d))} / ${esc(num(row.sessions_7d))}</td>
-      <td data-label="크래시 / 멈춤 · 30일" class="tk-num">${esc(num(row.crashes_30d))} / ${esc(num(row.hitches_30d))}</td>
+      <td data-label="이슈발생 / 멈춤 · 30일" class="tk-num">${esc(num(row.crashes_30d))} / ${esc(num(row.hitches_30d))}</td>
       <td data-label="첫날 플레이" class="tk-num">${esc(row.first_day_minutes == null ? "—" : `${Number(row.first_day_minutes).toFixed(1)}분`)}</td>
     </tr>`).join("");
     const count = Number.isFinite(total) && total > rows.length ? `최근에 떠난 순서로 ${num(rows.length)}명만 보입니다 (전체 ${num(total)}명).` : `전체 ${num(rows.length)}명.`;
-    const lacking = data.source === "server" && !data.client_on ? " 마지막 화면 · 크래시 · 멈춤 · 첫날 플레이는 앱 수집이 켜진 뒤부터 채워지고 그전에는 — 로 나옵니다." : "";
+    const lacking = data.source === "server" && !data.client_on ? " 마지막 화면 · 이슈발생 · 멈춤 · 첫날 플레이는 앱 수집이 켜진 뒤부터 채워지고 그전에는 — 로 나옵니다." : "";
     byId("tenkeyRetentionChurn").innerHTML = rows.length
-      ? `<p class="tk-sub">마지막 접속이 ${state.churnDays}일 넘은 계정. ${esc(count)}${esc(lacking)} 연속 활동 = 떠나기 전 이어서 접속한 날 수, 판 / 활동일 = 마지막 접속 직전 7일.</p><div class="table-scroll"><table><thead><tr><th>플레이어</th><th>마지막 활동</th><th class="tk-num">연속 활동</th><th>마지막 화면</th><th>마지막 판</th><th class="tk-num">판 / 활동일 · 마지막 7일</th><th class="tk-num">크래시 / 멈춤 · 30일</th><th class="tk-num">첫날 플레이</th></tr></thead><tbody>${body}</tbody></table></div>`
+      ? `<p class="tk-sub">마지막 접속이 ${state.churnDays}일 넘은 계정. ${esc(count)}${esc(lacking)} 연속 활동 = 떠나기 전 이어서 접속한 날 수, 판 / 활동일 = 마지막 접속 직전 7일.</p><div class="table-scroll"><table><thead><tr><th>플레이어</th><th>마지막 활동</th><th class="tk-num">연속 활동</th><th>마지막 화면</th><th>마지막 판</th><th class="tk-num">판 / 활동일 · 마지막 7일</th><th class="tk-num">이슈발생 / 멈춤 · 30일</th><th class="tk-num">첫날 플레이</th></tr></thead><tbody>${body}</tbody></table></div>`
       : `<p class="empty-panel">마지막 접속이 ${state.churnDays}일 넘은 계정이 없습니다.</p>`;
     document.querySelectorAll("[data-retention-churn-days]").forEach((button) => {
       button.setAttribute("aria-pressed", String(Number(button.dataset.retentionChurnDays) === state.churnDays));

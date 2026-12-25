@@ -26,9 +26,12 @@
     return { query: text.slice(0, 100) };
   }
 
+  const sevBadge = (kind) => (typeof T.severityBadge === "function" ? T.severityBadge(kind, "crash") : '<span class="tk-sev" data-sev="critical">Critical</span>');
+
   function groupRow(g) {
     const selected = state.group === g.key;
     return `<tr data-tk-group="${esc(g.key)}" tabindex="0" aria-selected="${selected}">
+      <td data-label="등급">${sevBadge(g.kinds?.[0] || g.key)}</td>
       <td class="tk-wrap" data-label="묶음"><strong>${esc(state.groupBy === "kind" ? kindName(g.key) : g.key)}</strong>${g.said && state.groupBy === "message" ? `<span class="tk-sub">${esc(g.said)}</span>` : ""}<span class="tk-sub">${esc((g.kinds || []).map(kindName).join(" · "))} · ${esc((g.platforms || []).map((p) => platformName(String(p).toLowerCase())).join(", "))}</span></td>
       <td class="tk-num" data-label="횟수"><strong>${esc(num(g.times))}</strong></td><td class="tk-num" data-label="보고">${esc(num(g.rows))}</td>
       <td class="tk-num" data-label="설치 수" title="설치 번호를 보낸 보고만 셉니다. 웹과 옛 빌드는 번호를 보내지 않아 —">${esc(g.installs ? num(g.installs) : "—")}</td><td class="tk-num" data-label="기기">${esc(num(g.devices))}</td><td class="tk-num" data-label="버전">${esc(num(g.versions))}</td>
@@ -37,8 +40,9 @@
 
   function crashRow(c) {
     return `<tr data-tk-crash="${esc(c.id)}" tabindex="0" style="cursor:pointer">
+      <td data-label="등급">${sevBadge(c.kind)}</td>
       <td data-label="시각">${esc(time(c.received_at))}</td>
-      <td data-label="종류"><span class="tk-badge" data-tone="${c.kind === "script_error" ? "watch" : "risk"}">${esc(kindName(c.kind))}</span></td>
+      <td data-label="종류"><span class="tk-badge" data-tone="risk">${esc(kindName(c.kind))}</span></td>
       <td class="tk-wrap" data-label="오류 내용">${esc(c.message)}</td>
       <td data-label="버전">${esc(c.app_version || "—")}</td>
       <td data-label="기기 · OS">${esc(c.device_model || "—")}<span class="tk-sub">${esc(platformName(String(c.platform).toLowerCase()))} ${esc(c.os_version || "")}</span></td>
@@ -54,8 +58,8 @@
     state.groups = result.data.rows || [];
     byId("tenkeyCrashGroups").innerHTML = state.groups.length
       ? state.groups.map(groupRow).join("")
-      : '<tr><td colspan="8" class="empty-panel">이 기간에 보고된 크래시가 없습니다.</td></tr>';
-    byId("tenkeyCrashGroupsTotal").textContent = `${num(state.groups.length)}묶음`;
+      : '<tr><td colspan="9" class="empty-panel">이 기간에 보고된 이슈발생이 없습니다.</td></tr>';
+    byId("tenkeyCrashGroupsTotal").innerHTML = `${esc(num(state.groups.length))}묶음${state.groups.length ? ' · <span class="tk-sev" data-sev="critical">Critical</span>' : ""}`;
     const set = (name, value) => { byId("tenkeyCrashSummary").querySelector(`[data-crash-summary="${name}"]`).textContent = value; };
     const more = state.groups.length >= 50 ? "+" : "";
     set("rows", `${num(state.groups.reduce((s, g) => s + g.rows, 0))}${more}`);
@@ -75,7 +79,7 @@
     byId("tenkeyCrashTotal").textContent = `${num(data.total)}건${state.group ? " (묶음 선택됨)" : ""}`;
     byId("tenkeyCrashTable").innerHTML = (data.rows || []).length
       ? data.rows.map(crashRow).join("")
-      : '<tr><td colspan="7" class="empty-panel">조건에 맞는 크래시가 없습니다.</td></tr>';
+      : '<tr><td colspan="8" class="empty-panel">조건에 맞는 이슈발생이 없습니다.</td></tr>';
     pager.draw();
   }
 
@@ -111,7 +115,7 @@
   }
 
   async function loadAll() {
-    T.setMessage("tenkeyCrashMessage", "크래시를 불러오는 중입니다...");
+    T.setMessage("tenkeyCrashMessage", "이슈발생 보고를 불러오는 중입니다...");
     loadBuilds();
     byId("tenkeyCrashDetail").hidden = true;
     try {
@@ -120,7 +124,7 @@
       // The retention numbers are the server's (keep.get, 데이터 보관 page), never written here.
       const [kept, log] = await Promise.all([T.keepText("crash_reports"), T.keepText(T.KEEP_LOG)]);
       T.setMessage("tenkeyCrashMessage", kept === null ? "보관 기간은 「데이터 보관」 화면에서 봅니다. 로그가 없는 줄은 앱이 로그 없이 보낸 보고이거나 로그 보관 기간이 지난 것입니다."
-        : `크래시 보고는 ${kept}, 로그는 ${log} 보관합니다 (서버 값). 로그가 없는 줄은 앱이 로그 없이 보낸 보고이거나 로그 보관 기간이 지난 것입니다.`);
+        : `이슈발생 보고는 ${kept}, 로그는 ${log} 보관합니다 (서버 값). 로그가 없는 줄은 앱이 로그 없이 보낸 보고이거나 로그 보관 기간이 지난 것입니다.`);
     } catch (error) {
       T.report("tenkeyCrashMessage", error);
     }
@@ -132,7 +136,7 @@
     const detail = c.detail || {};
     const trail = Array.isArray(detail.trail) ? detail.trail : [];
     const extra = Object.entries(detail).filter(([k]) => k !== "trail").map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
-    return `<div class="panel-heading"><div><p class="eyebrow">CRASH #${esc(c.id)}</p><h2>${esc(kindName(c.kind))}</h2><small class="tk-wrap">${esc(c.message)}</small></div><button id="tenkeyCrashClose" class="text-button" type="button">닫기</button></div>
+    return `<div class="panel-heading"><div><p class="eyebrow">ISSUE #${esc(c.id)}</p><h2>${sevBadge(c.kind)} ${esc(kindName(c.kind))}</h2><small class="tk-wrap">${esc(c.message)}</small></div><button id="tenkeyCrashClose" class="text-button" type="button">닫기</button></div>
       ${facts([
         ["받은 시각", time(c.received_at)], ["마지막 반복", time(c.last_at)], ["반복 횟수", `${num(Number(c.repeats || 0))}회 더`], ["같은 묶음 보고", `${num(c.same_signature_rows)}건`],
         ["앱 버전", c.app_version || "—"], ["빌드", c.build ? String(c.build) : "—"], ["플랫폼 · OS", `${platformName(String(c.platform).toLowerCase())} ${c.os_version || ""}`], ["기기", c.device_model || "—"],

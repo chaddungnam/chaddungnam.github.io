@@ -21,7 +21,7 @@
   const EXTRA = { answer: "서버 요청 → 응답 (오래된 것부터, > 로 구분)", press_ms: "마지막 요청부터 문구까지 (ms)" };
   const ENDS = { death: "게임 오버", quit: "스스로 그만둠", app_closed: "앱을 닫음", demo_end: "체험판 끝", clear: "10key 모드 완주" };  // the 밸런스 page's words
   const CAUSES = { battery: "배터리 방전", mouse: "마우스 포획", durability: "텐키 파손", spacebar: "스페이스바에 깔림", wheel_mouse: "휠 마우스에 치임", cat_paw: "고양이의 샷건에 맞음", flip: "과속 점프로 뒤집힘" };
-  const SOURCES = { crash: "크래시", app: "앱 이상", ask: "1대1 문의", trace: "판 흐름", telemetry: "성능 보고" };
+  const SOURCES = { crash: "이슈발생", app: "앱 이상", ask: "1대1 문의", trace: "판 흐름", telemetry: "성능 보고" };
   const MODES = { classic: "10key 모드", normal: "10key 모드", hard: "마우스모드" };
   const FORMS = { tenkey: "텐키 그대로", drift: "DRIFT", robot: "로봇" };
   const KEEP = {
@@ -110,28 +110,36 @@
   }
   const clock = (v) => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleTimeString("ko-KR", { hour12: false }) : "—"; };
 
+  const sevBadge = (kind, source, extra = "") => (typeof T.severityBadge === "function" ? T.severityBadge(kind, source, extra) : "");
+  const sevRank = (kind, source, extra = "") => (typeof T.issueSeverity === "function" ? T.issueSeverity(kind, source, extra).rank : 0);
+
   function renderHead() {
     const ask = state.tab === "ask";
     byId("tenkeyIssueGroupsPanel").hidden = ask;
     byId("tenkeyIssueListTitle").textContent = ask ? "1대1 문의 목록" : `${SOURCES[state.tab]} 목록`;
     byId("tenkeyIssueHead").innerHTML = ask
-      ? "<tr><th>시각</th><th>플레이어</th><th>내용</th><th>앱 · 기기</th><th class=\"tk-num\">앱 순서</th><th>상태</th></tr>"
-      : "<tr><th>시각</th><th>종류</th><th>어디서</th><th>앱 · 기기</th><th class=\"tk-num\">횟수</th><th>판 다시 만들기</th></tr>";
+      ? "<tr><th>등급</th><th>시각</th><th>플레이어</th><th>내용</th><th>앱 · 기기</th><th class=\"tk-num\">앱 순서</th><th>상태</th></tr>"
+      : "<tr><th>등급</th><th>시각</th><th>종류</th><th>어디서</th><th>앱 · 기기</th><th class=\"tk-num\">횟수</th><th>판 다시 만들기</th></tr>";
     byId("tenkeyIssueKeepNote").innerHTML = `${esc(WHO[state.tab])} 서버는 ${KEEP[state.tab]}.`;
     T.fillKeep(byId("tenkeyIssueKeepNote"));
     for (const b of byId("tenkeyIssueTabs").querySelectorAll("[data-issue-tab]")) b.setAttribute("aria-pressed", String(b.dataset.issueTab === state.tab));
   }
 
   function groupRow(g, i) {
+    const src = g.source || state.tab;
     return `<tr data-tk-issue-group="${esc(groupKey(g))}" data-tk-index="${i}"${typeof g.sig === "string" ? ` data-tk-sig="${esc(g.sig)}"` : ""} tabindex="0" aria-selected="${state.pick === i}">
+      <td data-label="등급">${sevBadge(g.kind, src)}</td>
       <td class="tk-wrap" data-label="어디서"><strong>${esc(dash(g.where))}</strong></td><td data-label="종류">${esc(kindName(g.kind))}</td>
       <td class="tk-num" data-label="횟수"><strong>${esc(num(g.n))}</strong></td><td data-label="플랫폼">${esc(platformName(g.platform))}</td>
       <td data-label="버전">${esc(Array.isArray(g.versions) ? g.versions.join(", ") || "—" : dash(g.versions))}</td><td data-label="마지막">${esc(time(g.last_at))}</td>
       <td data-label="상태">${typeof g.sig === "string" ? stateBadge(g.triage) : "—"}</td></tr>`;
   }
   function issueRow(r) {
-    return `<tr data-tk-issue="${esc(r.id)}" tabindex="0" style="cursor:pointer"><td data-label="시각">${esc(time(r.at))}</td>
-      <td data-label="종류"><span class="tk-badge" data-tone="${r.kind === "hitch" || r.kind === "script_error" ? "watch" : "risk"}">${esc(kindName(r.kind))}</span></td>
+    const src = r.source || state.tab;
+    return `<tr data-tk-issue="${esc(r.id)}" tabindex="0" style="cursor:pointer">
+      <td data-label="등급">${sevBadge(r.kind, src)}</td>
+      <td data-label="시각">${esc(time(r.at))}</td>
+      <td data-label="종류"><span class="tk-badge" data-tone="${src === "crash" ? "risk" : (r.kind === "hitch" || r.kind === "ux_fail" ? "watch" : "risk")}">${esc(kindName(r.kind))}</span></td>
       <td class="tk-wrap" data-label="어디서">${esc(dash(r.where))}${r.said ? `<span class="tk-sub">${esc(r.said)}</span>` : ""}</td>
       <td data-label="앱 · 기기">${esc(appText(r.app_version, r.build))}<span class="tk-sub">${esc(platformName(r.platform))} · ${esc(dash(r.device_model))}</span></td>
       <td class="tk-num" data-label="횟수">${esc(num(r.count ?? 1))}</td><td data-label="판 다시 만들기">${r.has_run ? '<span class="tk-badge" data-tone="good">있음</span>' : "—"}</td></tr>`;
@@ -140,7 +148,9 @@
     const meta = a.meta && typeof a.meta === "object" ? a.meta : {};
     const who = a.player_id ? `<a href="#/tenkey-players/${encodeURIComponent(a.player_id)}">${esc(a.display_name || "이름 없음")}</a>` : '<span class="tk-sub">플레이어 기록 없음</span>';
     const n = Array.isArray(a.ctx?.steps) ? a.ctx.steps.length : null;
-    return `<tr data-tk-ask="${esc(a.receipt)}" tabindex="0" style="cursor:pointer"><td data-label="시각">${esc(time(a.submitted_at))}</td><td data-label="플레이어">${who}</td>
+    return `<tr data-tk-ask="${esc(a.receipt)}" tabindex="0" style="cursor:pointer">
+      <td data-label="등급">${sevBadge(a.kind, "ask", a.body)}</td>
+      <td data-label="시각">${esc(time(a.submitted_at))}</td><td data-label="플레이어">${who}</td>
       <td class="tk-wrap tk-report-body" data-label="내용">${esc(a.body)}</td><td data-label="앱 · 기기">${esc(appText(meta.version, meta.build))}<span class="tk-sub">${esc(platformName(meta.platform))} · ${esc(dash(meta.device))}</span></td>
       <td class="tk-num" data-label="앱 순서">${n === null ? "—" : `${num(n)}단계`}</td><td data-label="상태">${stateBadge(a.triage, ASK_STATUS[a.status] || "open")}</td></tr>`;
   }
@@ -156,11 +166,13 @@
     } else {
       byId("tenkeyIssueTotal").textContent = `${num(rows.length)}건${g ? " (묶음 선택됨)" : ""}`;
     }
-    byId("tenkeyIssueTable").innerHTML = rows.length ? rows.map(ask ? askRow : issueRow).join("") : '<tr><td colspan="6" class="empty-panel">이 기간에 들어온 보고가 없습니다.</td></tr>';
+    byId("tenkeyIssueTable").innerHTML = rows.length ? rows.map(ask ? askRow : issueRow).join("") : '<tr><td colspan="7" class="empty-panel">이 기간에 들어온 보고가 없습니다.</td></tr>';
     if (!ask) {
-      byId("tenkeyIssueGroups").innerHTML = state.groups.length ? state.groups.map(groupRow).join("") : '<tr><td colspan="7" class="empty-panel">이 기간에 묶음이 없습니다.</td></tr>';
+      byId("tenkeyIssueGroups").innerHTML = state.groups.length ? state.groups.map(groupRow).join("") : '<tr><td colspan="8" class="empty-panel">이 기간에 묶음이 없습니다.</td></tr>';
       const openGroups = state.groups.filter((x) => (x.triage?.status || "open") === "open").length;
-      byId("tenkeyIssueGroupsTotal").innerHTML = `${esc(num(state.groups.length))}묶음 · <span class="tk-badge" data-tone="${openGroups > 0 ? "watch" : "good"}">${openGroups > 0 ? `열림 ${esc(num(openGroups))}건` : "모두 처리됨"}</span>`;
+      const critGroups = state.groups.filter((x) => sevRank(x.kind, x.source || state.tab) >= 4).length;
+      const critPart = critGroups > 0 ? ` · <span class="tk-sev" data-sev="critical">Critical ${esc(num(critGroups))}</span>` : "";
+      byId("tenkeyIssueGroupsTotal").innerHTML = `${esc(num(state.groups.length))}묶음${critPart} · <span class="tk-badge" data-tone="${openGroups > 0 ? "watch" : "good"}">${openGroups > 0 ? `열림 ${esc(num(openGroups))}건` : "모두 처리됨"}</span>`;
     }
   }
 
@@ -170,10 +182,12 @@
     state.pick = null;
     renderTriage();
     renderHead();
-    const days = Number(byId("tenkeyIssueDays").value) || 7;
+    const days = Number(byId("tenkeyIssueDays").value) || 1;
     try {
       const data = state.tab === "ask" ? await T.stats("issues.asks", { days }) : await T.stats("issues.list", { days, source: state.tab, limit: 200 });
-      state.groups = Array.isArray(data?.groups) ? data.groups : [];
+      state.groups = Array.isArray(data?.groups)
+        ? [...data.groups].sort((a, b) => (sevRank(b.kind, b.source || state.tab) - sevRank(a.kind, a.source || state.tab)) || (Number(b.n || 0) - Number(a.n || 0)))
+        : [];
       state.rows = Array.isArray(data?.rows) ? data.rows : [];
       renderList();
       T.setMessage("tenkeyIssueMessage", `${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 기준 · 최근 ${days}일`);
@@ -192,7 +206,7 @@
     byId("tenkeyIssueTimelineButton")?.addEventListener("click", () => loadTimeline(ref));
     box.scrollIntoView({ block: "start", behavior: "auto" });
   }
-  const head = (eyebrow, title, sub) => `<div class="panel-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h2>${esc(title)}</h2>${sub ? `<small class="tk-wrap">${esc(sub)}</small>` : ""}</div><button id="tenkeyIssueClose" class="text-button" type="button">닫기</button></div>`;
+  const head = (eyebrow, title, sub, badgeHtml = "") => `<div class="panel-heading"><div><p class="eyebrow">${esc(eyebrow)}</p><h2>${badgeHtml ? `${badgeHtml} ` : ""}${esc(title)}</h2>${sub ? `<small class="tk-wrap">${esc(sub)}</small>` : ""}</div><button id="tenkeyIssueClose" class="text-button" type="button">닫기</button></div>`;
 
   async function openIssue(id) {
     try {
@@ -200,8 +214,9 @@
       const r = data?.row || {};
       const d = r.detail && typeof r.detail === "object" ? r.detail : {};
       const extra = Object.entries(d).filter(([k]) => !["trail", "run", "save", "sid", "trace"].includes(k)).map(([k, v]) => [EXTRA[k] || k, typeof v === "object" ? JSON.stringify(v) : v]);
-      show(`${head(`${SOURCES[state.tab]} #${dash(r.id ?? id)}`, kindName(r.kind), [r.where, r.said || r.message].filter(Boolean).join(" · "))}
-        ${facts([["받은 시각", time(r.at || r.received_at)], ["앱", appText(r.app_version, r.build)], ["플랫폼 · OS", `${platformName(r.platform)} ${r.os_version || ""}`.trim()], ["기기", r.device_model],
+      const sev = typeof T.issueSeverity === "function" ? T.issueSeverity(r.kind, state.tab) : { label: "—" };
+      show(`${head(`${SOURCES[state.tab]} #${dash(r.id ?? id)}`, kindName(r.kind), [r.where, r.said || r.message].filter(Boolean).join(" · "), sevBadge(r.kind, state.tab))}
+        ${facts([["심각도 등급", sev.label], ["받은 시각", time(r.at || r.received_at)], ["앱", appText(r.app_version, r.build)], ["플랫폼 · OS", `${platformName(r.platform)} ${r.os_version || ""}`.trim()], ["기기", r.device_model],
           ["언어", r.locale], ["횟수", num(r.count ?? (r.repeats != null ? 1 + Number(r.repeats) : null))], ["세션 번호", d.sid], ["판 흐름 번호", d.trace], ["기기 번호 (앞 8자)", r.install_short]])}
         ${runBox(d.run)}${steps(d.trail, "앱이 남긴 순서")}${saveBox(d.save)}
         ${extra.length ? `<div class="tk-section"><h3>그 밖의 값</h3>${facts(extra)}</div>` : ""}
@@ -217,7 +232,7 @@
     if (!a) return;
     const meta = a.meta && typeof a.meta === "object" ? a.meta : {};
     const ctx = a.ctx && typeof a.ctx === "object" ? a.ctx : {};
-    show(`${head(`1대1 문의 ${dash(a.receipt)}`, a.display_name || "플레이어 기록 없음", time(a.submitted_at))}
+    show(`${head(`1대1 문의 ${dash(a.receipt)}`, a.display_name || "플레이어 기록 없음", time(a.submitted_at), sevBadge(a.kind, "ask", a.body))}
       <div class="tk-section"><h3>보낸 글</h3><p class="tk-report-body tk-wrap">${esc(a.body)}</p></div>
       ${facts([["답장 이메일", a.email || "없음 (이전 빌드)"], ["앱", appText(meta.version, meta.build)], ["플랫폼", platformName(meta.platform)], ["기기", meta.device], ["언어", meta.locale], ["세션 번호", ctx.sid], ["상태", STATUS[ASK_STATUS[a.status]] || a.status]])}
       ${runBox(ctx.run)}${steps(ctx.steps, "보내기 전 앱 순서")}${saveBox(ctx.save)}

@@ -77,7 +77,7 @@
     invalid_cleared: "클리어 여부 형식이 맞지 않습니다.",
     not_dummy: "더미 항목이 아니라 수정하거나 삭제할 수 없습니다 (실제 플레이어는 보호됩니다).",
     // 이슈함 처리 상태 (tenkey-admin issues.mark, fw8)
-    invalid_source: "이슈 종류(크래시·앱 이상·1대1 문의)가 맞지 않습니다. 목록을 다시 불러와 주세요.",
+    invalid_source: "이슈 종류(이슈발생·앱 이상·1대1 문의)가 맞지 않습니다. 목록을 다시 불러와 주세요.",
     invalid_status: "상태는 열림·확인함·고침 가운데 하나를 골라 주세요.",
     invalid_build: "고친 빌드 번호는 1 이상의 정수로 입력해 주세요. 서버 쪽에서 고쳤으면 비워 두세요.",
     invalid_note: "메모는 300자까지 쓸 수 있습니다.",
@@ -842,9 +842,46 @@
     return out;
   }
 
+  // Single Source of Truth for 10KEY issue severity grading (owner 2026-12-25: 크래시면 Critical, 에러코드별 등급).
+  const SEV_META = {
+    critical: { level: "critical", label: "Critical", rank: 4, help: "즉시 조치 필요 (이슈발생·비정상 종료·ANR·저장 이상)" },
+    high: { level: "high", label: "High", rank: 3, help: "우선 확인 필요 (스크립트·서버 오류·메모리 경고·긴 멈춤)" },
+    medium: { level: "medium", label: "Medium", rank: 2, help: "관찰·개선 권장 (실패 문구·버벅임·버그 문의)" },
+    low: { level: "low", label: "Low", rank: 1, help: "일반 참고 이슈·문의" },
+  };
+  function issueSeverity(kind, source = "", extraText = "") {
+    const src = String(source || "").toLowerCase();
+    const k = String(kind || "").toLowerCase().trim();
+    if (src === "crash") return SEV_META.critical;
+    if (["unclean_exit", "anr_suspect", "native_crash", "fatal", "oom", "sigsegv", "sigabrt", "save_issue", "suspect"].includes(k)) {
+      return SEV_META.critical;
+    }
+    if (["script_error", "server_error", "memory_warning", "stall", "native_missing", "timeout", "auth_error", "purchase_error"].includes(k)) {
+      return SEV_META.high;
+    }
+    if (["ux_fail", "hitch", "network_retry", "warn"].includes(k)) {
+      return SEV_META.medium;
+    }
+    if (src === "ask") {
+      const txt = `${k} ${String(extraText || "")}`;
+      if (/(결제|환불|구매|사라|초기화|실행\s*안|튕|꺼짐|크래시|crash|refund|payment|purchase|lost\s*save)/i.test(txt)) return SEV_META.high;
+      if (/(버그|오류|에러|멈춤|렉|안\s*돼|bug|error|freeze|lag)/i.test(txt)) return SEV_META.medium;
+      return SEV_META.low;
+    }
+    if (/(crash|fatal|oom|panic|corrupt)/i.test(k)) return SEV_META.critical;
+    if (/(error|err|fail|timeout|stall|memory)/i.test(k)) return SEV_META.high;
+    if (/(warn|hitch|slow|ux)/i.test(k)) return SEV_META.medium;
+    return SEV_META.low;
+  }
+  function severityBadge(kind, source = "", extraText = "") {
+    const s = issueSeverity(kind, source, extraText);
+    return `<span class="tk-sev" data-sev="${s.level}" title="${esc(s.help)}">${esc(s.label)}</span>`;
+  }
+
   root.ConsoleTenkey = {
     mountConfig, validate, PRICING_TIERS, GEM_PACK_GRANTS,
     call, stats, report, setMessage, errorText, pager, askReason,
+    issueSeverity, severityBadge,
     tr: { CORE_LANGS, PACK_LANGS, LANGS: ALL_TR_LANGS, browserTranslate },
     fmt: { esc, num, time, shortTime, dayText, duration, raceMs, bytes, pct, platformName, productName, cosmeticName, boardName, faceName, dummyChip, DUMMY_FACES },
   };

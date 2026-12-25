@@ -291,9 +291,10 @@
     const admob = P.admob_api;
     const fb = P.firebase_ga4;
     const br = data?.briefing || null;
-    const openCrashes = br ? Number(br.open_crashes_7d || 0) : null;
-    const openAsks = br ? Number(br.open_asks_7d || 0) : null;
-    const openTotal = (openCrashes ?? 0) + (openAsks ?? 0);
+    const openCrashes1d = br ? Number(br.open_crashes_1d ?? br.open_crashes_7d ?? 0) : null;
+    const openAsks1d = br ? Number(br.open_asks_1d ?? br.open_asks_7d ?? 0) : null;
+    const openCrashes7d = br ? Number(br.open_crashes_7d ?? 0) : null;
+    const openTotal = (openCrashes1d ?? 0) + (openAsks1d ?? 0);
 
     const revMain = rev.loaded ? fmtEur(rev.netEur) : "불러오는 중";
     const revSub = admob?.ok
@@ -305,9 +306,10 @@
     const pt7s = Number(P.playtime?.new_users?.d7?.avg_user_s || 0);
     const dauSub = `어제 ${num(dauYest)}명${pt7s > 0 ? ` · 7일 신규 평균 ${durShort(pt7s)}` : ""}`;
 
-    const issueMain = openCrashes === null ? "확인 중" : openTotal === 0 ? "모두 처리됨" : `미처리 ${num(openTotal)}건`;
-    const issueSub = openCrashes === null ? "최근 7일 크래시·문의 집계 중" : `크래시 ${num(openCrashes)}묶음 · 1대1 문의 ${num(openAsks)}건`;
-    const issueTone = openCrashes === null ? "" : openTotal > 0 ? "watch" : "good";
+    const critChip = (openCrashes1d ?? 0) > 0 ? ' <span class="tk-sev" data-sev="critical">Critical</span>' : "";
+    const issueMain = openCrashes1d === null ? "확인 중" : openTotal === 0 ? "모두 처리됨" : `미처리 ${num(openTotal)}건`;
+    const issueSub = openCrashes1d === null ? "최근 1일 이슈발생·문의 집계 중" : `이슈발생 ${num(openCrashes1d)}묶음 · 문의 ${num(openAsks1d)}건${openCrashes7d != null ? ` (7일 ${num(openCrashes7d)}묶음)` : ""}`;
+    const issueTone = openCrashes1d === null ? "" : openTotal > 0 ? "watch" : "good";
 
     const syncs = new Map((state.store?.sync || []).map((s) => [s.store, s]));
     const playOk = syncs.get("google")?.ok === true;
@@ -320,7 +322,7 @@
     host.innerHTML = [
       `<a class="tk-brief-card" href="#/tenkey-purchases" data-tone="good"><span class="tk-brief-head"><span>누적 순수익 · AdMob</span><span>수익 →</span></span><strong class="tk-brief-val">${esc(revMain)}</strong><span class="tk-brief-sub">${esc(revSub)}</span></a>`,
       `<a class="tk-brief-card" href="#/tenkey-retention"><span class="tk-brief-head"><span>오늘 DAU · 플레이</span><span>재방문 →</span></span><strong class="tk-brief-val">${esc(num(dauNow))}명</strong><span class="tk-brief-sub">${esc(dauSub)}</span></a>`,
-      `<a class="tk-brief-card" href="#/tenkey-issues" data-tone="${issueTone}"><span class="tk-brief-head"><span>7일 미처리 이슈</span><span>이슈함 →</span></span><strong class="tk-brief-val">${esc(issueMain)}</strong><span class="tk-brief-sub">${esc(issueSub)}</span></a>`,
+      `<a class="tk-brief-card" href="#/tenkey-issues" data-tone="${issueTone}"><span class="tk-brief-head"><span>오늘 미처리 이슈 (1일)</span><span>이슈함 →</span></span><strong class="tk-brief-val">${esc(issueMain)}${critChip}</strong><span class="tk-brief-sub">${esc(issueSub)}</span></a>`,
       `<div class="tk-brief-card"><span class="tk-brief-head"><span>외부 연동 상태</span><span>${playOk && appleOk && ga4Ok && admobOk ? "전체 정상" : "확인"}</span></span><div class="tk-brief-dots">${dot("Play", playOk)}${dot("Apple", appleOk)}${dot("GA4", ga4Ok)}${dot("AdMob", admobOk)}</div><span class="tk-brief-sub">스토어·분석·광고 실시간 연결</span></div>`,
     ].join("");
   }
@@ -684,11 +686,11 @@
       <td data-label="D7 잔존" class="tk-num">${esc(m.d7)}</td>
       <td data-label="과금 전환율" class="tk-num">${esc(m.pay)}${m.payers > 0 ? `<span class="tk-sub">${esc(num(m.payers))}명</span>` : ""}</td>
       <td data-label="ARPU" class="tk-num">${esc(m.arpu)}${m.revenueEur > 0 ? `<span class="tk-sub">${esc(fmtEur(m.revenueEur))}</span>` : ""}</td>
-      <td data-label="크래시율" class="tk-num">${esc(m.crash)}${m.crashEvents > 0 ? `<span class="tk-sub">${esc(num(m.crashes))}기기 · ${esc(num(m.crashEvents))}건</span>` : ""}</td>
+      <td data-label="이슈발생률" class="tk-num">${esc(m.crash)}${m.crashEvents > 0 ? `<span class="tk-sub">${esc(num(m.crashes))}기기 · ${esc(num(m.crashEvents))}건</span>` : ""}</td>
     </tr>`).join("");
     host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? "라이브" : "집계 대기"}</span></header>
-      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·크래시율을 한 표에서 비교합니다.` : `총 21개 지원 언어 중 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·크래시율은 서버 집계 데이터가 쌓이면 자동 표시됩니다.`}</p>
-      <div class="table-scroll tk-stack"><table><thead><tr><th>언어</th><th class="tk-num">DAU / 기기</th><th class="tk-num">D1 잔존</th><th class="tk-num">D7 잔존</th><th class="tk-num">과금 전환율</th><th class="tk-num">ARPU</th><th class="tk-num">크래시율</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·이슈발생률을 한 표에서 비교합니다.` : `총 21개 지원 언어 중 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·이슈발생률은 서버 집계 데이터가 쌓이면 자동 표시됩니다.`}</p>
+      <div class="table-scroll tk-stack"><table><thead><tr><th>언어</th><th class="tk-num">DAU / 기기</th><th class="tk-num">D1 잔존</th><th class="tk-num">D7 잔존</th><th class="tk-num">과금 전환율</th><th class="tk-num">ARPU</th><th class="tk-num">이슈발생률</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   }
 
   function render(data) {
@@ -784,8 +786,8 @@
         glance("플레이 (앱)", num(todayRow.app_runs), "판", psToday ? `AOS ${num(runAos)} · iOS ${num(runIos)} (어제 ${num(yRow.app_runs)})` : `어제 하루 ${num(yRow.app_runs)}판`,
           { help: `Android·iOS 앱의 판 수. 오늘 Android ${num(runAos)}판 · iOS ${num(runIos)}판. itch 판은 제외.` }),
         crashes > 0
-          ? glance("크래시 (24시간)", num(crashes), "건", psToday ? `AOS ${num(cAos)} · iOS ${num(cIos)} · 확인 →` : "크래시 화면에서 확인 →", { tone: "risk", href: "#/tenkey-crashes", help: `최근 24시간 크래시·멈춤·오류 보고. Android ${num(cAos)}건 · iOS ${num(cIos)}건.` })
-          : glance("크래시 (24시간)", "0", "건", psToday ? "AOS 0 · iOS 0" : "없음", { tone: "good", help: "최근 24시간의 크래시·멈춤·오류 보고 (Android 0 · iOS 0)." }),
+          ? glance("이슈발생 (24시간 · Critical)", num(crashes), "건", psToday ? `AOS ${num(cAos)} · iOS ${num(cIos)} · 이슈함 →` : "이슈함에서 확인 →", { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 이슈발생·멈춤·오류 보고 (Critical). Android ${num(cAos)}건 · iOS ${num(cIos)}건.` })
+          : glance("이슈발생 (24시간)", "0", "건", psToday ? "AOS 0 · iOS 0" : "없음", { tone: "good", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (Android 0 · iOS 0)." }),
       ].join("");
     } else {
       const pKey = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
@@ -806,9 +808,9 @@
           : glance("플레이", num(runs.d1), "판", `어제 하루 ${num(runs.d1_prev)}판`,
             { help: "기기·날마다 앱이 알려준 판 수의 증가분(열 때 값과 닫을 때 값의 차이)과 판마다 오는 기록 중 큰 쪽. 웹(itch)은 판마다 오는 기록으로 셉니다." }),
         pCrash > 0
-          ? glance("크래시 (최근 24시간)", num(pCrash), "건", `크래시 화면에서 확인${crashScope} →`,
-            { tone: "risk", href: "#/tenkey-crashes", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산). 홈 키나 최근 앱에서 끈 것은 세지 않습니다." })
-          : glance("크래시 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 크래시·멈춤·오류 보고 (같은 오류 합산)." }),
+          ? glance("이슈발생 (최근 24시간 · Critical)", num(pCrash), "건", `이슈함에서 확인${crashScope} →`,
+            { tone: "risk", href: "#/tenkey-issues", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (Critical · 같은 오류 합산). 홈 키나 최근 앱에서 끈 것은 세지 않습니다." })
+          : glance("이슈발생 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (같은 오류 합산)." }),
       ].join("");
     }
     const peopleWeek = versus(opened("d7"), opened("d7_prev"), "명");
@@ -963,8 +965,8 @@
         ? columns(dailyRows.map((r) => r.app_runs), dailyRows.map((r) => tip(dayLabel(r.day), [["플레이 (앱)", `${num(r.app_runs)}판`], ["참고: itch", `${num(r.web_runs)}판`]])))
         : columns(rows.map((r) => Number(r.runs || 0)), rows.map((r) => tip(dayLabel(r.day), [["플레이", `${num(r.runs)}판`], ["서버에 남은 기록(신기록)", `${num(r.stored_runs)}판`]])));
     const crashCols = W && P
-      ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.crash_aos, ios: r.crash_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["크래시", `${num(r.crash_aos + r.crash_ios)}건`], ["Android", `${num(r.crash_aos)}건`], ["iOS", `${num(r.crash_ios)}건`]])))
-      : columns(rows.map((r) => Number(r.crashes || 0)), rows.map((r) => tip(dayLabel(r.day), [["크래시", `${num(r.crashes)}건`]])), "is-v2");
+      ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.crash_aos, ios: r.crash_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["이슈발생", `${num(r.crash_aos + r.crash_ios)}건`], ["Android", `${num(r.crash_aos)}건`], ["iOS", `${num(r.crash_ios)}건`]])))
+      : columns(rows.map((r) => Number(r.crashes || 0)), rows.map((r) => tip(dayLabel(r.day), [["이슈발생", `${num(r.crashes)}건`]])), "is-v2");
     const buyCols = W && P
       ? stacked(splitRows.map((r) => ({ day: r.day, aos: r.buy_aos, ios: r.buy_ios })), AOS_IOS, splitRows.map((r) => tip(dayLabel(r.day), [["결제 완료", `${num(r.buy_aos + r.buy_ios)}건`], ["Android", `${num(r.buy_aos)}건`], ["iOS", `${num(r.buy_ios)}건`]])))
       : columns(rows.map((r) => Number(r.purchases || 0)), rows.map((r) => tip(dayLabel(r.day), [["결제 완료", `${num(r.purchases)}건`]])));
@@ -1137,7 +1139,7 @@
       card(`새로 설치 (${state.period}일)`, splitLegend || key("", "bar", W ? "앱 기기만 (웹 방문 제외)" : "처음 신호를 받은 기기"), newCols.plot, rows, true, waiting),
       card(`플레이 (${state.period}일)`, splitLegend || (W ? key("", "bar", "앱 (Android·iOS)만 · itch는 참고 그래프") : key("", "bar", "신호와 판 기록 중 큰 쪽")), runCols.plot, rows, true, waiting),
       distCard,
-      card(`크래시 (${state.period}일)`, splitLegend || key("is-v2", "bar", "보고 + 반복 횟수"), crashCols.plot, rows, false, ""),
+      card(`이슈발생 (${state.period}일)`, splitLegend || key("is-v2", "bar", "보고 + 반복 횟수"), crashCols.plot, rows, false, ""),
       card(`결제 완료 (${state.period}일)`, splitLegend || key("", "bar", "스토어 확인된 구매"), buyCols.plot, rows, false, ""),
     ].join("");
 

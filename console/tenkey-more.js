@@ -662,7 +662,7 @@
     if (a.action === "titles.grant" || a.action === "titles.revoke") return `${p.title_id || ""} · ${String(p.player_id || "").slice(0, 8)}`;
     if (a.action === "issues.mark") {
       const state = { open: "열림", seen: "확인함", fixed: "고침" }[p.status] || p.status;
-      const what = p.source === "ask" ? `1대1 문의 ${p.receipt || "?"}` : `${{ crash: "크래시", app: "앱 이상" }[p.source] || p.source} ${p.kind || ""} · ${p.where || "—"} · ${p.platform || "—"}`;
+      const what = p.source === "ask" ? `1대1 문의 ${p.receipt || "?"}` : `${{ crash: "이슈발생", app: "앱 이상" }[p.source] || p.source} ${p.kind || ""} · ${p.where || "—"} · ${p.platform || "—"}`;
       return `${what} → ${state}${p.status === "fixed" && p.build ? ` (빌드 ${p.build})` : ""}${p.note ? ` · 메모: ${p.note}` : ""}`;
     }
     if (String(a.action).startsWith("notices.")) return `공지 #${p.id ?? "?"}`;
