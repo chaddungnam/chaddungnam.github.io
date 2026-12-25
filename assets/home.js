@@ -853,6 +853,42 @@
     });
   }
 
+  /* ---------- 0.8s Sequential Scroll-Arrival Hover-Wave across Button Rows (itch.io style!) ---------- */
+  function setupButtonHoverWaves(reduced) {
+    if (reduced || typeof IntersectionObserver === "undefined") return;
+    const groups = [...document.querySelectorAll("[data-hover-wave]")];
+    if (!groups.length) return;
+    const playGroup = (group) => {
+      if (group.dataset.wavePlayed === "1") return;
+      if (introLocked) {
+        setTimeout(() => playGroup(group), 260);
+        return;
+      }
+      const items = [...group.querySelectorAll("a, button")].filter((el) => {
+        if (el.hidden || el.closest("[hidden]")) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      if (!items.length) return;
+      group.dataset.wavePlayed = "1";
+      const step = Math.min(185, Math.max(115, Math.round(580 / Math.max(1, items.length))));
+      items.forEach((el, idx) => {
+        setTimeout(() => {
+          el.classList.add("is-wave");
+          setTimeout(() => el.classList.remove("is-wave"), 420);
+        }, 120 + idx * step);
+      });
+    };
+    const obs = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        playGroup(entry.target);
+        obs.unobserve(entry.target);
+      }
+    }, { threshold: 0.30, rootMargin: "0px 0px -8% 0px" });
+    groups.forEach((g) => obs.observe(g));
+  }
+
   function init() {
     const reduced = reducedMotion();
     document.body.dataset.hdMotion = reduced ? "reduce" : "full";
@@ -863,6 +899,7 @@
     setupHeroGlide(reduced);
     setupSmoothScroll(reduced);
     setupSpeechCueAndDrawer();
+    setupButtonHoverWaves(reduced);
     setupVideos(reduced);
     setupPressables();
     setupKeys(reduced);
