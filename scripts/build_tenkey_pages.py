@@ -428,7 +428,7 @@ def update_head(head_html: str) -> str:
         HREFLANG_BLOCK,
         head_html,
     )
-    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v5">', head_html)
+    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-shorts1">', head_html)
     head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261225-i18n" defer></script>', head_html)
     head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
     head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261225-v5" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
@@ -506,7 +506,7 @@ def render_body(p: dict) -> str:
             </div>
             <div class="tkm-crt">
               <div class="tkm-crt-screen">
-                <video class="tkm-crt-video" data-tk-video autoplay muted loop playsinline preload="metadata" poster="/assets/media/home/tenkey-title-poster.webp" aria-hidden="true"><source src="/assets/media/home/tenkey-title-loop.mp4" type="video/mp4"></video>
+                <video class="tkm-crt-video" data-tk-video muted loop playsinline preload="none" poster="/assets/media/home/tenkey-title-poster.webp" aria-hidden="true"><source src="/assets/media/home/tenkey-title-loop.mp4" type="video/mp4"></video>
                 <a class="tkm-crt-cta" href="{p["itch_href"]}" target="_blank" rel="noopener">{ITCH_SVG}<span>{p["itch_label"]}</span><span class="tkm-key-ext" aria-hidden="true">↗</span></a>
               </div>
             </div>
@@ -520,7 +520,7 @@ def render_body(p: dict) -> str:
               <div class="tkm-teaser-stage" data-tkm-teaser-stage>
                 <button type="button" class="tkm-teaser-play" data-tkm-teaser-play aria-label="{p["teaser_label"]}">
                   <img class="tkm-teaser-poster" src="https://i.ytimg.com/vi/{p["teaser_id"]}/maxresdefault.jpg" width="720" height="1280" alt="{p["teaser_label"]}" decoding="async">
-                  <span class="tkm-teaser-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19 8 5"/></svg></span>
+                  <span class="tkm-teaser-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#FF0033" d="M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25z"/><path fill="#ffffff" d="M10 14.65v-5.3L15 12l-5 2.65z"/></svg></span>
                   <span class="tkm-teaser-play-cta">{p["teaser_play_cta"]}</span>
                 </button>
               </div>
