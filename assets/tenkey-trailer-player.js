@@ -9,7 +9,8 @@
     { key: "en", lang: "en", label: "English", id: "DLD_NYvc4oE" },
     { key: "ja", lang: "ja", label: "日本語", id: "f5Jjwq0-doo" },
     { key: "zh", lang: "zh-Hant", label: "繁體中文", id: "_0IX_JzNKt8" },
-    { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" }
+    { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" },
+    { key: "id", lang: "id", label: "Bahasa Indonesia", id: "yGZkQyy7YIc" }
   ];
 
   var BY_ID = {};
@@ -21,6 +22,7 @@
     if (!s) return "en";
     if (s === "ko" || s.indexOf("ko-") === 0) return "ko";
     if (s === "ja" || s.indexOf("ja-") === 0) return "ja";
+    if (s === "id" || s.indexOf("id-") === 0) return "id";
     if (s === "zh-cn" || s === "zh_cn" || s === "zh-hans" || /^zh-(cn|sg|hans)/.test(s)) return "zh-cn";
     if (s === "zh" || s === "zh-tw" || s === "zh_tw" || s === "zh-hant" || /^zh-(tw|hk|mo|hant)/.test(s)) return "zh";
     // German (de) and all unlisted languages play the English version.

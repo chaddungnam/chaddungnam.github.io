@@ -200,7 +200,7 @@ const expectedCopy = {
   "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "TASTATUR-ACTION ASMR", "Auf itch.io spielen", "Nach unten scrollen und ansehen!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival#custom-l-de", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
   "index_ja.html": ["https://apps.apple.com/app/id6797996754", "ポチサバイバー", "キーボードアクションASMR", "itch.ioでプレイ", "下にスクロールしてチェック！", "▶ 日本語トレーラー", "https://houseduck.itch.io/10key-survival#custom-l-ja", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
   "index_zh_cn.html": ["https://apps.apple.com/app/id6797996754", "咔哒求生", "机械键盘动作 ASMR", "在 itch.io 游玩", "往下滑看看！", "▶ 简体中文预告", "https://houseduck.itch.io/10key-survival#custom-l-zhcn", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
-  "index_id.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "AKSI KEYBOARD ASMR", "Main di itch.io", "Gulir ke bawah untuk lihat!", "▶ Trailer (EN)", "https://houseduck.itch.io/10key-survival", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
+  "index_id.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "AKSI KEYBOARD ASMR", "Main di itch.io", "Gulir ke bawah untuk lihat!", "▶ Trailer Bahasa Indonesia", "https://houseduck.itch.io/10key-survival#custom-l-id", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
 };
 
 for (const [file, copy] of Object.entries(expectedCopy)) {
@@ -238,7 +238,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.equal(hasSideYt, file === "index.html" || file === "index_ja.html", `${file} sidebar YouTube promo only on KO/JA`);
   const hasKoThreads = html.includes("data-ko-only-threads");
   assert.equal(hasKoThreads, file === "index.html", `${file} Threads pill beside trailer & in sidebar only on KO`);
-  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : file === "index_zh_cn.html" ? "WxXnBfOUdQk" : "DLD_NYvc4oE";
+  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : file === "index_zh_cn.html" ? "WxXnBfOUdQk" : file === "index_id.html" ? "yGZkQyy7YIc" : "DLD_NYvc4oE";
   assert.ok(html.includes(`data-side-shorts="${expectedShorts}"`), `${file} sidebar embeds language-matched unlisted Shorts ${expectedShorts}`);
   assert.doesNotMatch(html, /studio-music\.(?:css|js)/, `${file} removes music player`);
 }

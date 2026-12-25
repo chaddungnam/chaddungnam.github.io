@@ -12,7 +12,8 @@
     { key: "en", label: "EN", title: "English Trailer", id: "DLD_NYvc4oE" },
     { key: "ja", label: "日本語", title: "日本語トレーラー", id: "f5Jjwq0-doo" },
     { key: "zh", label: "繁體", title: "繁體中文預告", id: "_0IX_JzNKt8" },
-    { key: "zh-cn", label: "简体", title: "简体中文预告", id: "WxXnBfOUdQk" }
+    { key: "zh-cn", label: "简体", title: "简体中文预告", id: "WxXnBfOUdQk" },
+    { key: "id", label: "ID", title: "Trailer Bahasa Indonesia", id: "yGZkQyy7YIc" }
   ];
   var BY_KEY = {};
   TRAILERS.forEach(function (t) { BY_KEY[t.key] = t; });

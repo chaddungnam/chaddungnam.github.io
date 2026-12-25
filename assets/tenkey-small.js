@@ -338,15 +338,17 @@
         en: { videoId: "DLD_NYvc4oE", title: "Not Even Hiding It, This Is an Ad lmao [10key Survival]", lang: "en", isPromo: true },
         ja: { videoId: "f5Jjwq0-doo", title: "ガチで隠す気ゼロの広告動画w [ポチサバイバー]", lang: "ja", isPromo: true },
         zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
-        "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true }
+        "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true },
+        id: { videoId: "yGZkQyy7YIc", title: "Gak Usah Ngumpet, Ini Emang Iklan wkwk [10key Survival]", lang: "id", isPromo: true }
       };
       var ALL_PROMO_IDS = {
-        zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1,
+        zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1,
         VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
       };
       var navRaw2 = String(navigator.language || "").toLowerCase();
       var qRaw2 = String(params.get("lang") || "").toLowerCase();
-      var devlogLangKey = (lang === "ko" || lang === "ja") ? lang
+      var devlogLangKey = (lang === "ko" || lang === "ja" || lang === "id") ? lang
+        : (qRaw2 === "id" || (!qRaw2 && /^id(?:-|$)/.test(navRaw2))) ? "id"
         : (qRaw2 === "zh-cn" || qRaw2 === "zh-hans" || (!qRaw2 && /^zh-(cn|sg|hans)/.test(navRaw2))) ? "zh-cn"
         : (lang === "zh") ? "zh"
         : "en";
