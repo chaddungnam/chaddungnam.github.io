@@ -27,7 +27,16 @@
       ios: { live: true, url: "https://apps.apple.com/app/10key-survival/id6824972492" },
       android: { live: true, url: "https://play.google.com/store/apps/details?id=com.houseduck.tenkeysurvival" }
     },
-    itch: "https://houseduck.itch.io/10key-survival"
+    itch: "https://houseduck.itch.io/10key-survival",
+    itchUrl: function (rawLang) {
+      var l = String(rawLang || document.documentElement.getAttribute("lang") || "").toLowerCase();
+      if (l === "ko" || l.indexOf("ko-") === 0) return C.itch + "#custom-l-ko";
+      if (l === "ja" || l.indexOf("ja-") === 0) return C.itch + "#custom-l-ja";
+      if (l === "de" || l.indexOf("de-") === 0) return C.itch + "#custom-l-de";
+      if (/^zh-(cn|sg|hans)/.test(l)) return C.itch + "#custom-l-zhcn";
+      if (l === "zh" || l.indexOf("zh-") === 0) return C.itch + "#custom-l-zhtw";
+      return C.itch;
+    }
   };
   var mode = "";
   try { mode = new URLSearchParams(location.search).get("launch") || ""; } catch (_error) { mode = ""; }
@@ -75,7 +84,7 @@
     });
     // The itch.io demo is no longer a pre-registration perk after launch: every demo link opens itch.io.
     document.querySelectorAll("[data-itch-gate]").forEach(function (link) {
-      link.setAttribute("href", C.itch);
+      link.setAttribute("href", C.itchUrl());
       link.setAttribute("target", "_blank");
       link.setAttribute("rel", "noopener");
       var label = link.querySelector("[data-gate-label]");

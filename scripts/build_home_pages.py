@@ -19,6 +19,61 @@ LANGS = ("en", "de", "ja")
 
 # Korean -> (English, German, Japanese). Matched against whole text nodes and attribute values.
 TEXT = {
+    "House Duck — 딸깍 서바이벌": ("House Duck — 10key Survival", "House Duck — 10key Survival", "House Duck — 10key Survival"),
+    "itch.io에서 플레이": ("PLAY ON ITCH.IO", "AUF ITCH.IO SPIELEN", "itch.ioでプレイ"),
+    "itch.io에서 플레이 ↗": ("Play on itch.io ↗", "Auf itch.io spielen ↗", "itch.ioでプレイ ↗"),
+    "키보드 액션 ASMR": ("KEYBOARD ACTION ASMR", "TASTATUR-ACTION ASMR", "キーボードアクションASMR"),
+    "아래로 스크롤해서 확인해보세요! ↓": (
+        "Scroll down to check it out! ↓",
+        "Nach unten scrollen und ansehen! ↓",
+        "下にスクロールしてチェック！ ↓"),
+    "▶ 한국어 예고편": ("▶ English Trailer", "▶ English Trailer", "▶ 日本語トレーラー"),
+    "빠른 다운로드 사이드바": ("Quick download sidebar", "Schnell-Download-Seitenleiste", "クイックダウンロードサイドバー"),
+    "« 앱 받기": ("« GET APP", "« APP LADEN", "« アプリ"),
+    "다운로드 · 유튜브": ("MOBILE · DEMO", "MOBIL · DEMO", "無料 · YouTube"),
+    "딸깍 서바이벌 다운로드": ("Download 10key Survival", "10key Survival herunterladen", "10key Survival ダウンロード"),
+    "✕ 닫기": ("✕ Close", "✕ Schließen", "✕ 閉じる"),
+    "딸깍 서바이벌 앱 다운로드": ("Get 10key Survival", "10key Survival holen", "10key Survival を入手"),
+    "모바일 풀버전으로 3D 키캡 액션과 기계식 스위치 ASMR을 바로 즐기세요.": (
+        "Play the full 3D keycap action and real mechanical switch ASMR on mobile.",
+        "Hol dir die volle 3D-Tastatur-Action mit echtem Schalter-ASMR aufs Handy.",
+        "モバイル製品版で3Dキーキャップアクションと本物の打鍵音ASMRを満喫しよう。"),
+    "독일 집오리 YouTube": ("House Duck YouTube", "House Duck YouTube", "House Duck YouTube"),
+    "1인 개발 비하인드·업데이트 소식": ("Solo dev logs & updates", "Solo-Devlogs & Updates", "個人開発の裏話・最新アップデート"),
+    "유튜브 채널 보러가기 ↗": ("Visit YouTube Channel ↗", "YouTube-Kanal öffnen ↗", "YouTubeチャンネルを見る ↗"),
+    "PC 브라우저 무료 데모 (10KEY Lv 8 · 레이싱 하루 5판) ·": (
+        "Free PC browser demo (10KEY Lv 1–8 · Racing 5 runs/day) ·",
+        "Kostenlose PC-Browser-Demo (10KEY Lv 1–8 · Racing 5 Läufe/Tag) ·",
+        "PCブラウザ無料デモ（10KEY Lv8・レーシング1日5回）・"),
+    "모바일 풀버전은 아래에서 다운로드": (
+        "Full mobile app below",
+        "Mobile-Vollversion weiter unten",
+        "モバイル製品版は下からダウンロード"),
+    "소개·다운로드 보기 ↓": ("Overview & Download ↓", "Infos & Download ↓", "詳細・ダウンロード ↓"),
+    "부수는 키마다 실제로 녹음한 기계식 키보드 소리가 딸깍, 와장창 터집니다. 살아 있는 텐키가 되어 마우스와 스페이스바의 추격을 피해 로봇으로 진화하세요.": (
+        "Every key you smash triggers real recorded mechanical switches. Dig through an endless 3D keyboard, outrun the Boss Mouse and Spacebar, and transform into a Robot.",
+        "Jede zerschlagene Taste löst echte mechanische Schalter-Sounds aus. Grabe dich als lebender Ziffernblock durch die 3D-Tastatur, entkomme Maus und Leertaste und werde zum Roboter.",
+        "キーを砕くたびに本物のメカニカルスイッチ音が響く3Dアクション。生きたテンキとなってマウスとスペースキーの追跡をかわし、ロボットへ進化しよう。"),
+    "Google Play에서 다운로드": ("Download on Google Play", "Bei Google Play herunterladen", "Google Playでダウンロード"),
+    "App Store에서 다운로드": ("Download on the App Store", "Im App Store laden", "App Storeからダウンロード"),
+    "풀버전 무료": ("FULL GAME · FREE", "VOLLVERSION · KOSTENLOS", "製品版・無料"),
+    "무료 이벤트 진행 중": ("FREE EVENT", "GRATIS-EVENT", "無料イベント開催中"),
+    "Steam 출시 예정": ("Coming soon on Steam", "Bald auf Steam", "Steam 近日登場"),
+    "2027 출시 예정": ("COMING SOON · 2027", "BALD VERFÜGBAR · 2027", "2027年配信予定"),
+    "예고편 재생": ("Watch trailer", "Trailer ansehen", "トレーラー再生"),
+    "딸깍 서바이벌 트레일러": ("10key Survival trailer", "10key Survival Trailer", "10key Survival トレーラー"),
+    "오버클럭 과속: 점프대에서 판이 뒤집히는 장면": (
+        "Overclock speeding: board flipping off a ramp",
+        "Overclock-Tempo: Sprung über die Rampe",
+        "オーバークロック暴走：ジャンプ台で盤面が反転するシーン"),
+    "오버클럭 모드: 기판 위를 질주하는 장면": (
+        "Overclock mode: racing across the circuit board",
+        "Overclock-Modus: Rasen über die Platine",
+        "オーバークロックモード：基板の上を疾走するシーン"),
+    "Android 무료(광고·인앱 구매 포함) · iOS 유료 앱(인앱 구매 포함, 프로모션 시 변동). 확률형 아이템(모듈 뽑기) 포함:": (
+        "Android free (ads/IAP) · iOS paid app (IAP, subject to promo events). Includes random items (module draws):",
+        "Android kostenlos (Werbung/In-App-Käufe) · iOS kostenpflichtig (In-App-Käufe, Aktionen vorbehalten). Enthält Zufallsobjekte:",
+        "Android無料（広告・課金あり）・iOS有料アプリ（課金あり、セール時変動）。確率型アイテム（モジュール抽選）を含む："),
     "딸깍 서바이벌 보러 가기": ("See 10key Survival", "10key Survival ansehen", "10key Survivalを見る"),
     "아래로 스크롤: 딸깍 서바이벌 보기": ("Scroll down: see 10key Survival", "Nach unten scrollen: 10key Survival ansehen", "下へスクロール：10key Survivalを見る"),
     "아래로 스크롤해서 모험을 떠나보세요!": ("Scroll down to start the adventure!", "Scrolle nach unten und starte dein Abenteuer!", "下にスクロールして冒険へ出発！"),
@@ -171,6 +226,8 @@ def translate_main(main, lang, badges):
         keep[f"\0{len(keep)}\0"] = m.group(1)
         return f"\0{len(keep) - 1}\0"
     main = YOUTUBE_TITLES.sub(stash, main)
+    if badges.get("ko") and badges.get(lang):
+        main = main.replace(badges["ko"], badges[lang])
     main = re.sub(r">([^<>]+)<", lambda m: ">" + tr(m.group(1), i) + "<", main)
     main = re.sub(r'\b(aria-label|alt|title|data-[a-z-]+)="([^"]*)"', lambda m: f'{m.group(1)}="{tr(m.group(2), i)}"', main)
     main = re.sub(r'<span class="hd-title-alt"[^>]*>[^<]*</span>', "", main)  # the Latin name is already the title
@@ -184,6 +241,17 @@ def translate_main(main, lang, badges):
     main = main.replace('href="10key/#itch-demo"', f'href="{tenkey}#itch-demo"')  # the itch.io demo slot: a pre-registration popup (owner 11-03)
     # the odds: one page per language generated from the game's own odds (owner 11-04, 10key tools/gen_odds_page.py)
     main = main.replace('href="10key/odds/ko.html"', f'href="10key/odds/{lang}.html"')
+    main = main.replace('assets/store-badges/google-play-ko.svg', f'assets/store-badges/google-play-{lang}.svg')
+    main = main.replace('assets/store-badges/app-store-ko.svg', f'assets/store-badges/app-store-{lang}.svg')
+    main = main.replace('data-ct="home_ko"', f'data-ct="home_{lang}"')
+    main = main.replace('data-ct="home_side_ko"', f'data-ct="home_side_{lang}"')
+    main = main.replace('data-tk-play-trailer="ko"', f'data-tk-play-trailer="{lang}"')
+    # Auto language deep-link to itch.io: supported languages pass #custom-l-<lang>; EN/unsupported uses English default!
+    itch_hash = {"en": "", "de": "#custom-l-de", "ja": "#custom-l-ja"}.get(lang, "")
+    main = main.replace("https://houseduck.itch.io/10key-survival#custom-l-ko", f"https://houseduck.itch.io/10key-survival{itch_hash}")
+    # YouTube sidebar invite is ONLY shown for Korean & Japanese visitors (omitted on EN & DE!)
+    if lang not in ("ko", "ja"):
+        main = re.sub(r'\s*<div class="hd-side-sec hd-side-yt"[^>]*>[\s\S]*?</div>\s*(?=</div>\s*</aside>)', "\n", main)
     main = re.sub(r'(assets/media/tenkey-itch/shot-[a-z]+)-ko\.webp', rf'\1-{lang}.webp', main)  # the store screenshots exist per language
     main = main.replace('href="quirky-ball/privacy/delete_ko.html"', f'href="quirky-ball/privacy/delete_{lang}.html"')
     main = main.replace('href="privacy/ko.html"', f'href="privacy/{lang}.html"')

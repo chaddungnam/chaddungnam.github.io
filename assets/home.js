@@ -127,7 +127,7 @@
 
   /* ---------- gameplay video: plays only on screen, never with reduced motion ---------- */
   function setupVideos(reduced) {
-    const videos = [...document.querySelectorAll("[data-hero-gameplay]")];
+    const videos = [...document.querySelectorAll("[data-hero-gameplay], .hd-crt-video")];
     if (!videos.length) return;
     if (reduced) {
       for (const video of videos) { video.autoplay = false; video.pause(); }
@@ -535,12 +535,11 @@
     }
   }
 
-  /* ---------- hero hand-off (owner 10-23): one scroll, swipe, key or click in the duck scene plays the zoom
-     at a calm pace and lands on 10key; going back up from there returns to the duck the same way ---------- */
+  /* ---------- hero hand-off: only runs on legacy pixel-desk hero ([data-desk]) ---------- */
   function setupHeroGlide(reduced) {
     const hero = document.querySelector(".hd-hero");
     const grid = document.querySelector(".hd-tenkey-grid");
-    if (!hero || !grid || reduced) return;
+    if (!hero || !hero.querySelector("[data-desk]") || !grid || reduced) return;
     const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     const landing = () => Math.max(0, Math.round(grid.getBoundingClientRect().top + scrollY - (innerWidth > 720 ? 96 : 76)));
     let frame = 0;
@@ -608,6 +607,33 @@
     });
   }
 
+  function setupSpeechCueAndDrawer() {
+    const cue = document.querySelector("[data-speech-cue]");
+    if (cue) {
+      const updateCue = () => cue.classList.toggle("is-hidden", window.scrollY > 90);
+      addEventListener("scroll", updateCue, { passive: true });
+      updateCue();
+    }
+    const dock = document.querySelector("[data-side-dock]");
+    if (!dock) return;
+    const openBtn = dock.querySelector("[data-side-open]");
+    const closeBtn = dock.querySelector("[data-side-close]");
+    const dim = dock.querySelector("[data-side-dim]");
+    const setOpen = (on) => {
+      dock.classList.toggle("is-open", on);
+      if (openBtn) openBtn.setAttribute("aria-expanded", on ? "true" : "false");
+    };
+    if (openBtn) openBtn.addEventListener("click", () => setOpen(true));
+    if (closeBtn) closeBtn.addEventListener("click", () => setOpen(false));
+    if (dim) dim.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && dock.classList.contains("is-open")) {
+        setOpen(false);
+        if (openBtn) openBtn.focus();
+      }
+    });
+  }
+
   function init() {
     const reduced = reducedMotion();
     document.body.dataset.hdMotion = reduced ? "reduce" : "full";
@@ -615,6 +641,7 @@
     setupLiveVersion();
     setupHeaderTheme();
     setupHeroGlide(reduced);
+    setupSpeechCueAndDrawer();
     setupVideos(reduced);
     setupPressables();
     setupKeys(reduced);

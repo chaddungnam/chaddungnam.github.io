@@ -86,11 +86,12 @@ done
 
 for page in index.html index_en.html index_de.html index_ja.html; do
   require_token "$page" 'data-page="studio"'
-  # Rebuilt home (owner 2026-10-23): night pixel-desk hero, 10key Survival, Quirky Ball, Comrade farewell, lab notes, support.
+  # Rebuilt home (owner 2026-12-25): 10key Survival 5s monochrome CRT hero, streamlined 10key overview/downloads, Quirky Ball, lab notes, support (Comrade removed).
   require_token "$page" 'class="hd-hero"'
-  require_token "$page" 'data-desk '
-  require_token "$page" 'data-desk-tenkey="assets/media/home/desk-tenkey.mp4"'
-  require_token "$page" 'data-desk-quirky="assets/media/home/desk-quirky.mp4"'
+  require_token "$page" 'class="hd-crt-stage"'
+  require_token "$page" 'assets/media/home/tenkey-title-loop.mp4'
+  require_token "$page" 'data-speech-cue'
+  require_token "$page" 'data-side-dock'
   require_token "$page" 'data-tenkey'
   require_token "$page" 'data-youtube-feed'
   require_token "$page" 'data-community-stats'
@@ -99,7 +100,6 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   require_token "$page" 'assets/home.css'
   require_token "$page" 'assets/home-desk.css'
   require_token "$page" 'assets/home.js'
-  require_token "$page" 'assets/home-desk.js'
   reject_token "$page" 'assets/studio-home.css'
   reject_token "$page" 'assets/studio-home.js'
   require_token "$page" 'assets/media/share/house-duck-share.png'
@@ -117,12 +117,10 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   require_token "$page" 'class="store-button google-play-badge"'
   require_token "$page" 'class="store-button app-store-badge"'
   require_token "$page" 'class="hd-keycap-cta" href="quirky-ball/'
-  require_token "$page" "assets/media/comrade-gameplay-poster.jpg"
-  require_token "$page" "assets/media/comrade-gameplay.mp4"
-  require_token "$page" 'class="hd-farewell home-farewell" id="comrade"'
+  reject_token "$page" 'id="comrade"'
+  reject_token "$page" 'comrade-gameplay.mp4'
   require_token "$page" 'data-hd-over-hero'
-  # The hero is the 10key Survival desk: no Quirky playable demo, old hero stage, section rail, motion toggle, project zones, scroll mascot, Quirky screenshot stack, ASCII ghost or Google Play bitmap badge on the home.
-  for retired in 'data-studio-hero' 'data-release-chamber' 'class="section-rail"' 'hero-background-word' 'data-motion-toggle' 'data-game-preview' 'class="project-zone' 'class="community-section' 'data-quirky-mechanic' 'data-playable-phone' 'data-quirky-canvas' 'scroll-quirky' 'data-project="tenkey-survival"' 'data-project="hexaworld1984"' 'data-stack' 'class="hd-shot"' 'quirky-ball/v2/shot-' 'data-ghost' 'assets/store-badges/google-play-'; do
+  for retired in 'data-studio-hero' 'data-release-chamber' 'class="section-rail"' 'hero-background-word' 'data-motion-toggle' 'data-game-preview' 'class="project-zone' 'class="community-section' 'data-quirky-mechanic' 'data-playable-phone' 'data-quirky-canvas' 'scroll-quirky' 'data-project="tenkey-survival"' 'data-project="hexaworld1984"' 'data-stack' 'class="hd-shot"' 'quirky-ball/v2/shot-' 'data-ghost'; do
     if grep -Fq "$retired" "$repo_dir/$page"; then fail "$page still contains retired home element $retired"; fi
   done
   require_token "$page" "https://www.youtube.com/@Sergeant_Houseduck"
@@ -132,7 +130,7 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   reject_token "$page" "European Restroom Map"
 done
 
-for asset in assets/home.css assets/home-desk.css assets/home.js assets/home-desk.js assets/media/home/desk-landscape.json assets/media/home/desk-landscape.png assets/media/home/desk-portrait.json assets/media/home/desk-portrait.png; do
+for asset in assets/home.css assets/home-desk.css assets/home.js assets/media/home/tenkey-hero-desk.jpg assets/media/home/crt-roulette-frame.png assets/media/home/tenkey-logo-horiz.png assets/media/home/tenkey-title-loop.mp4 assets/media/home/tenkey-title-poster.webp; do
   test -s "$repo_dir/$asset" || fail "$asset is missing"
 done
 
