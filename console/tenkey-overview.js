@@ -829,7 +829,9 @@
             { noteTone: d3v.tone, help: `최근 3일 신규 유저의 첫날 누적 플레이시간 평균. AOS ${durShort(n3.android_s)} (${num(n3.android_played)}명) · iOS ${durShort(n3.ios_s)} (${num(n3.ios_played)}명) · 판당 ${durShort(n3.avg_run_s)}.` }),
           glance("7일 신규 유저 평균", durShort(pickS(n7)), "", subSplit(n7, d7v.text),
             { noteTone: d7v.tone, help: `최근 7일 신규 유저의 첫날 누적 플레이시간 평균. AOS ${durShort(n7.android_s)} (${num(n7.android_played)}명) · iOS ${durShort(n7.ios_s)} (${num(n7.ios_played)}명) · 판당 ${durShort(n7.avg_run_s)}.` }),
-          glance("오늘 활성 유저 평균", durShort(pickS(a1)), "", pFilter ? `판당 ${durShort(a1.avg_run_s)} · ${num(a1.runs)}판` : `AOS ${durShort(a1.android_s)} · iOS ${durShort(a1.ios_s)} · 판당 ${durShort(a1.avg_run_s)}`,
+          glance("오늘 활성 유저 평균", durShort(pickS(a1)), "", pFilter
+            ? `판당 ${durShort(a1[`${pFilter}_run_s`] ?? a1.avg_run_s)} · ${num(a1[`${pFilter}_runs`] ?? a1.runs)}판`
+            : `AOS ${durShort(a1.android_s)} · iOS ${durShort(a1.ios_s)} · 판당 ${durShort(a1.avg_run_s)}`,
             { help: `오늘 1판 이상 플레이한 전체 활성 모바일 유저(${num(a1.users)}명, ${num(a1.runs)}판)의 1인당 누적 플레이시간. 최근 3일 ${durShort(pt.active_users?.d3?.avg_user_s)} · 최근 7일 ${durShort(pt.active_users?.d7?.avg_user_s)}.` }),
         ].join("");
       } else {
@@ -1094,35 +1096,75 @@
     section.setAttribute("aria-busy", "true");
     T.setMessage("tenkeyOverviewMessage", "");
     byId("tenkeyOverviewStatus").textContent = "불러오는 중";
-    try {
-      // The itch web numbers come from tenkey-console-stats ("overview.web"): the deployed tenkey-admin refuses platform
-      // web_itch (found 2026-11-03), which also left the 웹(itch) filter empty.
-      const webCall = () => root.ConsoleAPI.postProject("houseduck", "tenkey-console-stats", { action: "overview.web", params: { days: 90 } });
-      // reviews.get waits for store.get: store.get is what fetches new store reviews / stars (every 3 hours), and read in
-      // parallel the card showed the list from before that fetch (owner 2026-11-26: a Japanese Play review was missing).
-      const stats = (action, params) => root.ConsoleAPI.postProject("houseduck", "tenkey-console-stats", { action, params });
-      const storeCall = state.platform ? Promise.resolve(null) : stats("store.get", opts?.reviews ? { days: 120, reviews: true } : { days: 120 }).catch(() => null);
-      const moneyCall = (state.platform || (opts?.auto && state.money))
-        ? Promise.resolve(state.platform ? null : { data: state.money })
-        : stats("money.get", { unit: "month", periods: 12 }).catch(() => null);
-      const [result, webResult, dauResult, pulseResult, storeResult, reviewsResult, moneyResult] = await Promise.all([
-        state.platform === "web_itch" ? webCall() : T.call("overview.get", { days: 90, platform: state.platform || undefined }),
-        state.platform ? Promise.resolve(null) : webCall().catch(() => null),
-        stats("dau.get", { days: 90 }).catch(() => null),
-        stats("overview.pulse", { days: 90, refresh: Boolean(opts?.reviews) }).catch(() => null),
-        storeCall,
-        state.platform ? Promise.resolve(null) : storeCall.then(() => stats("reviews.get", { limit: 30 })).catch(() => null),
-        moneyCall,
-      ]);
-      if (req !== state.req) return;
-      state.reviews = reviewsResult?.data || null;
-      state.store = storeResult?.data || null;
-      state.dau = dauResult?.data || null;
-      state.pulse = pulseResult?.data || null;
-      state.money = moneyResult?.data || null;
-      state.data = result.data;
-      state.web = webResult?.data || null;
+    const partialErrors = [];
+    const safeFetch = (label, promise) => promise.catch((err) => {
+      partialErrors.push(`${label}(${err?.message === "rate_limited" ? "요청 제한" : err?.name === "TimeoutError" ? "시간 초과" : err?.message || "오류"})`);
+      return null;
+    });
+    const rerenderIfCurrent = () => {
+      if (req !== state.req || !state.data) return;
       render(state.data);
+      if (partialErrors.length) {
+        T.setMessage("tenkeyOverviewMessage", `일부 보조 지표 불러오기 실패: ${partialErrors.slice(0, 3).join(", ")}`, true);
+      }
+    };
+    try {
+      const webCall = () => root.ConsoleAPI.postProject("houseduck", "tenkey-console-stats", { action: "overview.web", params: { days: 90 } });
+      const stats = (action, params) => root.ConsoleAPI.postProject("houseduck", "tenkey-console-stats", { action, params });
+      const isAuto = Boolean(opts?.auto);
+      const nowMs = Date.now();
+      const needHeavy = !isAuto || !state.pulseAt || nowMs - state.pulseAt >= 300_000;
+
+      // Primary overview renders immediately (~150ms) without waiting on slow 30-45s store/money calls.
+      const primaryPromise = state.platform === "web_itch"
+        ? webCall()
+        : T.call("overview.get", { days: 90, platform: state.platform || undefined });
+      const webPromise = state.platform ? Promise.resolve(null) : safeFetch("웹", webCall());
+      const dauPromise = (isAuto && state.dau && !needHeavy)
+        ? Promise.resolve({ data: state.dau })
+        : safeFetch("DAU", stats("dau.get", { days: 90 }));
+      const pulsePromise = (isAuto && state.pulse && !needHeavy)
+        ? Promise.resolve({ data: state.pulse })
+        : safeFetch("요약 지표", stats("overview.pulse", { days: 90, refresh: Boolean(opts?.reviews) }));
+
+      const result = await primaryPromise;
+      if (req !== state.req) return;
+      state.data = result.data;
+      if (state.platform) {
+        state.web = null;
+        state.store = null;
+        state.reviews = null;
+        state.money = null;
+      }
+      render(state.data);
+
+      // Hydrate fast secondary metrics together, then render immediately.
+      const [webResult, dauResult, pulseResult] = await Promise.all([webPromise, dauPromise, pulsePromise]);
+      if (req !== state.req) return;
+      if (!state.platform && webResult) state.web = webResult.data || null;
+      if (dauResult) state.dau = dauResult.data || null;
+      if (pulseResult) {
+        state.pulse = pulseResult.data || null;
+        if (needHeavy) state.pulseAt = Date.now();
+      }
+      rerenderIfCurrent();
+
+      // Hydrate heavy external-API metrics (store / reviews / money) only on initial load or manual refresh, never on 60s poll.
+      if (!state.platform && (!isAuto || !state.store)) {
+        const storePromise = safeFetch("스토어", stats("store.get", opts?.reviews ? { days: 120, reviews: true } : { days: 120 }));
+        const moneyPromise = (!isAuto || !state.money)
+          ? safeFetch("매출", stats("money.get", { unit: "month", periods: 12 }))
+          : Promise.resolve({ data: state.money });
+        const [storeResult, moneyResult] = await Promise.all([storePromise, moneyPromise]);
+        if (req !== state.req) return;
+        if (storeResult) state.store = storeResult.data || null;
+        if (moneyResult) state.money = moneyResult.data || null;
+        rerenderIfCurrent();
+        const reviewsResult = await safeFetch("리뷰", stats("reviews.get", { limit: 30 }));
+        if (req !== state.req) return;
+        if (reviewsResult) state.reviews = reviewsResult.data || null;
+        rerenderIfCurrent();
+      }
     } catch (error) {
       if (req !== state.req) return;
       byId("tenkeyOverviewStatus").textContent = "불러오지 못함";

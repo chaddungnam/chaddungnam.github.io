@@ -39,15 +39,23 @@
     const project = projects.get(String(projectKey));
     if (!project || !project.allowedFunctions.has(functionName) || !project.functionBaseUrl) throw new Error("invalid_console_endpoint");
     const headers = { ...root.ConsoleAuth.headers(), ["api" + "key"]: project.publishableKey };
+    const action = String(body?.action || "");
+    const slow = action.startsWith("notices.") || action === "store.get" || action === "money.get" || action.startsWith("tax.");
     const response = await fetch(`${project.functionBaseUrl}/${functionName}`, {
       method: "POST",
       headers,
       body: JSON.stringify(body || {}),
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(slow ? 120_000 : 45_000),
     });
     const payload = await response.json().catch(() => null);
     if (response.status === 401) root.ConsoleAuth.logout();
-    if (!response.ok) throw Object.assign(new Error(payload?.error || "console_request_failed"), { status: response.status, detail: payload?.detail });
+    if (!response.ok) {
+      throw Object.assign(new Error(payload?.error || "console_request_failed"), {
+        status: response.status,
+        detail: payload?.detail,
+        retryAfter: Number(payload?.retry_after || response.headers.get("Retry-After") || 0) || undefined,
+      });
+    }
     if (!payload || typeof payload !== "object") throw new Error("console_invalid_response");
     return payload;
   }

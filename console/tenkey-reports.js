@@ -77,7 +77,7 @@
     const app = [meta.version ? `v${meta.version}` : "", meta.build ? `빌드 ${meta.build}` : ""].filter(Boolean).join(" · ") || "—";
     const device = [meta.platform ? platformName(meta.platform) : "", meta.device || ""].filter(Boolean).join(" · ") || "—";
     const mail = typeof report.email === "string" && report.email
-      ? `<a href="mailto:${esc(encodeURI(report.email))}">${esc(report.email)}</a> <button type="button" class="text-button" data-copy-email="${esc(report.email)}">복사</button>`
+      ? `<a href="mailto:${esc(encodeURIComponent(report.email))}">${esc(report.email)}</a> <button type="button" class="text-button" data-copy-email="${esc(report.email)}">복사</button>`
       : '<span class="tk-sub">없음 (이전 빌드)</span>';
     return `<tr><td data-label="시각">${esc(time(report.submitted_at))}</td><td data-label="플레이어">${who}</td>`
       + `<td data-label="내용" class="tk-report-body">${esc(report.body)}</td><td data-label="답장 이메일">${mail}</td><td data-label="앱">${esc(app)}<span class="tk-sub">${esc(device)}</span></td>`

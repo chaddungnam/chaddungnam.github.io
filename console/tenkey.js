@@ -87,6 +87,7 @@
     admin_session_required: "로그인이 만료되었습니다. 다시 로그인하면 7일 동안 유지됩니다.",
     admin_required: "이 Google 계정은 관리자 목록에 없습니다. 다른 관리자 계정으로 전환해 주세요.",
     origin_not_allowed: "허용되지 않은 주소에서 접속했습니다. houseduck.in에서 다시 열어 주세요.",
+    rate_limited: "요청이 너무 빠릅니다. 잠시 후 다시 시도해 주세요.",
     admin_check_failed: "관리자 확인 서버에 일시적으로 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     console_invalid_response: "서버 응답을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.",
     console_request_failed: "요청을 처리하지 못했습니다.",
@@ -96,6 +97,7 @@
 
   const errorText = (error) => {
     if (error?.message === "rpc_failed") return `서버가 요청을 거부했습니다: ${error.detail || "알 수 없는 오류"}`;
+    if (error?.message === "rate_limited" && error.retryAfter) return `요청이 너무 빠릅니다. 약 ${error.retryAfter}초 후 다시 시도해 주세요.`;
     return ERROR_MESSAGES[error?.message] || `요청을 처리하지 못했습니다: ${error?.message || "알 수 없는 오류"}`;
   };
 
@@ -383,8 +385,9 @@
     const links = config.links || {};
     const android = byId("tenkeyLinkAndroid");
     const ios = byId("tenkeyLinkIos");
-    const androidUrl = links.android || config.store_url_android || "";
-    const iosUrl = links.ios || config.store_url_ios || "";
+    const safeHttps = (u) => (/^https:\/\//i.test(String(u || "")) ? String(u) : "");
+    const androidUrl = safeHttps(links.android || config.store_url_android || "");
+    const iosUrl = safeHttps(links.ios || config.store_url_ios || "");
     android.textContent = androidUrl ? "Google Play" : "없음";
     android.href = androidUrl || "#";
     android.title = androidUrl;
@@ -586,18 +589,17 @@
       ].filter(Boolean);
       if (!await root.ConsoleApp.confirmChange("플랫폼별 무료·광고 스위치 변경", lines.join("\n"))) return;
       setMessage("tenkeyFreeSaleMessage", "적용하는 중입니다...");
-      let lastData = null;
       for (const [platform, on] of changes) {
         const result = await call("free_event.set", { platform, on, reason }, form);
-        lastData = result.data || lastData;
+        const d = result.data || {};
+        state.config = {
+          ...(state.config || {}),
+          free_sale_android: Boolean(d.free_sale_android ?? (platform === "android" ? on : state.config?.free_sale_android)),
+          free_sale_ios: Boolean(d.free_sale_ios ?? (platform === "ios" ? on : state.config?.free_sale_ios)),
+          free_sale: Boolean(d.free_sale ?? ((platform === "android" ? on : state.config?.free_sale_android) && (platform === "ios" ? on : state.config?.free_sale_ios))),
+        };
+        fillForm(state.config);
       }
-      state.config = {
-        ...(state.config || {}),
-        free_sale_android: Boolean(lastData?.free_sale_android ?? nextA),
-        free_sale_ios: Boolean(lastData?.free_sale_ios ?? nextI),
-        free_sale: Boolean(lastData?.free_sale ?? (nextA && nextI)),
-      };
-      fillForm(state.config);
       form.elements.reason.value = "";
       setMessage("tenkeyFreeSaleMessage", `저장했습니다 (Android ${state.config.free_sale_android ? "무료·광고 ON" : "유료·광고 OFF"} / iOS ${state.config.free_sale_ios ? "무료 세일·광고 ON" : "유료·광고 OFF"}).`);
     } catch (error) {
@@ -827,8 +829,17 @@
     const source = `${title}\n${trLines(body).join("\n")}`.replace(/딸깍\s*서바이벌/g, GAME_TOKEN).replace(/하우스\s*덕/g, "House Duck");
     const maxT = limits.maxTitle || 300;
     const maxB = limits.maxBody || 8000;
-    const done = await Promise.all(langs.map(async (lang) => [lang, await browserTranslateOne(source, lang, maxT, maxB)]));
-    return Object.fromEntries(done.filter(([, text]) => text));
+    const out = {};
+    const queue = [...langs];
+    const workers = Array.from({ length: Math.min(4, queue.length) }, async () => {
+      while (queue.length) {
+        const lang = queue.shift();
+        const text = await browserTranslateOne(source, lang, maxT, maxB);
+        if (text) out[lang] = text;
+      }
+    });
+    await Promise.all(workers);
+    return out;
   }
 
   root.ConsoleTenkey = {
