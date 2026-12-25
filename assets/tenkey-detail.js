@@ -333,12 +333,46 @@
     markActive(activeKey);
   }
 
+  /* 6. Viewport & Active-Tab Video Lifecycle (prevents idle/background video decoder RAM) */
+  function setupVideos() {
+    var vids = Array.prototype.slice.call(document.querySelectorAll(".tkm-clash-video, .tkm-crt-video, [data-tk-video]"));
+    if (!vids.length) return;
+    if (reduced) {
+      vids.forEach(function (v) { v.autoplay = false; v.pause(); });
+      return;
+    }
+    var visibleSet = new Set();
+    function sync(v) {
+      if (!document.hidden && visibleSet.has(v)) {
+        v.autoplay = true;
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      } else {
+        v.pause();
+      }
+    }
+    if (typeof IntersectionObserver !== "undefined") {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) visibleSet.add(e.target);
+          else visibleSet.delete(e.target);
+          sync(e.target);
+        });
+      }, { threshold: 0.15 });
+      vids.forEach(function (v) { obs.observe(v); });
+    }
+    document.addEventListener("visibilitychange", function () {
+      vids.forEach(sync);
+    });
+  }
+
   function init() {
     setupOpeningIntro();
     setupHeaderAndLanguage();
     setupSmoothScroll();
     setupButtonHoverWaves();
     setupInlineTeaser();
+    setupVideos();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

@@ -378,8 +378,10 @@ body[data-page="studio"] .language-menu {
   border-radius: 14px;
   background: var(--bar-menu);
   box-shadow: var(--bar-menu-shadow);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+}
+body[data-page="studio"] .language-picker[open] .language-menu {
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
 }
 
 body[data-page="studio"] .site-nav .language-menu a { min-height: 40px; padding: 0 14px; border-radius: 9px; color: var(--bar-ink); font-size: .9rem; font-weight: 500; white-space: nowrap; }

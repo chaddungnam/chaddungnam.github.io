@@ -96,12 +96,12 @@ body[data-page="studio"] main {
   100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
 }
 @keyframes hdHeroWordIn {
-  0% { opacity: 0; transform: translateX(-22px); filter: blur(4px); }
-  100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+  0% { opacity: 0; transform: translateX(-22px); }
+  100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes hdHeroTitleIn {
-  0% { opacity: 0; transform: translateY(14px); filter: blur(3px); }
-  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes hdHeroAsmrIn {
   0% { opacity: 0; transform: translateY(10px); }
@@ -139,8 +139,8 @@ body[data-page="studio"] main {
   50% { background-position: 0 0, 0 0, 0 0, 0 118%; }
 }
 @keyframes hdItchKeyBreathe {
-  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .84)) drop-shadow(0 0 14px rgba(250, 92, 92, .22)); }
-  45% { transform: translateY(-5px) scale(1.028); filter: drop-shadow(0 24px 36px rgba(0, 0, 0, .88)) drop-shadow(0 0 28px rgba(250, 92, 92, .48)); }
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.028); }
 }
 @keyframes hdKeycapGleam {
   0%, 58% { transform: translateX(-145%) skewX(-24deg); opacity: 0; }
@@ -148,8 +148,8 @@ body[data-page="studio"] main {
   84%, 100% { transform: translateX(165%) skewX(-24deg); opacity: 0; }
 }
 @keyframes hdDockBob {
-  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .82)) drop-shadow(0 0 12px rgba(255, 210, 63, .16)); }
-  45% { transform: translateY(-4px) scale(1.025); filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .86)) drop-shadow(0 0 22px rgba(255, 210, 63, .38)); }
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-4px) scale(1.025); }
 }
 @keyframes hdDockSheen {
   0%, 56% { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
@@ -168,8 +168,8 @@ body[data-page="studio"] main {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hdTextRise {
-  from { opacity: 0; transform: translateY(18px); filter: blur(3px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Header bar enters last at 3.88s -> 4.5s during 4.5s intro */
@@ -226,12 +226,11 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
   left: 65%;
   top: 48%;
   z-index: 1;
-  width: min(520px, 42vw);
+  width: min(560px, 46vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 232, 128, .20) 0%, rgba(56, 198, 255, .12) 36%, rgba(255, 62, 74, .06) 62%, transparent 76%);
+  background: radial-gradient(circle, rgba(255, 232, 128, .22) 0%, rgba(56, 198, 255, .11) 34%, rgba(255, 62, 74, .05) 56%, transparent 74%);
   mix-blend-mode: screen;
-  filter: blur(18px);
   animation: hdHeroCrtFxIn .9s ease .90s both, hdClashCorePulse 3.8s ease-in-out 1.8s infinite;
 }
 .hd-hero-clash::after {
@@ -757,7 +756,6 @@ body[data-page="studio"][data-hd-intro="playing"] .site-header {
     calc(var(--crt-w) * 0.052239)
     calc(var(--crt-w) * 0.126866);
   box-sizing: border-box;
-  filter: drop-shadow(0 28px 56px rgba(0, 0, 0, .86));
   animation: hdCrtIdleFloat 5.2s ease-in-out infinite;
 }
 .hd-crt-stage::before {
@@ -1224,8 +1222,6 @@ body[data-page="studio"] .site-footer {
     inset: 0;
     z-index: 118;
     background: rgba(5, 6, 9, .66);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -1255,6 +1251,8 @@ body[data-page="studio"] .site-footer {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
   .hd-side-dock.is-open .hd-side-panel {
     transform: translateX(0);

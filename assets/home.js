@@ -125,7 +125,7 @@
     update();
   }
 
-  /* ---------- gameplay video: plays only on screen, never with reduced motion ---------- */
+  /* ---------- gameplay video: plays only on screen & active tab, never with reduced motion ---------- */
   function setupVideos(reduced) {
     const videos = [...document.querySelectorAll("[data-hero-gameplay], .hd-crt-video, .hd-hero-clash-video")];
     if (!videos.length) return;
@@ -133,14 +133,28 @@
       for (const video of videos) { video.autoplay = false; video.pause(); }
       return;
     }
-    if (!("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) { entry.target.autoplay = true; entry.target.play().catch(() => {}); }
-        else entry.target.pause();
+    const visibleSet = new Set();
+    const syncVideo = (video) => {
+      if (!document.hidden && visibleSet.has(video)) {
+        video.autoplay = true;
+        video.play().catch(() => {});
+      } else {
+        video.pause();
       }
-    }, { threshold: .15 });
-    for (const video of videos) observer.observe(video);
+    };
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleSet.add(entry.target);
+          else visibleSet.delete(entry.target);
+          syncVideo(entry.target);
+        }
+      }, { threshold: .15 });
+      for (const video of videos) observer.observe(video);
+    }
+    document.addEventListener("visibilitychange", () => {
+      for (const video of videos) syncVideo(video);
+    });
   }
 
   /* ---------- realistic buttons: sink while pressed, leave fingerprint smudges where touched ---------- */
@@ -482,6 +496,7 @@
 
     function play(from, to, duration, done) {
       if (animation) cancelAnimationFrame(animation);
+      if (canvas.width === 0 || canvas.height === 0) size();
       const start = performance.now();
       const ease = (p) => 1 - Math.pow(1 - p, 3);
       const step = (now) => {
@@ -489,7 +504,11 @@
         t = from + (to - from) * ease(p);
         draw();
         if (p < 1) animation = requestAnimationFrame(step);
-        else { animation = null; done?.(); }
+        else {
+          animation = null;
+          if (t >= 1) { canvas.width = 0; canvas.height = 0; }
+          done?.();
+        }
       };
       animation = requestAnimationFrame(step);
     }
