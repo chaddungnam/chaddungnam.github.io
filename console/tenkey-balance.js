@@ -20,7 +20,7 @@
   const KNOBS = ["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"];
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
   const TUNE_BUILDS = "읽는 빌드: 라이브 스토어 앱 (1.0.5 · 1.0.6+, 기본 선택) · 1.0.2 구버전은 상단 레거시 탭에서 별도 관리 · 웹은 일일 퀘스트 목표만";
-  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트/광고/룰렛 보상 · 앱을 켤 때 받은 값", "레이싱": "레이싱 · 고양이 앞발 미니게임 · 판 시작 때 고정", "압박": "노멀 후반 · 마우스모드 체력/피해/체험 설정", "기판": "노멀 기본 타격속도 · 키캡 내구도" };
+  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트/광고/룰렛 보상 · 앱을 켤 때 받은 값", "해금": "홈 HUD · 하단 탭 해금 필요 판수 · 앱·웹 켤 때 받은 값", "레이싱": "레이싱 · 고양이 앞발 미니게임 · 판 시작 때 고정", "압박": "노멀 후반 · 마우스모드 체력/피해/체험 설정", "기판": "노멀 기본 타격속도 · 키캡 내구도" };
   const BALANCE_DIAL_META = [
     { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.02, since: "1.0.3" },
     { name: "drift_speed_top", group: "DRIFT", label: "DRIFT 최고 속도 배율", min: 1.15, max: 1.7, step: 0.01, int: false, default: 1.15, since: "1.0.3" },
@@ -34,7 +34,17 @@
     { name: "brink_enabled", group: "압박", label: "빈사 생존 버퍼 (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
     { name: "ovc_from_lv", group: "오버클럭", label: "오버클럭 키가 처음 나오는 레벨", min: 1, max: 5, step: 1, int: true, default: 2, since: "1.0.3" },
     { name: "prd_enabled", group: "보상", label: "비과금 인런 PRD (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
-    { name: "mailbox_runs", group: "보상", label: "우편함 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.4" },
+    { name: "free7d_runs", group: "해금", label: "7일 출석체크 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.6" },
+    { name: "remove_ads_runs", group: "해금", label: "홈 광고제거 HUD 노출 필요 판수", min: 0, max: 10, step: 1, int: true, default: 3, since: "1.0.6" },
+    { name: "quest_runs", group: "해금", label: "퀘스트 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 3, since: "1.0.6" },
+    { name: "report_runs", group: "해금", label: "홈 제보 HUD 노출 필요 판수", min: 0, max: 10, step: 1, int: true, default: 4, since: "1.0.6" },
+    { name: "friends_runs", group: "해금", label: "홈 친구 HUD 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 4, since: "1.0.6" },
+    { name: "mailbox_runs", group: "해금", label: "홈 우편함 HUD 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 4, since: "1.0.6" },
+    { name: "race_home_runs", group: "해금", label: "홈 레이싱 진입판 노출 필요 판수", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.6" },
+    { name: "starter7d_runs", group: "해금", label: "홈 7일 스타터 HUD 노출 필요 판수", min: 0, max: 10, step: 1, int: true, default: 0, since: "1.0.6" },
+    { name: "tab_research_runs", group: "해금", label: "하단 강화 탭 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 1, since: "1.0.6" },
+    { name: "tab_modules_runs", group: "해금", label: "하단 모듈 탭 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 1, since: "1.0.6" },
+    { name: "tab_ranking_runs", group: "해금", label: "하단 랭킹 탭 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.6" },
     { name: "qn_d_gem_spend", group: "보상", label: "일일 보석 소비 퀘스트 목표", min: 5, max: 500, step: 5, int: true, default: 30, since: "1.0.4" },
     { name: "qn_d_ad_watch", group: "보상", label: "일일 광고 시청 퀘스트 목표", min: 1, max: 10, step: 1, int: true, default: 2, since: "1.0.4" },
     { name: "qn_w_gem_spend", group: "보상", label: "주간 보석 소비 퀘스트 목표", min: 10, max: 2000, step: 10, int: true, default: 150, since: "1.0.4" },
