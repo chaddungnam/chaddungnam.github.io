@@ -3,7 +3,10 @@
 
   var langRaw = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
   var lang = langRaw.indexOf("ko") === 0 ? "ko" : langRaw.indexOf("ja") === 0 ? "ja"
-    : langRaw.indexOf("de") === 0 ? "de" : langRaw.indexOf("zh") === 0 ? "zh" : "en";
+    : langRaw.indexOf("de") === 0 ? "de"
+    : (langRaw === "id" || langRaw.indexOf("id-") === 0 || langRaw === "in" || langRaw.indexOf("in-") === 0) ? "id"
+    : /^zh-(cn|sg|hans)/.test(langRaw) ? "zh-cn"
+    : langRaw.indexOf("zh") === 0 ? "zh" : "en";
   var reduceMotion = false;
   try { reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_e) {}
 
@@ -147,6 +150,62 @@
       closeLabel: "關閉",
       prevLabel: "上一張",
       nextLabel: "下一張"
+    },
+    "zh-cn": {
+      ticker: [
+        ["REAL ASMR", "真实录制机械键盘敲击音效", ""],
+        ["v1.0.6 LIVE", "超频竞速＆迷你游戏大厅", "is-gold"],
+        ["21 LANGUAGES", "支持全球 21 种语言", ""],
+        ["FREE DEMO", "浏览器即玩 · 10KEY Lv 1–8 + 每日 5 场竞速", ""],
+        ["NEXT UPDATE", "鼠标模式暗红曲面基板开发中", ""],
+        ["STEAM 2027", "PC 正式版筹备中", ""]
+      ],
+      testerTitle: "立刻试按 10KEY 机械手感",
+      testerSub: "点击下方键帽或直接按实体键盘（W·A·S·D / Ctrl / Shift / Enter），体验真实录制的敲击音效。",
+      sw: [["clicky", "青轴"], ["tactile", "茶轴"], ["linear", "红轴"]],
+      combo: "COMBO",
+      roadKicker: "PATCH & ROADMAP",
+      roadTitle: "更新与开发路线图",
+      roadSub: "持续进化的《咔哒求生》现况与下一个里程碑。",
+      road: [
+        ["v1.0.3", "已上线", "超频竞速正式登场", "双周赛季排行、6 款竞速外观与 7 日新手成长礼。", ""],
+        ["v1.0.6", "LIVE", "低配 60fps 与模块抽卡", "极致内存优化、弧形甩尾充能条与模块开箱系统。", "is-live"],
+        ["NEXT", "开发中", "鼠标模式大型更新", "化身鼠标在暗红曲面基板迎战空冷风扇、零件怪与咖啡头目。", "is-next"],
+        ["2027", "PC 展开", "Steam 正式发行", "完整支持窗口／全屏与桌机键盘精准操作。", "is-steam"]
+      ],
+      stickyDownload: "下载游戏",
+      stickyDemo: "免费试玩",
+      closeLabel: "关闭",
+      prevLabel: "上一张",
+      nextLabel: "下一张"
+    },
+    id: {
+      ticker: [
+        ["ASMR ASLI", "Rekaman suara switch mekanik asli", ""],
+        ["v1.0.6 LIVE", "Overclock Racing & Unboxing Modul", "is-gold"],
+        ["21 BAHASA", "Dukungan lengkap 21 bahasa", ""],
+        ["DEMO GRATIS", "Main di browser · 10KEY Lv 1–8 + 5 balapan/hari", ""],
+        ["UPDATE BERIKUTNYA", "Mode Mouse di PCB merah lengkung", ""],
+        ["STEAM 2027", "Versi PC penuh segera hadir", ""]
+      ],
+      testerTitle: "Tes Sensasi Keycap 10KEY",
+      testerSub: "Klik keycap di bawah atau tekan W·A·S·D, Ctrl, Shift, atau Enter di keyboardmu untuk mendengar rekaman suara asli.",
+      sw: [["clicky", "Clicky"], ["tactile", "Tactile"], ["linear", "Linear"]],
+      combo: "COMBO",
+      roadKicker: "PATCH & ROADMAP",
+      roadTitle: "Update & Roadmap",
+      roadSub: "Yang sudah live sekarang dan update besar berikutnya.",
+      road: [
+        ["v1.0.3", "RILIS", "Overclock Racing Dibuka", "Ranking musim 2 mingguan, 6 skin balap, dan hadiah starter 7 hari.", ""],
+        ["v1.0.6", "LIVE", "60fps Ringan & Unboxing Modul", "Optimasi memori ekstrem, gauge drift melengkung, dan modul unik.", "is-live"],
+        ["NEXT", "DIKEMBANGKAN", "Update Besar Mode Mouse", "Main sebagai mouse di PCB merah lengkung melawan bos kopi.", "is-next"],
+        ["2027", "VERSI PC", "Rilis Penuh Steam", "Mode windowed & fullscreen penuh dengan presisi keyboard mekanik.", "is-steam"]
+      ],
+      stickyDownload: "Unduh Game",
+      stickyDemo: "Demo itch",
+      closeLabel: "Tutup",
+      prevLabel: "Gambar sebelumnya",
+      nextLabel: "Gambar berikutnya"
     }
   };
   var T = COPY[lang] || COPY.en;
@@ -506,11 +565,14 @@
   var dismissed = false;
   var sticky = document.createElement("aside");
   sticky.className = "tk-sticky-cta";
-  var getHref = "/10key/get/?src=site_" + lang + "_sticky&lang=" + lang;
-  sticky.innerHTML = '<div class="tk-sticky-brand"><strong>10key Survival</strong><span>v1.0.4</span></div>'
+  var getHref = "/10key/get/?src=site_" + lang.replace("-", "_") + "_sticky&lang=" + lang;
+  var demoHref = (window.TENKEY_LAUNCH && typeof window.TENKEY_LAUNCH.itchUrl === "function")
+    ? window.TENKEY_LAUNCH.itchUrl(langRaw)
+    : "https://houseduck.itch.io/10key-survival";
+  sticky.innerHTML = '<div class="tk-sticky-brand"><strong>10key Survival</strong><span>v1.0.6</span></div>'
     + '<div class="tk-sticky-actions">'
     + '<a class="tk-sticky-btn is-primary" href="' + getHref + '">' + T.stickyDownload + '</a>'
-    + '<a class="tk-sticky-btn is-demo" href="https://houseduck.itch.io/10key-survival" target="_blank" rel="noopener">' + T.stickyDemo + ' ↗</a>'
+    + '<a class="tk-sticky-btn is-demo" href="' + demoHref + '" target="_blank" rel="noopener">' + T.stickyDemo + ' ↗</a>'
     + '</div>'
     + '<button class="tk-sticky-close" type="button" aria-label="' + T.closeLabel + '">×</button>';
   document.body.appendChild(sticky);
