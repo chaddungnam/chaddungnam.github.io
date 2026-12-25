@@ -194,7 +194,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tk-glance-note[data-tone="bad"] { color: var(--hd-red) !important; }
 .tk-glance-card[data-tone="risk"] { border-color: rgba(242, 139, 130, .28) !important; }
 .tk-glance-card[data-tone="risk"] .tk-glance-value strong { color: var(--hd-red); }
+.tk-glance-card[data-tone="good"] { border-color: rgba(129, 201, 149, .26) !important; }
 a.tk-glance-note { color: var(--hd-red) !important; text-underline-offset: 3px; }
+.tk-glance-card[data-tone="good"] a.tk-glance-note { color: var(--hd-green) !important; }
 .tk-dau-day { background: var(--hd-s1) !important; border: 1px solid var(--hd-divider) !important; border-radius: var(--hd-radius) !important; box-shadow: none !important; }
 .tk-dau-day::after { inset: auto auto 0 0 !important; width: var(--share, 0%); height: 2.5px !important; background: var(--hd-accent) !important; opacity: .9; }
 .tk-dau-day strong { color: var(--hd-text); font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -495,6 +497,9 @@ tr.is-dummy-row > td:first-child { box-shadow: inset 3px 0 0 rgba(56, 189, 248, 
 tr.tk-row-resolved { opacity: .74; }
 tr.tk-row-resolved:hover, tr.tk-row-resolved[aria-selected="true"] { opacity: 1; }
 .tk-triage-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.tk-ver-line { display: block; white-space: nowrap; font-size: 12px; color: var(--hd-text-2); line-height: 1.45; }
+#tenkeyIssueGroupsPanel td[data-label="어디서"] { min-width: 240px; }
+#tenkeyIssueGroupsPanel td[data-label="상태"] { white-space: nowrap; }
 
 @media (max-width: 1040px) { .tk-briefing { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .tk-briefing, .tk-growth-ai-grid { grid-template-columns: 1fr; } }

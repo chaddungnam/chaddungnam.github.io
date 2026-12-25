@@ -133,11 +133,14 @@
     const src = g.source || state.tab;
     const st = triageState(g.triage);
     const noteLine = st.resolved && g.triage?.note ? `<span class="tk-sub tk-wrap">${esc(g.triage.note)}</span>` : "";
+    const verHtml = Array.isArray(g.versions) && g.versions.length
+      ? g.versions.map((v) => `<span class="tk-ver-line">${esc(v)}</span>`).join("")
+      : esc(dash(g.versions));
     return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-issue-group="${esc(groupKey(g))}" data-tk-index="${i}"${typeof g.sig === "string" ? ` data-tk-sig="${esc(g.sig)}"` : ""} tabindex="0" aria-selected="${state.pick === i}">
       <td data-label="등급">${sevBadge(g.kind, src, "", g.triage)}</td>
       <td class="tk-wrap" data-label="어디서"><strong>${esc(dash(g.where))}</strong>${noteLine}</td><td data-label="종류">${esc(kindName(g.kind))}</td>
       <td class="tk-num" data-label="횟수"><strong>${esc(num(g.n))}</strong></td><td data-label="플랫폼">${esc(platformName(g.platform))}</td>
-      <td data-label="버전">${esc(Array.isArray(g.versions) ? g.versions.join(", ") || "—" : dash(g.versions))}</td><td data-label="마지막">${esc(time(g.last_at))}</td>
+      <td data-label="버전">${verHtml}</td><td data-label="마지막">${esc(time(g.last_at))}</td>
       <td data-label="상태">${typeof g.sig === "string" ? stateBadge(g.triage) : "—"}</td></tr>`;
   }
   function issueRow(r, triageMap) {
