@@ -13,7 +13,9 @@
     { key: "ja", label: "日本語", title: "日本語トレーラー", id: "f5Jjwq0-doo" },
     { key: "zh", label: "繁體", title: "繁體中文預告", id: "_0IX_JzNKt8" },
     { key: "zh-cn", label: "简体", title: "简体中文预告", id: "WxXnBfOUdQk" },
-    { key: "id", label: "ID", title: "Trailer Bahasa Indonesia", id: "yGZkQyy7YIc" }
+    { key: "id", label: "ID", title: "Trailer Bahasa Indonesia", id: "yGZkQyy7YIc" },
+    { key: "pt", label: "PT", title: "Trailer PT-BR", id: "vvc9efW8F88" },
+    { key: "th", label: "ไทย", title: "ตัวอย่างไทย", id: "NMeBkzpuQxY" }
   ];
   var BY_KEY = {};
   TRAILERS.forEach(function (t) { BY_KEY[t.key] = t; });
@@ -273,6 +275,24 @@
     groups.forEach(function (g) { obs.observe(g); });
   }
 
+  function detectVideoOnlyBrowserLang() {
+    try {
+      var sp = new URLSearchParams(location.search);
+      var q = String(sp.get("vlang") || sp.get("lang") || "").toLowerCase().trim().replace(/_/g, "-");
+      if (q === "pt" || q.indexOf("pt-") === 0) return "pt";
+      if (q === "th" || q.indexOf("th-") === 0) return "th";
+    } catch (e) {}
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var s = String(list[i] || "").toLowerCase().trim().replace(/_/g, "-");
+      if (!s) continue;
+      if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
+      if (s === "th" || s.indexOf("th-") === 0) return "th";
+      if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+    }
+    return "";
+  }
+
   /* 5. Inline Click-to-Play Multi-Language Teaser Shorts Player */
   function setupInlineTeaser() {
     var root = document.querySelector("[data-tkm-teaser]");
@@ -282,6 +302,22 @@
     var langBtns = Array.prototype.slice.call(root.querySelectorAll("[data-teaser-lang]"));
     var activeKey = root.getAttribute("data-tkm-teaser") || "en";
     if (!BY_KEY[activeKey]) activeKey = "en";
+    var docLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
+    var browserVideoLang = (activeKey === "en" && docLang.indexOf("en") === 0) ? detectVideoOnlyBrowserLang() : "";
+    if (browserVideoLang && BY_KEY[browserVideoLang]) {
+      activeKey = browserVideoLang;
+      var autoT = BY_KEY[activeKey];
+      var initPoster = stage && stage.querySelector("img.tkm-teaser-poster");
+      if (initPoster) {
+        initPoster.src = "https://i.ytimg.com/vi/" + autoT.id + "/maxresdefault.jpg";
+        initPoster.alt = autoT.title;
+      }
+      var initPlay = stage && stage.querySelector("[data-tkm-teaser-play]");
+      if (initPlay) initPlay.setAttribute("aria-label", autoT.title);
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="https://houseduck.itch.io/10key-survival"]'), function (a) {
+        a.href = "https://houseduck.itch.io/10key-survival#custom-vl-en-" + activeKey;
+      });
+    }
 
     function markActive(key) {
       activeKey = BY_KEY[key] ? key : "en";

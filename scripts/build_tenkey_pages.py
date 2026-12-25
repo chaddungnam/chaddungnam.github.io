@@ -377,14 +377,14 @@ PAGES = [
         "free_cap": "VERSI PENUH · GRATIS",
         "event_cap": "EVENT GRATIS",
         "ct": "site_id",
-        "itch_href": "https://houseduck.itch.io/10key-survival",
+        "itch_href": "https://houseduck.itch.io/10key-survival#custom-l-id",
         "itch_label": "Main di itch.io",
         "has_threads_pill": False,
         "share_open": "Bagikan",
         "share_copy": "Salin tautan",
-        "teaser_key": "en",
-        "teaser_id": "DLD_NYvc4oE",
-        "teaser_label": "English Trailer",
+        "teaser_key": "id",
+        "teaser_id": "yGZkQyy7YIc",
+        "teaser_label": "Trailer Bahasa Indonesia",
         "teaser_play_cta": "▶ Klik untuk putar",
         "fine": 'Android gratis · iOS berbayar (promo bervariasi) · IAP &amp; gacha · <a href="odds/en.html">Peluang</a>',
         "footer_aria": "Ketentuan dan bantuan",
@@ -429,9 +429,11 @@ def update_head(head_html: str) -> str:
         head_html,
     )
     head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-shorts1">', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261225-ptth1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261225-ptth1" defer></script>', head_html)
     head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261225-i18n" defer></script>', head_html)
     head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261225-v5" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261225-ptth1" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
     head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
     return head_html
 
@@ -445,7 +447,7 @@ def render_body(p: dict) -> str:
     )
     teaser_lang_btns = "".join(
         f'<button type="button" class="tkm-teaser-lang{" is-active" if k == p["teaser_key"] else ""}" data-teaser-lang="{k}" aria-pressed="{"true" if k == p["teaser_key"] else "false"}">{lbl}</button>'
-        for k, lbl in [("ko", "한국어"), ("en", "EN"), ("ja", "日本語"), ("zh", "繁體"), ("zh-cn", "简体")]
+        for k, lbl in [("ko", "한국어"), ("en", "EN"), ("ja", "日本語"), ("zh", "繁體"), ("zh-cn", "简体"), ("id", "ID"), ("pt", "PT"), ("th", "ไทย")]
     )
     return f"""<body class="tk-page" data-page="tenkey" data-hd-over-hero>
   <a class="skip-link" href="#main-content">{p["skip"]}</a>

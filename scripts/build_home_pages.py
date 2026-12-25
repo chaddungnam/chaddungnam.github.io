@@ -588,7 +588,7 @@ def badge_block(html):
 
 def home_tags(ko):
     css = re.findall(r'<link rel="stylesheet" href="assets/(?:home(?:-desk)?|share-sheet)\.css[^"]*">', ko)
-    js = re.findall(r'<script src="assets/(?:home(?:-desk)?|share-sheet)\.js[^"]*" defer></script>', ko)
+    js = re.findall(r'<script src="assets/(?:home(?:-desk)?|share-sheet|tenkey-trailer-player)\.js[^"]*" defer></script>', ko)
     return "".join(css), "".join(js)
 
 
@@ -597,7 +597,7 @@ def align_head(page, css, js):
     page = re.sub(r'<link rel="stylesheet" href="assets/(?:studio-home|home-desk|studio-music)\.css[^"]*">\s*', "", page)
     page = re.sub(r'<script src="assets/(?:studio-home|home-desk|studio-music)\.js[^"]*" defer></script>\s*', "", page)
     page = re.sub(r'<link rel="stylesheet" href="assets/(?:home|share-sheet)\.css[^"]*">', "", page)
-    page = re.sub(r'<script src="assets/(?:home|share-sheet)\.js[^"]*" defer></script>', "", page)
+    page = re.sub(r'<script src="assets/(?:home|share-sheet|tenkey-trailer-player)\.js[^"]*" defer></script>\s*', "", page)
     page = re.sub(r'<link rel="preload" href="assets/media/home/[^"]+" as="image">\s*', "", page)
     page = re.sub(r'<script src="assets/community-stats\.js[^"]*" defer></script>\s*', "", page)
     page = page.replace('<link rel="manifest" href="assets/icons/house-duck.webmanifest">', '<link rel="manifest" href="assets/icons/house-duck.webmanifest">\n  <link rel="preload" href="assets/media/home/tenkey-hero-clash.jpg" as="image">', 1)

@@ -267,23 +267,44 @@
       ja: { videoId: "f5Jjwq0-doo", title: "ガチで隠す気ゼロの広告動画w [ポチサバイバー]", lang: "ja", isPromo: true },
       zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
       "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true },
-      id: { videoId: "yGZkQyy7YIc", title: "Gak Usah Ngumpet, Ini Emang Iklan wkwk [10key Survival]", lang: "id", isPromo: true }
+      id: { videoId: "yGZkQyy7YIc", title: "Gak Usah Ngumpet, Ini Emang Iklan wkwk [10key Survival]", lang: "id", isPromo: true },
+      pt: { videoId: "vvc9efW8F88", title: "Tudo que homem curte socado num teclado [Clique Survival]", lang: "pt", isPromo: true },
+      th: { videoId: "NMeBkzpuQxY", title: "ยัดของที่ผู้ชายคลั่งลงคีย์บอร์ดเดียว 555 [10key Survival]", lang: "th", isPromo: true }
     };
     var ALL_PROMO_IDS = {
       zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1,
+      vvc9efW8F88: 1, NMeBkzpuQxY: 1,
       VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
     };
     var detectDevlogLang = function () {
       var docLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
       var navLang = String(navigator.language || "").toLowerCase();
       var qLang = "";
-      try { qLang = String(new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
+      var qVLang = "";
+      try {
+        var sp = new URLSearchParams(location.search);
+        qLang = String(sp.get("lang") || "").toLowerCase().replace(/_/g, "-");
+        qVLang = String(sp.get("vlang") || "").toLowerCase().replace(/_/g, "-");
+      } catch (e) {}
       if (docLang.indexOf("ko") === 0) return "ko";
       if (docLang.indexOf("ja") === 0) return "ja";
       if (docLang.indexOf("id") === 0) return "id";
       if (docLang.indexOf("zh") === 0) {
         if (qLang === "zh-cn" || qLang === "zh-hans" || (!qLang && /^zh-(cn|sg|hans)/.test(navLang))) return "zh-cn";
         return "zh";
+      }
+      if (docLang.indexOf("en") === 0) {
+        var explicit = qVLang || qLang;
+        if (explicit === "pt" || explicit.indexOf("pt-") === 0) return "pt";
+        if (explicit === "th" || explicit.indexOf("th-") === 0) return "th";
+        var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navLang];
+        for (var i = 0; i < list.length; i++) {
+          var s = String(list[i] || "").toLowerCase().trim().replace(/_/g, "-");
+          if (!s) continue;
+          if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
+          if (s === "th" || s.indexOf("th-") === 0) return "th";
+          if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) break;
+        }
       }
       // German (de) and all unsupported languages fall back to English.
       return "en";

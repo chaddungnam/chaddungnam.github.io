@@ -823,6 +823,31 @@
     });
   }
 
+  const VIDEO_ONLY_SHORTS = {
+    pt: { id: "vvc9efW8F88", title: "Clique Survival — Trailer PT-BR" },
+    th: { id: "NMeBkzpuQxY", title: "10key Survival — ตัวอย่างไทย" },
+  };
+
+  function detectVideoOnlyBrowserLang() {
+    try {
+      const sp = new URLSearchParams(location.search);
+      const q = String(sp.get("vlang") || sp.get("lang") || "").toLowerCase().trim().replace(/_/g, "-");
+      if (q === "pt" || q.startsWith("pt-")) return "pt";
+      if (q === "th" || q.startsWith("th-")) return "th";
+    } catch (_err) {}
+    const list = (typeof navigator !== "undefined" && navigator.languages && navigator.languages.length)
+      ? navigator.languages
+      : [(typeof navigator !== "undefined" && navigator.language) || ""];
+    for (const raw of list) {
+      const s = String(raw || "").toLowerCase().trim().replace(/_/g, "-");
+      if (!s) continue;
+      if (s === "pt" || s.startsWith("pt-")) return "pt";
+      if (s === "th" || s.startsWith("th-")) return "th";
+      if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+    }
+    return "";
+  }
+
   function setupSpeechCueAndDrawer() {
     const cue = document.querySelector("[data-speech-cue]");
     if (cue) {
@@ -836,6 +861,13 @@
     const closeBtn = dock.querySelector("[data-side-close]");
     const dim = dock.querySelector("[data-side-dim]");
     const shortsHost = dock.querySelector("[data-side-shorts]");
+
+    const docLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
+    const browserVideoLang = docLang.startsWith("en") ? detectVideoOnlyBrowserLang() : "";
+    if (shortsHost && browserVideoLang && VIDEO_ONLY_SHORTS[browserVideoLang]) {
+      shortsHost.setAttribute("data-side-shorts", VIDEO_ONLY_SHORTS[browserVideoLang].id);
+      shortsHost.setAttribute("data-side-shorts-title", VIDEO_ONLY_SHORTS[browserVideoLang].title);
+    }
 
     const mountShorts = () => {
       if (!shortsHost || shortsHost.querySelector("iframe")) return;
@@ -918,10 +950,28 @@
       zh: { id: "_0IX_JzNKt8", title: "10key Survival — 繁體中文預告" },
       "zh-cn": { id: "WxXnBfOUdQk", title: "10key Survival — 简体中文预告" },
       id: { id: "yGZkQyy7YIc", title: "10key Survival — Trailer Bahasa Indonesia" },
+      pt: { id: "vvc9efW8F88", title: "Clique Survival — Trailer PT-BR" },
+      th: { id: "NMeBkzpuQxY", title: "10key Survival — ตัวอย่างไทย" },
     };
     const stage = card.querySelector("[data-hd-shorts-stage]");
     const langBtns = [...card.querySelectorAll("[data-hd-shorts-lang]")];
     let activeKey = SHORTS[card.getAttribute("data-hd-shorts")] ? card.getAttribute("data-hd-shorts") : "ko";
+    const docLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
+    const browserVideoLang = (activeKey === "en" && docLang.startsWith("en")) ? detectVideoOnlyBrowserLang() : "";
+    if (browserVideoLang && SHORTS[browserVideoLang]) {
+      activeKey = browserVideoLang;
+      const item = SHORTS[activeKey];
+      const initPoster = stage?.querySelector("img.hd-tk-shorts-poster");
+      if (initPoster) {
+        initPoster.src = `https://i.ytimg.com/vi/${item.id}/maxresdefault.jpg`;
+        initPoster.alt = item.title;
+      }
+      const initPlay = stage?.querySelector("[data-hd-shorts-play]");
+      if (initPlay) initPlay.setAttribute("aria-label", item.title);
+      for (const a of document.querySelectorAll('a[href="https://houseduck.itch.io/10key-survival"]')) {
+        a.href = `https://houseduck.itch.io/10key-survival#custom-vl-en-${activeKey}`;
+      }
+    }
 
     const markActive = (key) => {
       activeKey = SHORTS[key] ? key : "en";

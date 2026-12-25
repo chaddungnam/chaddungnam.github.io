@@ -10,7 +10,9 @@
     { key: "ja", lang: "ja", label: "日本語", id: "f5Jjwq0-doo" },
     { key: "zh", lang: "zh-Hant", label: "繁體中文", id: "_0IX_JzNKt8" },
     { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" },
-    { key: "id", lang: "id", label: "Bahasa Indonesia", id: "yGZkQyy7YIc" }
+    { key: "id", lang: "id", label: "Bahasa Indonesia", id: "yGZkQyy7YIc" },
+    { key: "pt", lang: "pt-BR", label: "Português", id: "vvc9efW8F88" },
+    { key: "th", lang: "th", label: "ไทย", id: "NMeBkzpuQxY" }
   ];
 
   var BY_ID = {};
@@ -18,26 +20,52 @@
   TRAILERS.forEach(function (t) { BY_ID[t.id] = t; BY_KEY[t.key] = t; });
 
   function resolveTrailerKey(raw) {
-    var s = String(raw || "").toLowerCase().trim();
+    var s = String(raw || "").toLowerCase().trim().replace(/_/g, "-");
     if (!s) return "en";
     if (s === "ko" || s.indexOf("ko-") === 0) return "ko";
     if (s === "ja" || s.indexOf("ja-") === 0) return "ja";
-    if (s === "id" || s.indexOf("id-") === 0) return "id";
-    if (s === "zh-cn" || s === "zh_cn" || s === "zh-hans" || /^zh-(cn|sg|hans)/.test(s)) return "zh-cn";
-    if (s === "zh" || s === "zh-tw" || s === "zh_tw" || s === "zh-hant" || /^zh-(tw|hk|mo|hant)/.test(s)) return "zh";
+    if (s === "id" || s.indexOf("id-") === 0 || s === "in" || s.indexOf("in-") === 0) return "id";
+    if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
+    if (s === "th" || s.indexOf("th-") === 0) return "th";
+    if (s === "zh-cn" || s === "zh-hans" || /^zh-(cn|sg|hans)/.test(s)) return "zh-cn";
+    if (s === "zh" || s === "zh-tw" || s === "zh-hant" || /^zh-(tw|hk|mo|hant)/.test(s)) return "zh";
     // German (de) and all unlisted languages play the English version.
     return "en";
   }
 
+  function detectVideoOnlyBrowserLang() {
+    var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+    for (var i = 0; i < list.length; i++) {
+      var s = String(list[i] || "").toLowerCase().trim().replace(/_/g, "-");
+      if (!s) continue;
+      if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
+      if (s === "th" || s.indexOf("th-") === 0) return "th";
+      if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+    }
+    return "";
+  }
+
   function detectDefaultKey() {
     try {
-      var q = new URLSearchParams(location.search).get("lang");
-      if (q) return resolveTrailerKey(q);
+      var sp = new URLSearchParams(location.search);
+      var q = sp.get("vlang") || sp.get("lang");
+      if (q) {
+        var qk = resolveTrailerKey(q);
+        if (qk === "en") {
+          var vOnlyQ = detectVideoOnlyBrowserLang();
+          if (vOnlyQ) return vOnlyQ;
+        }
+        return qk;
+      }
     } catch (e) {}
-    var docLang = document.documentElement.getAttribute("lang") || "";
+    var docLang = String(document.documentElement.getAttribute("lang") || "").toLowerCase();
     var navLang = (navigator.language || "").toLowerCase();
     // On zh pages, respect Simplified Chinese browser preference if no explicit ?lang=zh was passed.
     if (/^zh-(cn|sg|hans)/.test(navLang)) return "zh-cn";
+    if (docLang.indexOf("en") === 0) {
+      var vOnly = detectVideoOnlyBrowserLang();
+      if (vOnly) return vOnly;
+    }
     if (docLang) return resolveTrailerKey(docLang);
     return resolveTrailerKey(navLang);
   }

@@ -310,14 +310,33 @@
       });
     });
 
+    // Resolve browser-preferred video-only language (PT / TH) when page UI falls back to English.
+    var detectVideoOnlyLang = function () {
+      var qv = String(params.get("vlang") || params.get("lang") || "").toLowerCase().trim().replace(/_/g, "-");
+      if (qv === "pt" || qv.indexOf("pt-") === 0) return "pt";
+      if (qv === "th" || qv.indexOf("th-") === 0) return "th";
+      var list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+      for (var i = 0; i < list.length; i++) {
+        var s = String(list[i] || "").toLowerCase().trim().replace(/_/g, "-");
+        if (!s) continue;
+        if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
+        if (s === "th" || s.indexOf("th-") === 0) return "th";
+        if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+      }
+      return "";
+    };
+    var videoOnlyLang = (lang === "en") ? detectVideoOnlyLang() : "";
+
     // Highlight and move the active page language's trailer chip first.
     var trailerList = document.querySelector("[data-get-trailer-list]");
     if (trailerList) {
       var navRaw = String(navigator.language || "").toLowerCase();
       var qRaw = String(params.get("lang") || "").toLowerCase();
-      var tKey = (lang === "ko" || lang === "ja") ? lang
+      var tKey = (lang === "ko" || lang === "ja" || lang === "id") ? lang
+        : (qRaw === "id" || (!qRaw && /^(?:id|in)(?:-|$)/.test(navRaw))) ? "id"
         : (qRaw === "zh-cn" || qRaw === "zh-hans" || (!qRaw && /^zh-(cn|sg|hans)/.test(navRaw))) ? "zh-cn"
         : (lang === "zh") ? "zh"
+        : videoOnlyLang ? videoOnlyLang
         : "en"; // German (de) and all unlisted languages default to English trailer.
       var mineChip = trailerList.querySelector("[data-trailer-lang='" + tKey + "']") || trailerList.querySelector("[data-trailer-lang='en']");
       if (mineChip) {
@@ -339,18 +358,22 @@
         ja: { videoId: "f5Jjwq0-doo", title: "ガチで隠す気ゼロの広告動画w [ポチサバイバー]", lang: "ja", isPromo: true },
         zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
         "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true },
-        id: { videoId: "yGZkQyy7YIc", title: "Gak Usah Ngumpet, Ini Emang Iklan wkwk [10key Survival]", lang: "id", isPromo: true }
+        id: { videoId: "yGZkQyy7YIc", title: "Gak Usah Ngumpet, Ini Emang Iklan wkwk [10key Survival]", lang: "id", isPromo: true },
+        pt: { videoId: "vvc9efW8F88", title: "Tudo que homem curte socado num teclado [Clique Survival]", lang: "pt", isPromo: true },
+        th: { videoId: "NMeBkzpuQxY", title: "ยัดของที่ผู้ชายคลั่งลงคีย์บอร์ดเดียว 555 [10key Survival]", lang: "th", isPromo: true }
       };
       var ALL_PROMO_IDS = {
         zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1,
+        vvc9efW8F88: 1, NMeBkzpuQxY: 1,
         VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
       };
       var navRaw2 = String(navigator.language || "").toLowerCase();
       var qRaw2 = String(params.get("lang") || "").toLowerCase();
       var devlogLangKey = (lang === "ko" || lang === "ja" || lang === "id") ? lang
-        : (qRaw2 === "id" || (!qRaw2 && /^id(?:-|$)/.test(navRaw2))) ? "id"
+        : (qRaw2 === "id" || (!qRaw2 && /^(?:id|in)(?:-|$)/.test(navRaw2))) ? "id"
         : (qRaw2 === "zh-cn" || qRaw2 === "zh-hans" || (!qRaw2 && /^zh-(cn|sg|hans)/.test(navRaw2))) ? "zh-cn"
         : (lang === "zh") ? "zh"
+        : videoOnlyLang ? videoOnlyLang
         : "en";
       var langChain = devlogLangKey === "ko" ? ["ko"]
         : devlogLangKey === "zh-cn" ? ["zh-cn", "zh", "en"]
