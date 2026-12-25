@@ -6,7 +6,7 @@
   const T = root.ConsoleTenkey;
   const { esc, num, time, duration, raceMs, pct, platformName, productName, boardName, faceName, dummyChip } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { purchases: { bound: false, q: {}, unit: "day", money: null, monet: null }, ranking: { bound: false, tab: "normal", rows: [] }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
+  const state = { purchases: { bound: false, q: {}, unit: "day", money: null, monet: null, admob: null }, ranking: { bound: false, tab: "normal", rows: [] }, rareDraws: { bound: false, rows: [] }, audit: { bound: false } };
   // Money per purchase (owner 2026-11-24 night: country store, amount, expected net, totals by day / week / month): tenkey-console-stats
   // money.get (it also fills the store numbers of new purchases). Country names in Korean from the browser.
   const regionName = (() => { try { const d = new Intl.DisplayNames(["ko"], { type: "region" }); return (c) => (c ? `${d.of(c) || c}` : "—"); } catch (_e) { return (c) => c || "—"; } })();
@@ -119,16 +119,25 @@
     }
     const card = (label, value, note, tone = "neutral") =>
       `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
+    const admob = state.purchases.admob;
+    const admobStrip = admob?.ok
+      ? `<span class="tk-badge" data-tone="good">AdMob API 연동 · 오늘 ${esc(num(admob.d1?.impressions || 0))}회 ($${Number(admob.d1?.earnings_usd || 0).toFixed(2)}) · ${admob.d30 ? `30일 $${Number(admob.d30.earnings_usd || 0).toFixed(2)}` : `7일 $${Number(admob.d7?.earnings_usd || 0).toFixed(2)}`}</span>`
+      : '<span>AdMob 광고 매출은 <a href="https://admob.google.com/v2/home" target="_blank" rel="noopener">Google AdMob</a> 대시보드에서 확인</span>';
     const strip = `<div class="tk-monet-strip">
       <span class="tk-badge" data-tone="${pm.free_sale_android ? "good" : "watch"}">Android ${pm.free_sale_android ? "영구 무료 + AdMob/IAP" : "유료 앱"}</span>
       <span class="tk-badge" data-tone="${pm.free_sale_ios ? "risk" : "good"}">iOS ${pm.free_sale_ios ? "무료 세일 + 광고 ON" : "유료 앱 · 자동 광고 제거"}</span>
       <span class="tk-badge" data-tone="${pm.offline_open ? "good" : "quiet"}">오프라인 보상(1.0.6 전체 개방) ${pm.offline_open ? "ON" : "OFF"}</span>
-      <span>AdMob 광고 매출은 Google AdMob 대시보드에서 별도 확인 (API 미연동)</span>
+      ${admobStrip}
     </div>`;
+    const admobCard = admob?.ok
+      ? card(admob.d30 ? "AdMob 광고 수익 (30일)" : "AdMob 광고 수익 (7일)", `$${Number((admob.d30 || admob.d7)?.earnings_usd || 0).toFixed(2)}`,
+          `오늘 ${num(admob.d1?.impressions || 0)}회 ($${Number(admob.d1?.earnings_usd || 0).toFixed(2)}) · 7일 ${num(admob.d7?.impressions || 0)}회 ($${Number(admob.d7?.earnings_usd || 0).toFixed(2)})${admob.d30 ? ` · 30일 ${num(admob.d30.impressions || 0)}회` : ""}`, "good")
+      : "";
     const kpis = `<div class="purchase-summary tenkey-summary">
       ${card("광고 없음 계정", `${num(at.ad_free_accounts)}명`, `기존 보호 ${num(at.grandfathered_accounts)} · 광고제거 구매 ${num(at.iap_remove_ads_accounts)}`, "good")}
       ${card("광고 노출 코호트", `${num(at.ad_enabled_accounts)}명`, `48시간 할인 진행 중 ${num(at.offer_48h_active)}명`, at.ad_enabled_accounts > 0 ? "watch" : "quiet")}
       ${card(`보상형 광고 (${m.days || 30}일)`, `${num((ra.gem_claims_window || 0) + (ra.box_claims_window || 0) + (ra.race_refills_window || 0))}회`, `보석 ${num(ra.gem_claims_window)} (${num(ra.gem_amount_window)}개) · 상자 ${num(ra.box_claims_window)} · 레이싱 ${num(ra.race_refills_window)}`, "neutral")}
+      ${admobCard}
       ${card("핵심 패키지 보유", `성장펀드 ${num(ent.growth_fund || 0)} · VIP ${num(ent.vip_attendance || 0)}`, `광고제거 ${num(ent.remove_ads || 0)} · 로봇 ${num(ent.transformer || 0)} · 7일스타터 ${num(ent.starter_7d || 0)}`, "neutral")}
       ${card("레이싱 2주 정산", `${num(rs.total_claims || 0)}건 · ${num(rs.total_gems || 0)}보석`, `현재 시즌 ${rs.cur_season || "—"} · 라이브 밸런스 조정 ${(m.knobs_103_overrides || []).length}개`, "neutral")}
     </div>`;
@@ -153,7 +162,12 @@
   async function loadMonetization() {
     try {
       const days = Number(state.purchases.q.range || 30) || 365;
-      state.purchases.monet = await T.stats("monetization.summary", { days });
+      const [monet, pulse] = await Promise.all([
+        T.stats("monetization.summary", { days }),
+        T.stats("overview.pulse", { days: 7 }).catch(() => null),
+      ]);
+      state.purchases.monet = monet;
+      state.purchases.admob = pulse?.admob_api || null;
     } catch (_e) {
       state.purchases.monet = null;
     }
@@ -608,7 +622,7 @@
     "unlocks.many": "기본 탭 (1~6) 한 번에 변경", "checkpoint.set": "체크포인트 변경", "god.set": "무적 모드 켜기 / 끄기",
     "review.set": "검수 모드 끄기 / 권한 회수", "notices.save": "공지 저장", "notices.end": "공지 종료",
     "notices.delete": "공지 삭제", "config.set": "강제 업데이트 번호 변경", "knobs.set": "밸런스 조정값 변경",
-    "knobs103.set": "라이브(1.0.3+) 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
+    "knobs103.set": "라이브 밸런스 조정값 변경", "free_sale.set": "모바일 무료 세일 변경",
     "free_event.set": "플랫폼별 무료·광고 스위치 변경", "dummy_trick.set": "자동 더미 랭킹 설정 변경",
     "player.ad_free": "플레이어 광고 제거 권한 변경", "switches.set": "전역 기능 스위치 변경",
     "hotfix.set": "1.0.6+ 원격 긴급 핫픽스 변경",

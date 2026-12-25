@@ -9,7 +9,7 @@
   const T = root.ConsoleTenkey;
   const { esc } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, year: new Date().getFullYear() < 2026 ? 2026 : new Date().getFullYear(), data: null, busy: false, net: false };
+  const state = { bound: false, year: new Date().getFullYear() < 2026 ? 2026 : new Date().getFullYear(), data: null, admob: null, busy: false, net: false };
 
   // Fixed costs (owner 2026-11-28: "기본적으론 순이익을 보게 해줘. 고정지출은 체크해야 볼 수 있게"): set by hand (fixed true / false),
   // else a subscription-type cost (AI tools, software, hosting, phone, cloud) that names a plan / a billing period, or whose
@@ -96,7 +96,15 @@
       ${state.net ? `<td data-label="비용" class="tk-num">${esc(eur(r.cost))}<span class="tk-sub">고정 ${esc(eur(r.fix))}</span></td><td data-label="순이익" class="tk-num"><strong class="${r.rev - r.cost < 0 ? "tk-neg" : ""}">${esc(eur(r.rev - r.cost))}</strong></td>` : ""}</tr>`).join("");
 
     const sync = new Map((d.sync || []).map((s) => [s.store, s]));
-    byId("tenkeyTaxStores").innerHTML = ["google", "apple", "admob", "steam"].map((k) => `<div><dt>${esc(STORE[k])} 정산서</dt><dd>${esc(k === "steam" && !sync.get(k) ? "공개 후 연결" : k === "admob" && !sync.get(k) ? "수동 확인 (AdMob API 미연동)" : syncNote(sync.get(k)))}</dd></div>`).join("");
+    const admobLiveText = () => {
+      const a = state.admob;
+      if (a?.ok) {
+        const d30 = a.d30 ? ` · 30일 $${Number(a.d30.earnings_usd || 0).toFixed(2)} (${Number(a.d30.impressions || 0).toLocaleString("ko-KR")}회)` : "";
+        return `API 실시간 연동 · 7일 $${Number(a.d7?.earnings_usd || 0).toFixed(2)}${d30} (월말 정산 전 추정)`;
+      }
+      return "연결 대기 (AdMob OAuth 확인 필요)";
+    };
+    byId("tenkeyTaxStores").innerHTML = ["google", "apple", "admob", "steam"].map((k) => `<div><dt>${esc(STORE[k])} 정산서</dt><dd>${esc(k === "steam" && !sync.get(k) ? "공개 후 연결" : k === "admob" && !sync.get(k) ? admobLiveText() : syncNote(sync.get(k)))}</dd></div>`).join("");
     byId("tenkeyTaxExpensePanel").hidden = !state.net;
     byId("tenkeyTaxGmailState").textContent = `Gmail 영수증: ${syncNote(sync.get("gmail"))}`;
 
@@ -127,7 +135,12 @@
   async function load() {
     T.setMessage("tenkeyTaxMessage", "불러오는 중입니다...");
     try {
-      state.data = await T.stats("tax.ledger", { year: state.year });
+      const [ledger, pulse] = await Promise.all([
+        T.stats("tax.ledger", { year: state.year }),
+        T.stats("overview.pulse", { days: 7 }).catch(() => null),
+      ]);
+      state.data = ledger;
+      state.admob = pulse?.admob_api || null;
       render();
       T.setMessage("tenkeyTaxMessage", "");
     } catch (error) {

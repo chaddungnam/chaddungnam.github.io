@@ -493,12 +493,12 @@
   }
 
   const SWITCH_KEYS = [
-    ["race_open_103", "레이싱 모드 공개 (race_open_103)"],
+    ["race_open_103", "레이싱 모드 공개 (라이브)"],
     ["hard_open", "마우스모드 플레이 공개 (hard_open)"],
     ["hard_sale_open", "마우스모드 상점 판매 (hard_sale_open)"],
     ["bug_swat_open", "고양이 앞발 미니게임 (bug_swat_open)"],
     ["iap_open", "인앱 결제 활성화 (iap_open)"],
-    ["race_open", "구버전 1.0.2 레이싱 (race_open)"],
+    ["race_open", "구버전(1.0.2) 레이싱 스위치"],
   ];
 
   function fillForm(config) {

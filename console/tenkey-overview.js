@@ -142,7 +142,7 @@
     const adSpend = parseNonNeg(inputs.adSpendEur);
     const adInstalls = parseNonNeg(inputs.adInstalls);
     let cpiVal = null, cpiStatus = "pending";
-    let cpiBasis = "광고 API 미연동 · 위 ‘광고비 · AI 검색 입력’에서 입력 시 자동 계산";
+    let cpiBasis = "위 ‘광고비 · AI 검색 입력’에 Google Ads 광고비·설치 수 입력 시 자동 계산";
     if (adSpend !== null && adSpend > 0 && adInstalls !== null && adInstalls > 0) {
       cpiVal = adSpend / adInstalls;
       cpiStatus = cpiVal <= 1.5 ? "good" : cpiVal <= 3.5 ? "warn" : "bad";
@@ -606,7 +606,7 @@
     }).sort((a, b) => (Number(b.dau || 0) - Number(a.dau || 0)) || (b.devs30 - a.devs30));
     const observed = merged.filter((m) => (m.dau || 0) > 0 || m.devs30 > 0).length;
     const rowsHtml = merged.map((m) => `<tr>
-      <td data-label="언어"><strong>${esc(m.label)}</strong> <span class="tk-sub"><code>${esc(m.code)}</code>${m.since === "1.0.3" ? ' · <span class="tk-badge" data-tone="quiet">1.0.3</span>' : ""}</span></td>
+      <td data-label="언어"><strong>${esc(m.label)}</strong> <span class="tk-sub"><code>${esc(m.code)}</code></span></td>
       <td data-label="DAU / 기기" class="tk-num">${m.dau != null ? esc(num(m.dau)) : m.devs30 > 0 ? `${esc(num(m.devs30))} <span class="tk-sub">(30일 기기)</span>` : "—"}</td>
       <td data-label="D1 잔존" class="tk-num">${esc(m.d1)}</td>
       <td data-label="D7 잔존" class="tk-num">${esc(m.d7)}</td>
@@ -614,8 +614,8 @@
       <td data-label="ARPU" class="tk-num">${esc(m.arpu)}</td>
       <td data-label="크래시율" class="tk-num">${esc(m.crash)}</td>
     </tr>`).join("");
-    host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI (1.0.3)</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? "1.0.3 라이브" : "1.0.3 대기"}</span></header>
-      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·크래시율을 한 표에서 비교합니다.` : `총 21개 지원 언어(기존 8개 + 1.0.3 신규 13개) · 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·크래시율은 1.0.3 서버 집계 적용 후 자동 채워집니다.`}</p>
+    host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? "라이브" : "집계 대기"}</span></header>
+      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·크래시율을 한 표에서 비교합니다.` : `총 21개 지원 언어 중 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·크래시율은 서버 집계 데이터가 쌓이면 자동 표시됩니다.`}</p>
       <div class="table-scroll tk-stack"><table><thead><tr><th>언어</th><th class="tk-num">DAU / 기기</th><th class="tk-num">D1 잔존</th><th class="tk-num">D7 잔존</th><th class="tk-num">과금 전환율</th><th class="tk-num">ARPU</th><th class="tk-num">크래시율</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   }
 
@@ -1012,15 +1012,17 @@
       const campsToday = (gads.campaigns_today || []).map((c) => `${GADS_CAMP_NAME[c.campaign_id] || c.campaign_id} ${num(c.installs)}`).join(" · ");
       const srvVal = `${num(srv.today_total || 0)}회`;
       const srvSub = `3일 ${num(srv.d3_total || 0)}회 · 7일 ${num(srv.d7_total || 0)}회 · 부활 ${num(bd.revive || 0)} · 보석 ${num(bd.shop_gems || 0)} · 모듈 ${num(bd.module_box || 0)} · 레이싱 ${num(Number(bd.race_ticket || 0) + Number(bd.race_double || 0))}`;
-      const fbVal = fb?.ok ? `${num(fb.d1?.ad_impressions || 0)}회` : "권한 대기";
+      const fbVal = fb?.ok
+        ? (Number(fb.d1?.ad_impressions || 0) > 0 ? `${num(fb.d1.ad_impressions)}회` : `활성 ${num(fb.d1?.active_users || 0)}명`)
+        : "권한 대기";
       const fbSub = fb?.ok
-        ? `보상형 ${num(fb.d1?.ad_rewards || 0)}회 · 3일 ${num(fb.d3?.ad_impressions || 0)} · 7일 ${num(fb.d7?.ad_impressions || 0)} · 평균 참여 ${durShort(fb.d1?.avg_engagement_s)}`
+        ? `7일 활성 ${num(fb.d7?.active_users || 0)}명 · 7일 보상 ${num(fb.d7?.ad_rewards || 0)}회 · 7일 평균 참여 ${durShort(fb.d7?.avg_engagement_s)}${Number(fb.d7?.ad_impressions || 0) > 0 ? ` · 7일 노출 ${num(fb.d7.ad_impressions)}회` : ""}`
         : (fb?.note || "GA4 속성 565899155 뷰어 권한 추가 시 자동 표시");
       const gadsVal = `${num(gads.d1?.installs || 0)}명`;
       const gadsSub = `오늘 가입 ${num(gads.d1?.signed_up || 0)}명 · 3일 ${num(gads.d3?.installs || 0)}명 · 7일 ${num(gads.d7?.installs || 0)}명${campsToday ? ` · ${campsToday}` : ""}`;
-      const admobVal = admob?.ok ? `${num(admob.d1?.impressions || 0)}회` : "OAuth 대기";
+      const admobVal = admob?.ok ? `${num(admob.d1?.impressions || 0)}회 · $${Number(admob.d1?.earnings_usd || 0).toFixed(2)}` : "OAuth 대기";
       const admobSub = admob?.ok
-        ? `클릭 ${num(admob.d1?.clicks || 0)} · 수익 $${Number(admob.d1?.earnings_usd || 0).toFixed(2)} · 3일 ${num(admob.d3?.impressions || 0)} · 7일 ${num(admob.d7?.impressions || 0)}`
+        ? `오늘 클릭 ${num(admob.d1?.clicks || 0)} · 7일 ${num(admob.d7?.impressions || 0)}회 ($${Number(admob.d7?.earnings_usd || 0).toFixed(2)})${admob.d30 ? ` · 30일 ${num(admob.d30.impressions || 0)}회 ($${Number(admob.d30.earnings_usd || 0).toFixed(2)})` : ""}`
         : "AdMob 실시간 노출·수익은 OAuth 토큰 설정 시 표시 (상단 링크로 바로 확인)";
       const adRows = (srv.days || []).slice(-state.period).map((r) => ({
         day: r.day,
@@ -1041,7 +1043,7 @@
         <header class="ov-card-head"><h3>Android 광고 시청 · Google Ads 유입 (오늘 · ${state.period}일)</h3><span class="ov-legend"><a href="https://analytics.google.com/analytics/web/#/p565899155/reports/intelligenthome" target="_blank" rel="noopener">Firebase GA4</a> · <a href="https://admob.google.com/v2/home" target="_blank" rel="noopener">AdMob</a> · <a href="https://ads.google.com/aw/overview?ocid=8093177444" target="_blank" rel="noopener">Google Ads</a></span></header>
         <div class="lab-facts tk-more-facts">
           <div><dt>AOS 오늘 광고 (서버 실측)</dt><dd><span class="tk-store-est">${esc(srvVal)}</span><span class="tk-sub">${esc(srvSub)}</span></dd></div>
-          <div><dt>AOS 오늘 광고 (Firebase GA4)</dt><dd><span class="tk-store-est">${esc(fbVal)}</span><span class="tk-sub">${esc(fbSub)}</span></dd></div>
+          <div><dt>Firebase GA4 (AOS)</dt><dd><span class="tk-store-est">${esc(fbVal)}</span><span class="tk-sub">${esc(fbSub)}</span></dd></div>
           <div><dt>Google Ads 유입 AOS (오늘)</dt><dd><span class="tk-store-est">${esc(gadsVal)}</span><span class="tk-sub">${esc(gadsSub)}</span></dd></div>
           <div><dt>AdMob 네트워크 노출 (AOS)</dt><dd><span class="tk-store-est">${esc(admobVal)}</span><span class="tk-sub">${esc(admobSub)}</span></dd></div>
         </div>

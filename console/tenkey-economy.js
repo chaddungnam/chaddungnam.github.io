@@ -140,12 +140,12 @@
           const tip = `D${day}: ${num(row.claims ?? 0)}명${row.rate != null ? ` (${row.rate}%)` : ""}`;
           return `<div class="tk-vip-curve-col" title="${esc(tip)}"><span class="tk-vip-curve-bar" style="height:${h}%"></span><small>${day === 1 || day % 5 === 0 ? `D${day}` : ""}</small></div>`;
         }).join("")}</div>`
-      : '<p class="empty-panel">D1~D30 일차별 수령 곡선은 1.0.3 VIP 보석 출석(tk_vip_attendance) 반영 후 자동 표시됩니다.</p>';
+      : '<p class="empty-panel">D1~D30 일차별 수령 곡선은 VIP 보석 출석(tk_vip_attendance) 구매·수령 데이터가 쌓이면 자동 표시됩니다.</p>';
 
     const gachaHtml = gSum > 0
       ? `<div class="tk-gacha-bar" role="img" aria-label="1회 ${esc(pct1)}% · 10회 ${esc(pct10)}%"><span class="is-1x" style="width:${pct1}%"></span><span class="is-10x" style="width:${pct10}%"></span></div>
          <p class="tk-sub">1회 뽑기 ${esc(num(g1))}회 (${esc(pct1)}%) · 10회 뽑기 ${esc(num(g10))}회 (${esc(pct10)}%)</p>${pityBits.length ? `<p class="tk-sub">천장 · 앙코르: ${esc(pityBits.join(" · "))}</p>` : ""}`
-      : `<p class="empty-panel">1회 vs 10회 뽑기 비율은 1.0.3 퍼널(gacha_open) 집계 후 표시됩니다.${boxLedger > 0 ? ` (현재 장부상 상자 기록 ${esc(num(boxLedger))}건)` : ""}</p>`;
+      : `<p class="empty-panel">1회 vs 10회 뽑기 비율은 뽑기 이벤트(gacha_open) 집계 데이터가 쌓이면 표시됩니다.${boxLedger > 0 ? ` (현재 장부상 상자 기록 ${esc(num(boxLedger))}건)` : ""}</p>`;
 
     host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">BM &amp; GACHA FUNNEL</p><h2 id="tenkeyEconVipTitle">VIP 보석 출석 · 모듈 뽑기 퍼널</h2><small>스타터 구매자의 VIP 30일 패스 전환, 일차별 수령 잔존 곡선, 1회·10회 뽑기 비중을 봅니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "라이브" : "집계 대기"}</span></div>
       <div class="purchase-summary tenkey-summary">${kpis}</div>

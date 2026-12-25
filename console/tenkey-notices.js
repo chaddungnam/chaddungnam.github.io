@@ -107,7 +107,7 @@
     const koCard = card("ko", "한국어 (직접 쓴 글)", ko, { note: `우선순위 ${f.priority.value || 0} · ${period}` });
     const core = groupCards(CORE_LANGS, tr, isFresh, "발행할 때 자동으로 번역됩니다. 먼저 보려면 위의 ‘번역 미리 보기’를 누르세요.");
     const pack = groupCards(PACK_LANGS, tr, isFresh, "‘미번역 13개국어 채우기’ 또는 ‘번역 미리 보기’로 채우거나 발행 시 자동 번역됩니다.");
-    const packSummary = `13개 확장 언어 (1.0.3 · ${pack.done.length}/13 준비${pack.waiting.length ? ` · 미번역 ${pack.waiting.length}개` : " · 완료"})`;
+    const packSummary = `확장 언어 13개 (${pack.done.length}/13 준비${pack.waiting.length ? ` · 미번역 ${pack.waiting.length}개` : " · 완료"})`;
     byId("tenkeyNoticePreviews").innerHTML = `<div class="tenkey-previews">${koCard}${core.html}</div>`
       + `<details id="tenkeyNoticePackGroup" class="tenkey-pack-group"${state.packOpen ? " open" : ""}>`
       + `<summary>${esc(packSummary)}</summary><div class="tenkey-previews">${pack.html}</div></details>`;

@@ -19,7 +19,7 @@
   const state = { bound: false, q: { days: 7, build: "", mode: "", platform: "app" }, bounds: undefined, tune: {}, target: "103", tuneGroup: "all", tuneQuery: "", knobsByTarget: { "102": null, "103": null } };
   const KNOBS = ["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"];
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
-  const TUNE_BUILDS = "읽는 빌드: 라이브 1.0.3+ / 1.0.5 / 1.0.6 스토어 앱 (기본 선택) · 1.0.2 구버전은 상단 레거시 탭에서 별도 관리 · 웹은 일일 퀘스트 목표만";
+  const TUNE_BUILDS = "읽는 빌드: 라이브 스토어 앱 (1.0.5 · 1.0.6+, 기본 선택) · 1.0.2 구버전은 상단 레거시 탭에서 별도 관리 · 웹은 일일 퀘스트 목표만";
   const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트/광고/룰렛 보상 · 앱을 켤 때 받은 값", "레이싱": "레이싱 · 고양이 앞발 미니게임 · 판 시작 때 고정", "압박": "노멀 후반 · 마우스모드 체력/피해/체험 설정", "기판": "노멀 기본 타격속도 · 키캡 내구도" };
   const BALANCE_DIAL_META = [
     { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.02, since: "1.0.3" },
@@ -283,7 +283,7 @@
     const fmtPct = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${Number(v).toFixed(1)}%`);
     const fmtRatio = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) > 0 && Number(v) <= 1 ? Number(v) * 100 : Number(v)).toFixed(1)}%`);
     const liftDiff = (a, b) => {
-      if (a == null || b == null || !Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) return "1.0.3 레이싱 대기";
+      if (a == null || b == null || !Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) return "레이싱 집계 대기";
       const va = Number(a) > 0 && Number(a) <= 1 ? Number(a) * 100 : Number(a);
       const vb = Number(b) > 0 && Number(b) <= 1 ? Number(b) * 100 : Number(b);
       const delta = Math.round((va - vb) * 10) / 10;
@@ -300,7 +300,7 @@
       kpi("오버클럭 가동 비중", race?.overclock_pct != null ? fmtPct(race.overclock_pct) : race?.overclock_share != null ? fmtRatio(race.overclock_share) : "—",
         race?.runs != null ? `무료 티켓 ${num(race.free_runs || 0)} · 보석 ${num(race.gem_runs || 0)}` : "티켓 vs 보석 입장 대기", "watch"),
       kpi("트랙 완주율", race?.finish_rate != null ? fmtRatio(race.finish_rate) : "—",
-        race?.runs != null ? `레이싱 ${num(race.runs)}판` : "1.0.3 레이싱 대기", "neutral"),
+        race?.runs != null ? `레이싱 ${num(race.runs)}판` : "레이싱 집계 대기", "neutral"),
     ].join("");
 
     const bandsRaw = race?.wreck_bands;
@@ -313,15 +313,36 @@
     const bandTotal = bandRows.reduce((s, r) => s + r.n, 0);
     const bandHtml = bandRows.length && bandTotal > 0
       ? bars(bandRows, bandTotal, (r) => r.label)
-      : '<p class="empty-panel">레이싱 구간별 파손(0–600k ~ 1800–2400k)과 리프트는 1.0.3 레이싱 텔레메트리 집계 후 표시됩니다.</p>';
+      : '<p class="empty-panel">이 기간에 기록된 레이싱 거리 구간별 파손(0–600k ~ 1800–2400k) 데이터가 없습니다.</p>';
 
+    const normVer = (v) => {
+      const s = String(v || "").trim();
+      const m = s.match(/^(\d+\.\d+\.\d+)/);
+      return m ? m[1] : s;
+    };
+    const cmpVerDesc = (a, b) => {
+      const pa = normVer(a).split(".").map((n) => Number(n));
+      const pb = normVer(b).split(".").map((n) => Number(n));
+      for (let i = 0; i < 3; i++) {
+        const da = Number.isFinite(pa[i]) ? pa[i] : -1;
+        const db = Number.isFinite(pb[i]) ? pb[i] : -1;
+        if (db !== da) return db - da;
+      }
+      return String(b).localeCompare(String(a));
+    };
     const cmpList = Array.isArray(cmpRaw) ? cmpRaw
       : cmpRaw && typeof cmpRaw === "object" ? Object.entries(cmpRaw).map(([app_version, r]) => ({ app_version, ...(r || {}) }))
       : [];
-    const byVer = new Map(cmpList.map((r) => [String(r.app_version || r.version || ""), r]));
+    const byVer = new Map();
+    for (const r of cmpList) {
+      const ver = normVer(r.app_version || r.version || "");
+      if (!ver) continue;
+      const prev = byVer.get(ver);
+      if (!prev || Number(r.runs || 0) > Number(prev.runs || 0)) byVer.set(ver, r);
+    }
     const buildByVer = new Map();
     for (const b of d?.builds || []) {
-      const ver = String(b.version || "");
+      const ver = normVer(b.version || "");
       if (!ver) continue;
       const cur = buildByVer.get(ver) || { app_version: ver, runs: 0, lvSum: 0 };
       const rN = Number(b.runs || 0);
@@ -329,7 +350,7 @@
       cur.lvSum += Number(b.avg_level || 0) * rN;
       buildByVer.set(ver, cur);
     }
-    const versions = [...new Set(["1.0.2", "1.0.3", ...buildByVer.keys(), ...byVer.keys()])];
+    const versions = [...new Set([...byVer.keys(), ...buildByVer.keys()])].sort(cmpVerDesc);
     const cmpRows = versions.map((ver) => {
       const r = byVer.get(ver);
       const fb = buildByVer.get(ver);
@@ -341,9 +362,11 @@
       const brink = r?.brink_saves != null ? num(r.brink_saves) : "—";
       return [ver, runs ? num(runs) : "0", snaps, reach, avgEnd != null ? `Lv ${avgEnd}` : "—", brink];
     });
-    const cmpTable = rowsOf(cmpRows, ["앱 버전", "판 수", "판당 DRIFT 스냅", "Lv 10–14 도달률", "평균 끝 레벨", "빈사 유예"], (r) => [
-      [r[0]], [r[1], true], [r[2], true], [r[3], true], [r[4], true], [r[5], true],
-    ]);
+    const cmpTable = cmpRows.length
+      ? rowsOf(cmpRows, ["앱 버전", "판 수", "판당 DRIFT 스냅", "Lv 10–14 도달률", "평균 끝 레벨", "빈사 유예"], (r) => [
+          [r[0]], [r[1], true], [r[2], true], [r[3], true], [r[4], true], [r[5], true],
+        ])
+      : '<tr><td colspan="6" class="empty-panel">이 기간에 기록된 버전별 비교 데이터가 없습니다.</td></tr>';
 
     host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">RACING &amp; VERSION COMPARE</p><h2 id="tenkeyBalanceRace103Title">레이싱 리프트 · 버전별 DRIFT/후반 비교</h2><small>레이싱 플레이어 D1/D7 리프트, 거리 구간별 파손 분포, 버전별 DRIFT 스냅·후반(Lv 10–14) 허들을 비교합니다.</small></div><span class="tk-badge" data-tone="${has103 ? "good" : "quiet"}">${has103 ? "라이브" : "집계 대기"}</span></div>
       <div class="purchase-summary tenkey-summary">${raceKpis}</div>
@@ -443,8 +466,8 @@
     }
   }
 
-  // ── 서버 밸런스 조정값 (라이브 1.0.3+/1.0.5/1.0.6 기본 · 레거시 1.0.2 보조) ──
-  const targetLabel = (t) => (t === "103" ? "라이브 (1.0.3+ · 1.0.5 · 1.0.6)" : "레거시 (1.0.2)");
+  // ── 서버 밸런스 조정값 (라이브 1.0.5/1.0.6+ 기본 · 레거시 1.0.2 보조) ──
+  const targetLabel = (t) => (t === "103" ? "라이브 (1.0.5 · 1.0.6+)" : "레거시 (1.0.2)");
   function renderTargetBar() {
     const bar = byId("tenkeyKnobTargetBar");
     if (!bar) return;
@@ -465,13 +488,13 @@
     const note = byId("tenkeyKnobTargetNote");
     if (note) {
       note.textContent = state.target === "103"
-        ? "지금 선택: 라이브 (1.0.3+ · 1.0.5 · 1.0.6) — 현재 라이브 앱(1.0.5)과 다음 버전(1.0.6)에 바로 반영됩니다."
+        ? "지금 선택: 라이브 (1.0.5 · 1.0.6+) — 현재 스토어 라이브 앱(1.0.5)과 다음 버전(1.0.6+)에 바로 반영됩니다."
         : has103
           ? "지금 선택: 레거시 (1.0.2) — 구버전 1.0.2 앱 전용 표입니다. 라이브(1.0.5+) 값은 건드리지 않습니다."
-          : "지금 선택: 레거시 (1.0.2) — 서버에 1.0.3+ 표가 없어 기본 밸런스 표만 표시합니다.";
+          : "지금 선택: 레거시 (1.0.2) — 서버에 라이브 표가 없어 기본 밸런스 표만 표시합니다.";
     }
     const submitBtn = byId("tenkeyKnobForm")?.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.textContent = state.target === "103" ? "라이브(1.0.3+) 조정값 저장" : "레거시(1.0.2) 조정값 저장";
+    if (submitBtn) submitBtn.textContent = state.target === "103" ? "라이브 조정값 저장" : "레거시(1.0.2) 조정값 저장";
   }
 
   // b = the server's "balance" ({ver, the four, tune?}); bounds = config.get "balance_bounds" (undefined = keep the last read).
@@ -484,7 +507,7 @@
     renderTargetBar();
     renderTune();
     const ver = Number(b?.ver || 0);
-    const prefix = state.target === "103" ? "[라이브 1.0.3+] " : "[레거시 1.0.2] ";
+    const prefix = state.target === "103" ? "[라이브] " : "[레거시 1.0.2] ";
     byId("tenkeyKnobVersion").textContent = ver > 0
       ? `${prefix}지금 조정값 ${ver}번 · ${time(b.updated_at)}${b.updated_by ? ` · ${b.updated_by}` : ""}`
       : `${prefix}아직 바꾼 적 없음: 모두 게임에 들어 있는 값 (1.00)`;
@@ -534,9 +557,9 @@
   function renderTune() {
     const panel = byId("tenkeyTunePanel");
     const rows = state.bounds;
-    if (rows === undefined) { panel.innerHTML = "<summary>세부 조정값 · 라이브 1.0.3+ (불러오는 중)</summary>"; return; }
+    if (rows === undefined) { panel.innerHTML = "<summary>세부 조정값 · 라이브 (불러오는 중)</summary>"; return; }
     if (!rows) {
-      panel.innerHTML = "<summary>세부 조정값 · 라이브 1.0.3+ (서버 표 없음)</summary><p class=\"impact-note\">서버에 조정값 표가 아직 없어 세부 조정값을 보여 주지 않고, 저장할 때도 보내지 않습니다. 전역 배율 4개는 그대로 바꿀 수 있습니다.</p>"
+      panel.innerHTML = "<summary>세부 조정값 · 라이브 (서버 표 없음)</summary><p class=\"impact-note\">서버에 조정값 표가 아직 없어 세부 조정값을 보여 주지 않고, 저장할 때도 보내지 않습니다. 전역 배율 4개는 그대로 바꿀 수 있습니다.</p>"
         + `<h3 class="tk-tune-group">세부 조정값 메타데이터 <small>서버 표 적용 전 읽기 전용</small></h3><div class="form-pair">${BALANCE_DIAL_META.map(previewDial).join("")}</div>`;
       return;
     }
@@ -632,9 +655,9 @@
       if (state.bounds && (Object.keys(tune).length || state.hadTune)) knobs.tune = tune;
       if (state.hadTune && !Object.keys(tune).length) lines.push("세부 조정값 모두 해제: 코드 기본값 사용");
       const is103 = state.target === "103";
-      const confirmTitle = is103 ? "10KEY 라이브(1.0.3+) 밸런스 조정값 변경" : "10KEY 레거시(1.0.2) 밸런스 조정값 변경";
+      const confirmTitle = is103 ? "10KEY 라이브 밸런스 조정값 변경" : "10KEY 레거시(1.0.2) 밸런스 조정값 변경";
       const confirmScope = is103
-        ? "라이브 앱(1.0.3+ · 1.0.5 · 1.0.6)이 다음에 켤 때 받아 그다음 판부터 씁니다."
+        ? "현재 스토어 라이브 앱(1.0.5 · 1.0.6+)이 다음에 켤 때 받아 그다음 판부터 씁니다."
         : "레거시 1.0.2 앱이 다음에 켤 때 받아 그다음 판부터 씁니다 (라이브 1.0.5+ 값은 그대로 유지).";
       if (!await root.ConsoleApp.confirmChange(confirmTitle, [...lines, confirmScope, `변경 이유: ${reason}`].join("\n"))) return;
       T.setMessage("tenkeyKnobMessage", "저장하는 중입니다...");
@@ -644,10 +667,10 @@
       state.knobsByTarget[state.target] = saved;
       fillKnobs(saved);
       form.elements.reason.value = "";
-      const prefix = is103 ? "[라이브 1.0.3+] " : "[레거시 1.0.2] ";
+      const prefix = is103 ? "[라이브] " : "[레거시 1.0.2] ";
       T.setMessage("tenkeyKnobMessage", d.unchanged
         ? `${prefix}지금 값과 같아서 그대로 두었습니다.`
-        : `${prefix}조정값 ${d.balance?.ver}번으로 저장했습니다. ${is103 ? "라이브(1.0.3+) 앱은" : "레거시(1.0.2) 앱은"} 다음에 켤 때 받아 그다음 판부터 씁니다.`);
+        : `${prefix}조정값 ${d.balance?.ver}번으로 저장했습니다. ${is103 ? "라이브 앱은" : "레거시(1.0.2) 앱은"} 다음에 켤 때 받아 그다음 판부터 씁니다.`);
     } catch (error) {
       T.report("tenkeyKnobMessage", error);
     } finally {
@@ -661,7 +684,7 @@
       const form = byId("tenkeyKnobForm");
       byId("tenkeyKnobVersion").insertAdjacentHTML("beforebegin",
         '<div id="tenkeyKnobTargetBar" class="form-pair" role="group" aria-label="밸런스 버전 선택">'
-        + '<button type="button" class="primary-button" data-knob-target="103" aria-pressed="true">라이브 (1.0.3+ · 1.0.5 · 1.0.6)</button>'
+        + '<button type="button" class="primary-button" data-knob-target="103" aria-pressed="true">라이브 (1.0.5 · 1.0.6+)</button>'
         + '<button type="button" class="ghost-button" data-knob-target="102" aria-pressed="false">레거시 (1.0.2)</button>'
         + '</div><p id="tenkeyKnobTargetNote" class="impact-note"></p>');
       byId("tenkeyKnobTargetBar").addEventListener("click", (event) => {

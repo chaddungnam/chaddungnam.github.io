@@ -646,7 +646,7 @@
         <p id="tenkeyNoticesMessage" class="dashboard-message" role="status"></p>
         <form id="tenkeyNoticeForm" class="panel admin-form impact-form impact-form-critical">
           <p class="eyebrow">10KEY NOTICE</p><h2 id="tenkeyNoticeFormTitle">공지 작성</h2>
-          <p class="impact-note">한국어로만 쓰면 됩니다. 기본 7개 언어와 1.0.3 확장 13개 언어(총 21개 언어)가 발행할 때 자동으로 번역돼 함께 저장됩니다. 게임은 기기 언어에 맞는 글을 보여 줍니다 (미지원 언어 기기는 영어). 게시 시작부터 종료까지 앱 공지 창에 보입니다 (시작을 미래로 하면 예약, 종료를 비우면 계속).</p>
+          <p class="impact-note">한국어로만 쓰면 됩니다. 한국어를 포함한 총 21개 언어(기본 7개 + 확장 13개)가 발행할 때 자동으로 번역돼 함께 저장됩니다. 게임은 기기 언어에 맞는 글을 보여 줍니다 (미지원 언어 기기는 영어). 게시 시작부터 종료까지 앱 공지 창에 보입니다 (시작을 미래로 하면 예약, 종료를 비우면 계속).</p>
           <input type="hidden" name="noticeId">
           <label>제목 (한국어)<input name="titleKo" maxlength="80" required><small data-counter="titleKo">0 / 80자</small></label>
           <label>본문 (한국어)<textarea name="bodyKo" maxlength="2000" rows="7" required></textarea><small data-counter="bodyKo">0 / 2000자</small></label>
@@ -693,7 +693,7 @@
           <article data-tone="watch"><span>환불 비율</span><strong data-tk-summary="refundRate">—</strong></article>
         </section>
         <section class="panel" id="tenkeyMoney" aria-labelledby="tenkeyMoneyTitle">
-          <div class="panel-heading"><div><h2 id="tenkeyMoneyTitle">매출 · 예상 순수익 (EUR)</h2><small>인앱 결제와 앱 판매(스토어 보고서: iOS 유료 판매 + Android 무료화 이전 누적)를 유로로 합칩니다. AdMob 광고 수익은 API 미연동으로 Google AdMob에서 별도 확인합니다. Google Play 인앱은 구글 개발자 수익 그대로, App Store 인앱은 국가 부가세와 수수료 15%를 뺀 예상값입니다. 환율은 결제일 유럽중앙은행 기준.</small></div><div class="overview-segment" role="group" aria-label="묶는 단위"><button class="overview-switch active" type="button" data-tk-money-unit="day" aria-pressed="true">일</button><button class="overview-switch" type="button" data-tk-money-unit="week" aria-pressed="false">주</button><button class="overview-switch" type="button" data-tk-money-unit="month" aria-pressed="false">월</button></div></div>
+          <div class="panel-heading"><div><h2 id="tenkeyMoneyTitle">매출 · 예상 순수익 (EUR)</h2><small>인앱 결제와 앱 판매(스토어 보고서: iOS 유료 판매 + Android 무료화 이전 누적)를 유로로 합칩니다. AdMob 실시간 광고 수익(USD)은 위 수익 구조 카드와 한눈 요약에 API로 연동됩니다. Google Play 인앱은 구글 개발자 수익 그대로, App Store 인앱은 국가 부가세와 수수료 15%를 뺀 예상값입니다. 환율은 결제일 유럽중앙은행 기준.</small></div><div class="overview-segment" role="group" aria-label="묶는 단위"><button class="overview-switch active" type="button" data-tk-money-unit="day" aria-pressed="true">일</button><button class="overview-switch" type="button" data-tk-money-unit="week" aria-pressed="false">주</button><button class="overview-switch" type="button" data-tk-money-unit="month" aria-pressed="false">월</button></div></div>
           <div id="tenkeyMoneyFacts" class="lab-facts"></div>
           <div class="table-scroll"><table><thead><tr><th>기간</th><th class="tk-num">인앱 건수</th><th class="tk-num">인앱 결제액</th><th class="tk-num">인앱 순수익</th><th class="tk-num">앱 판매</th><th class="tk-num">앱 판매 순수익</th><th class="tk-num">순수익 합계</th></tr></thead><tbody id="tenkeyMoneyTable"></tbody></table></div>
         </section>
@@ -866,7 +866,7 @@
         <section id="tenkeyBalanceGod" class="panel" hidden>
           <p class="eyebrow">INVINCIBLE TEST RUNS</p><h2>무적 테스트 판</h2>
           <small>콘솔에서 무적을 켠 테스트 계정이 한 10key 모드 판만 따로 모읍니다. 위 표·랭킹·플레이어 기록에는 들어가지 않습니다. "테스트 설정" = 무적 칩을 눌러 고른 강화 레벨·모듈 수집 비율 (모듈은 모두 UR 등급), "내 저장 그대로" = 설정 없이 한 판. 무적이라 판은 끝나지 않으므로 "죽었을 곳" = 무적이 없었다면 내구도가 0이 된 곳입니다 (한 번은 부활한 셈으로 이어서 셈).</small>
-          <p id="tenkeyBalanceGodEmpty" class="empty-panel" hidden>이 기간에 받은 무적 판이 없습니다 · 1.0.1 앱부터 집계</p>
+          <p id="tenkeyBalanceGodEmpty" class="empty-panel" hidden>이 기간에 받은 무적 판이 없습니다</p>
           <div id="tenkeyBalanceGodBody" hidden>
             <div class="table-scroll tk-stack"><table><thead><tr><th>테스트 설정</th><th class="tk-num">판</th><th class="tk-num">평균 도달 레벨</th><th class="tk-num">최고 레벨</th><th class="tk-num">죽었을 판</th><th class="tk-num">죽었을 레벨 (가운데)</th><th class="tk-num">죽었을 때 평균 시간</th></tr></thead><tbody id="tenkeyBalanceGodPresets"></tbody></table></div>
             <h2>판마다</h2>
@@ -876,7 +876,7 @@
         </section>
         <form id="tenkeyKnobForm" class="panel admin-form impact-form impact-form-critical">
           <p class="eyebrow">BALANCE VALUES</p><h2>서버 밸런스 조정값</h2>
-          <p class="impact-note">전역 배율 4개와 1.0.1부터의 세부 조정값입니다. 스토어 앱(Android·iOS)이 켤 때 한 번 받아 그다음 판부터 씁니다 (하던 판은 그대로). 전역 배율 4개는 1.0.0(빌드 22·23)부터 모든 스토어 앱이 읽고, 1.00 = 기본값이며 0.70~1.30까지 고릅니다. 웹·PC는 코드 기본값입니다. 실제로 바뀐 값을 한 번 저장하면 번호가 하나 올라가고 판 기록에 남아, 위 "밸런스 조정값별" 표에서 전후를 비교합니다.</p>
+          <p class="impact-note">전역 배율 4개와 세부 조정값입니다. 스토어 앱(Android·iOS)이 켤 때 한 번 받아 그다음 판부터 씁니다 (하던 판은 그대로). 전역 배율 4개는 1.00 = 기본값이며 0.70~1.30까지 고릅니다. 웹·PC는 코드 기본값입니다. 실제로 바뀐 값을 한 번 저장하면 번호가 하나 올라가고 판 기록에 남아, 위 "밸런스 조정값별" 표에서 전후를 비교합니다.</p>
           <p id="tenkeyKnobVersion" class="tk-balance-avg">—</p>
           <div class="form-pair">
             <label>경험치 배율<input name="xp_scale" type="number" min="0.7" max="1.3" step="0.01" required><small>1.20 = 레벨이 20% 빨리 오름</small></label>
@@ -1155,12 +1155,12 @@
           <p class="eyebrow">GLOBAL FEATURE SWITCHES</p><h2>전역 기능 스위치</h2>
           <p class="impact-note">마우스모드·고양이 앞발 미니게임·레이싱·인앱 결제를 서버에서 즉시 켜고 끕니다. 마우스모드와 고양이 앞발 미니게임은 기본 잠금 상태이며, 변경 내용은 다음 앱 실행 시 반영됩니다.</p>
           <div class="tk-switch-grid">
-            <div class="tk-switch-row"><label class="check-label"><input name="race_open_103" type="checkbox">레이싱 모드 공개 (race_open_103)</label><span class="tk-badge" data-switch-state="race_open_103" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="race_open_103" type="checkbox">레이싱 모드 공개 (라이브)</label><span class="tk-badge" data-switch-state="race_open_103" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="hard_open" type="checkbox">마우스모드 플레이 (hard_open)</label><span class="tk-badge" data-switch-state="hard_open" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="hard_sale_open" type="checkbox">마우스모드 상점 판매 (hard_sale_open)</label><span class="tk-badge" data-switch-state="hard_sale_open" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="bug_swat_open" type="checkbox">고양이 앞발 미니게임 (bug_swat_open)</label><span class="tk-badge" data-switch-state="bug_swat_open" data-tone="quiet">—</span></div>
             <div class="tk-switch-row"><label class="check-label"><input name="iap_open" type="checkbox">인앱 결제 활성화 (iap_open)</label><span class="tk-badge" data-switch-state="iap_open" data-tone="quiet">—</span></div>
-            <div class="tk-switch-row"><label class="check-label"><input name="race_open" type="checkbox">구버전 1.0.2 레이싱 (race_open)</label><span class="tk-badge" data-switch-state="race_open" data-tone="quiet">—</span></div>
+            <div class="tk-switch-row"><label class="check-label"><input name="race_open" type="checkbox">구버전(1.0.2) 레이싱 스위치</label><span class="tk-badge" data-switch-state="race_open" data-tone="quiet">—</span></div>
           </div>
           <label>변경 이유<input name="reason" maxlength="300" required placeholder="예: 1.0.6 마우스모드·고양이 앞발 오픈"></label>
           <p id="tenkeySwitchesMessage" class="dashboard-message" role="status" aria-live="polite"></p>
@@ -1294,8 +1294,8 @@
   <script src="../assets/notice-links.js?v=20261007-hx" defer></script>
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
-  <script src="tenkey.js?v=20261221-105" defer></script>
-  <script src="tenkey-overview.js?v=20261225-106" defer></script>
+  <script src="tenkey.js?v=20261225-oauth" defer></script>
+  <script src="tenkey-overview.js?v=20261225-oauth" defer></script>
   <script src="tenkey-unlocks.js?v=20261221-105" defer></script>
   <script src="tenkey-watch.js?v=20261221-105" defer></script>
   <script src="tenkey-signals.js?v=20261213-audit" defer></script>
@@ -1305,16 +1305,16 @@
   <script src="tenkey-crashes.js?v=20261124-build" defer></script>
   <script src="tenkey-reports.js?v=20261225-106" defer></script>
   <script src="tenkey-mail.js?v=20261208-103" defer></script>
-  <script src="tenkey-notices.js?v=20261208-103" defer></script>
-  <script src="tenkey-more.js?v=20261221-105" defer></script>
-  <script src="tenkey-balance.js?v=20261221-105" defer></script>
+  <script src="tenkey-notices.js?v=20261225-oauth" defer></script>
+  <script src="tenkey-more.js?v=20261225-oauth" defer></script>
+  <script src="tenkey-balance.js?v=20261225-oauth" defer></script>
   <script src="tenkey-keep.js?v=20261213-audit" defer></script>
   <script src="tenkey-issues.js?v=20261213-audit" defer></script>
-  <script src="tenkey-economy.js?v=20261221-105" defer></script>
+  <script src="tenkey-economy.js?v=20261225-oauth" defer></script>
   <script src="tenkey-perf.js?v=20261117-stall2" defer></script>
   <script src="tenkey-quests.js?v=20261125-quest" defer></script>
   <script src="tax-receipts.js?v=20261128-tax2" defer></script>
-  <script src="tenkey-tax.js?v=20261221-105" defer></script>
+  <script src="tenkey-tax.js?v=20261225-oauth" defer></script>
   <script src="tenkey-ads.js?v=20261125-ads" defer></script>
   <script src="purchases-model.js?v=20261125-econ-ads" defer></script>
   <script src="purchases.js?v=20260927-2x" defer></script>

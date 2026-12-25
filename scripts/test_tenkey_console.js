@@ -319,20 +319,21 @@ test("1.0.3 console panels render safely on 1.0.2 payloads and expand cleanly wi
   vm.runInNewContext(source("tenkey-balance.js"), context);
 
   const T = window.ConsoleTenkey;
-  // 1.0.2 waiting states: no errors, 1.0.3 대기 badges shown, all 21 locales present.
+  // Waiting states: no errors, 집계 대기 badges shown, all 21 locales present.
   T.renderLocaleRoi({ langs: [{ key: "ko", n: 40 }, { key: "en", n: 25 }] });
-  assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /1\.0\.3 대기/);
+  assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /집계 대기/);
   for (const code of ["ko", "en", "tr", "zh_CN", "th", "vi", "ar"]) {
     assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, new RegExp(`<code>${code}</code>`), `21-locale ROI includes ${code}`);
   }
   T.renderEconVipGacha({ reasons: [{ currency: "gems", kind: "spend", reason: "module_box", amount: 500, accounts: 5, events: 10 }] });
   assert.match(byId("tenkeyEconVipGacha").innerHTML, /집계 대기/);
-  T.renderBalanceRace103({ builds: [{ build: 27, version: "1.0.2", runs: 50, avg_level: 11.4 }, { build: 41, version: "1.0.4", runs: 20, avg_level: 14.1 }] });
-  assert.match(byId("tenkeyBalanceRace103").innerHTML, /집계 대기[\s\S]*1\.0\.2[\s\S]*1\.0\.3[\s\S]*1\.0\.4/);
+  T.renderBalanceRace103({ builds: [{ build: 27, version: "1.0.2", runs: 50, avg_level: 11.4 }, { build: 50, version: "1.0.5 a50 i43", runs: 20, avg_level: 14.1 }] });
+  assert.match(byId("tenkeyBalanceRace103").innerHTML, /집계 대기[\s\S]*1\.0\.5[\s\S]*1\.0\.2/);
+  assert.doesNotMatch(byId("tenkeyBalanceRace103").innerHTML, /1\.0\.5 a50/);
 
-  // 1.0.3+ live payloads:
+  // Live payloads:
   T.renderLocaleRoi({ locale_roi: [{ locale: "tr", dau: 120, d1: 42, d7: 18, payers: 6, arpu: 1.45, crashes: 1 }] });
-  assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /1\.0\.3 라이브[\s\S]*튀르키예어[\s\S]*35\.0%[\s\S]*€1\.45/);
+  assert.match(byId("tenkeyOverviewLocaleRoi").innerHTML, /라이브[\s\S]*튀르키예어[\s\S]*35\.0%[\s\S]*€1\.45/);
   T.renderEconVipGacha({
     vip_funnel: { starter_buyers: 100, vip_buyers: 24, active_subs: 19, completed_30d: 4, claim_curve: [{ day: 1, claims: 24, rate: 100 }, { day: 30, claims: 4, rate: 16.7 }] },
     gacha_funnel: { open_1: 60, open_10: 40, free: 35, gem: 65, basic: 80, rare: 20 },
