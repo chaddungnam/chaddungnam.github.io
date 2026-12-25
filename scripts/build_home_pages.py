@@ -68,14 +68,182 @@ TEXT = {
         "▶ English Trailer",
         "▶ 日本語トレーラー",
         "▶ 简体中文预告",
-        "▶ Trailer (EN)",
+        "▶ Trailer Bahasa Indonesia",
     ),
     "한국어 예고편": (
         "English Trailer",
         "English Trailer",
         "日本語トレーラー",
         "简体中文预告",
-        "Trailer (EN)",
+        "Trailer Bahasa Indonesia",
+    ),
+    "▶ 클릭해서 바로 재생": (
+        "▶ Click to play",
+        "▶ Zum Abspielen klicken",
+        "▶ クリックして再生",
+        "▶ 点击立即播放",
+        "▶ Klik untuk putar",
+    ),
+    "공식 트레일러 · 49초": (
+        "OFFICIAL TRAILER · 49 SEC",
+        "OFFIZIELLER TRAILER · 49 SEK",
+        "公式トレーラー · 49秒",
+        "官方预告片 · 49 秒",
+        "TRAILER RESMI · 49 DETIK",
+    ),
+    "49초 만에 보는 딸깍 서바이벌": (
+        "Watch 10key Survival in 49 Seconds",
+        "10key Survival in 49 Sekunden",
+        "49秒でわかるポチサバイバー",
+        "49 秒看懂《咔哒求生》",
+        "Lihat 10key Survival dalam 49 Detik",
+    ),
+    "실제 기계식 스위치 타건 ASMR로 3D 키보드를 부수며 파고드는 액션 서바이벌. 페이지 이동 없이 여기서 바로 재생하고, 아래에서 핵심 모드를 확인하세요.": (
+        "Smash through a 3D mechanical keyboard with real switch ASMR in this roguelite action survival game. Play right here with sound on, then check out the core modes below.",
+        "Zertrümmere eine 3D-Tastatur mit echtem mechanischem Switch-ASMR in diesem Roguelite-Action-Survival. Direkt hier mit Ton abspielen und unten die Modi ansehen.",
+        "実録メカニカル打鍵音ASMRとともに3Dキーボードを叩き割るアクションサバイバル。別ページに飛ばずここで即再生、下の主要モードもそのままチェック。",
+        "伴随真实机械键盘实录音效，敲碎 3D 键帽一路向下突围的动作肉鸽。无需跳转就在这里直接播放，下方还能直接看核心玩法。",
+        "Hancurkan keyboard mekanik 3D dengan ASMR switch asli dalam aksi roguelite cepat. Putar langsung di sini dengan suara nyala, lalu cek mode utamanya di bawah.",
+    ),
+    "딸깍 서바이벌 핵심 특징": (
+        "10key Survival highlights",
+        "10key Survival Highlights",
+        "ポチサバイバーの特徴",
+        "咔哒求生核心亮点",
+        "Fitur utama 10key Survival",
+    ),
+    "실제 타건음 ASMR": (
+        "Real mechanical switch ASMR",
+        "Echtes mechanisches Switch-ASMR",
+        "実録メカニカル打鍵音ASMR",
+        "真实机械轴体实录 ASMR",
+        "ASMR switch mekanik asli",
+    ),
+    "키캡을 깰 때마다 터지는 청축·리니어 기계식 사운드": (
+        "Tactile blue and linear switch sounds on every smashed keycap",
+        "Knackiger Clicky- und Linear-Sound bei jeder zertrümmerten Taste",
+        "キーキャップを割るたびに響く青軸・リニアのリアル打鍵音",
+        "每次敲碎键帽都伴随清脆青轴与线性轴实录音效",
+        "Suara clicky dan linear asli tiap kali keycap hancur",
+    ),
+    "3D 키보드 · 스킬 3택": (
+        "3D keyboard · 1-of-3 skills",
+        "3D-Tastatur · 1-aus-3-Skills",
+        "3Dキーボード · スキル3択",
+        "3D 键盘 · 升级技能三选一",
+        "Keyboard 3D · Pilih 1 dari 3 skill",
+    ),
+    "레벨업마다 빌드를 짜고 NUM LOCK 우리를 돌파": (
+        "Build synergies on every level-up and crack NUM LOCK cages",
+        "Stelle bei jedem Level-Up Builds zusammen und knacke NUM-LOCK-Käfige",
+        "レベルアップごとにビルドを組み、NUM LOCKの檻を突破",
+        "每次升级构筑强力流派，打穿 NUM LOCK 牢笼触发狂热",
+        "Racik build tiap naik level dan jebol kurungan NUM LOCK",
+    ),
+    "모바일 풀버전 · PC 체험": (
+        "Full mobile app · Free PC demo",
+        "Mobile-Vollversion · PC-Demo gratis",
+        "モバイル製品版 · PCブラウザ体験",
+        "手机完整版 · PC 网页免费试玩",
+        "Versi penuh mobile · Demo PC gratis",
+    ),
+    "iOS·Android 정식 출시, PC는 브라우저에서 바로 체험": (
+        "Out now on iOS &amp; Android, plus an instant free PC demo on itch.io",
+        "Jetzt für iOS &amp; Android, plus kostenlose Browser-Demo auf itch.io",
+        "iOS・Android配信中、PCはブラウザからそのまま無料体験",
+        "现已登陆 iOS / Android，PC 打开浏览器即可免费试玩",
+        "Tersedia di iOS &amp; Android, plus demo browser PC gratis di itch.io",
+    ),
+    "딸깍 서바이벌 게임 모드": (
+        "10key Survival game modes",
+        "10key Survival Spielmodi",
+        "ポチサバイバーのゲームモード",
+        "咔哒求生游戏模式",
+        "Mode permainan 10key Survival",
+    ),
+    "10KEY 모드 플레이": (
+        "10KEY Mode gameplay",
+        "10KEY-Modus Gameplay",
+        "10KEYモードプレイ映像",
+        "10KEY 模式实机画面",
+        "Gameplay Mode 10KEY",
+    ),
+    "체험판 LV 1–8 · 정식판 LV 30+": (
+        "DEMO LV 1–8 · FULL LV 30+",
+        "DEMO LV 1–8 · VOLL LV 30+",
+        "体験版 LV 1〜8 · 製品版 LV 30+",
+        "试玩 LV 1–8 · 完整版 LV 30+",
+        "DEMO LV 1–8 · PENUH LV 30+",
+    ),
+    "10KEY 모드": (
+        "10KEY Mode",
+        "10KEY-Modus",
+        "10KEYモード",
+        "10KEY 模式",
+        "Mode 10KEY",
+    ),
+    "3D 키캡을 부수고 레벨업 스킬 3택을 고르세요. NUM LOCK 우리를 깨면 황금 피버가 터집니다.": (
+        "Smash 3D keycaps, pick 1-of-3 skills, and crack NUM LOCK cages for Golden Fever.",
+        "Zertrümmere 3D-Tastenkappen, wähle 1 von 3 Skills und knacke NUM-LOCK-Käfige für das Goldfieber.",
+        "3Dキーキャップを割りながらスキルを3択。NUM LOCKの檻を砕くと黄金フィーバーが始まります。",
+        "砸碎 3D 键帽、升级三选一技能，打穿 NUM LOCK 牢笼触发黄金狂热。",
+        "Hancurkan keycap 3D, pilih 1 dari 3 skill, dan jebol kurungan NUM LOCK untuk Demam Emas.",
+    ),
+    "오버클럭 레이싱 플레이": (
+        "Overclock Racing gameplay",
+        "Overclock-Rennen Gameplay",
+        "オーバークロックレースプレイ映像",
+        "超频竞速实机画面",
+        "Gameplay Overclock Racing",
+    ),
+    "PC 체험판 하루 5판": (
+        "FREE PC DEMO · 5 RUNS/DAY",
+        "PC-DEMO · 5 LÄUFE/TAG",
+        "PC体験版 1日5回",
+        "PC 试玩每日 5 局",
+        "DEMO PC · 5 KALI/HARI",
+    ),
+    "오버클럭 레이싱": (
+        "Overclock Racing",
+        "Overclock-Rennen",
+        "オーバークロックレース",
+        "超频竞速",
+        "Overclock Racing",
+    ),
+    "기판 트랙에서 드리프트로 충전하고 오버클럭 터보로 질주하세요. 레이저로 앞길을 뚫습니다.": (
+        "Drift across the PCB track to charge, slam Overclock turbo, and clear the lane with lasers.",
+        "Drifte über die Platine zum Aufladen, zünde den Overclock-Turbo und räume per Laser frei.",
+        "基板トラックでドリフト充電してオーバークロック加速。レーザーで敵を吹き飛ばしながら駆け抜けます。",
+        "在电路板赛道漂移蓄力，开启超频加速狂飙，用激光横扫前方障碍。",
+        "Drift di lintasan PCB untuk isi daya, gas turbo Overclock, dan tembak laser pembersih jalan.",
+    ),
+    "마우스모드와 강화 플레이": (
+        "Mouse Mode &amp; Upgrades gameplay",
+        "Maus-Modus &amp; Upgrades Gameplay",
+        "マウスモード・強化プレイ映像",
+        "鼠标模式与强化实机画面",
+        "Gameplay Mode Mouse &amp; Upgrade",
+    ),
+    "정식판 · 작업대·모듈": (
+        "FULL APP · WORKBENCH &amp; MODULES",
+        "VOLLVERSION · WERKBANK &amp; MODULE",
+        "製品版 · 作業台＆モジュール",
+        "完整版 · 工作台与模块",
+        "VERSI PENUH · UPGRADE &amp; MODUL",
+    ),
+    "마우스모드 · 강화": (
+        "Mouse Mode &amp; Upgrades",
+        "Maus-Modus &amp; Upgrades",
+        "マウスモード・強化",
+        "鼠标模式 · 强化",
+        "Mode Mouse &amp; Upgrade",
+    ),
+    "붉은 곡면 기판 위에서 마우스로 질주하고, 작업대 강화와 희귀 모듈 뽑기로 3D 로봇까지 성장합니다.": (
+        "Race as the mouse on a crimson curved PCB, upgrade at the workbench, and unbox rare modules up to 3D Robot.",
+        "Rase als Maus über die rote Platine, werte an der Werkbank auf und ziehe seltene Module bis zum 3D-Roboter.",
+        "真っ赤な曲面基板をマウス側で疾走。作業台強化とレアモジュール開封で3Dロボ変形まで成長します。",
+        "操控鼠标冲上暗红曲面主板，在工作台强化并抽取稀有模块，一路进化至 3D 机器人。",
+        "Main sebagai mouse di PCB merah lengkung, upgrade di meja kerja, dan buka modul langka sampai jadi Robot 3D.",
     ),
     "빠른 다운로드 사이드바": (
         "Quick download sidebar",
@@ -319,6 +487,7 @@ TEXT = {
 }
 SUPPORT = {"en": "english", "de": "german", "ja": "japanese", "zh-cn": "english", "id": "english"}
 YOUTUBE_TITLES = re.compile(r'(<a class="youtube-card"[^>]*>.*?</a>)', re.S)  # video titles stay as published
+SHORTS_LANGS_BAR = re.compile(r'(<div class="hd-tk-shorts-langs"[\s\S]*?</div>)', re.S)
 HANGUL = re.compile(r"[가-힣]")
 
 
@@ -339,6 +508,15 @@ def translate_main(main, lang, badges):
         keep[f"\0{len(keep)}\0"] = m.group(1)
         return f"\0{len(keep) - 1}\0"
     main = YOUTUBE_TITLES.sub(stash, main)
+    # Localize active Shorts language button & stash autonyms so Hangul check ignores the 한국어 switcher pill
+    trailer_key = {"en": "en", "de": "en", "ja": "ja", "zh-cn": "zh-cn", "id": "id"}[lang]
+    def localize_shorts_bar(m):
+        bar = m.group(1)
+        bar = bar.replace('class="hd-tk-shorts-lang is-active" data-hd-shorts-lang="ko" aria-pressed="true"', 'class="hd-tk-shorts-lang" data-hd-shorts-lang="ko" aria-pressed="false"')
+        bar = bar.replace(f'class="hd-tk-shorts-lang" data-hd-shorts-lang="{trailer_key}" aria-pressed="false"', f'class="hd-tk-shorts-lang is-active" data-hd-shorts-lang="{trailer_key}" aria-pressed="true"')
+        keep[f"\0{len(keep)}\0"] = bar
+        return f"\0{len(keep) - 1}\0"
+    main = SHORTS_LANGS_BAR.sub(localize_shorts_bar, main)
     if badges.get("ko") and badges.get(lang):
         main = main.replace(badges["ko"], badges[lang])
     main = re.sub(r">([^<>]+)<", lambda m: ">" + tr(m.group(1), i) + "<", main)
@@ -373,12 +551,14 @@ def translate_main(main, lang, badges):
     ct_slug = lang.replace("-", "_")
     main = main.replace('data-ct="home_ko"', f'data-ct="home_{ct_slug}"')
     main = main.replace('data-ct="home_side_ko"', f'data-ct="home_side_{ct_slug}"')
-    trailer_key = {"en": "en", "de": "en", "ja": "ja", "zh-cn": "zh-cn", "id": "en"}[lang]
+    trailer_key = {"en": "en", "de": "en", "ja": "ja", "zh-cn": "zh-cn", "id": "id"}[lang]
     main = main.replace('data-tk-play-trailer="ko"', f'data-tk-play-trailer="{trailer_key}"')
-    itch_hash = {"en": "", "de": "#custom-l-de", "ja": "#custom-l-ja", "zh-cn": "#custom-l-zhcn", "id": ""}.get(lang, "")
+    main = main.replace('data-hd-shorts="ko"', f'data-hd-shorts="{trailer_key}"')
+    itch_hash = {"en": "", "de": "#custom-l-de", "ja": "#custom-l-ja", "zh-cn": "#custom-l-zhcn", "id": "#custom-l-id"}.get(lang, "")
     main = main.replace("https://houseduck.itch.io/10key-survival#custom-l-ko", f"https://houseduck.itch.io/10key-survival{itch_hash}")
-    shorts_id = {"en": "DLD_NYvc4oE", "de": "DLD_NYvc4oE", "ja": "f5Jjwq0-doo", "zh-cn": "WxXnBfOUdQk", "id": "DLD_NYvc4oE"}[lang]
+    shorts_id = {"en": "DLD_NYvc4oE", "de": "DLD_NYvc4oE", "ja": "f5Jjwq0-doo", "zh-cn": "WxXnBfOUdQk", "id": "yGZkQyy7YIc"}[lang]
     main = main.replace('data-side-shorts="zu7ADdtnHeA"', f'data-side-shorts="{shorts_id}"')
+    main = main.replace('https://i.ytimg.com/vi/zu7ADdtnHeA/maxresdefault.jpg', f'https://i.ytimg.com/vi/{shorts_id}/maxresdefault.jpg')
     # Threads quick-link pill in #games & sidebar is Korean page ONLY (owner 2026-12-25)
     main = re.sub(r'\s*<a[^>]*data-ko-only-threads[^>]*>[\s\S]*?</a>', "", main)
     # YouTube sidebar invite is ONLY shown for Korean & Japanese visitors
@@ -395,7 +575,7 @@ def translate_main(main, lang, badges):
     main = main.replace(badges["ko"], badges[lang])
     for k, v in keep.items():
         main = main.replace(k, v)
-    left = [line.strip()[:80] for line in YOUTUBE_TITLES.sub("", main).splitlines() if HANGUL.search(line)]
+    left = [line.strip()[:80] for line in SHORTS_LANGS_BAR.sub("", YOUTUBE_TITLES.sub("", main)).splitlines() if HANGUL.search(line)]
     if left:
         sys.exit(f"{lang}: untranslated Korean in <main>:\n  " + "\n  ".join(left))
     return main

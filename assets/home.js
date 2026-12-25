@@ -127,7 +127,7 @@
 
   /* ---------- gameplay video: plays only on screen & active tab, never with reduced motion ---------- */
   function setupVideos(reduced) {
-    const videos = [...document.querySelectorAll("[data-hero-gameplay], .hd-crt-video, .hd-hero-clash-video")];
+    const videos = [...document.querySelectorAll("[data-hero-gameplay], [data-mode-gameplay], .hd-crt-video, .hd-hero-clash-video")];
     if (!videos.length) return;
     if (reduced) {
       for (const video of videos) { video.autoplay = false; video.pause(); }
@@ -908,6 +908,63 @@
     groups.forEach((g) => obs.observe(g));
   }
 
+  function setupInlineShorts() {
+    const card = document.querySelector("[data-hd-shorts]");
+    if (!card) return;
+    const SHORTS = {
+      ko: { id: "zu7ADdtnHeA", title: "10key Survival — 한국어 예고편" },
+      en: { id: "DLD_NYvc4oE", title: "10key Survival — English Trailer" },
+      ja: { id: "f5Jjwq0-doo", title: "10key Survival — 日本語トレーラー" },
+      zh: { id: "_0IX_JzNKt8", title: "10key Survival — 繁體中文預告" },
+      "zh-cn": { id: "WxXnBfOUdQk", title: "10key Survival — 简体中文预告" },
+      id: { id: "yGZkQyy7YIc", title: "10key Survival — Trailer Bahasa Indonesia" },
+    };
+    const stage = card.querySelector("[data-hd-shorts-stage]");
+    const langBtns = [...card.querySelectorAll("[data-hd-shorts-lang]")];
+    let activeKey = SHORTS[card.getAttribute("data-hd-shorts")] ? card.getAttribute("data-hd-shorts") : "ko";
+
+    const markActive = (key) => {
+      activeKey = SHORTS[key] ? key : "en";
+      for (const btn of langBtns) {
+        const on = btn.getAttribute("data-hd-shorts-lang") === activeKey;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    };
+
+    const playKey = (key) => {
+      markActive(key);
+      if (!stage) return;
+      const item = SHORTS[activeKey];
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.id)}?autoplay=1&rel=0&playsinline=1`;
+      iframe.title = item.title;
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      stage.classList.add("is-playing");
+      stage.replaceChildren(iframe);
+    };
+
+    const poster = stage?.querySelector("img.hd-tk-shorts-poster");
+    if (poster) {
+      const fallback = () => {
+        if (poster.src.includes("maxresdefault.jpg")) {
+          poster.src = poster.src.replace("maxresdefault.jpg", "hqdefault.jpg");
+        }
+      };
+      poster.addEventListener("load", () => { if (poster.naturalWidth <= 120) fallback(); });
+      poster.addEventListener("error", fallback);
+    }
+
+    const playBtn = stage?.querySelector("[data-hd-shorts-play]");
+    if (playBtn) playBtn.addEventListener("click", () => playKey(activeKey));
+    for (const btn of langBtns) {
+      btn.addEventListener("click", () => playKey(btn.getAttribute("data-hd-shorts-lang")));
+    }
+    markActive(activeKey);
+  }
+
   function init() {
     const reduced = reducedMotion();
     document.body.dataset.hdMotion = reduced ? "reduce" : "full";
@@ -918,6 +975,7 @@
     setupHeroGlide(reduced);
     setupSmoothScroll(reduced);
     setupSpeechCueAndDrawer();
+    setupInlineShorts();
     setupButtonHoverWaves(reduced);
     setupVideos(reduced);
     setupPressables();

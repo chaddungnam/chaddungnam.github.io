@@ -1489,6 +1489,287 @@ body[data-page="studio"] .site-footer {
   }
 }
 
+/* ---------- Inline 49s YouTube Shorts + 3-Mode Showcase right inside #games ---------- */
+.hd-tk-showcase {
+  margin-top: clamp(44px, 5vw, 68px);
+  padding-top: clamp(44px, 5vw, 64px);
+  border-top: 1px solid rgba(245, 242, 234, .09);
+}
+.hd-tk-shorts-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 332px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 56px);
+}
+.hd-tk-shorts-col {
+  width: 100%;
+  max-width: 332px;
+  margin: 0 auto;
+}
+.hd-tk-shorts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(245, 242, 234, .14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .04) 0%, rgba(12, 13, 18, .92) 100%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .66);
+}
+.hd-tk-shorts-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #06070a;
+  border: 1px solid rgba(245, 242, 234, .10);
+}
+.hd-tk-shorts-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.hd-tk-shorts-play {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+}
+.hd-tk-shorts-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms cubic-bezier(.16, 1, .3, 1), filter 260ms ease;
+}
+.hd-tk-shorts-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 9, 12, .14) 0%, rgba(8, 9, 12, .08) 45%, rgba(8, 9, 12, .72) 100%);
+  pointer-events: none;
+}
+.hd-tk-shorts-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  width: 72px;
+  height: 72px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  opacity: .92;
+  transition: transform 200ms cubic-bezier(.16, 1, .3, 1), opacity 180ms ease;
+}
+.hd-tk-shorts-icon svg {
+  width: 72px;
+  height: 72px;
+  display: block;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, .62));
+}
+.hd-tk-shorts-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, .90);
+  border: 1px solid rgba(255, 210, 63, .45);
+  color: #f5f2ea;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.hd-tk-shorts-play:hover .hd-tk-shorts-poster,
+.hd-tk-shorts-play:focus-visible .hd-tk-shorts-poster {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+.hd-tk-shorts-play:hover .hd-tk-shorts-icon,
+.hd-tk-shorts-play:focus-visible .hd-tk-shorts-icon {
+  transform: translate(-50%, -50%) scale(1.10);
+  opacity: 1;
+}
+.hd-tk-shorts-langs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.hd-tk-shorts-lang {
+  appearance: none;
+  padding: 6px 8.5px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 242, 234, .18);
+  background: rgba(245, 242, 234, .05);
+  color: rgba(245, 242, 234, .78);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.hd-tk-shorts-lang:hover,
+.hd-tk-shorts-lang:focus-visible,
+.hd-tk-shorts-lang.is-wave {
+  border-color: rgba(255, 210, 63, .72);
+  color: #fff;
+  transform: translateY(-1px);
+  outline: none;
+}
+.hd-tk-shorts-lang.is-active {
+  border-color: #ffd23f;
+  background: rgba(255, 210, 63, .16);
+  color: #ffd23f;
+}
+.hd-tk-shorts-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.hd-tk-kicker {
+  margin: 0;
+  color: #ffd23f;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.hd-tk-subhead {
+  margin: 10px 0 0;
+  color: #f5f2ea;
+  font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  word-break: keep-all;
+}
+.hd-tk-desc {
+  margin: 14px 0 0;
+  max-width: 58ch;
+  color: rgba(245, 242, 234, .78);
+  font-size: clamp(.95rem, 1.15vw, 1.05rem);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+.hd-tk-points {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.hd-tk-points li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border-radius: 15px;
+  border: 1px solid rgba(245, 242, 234, .11);
+  background: rgba(255, 255, 255, .028);
+}
+.hd-tk-points strong {
+  color: #f5f2ea;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  word-break: keep-all;
+}
+.hd-tk-points span {
+  color: rgba(245, 242, 234, .70);
+  font-size: 12.5px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.hd-tk-modes {
+  margin-top: clamp(32px, 4vw, 48px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.hd-tk-mode-card {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: center;
+  gap: 15px;
+  padding: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(245, 242, 234, .12);
+  background: rgba(255, 255, 255, .026);
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+.hd-tk-mode-card:hover {
+  border-color: rgba(255, 210, 63, .38);
+  background: rgba(255, 255, 255, .04);
+  transform: translateY(-2px);
+}
+.hd-tk-mode-media {
+  position: relative;
+  width: 108px;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(245, 242, 234, .14);
+  background: #0b0c10;
+  flex-shrink: 0;
+}
+.hd-tk-mode-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hd-tk-mode-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.hd-tk-mode-tag {
+  color: #ffd23f;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1.25;
+}
+.hd-tk-mode-title {
+  margin: 0;
+  color: #f5f2ea;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.hd-tk-mode-desc {
+  margin: 0;
+  color: rgba(245, 242, 234, .74);
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
 /* ---------- Progressive Scroll-Driven Reveals ---------- */
 @supports (animation-timeline: view()) {
   .hd-tenkey .hd-title,
@@ -1496,6 +1777,7 @@ body[data-page="studio"] .site-footer {
   .hd-tenkey .hd-tk-stores,
   .hd-tenkey .hd-trailer-row,
   .hd-tenkey .hd-tk-actions,
+  .hd-tk-shorts-copy,
   .hd-quirky .hd-qb-tag,
   .hd-quirky .project-stores,
   .hd-quirky .hd-cta-row,
@@ -1507,6 +1789,8 @@ body[data-page="studio"] .site-footer {
   }
   .hd-tk-clips-left .hd-tk-screen-frame,
   .hd-tk-crt-col,
+  .hd-tk-shorts-card,
+  .hd-tk-mode-card,
   .hd-qb-phone,
   .hd-lab-grid .youtube-card {
     animation: hdMediaRise linear both;
@@ -1514,10 +1798,12 @@ body[data-page="studio"] .site-footer {
     animation-range: entry 5% cover 28%;
   }
   .hd-tk-clips-left .hd-tk-screen-frame:nth-child(2),
+  .hd-tk-mode-card:nth-child(2),
   .hd-lab-grid .youtube-card:nth-child(2) {
     animation-range: entry 10% cover 32%;
   }
   .hd-tk-clips-left .hd-tk-screen-frame:nth-child(3),
+  .hd-tk-mode-card:nth-child(3),
   .hd-lab-grid .youtube-card:nth-child(3) {
     animation-range: entry 15% cover 36%;
   }
@@ -1539,6 +1825,16 @@ body[data-page="studio"] .site-footer {
   }
   .hd-tk-clips-left {
     max-width: 100%;
+  }
+  .hd-tk-shorts-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .hd-tk-points {
+    grid-template-columns: 1fr;
+  }
+  .hd-tk-modes {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1636,6 +1932,9 @@ body[data-page="studio"] .site-footer {
   .hd-tenkey .hd-tk-actions,
   .hd-tk-clips-left .hd-tk-screen-frame,
   .hd-tk-crt-col,
+  .hd-tk-shorts-copy,
+  .hd-tk-shorts-card,
+  .hd-tk-mode-card,
   .hd-quirky .hd-qb-tag,
   .hd-quirky .project-stores,
   .hd-quirky .hd-cta-row,
