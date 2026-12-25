@@ -34,15 +34,25 @@
       `<article class="tk-retention-card"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(note)}</small></article>`).join("");
   }
 
+  function matureDaysOf(rows) {
+    const all = [1, 3, 7, 14, 30];
+    const active = all.filter((day) => rows.some((row) => row[`d${day}_rate`] != null));
+    const shown = active.length ? active : [1, 3, 7];
+    const hidden = all.filter((day) => !shown.includes(day));
+    return { shown, hidden };
+  }
+
   function cohorts(data) {
     const rows = data.cohorts || [];
+    const { shown, hidden } = matureDaysOf(rows);
     const body = rows.map((row) => `<tr>
       <td data-label="첫 활동일">${esc(row.first_day)}</td><td data-label="빌드" class="tk-num">${esc(row.build == null ? "미기록" : num(row.build))}</td><td data-label="플랫폼">${esc(platformName(row.platform))}</td>
       <td data-label="스토어 국가">${esc(row.store_country || "미기록")}</td><td data-label="계정" class="tk-num">${esc(num(row.players))}</td>
-      ${[1, 3, 7, 14, 30].map((day) => `<td data-label="D${day}" class="tk-num"><strong>${esc(row[`d${day}_rate`] == null ? "—" : `${(Number(row[`d${day}_rate`]) * 100).toFixed(1)}%`)}</strong><small>${esc(row[`d${day}_rate`] == null ? "미성숙" : `${num(row[`d${day}`])}명`)}</small></td>`).join("")}
+      ${shown.map((day) => `<td data-label="D${day}" class="tk-num"><strong>${esc(row[`d${day}_rate`] == null ? "—" : `${(Number(row[`d${day}_rate`]) * 100).toFixed(1)}%`)}</strong><small>${esc(row[`d${day}_rate`] == null ? "아직" : `${num(row[`d${day}`])}명`)}</small></td>`).join("")}
     </tr>`).join("");
+    const hiddenNote = hidden.length ? `<p class="tk-sub">아직 기간이 차지 않은 열(${esc(hidden.map((d) => `D${d}`).join(" · "))})은 자동으로 숨겼습니다.</p>` : "";
     byId("tenkeyRetentionCohorts").innerHTML = rows.length
-      ? `<div class="table-scroll"><table><thead><tr><th>첫 활동일</th><th class="tk-num">빌드</th><th>플랫폼</th><th>스토어 국가</th><th class="tk-num">계정</th><th class="tk-num">D1</th><th class="tk-num">D3</th><th class="tk-num">D7</th><th class="tk-num">D14</th><th class="tk-num">D30</th></tr></thead><tbody>${body}</tbody></table></div>`
+      ? `${hiddenNote}<div class="table-scroll"><table><thead><tr><th>첫 활동일</th><th class="tk-num">빌드</th><th>플랫폼</th><th>스토어 국가</th><th class="tk-num">계정</th>${shown.map((day) => `<th class="tk-num">D${day}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`
       : '<p class="empty-panel">이 기간에 처음 접속한 계정이 없습니다.</p>';
   }
 
@@ -107,10 +117,12 @@
       const back = list.reduce((n, row) => n + Number(row.returned || 0), 0);
       return `<article class="tk-retention-card"><span>${esc(PLAT_LABEL[plat] || platformName(plat))}</span><strong>D1 ${esc(rate(list, 1))} · D7 ${esc(rate(list, 7))}</strong><small>새 계정 ${esc(num(people))}명 · 한 번이라도 다시 온 계정 ${esc(num(back))}명</small></article>`;
     }).join("");
+    const { shown, hidden } = matureDaysOf(rows);
     const body = rows.map((row) => `<tr><td data-label="첫 접속일">${esc(row.first_day)}</td><td data-label="플랫폼">${esc(PLAT_LABEL[row.platform] || platformName(row.platform))}</td><td data-label="새 계정" class="tk-num">${esc(num(row.players))}</td>
-      ${[1, 3, 7, 14, 30].map((day) => `<td data-label="D${day}" class="tk-num"><strong>${esc(row[`d${day}_rate`] == null ? "—" : `${(Number(row[`d${day}_rate`]) * 100).toFixed(1)}%`)}</strong><small>${esc(row[`d${day}_rate`] == null ? "아직" : `${num(row[`d${day}`])}명`)}</small></td>`).join("")}</tr>`).join("");
+      ${shown.map((day) => `<td data-label="D${day}" class="tk-num"><strong>${esc(row[`d${day}_rate`] == null ? "—" : `${(Number(row[`d${day}_rate`]) * 100).toFixed(1)}%`)}</strong><small>${esc(row[`d${day}_rate`] == null ? "아직" : `${num(row[`d${day}`])}명`)}</small></td>`).join("")}</tr>`).join("");
+    const hiddenNote = hidden.length ? `<p class="tk-sub">아직 기간이 차지 않은 열(${esc(hidden.map((d) => `D${d}`).join(" · "))})은 자동으로 숨겼습니다.</p>` : "";
     byId("tenkeyAccountReturns").innerHTML = rows.length
-      ? `<div class="table-scroll"><table><thead><tr><th>첫 접속일</th><th>플랫폼</th><th class="tk-num">새 계정</th><th class="tk-num">D1</th><th class="tk-num">D3</th><th class="tk-num">D7</th><th class="tk-num">D14</th><th class="tk-num">D30</th></tr></thead><tbody>${body}</tbody></table></div>`
+      ? `${hiddenNote}<div class="table-scroll"><table><thead><tr><th>첫 접속일</th><th>플랫폼</th><th class="tk-num">새 계정</th>${shown.map((day) => `<th class="tk-num">D${day}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`
       : '<p class="empty-panel">이 기간에 처음 접속한 계정이 없습니다.</p>';
   }
 

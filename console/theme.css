@@ -458,6 +458,33 @@ tr.is-dummy-row > td:first-child { box-shadow: inset 3px 0 0 rgba(56, 189, 248, 
 .tk-monet-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: var(--hd-s2); border: 1px solid var(--hd-divider); border-radius: var(--hd-radius-s); font-size: 12.5px; color: var(--hd-text-2); }
 .tk-monet-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
 .tk-monet-grid > div { min-width: 0; }
+
+/* 2026-12-25: Morning 10s Briefing, collapsible AI KPIs, decluttered Perf/Retention */
+.tk-briefing { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+.tk-brief-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--hd-s1); border: 1px solid var(--hd-divider); border-radius: var(--hd-radius); text-decoration: none; color: inherit; transition: border-color 140ms var(--hd-ease), background 140ms var(--hd-ease); }
+.tk-brief-card:hover { border-color: var(--hd-outline); background: var(--hd-s2); }
+.tk-brief-card[data-tone="watch"] { border-color: rgba(253, 214, 99, .32); }
+.tk-brief-card[data-tone="good"] { border-color: rgba(129, 201, 149, .26); }
+.tk-brief-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--hd-text-2); font-weight: 600; }
+.tk-brief-val { font-size: 20px; font-weight: 700; color: var(--hd-text); letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.tk-brief-sub { font-size: 12px; color: var(--hd-text-3); line-height: 1.4; }
+.tk-brief-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.tk-brief-dot { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: var(--hd-s2); border: 1px solid var(--hd-divider); color: var(--hd-text-2); }
+.tk-brief-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.tk-brief-dot[data-on="1"] { color: var(--hd-green); border-color: rgba(129, 201, 149, .28); background: var(--hd-green-tint); }
+.tk-brief-dot[data-on="0"] { color: var(--hd-yellow); border-color: rgba(253, 214, 99, .28); background: var(--hd-yellow-tint); }
+
+.tk-growth-ai-fold { grid-column: 1 / -1; margin-top: 2px; padding: 10px 14px; background: var(--hd-s2); border: 1px solid var(--hd-divider); border-radius: var(--hd-radius); }
+.tk-growth-ai-fold > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--hd-text-2); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tk-growth-ai-fold > summary::-webkit-details-marker { display: none; }
+.tk-growth-ai-fold > summary::after { content: "펼쳐 보기 ▾"; font-size: 12px; color: var(--hd-text-3); font-weight: 500; }
+.tk-growth-ai-fold[open] > summary::after { content: "접기 ▴"; }
+.tk-growth-ai-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+
+.tk-perf-empty-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; margin: 10px 0; background: var(--hd-s2); border: 1px solid var(--hd-divider); border-radius: var(--hd-radius-s); font-size: 13px; color: var(--hd-text-2); }
+
+@media (max-width: 1040px) { .tk-briefing { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .tk-briefing, .tk-growth-ai-grid { grid-template-columns: 1fr; } }
 .tk-monet-grid .table-scroll table { min-width: 0; width: 100%; font-size: 12.5px; }
 .tk-monet-grid .table-scroll th, .tk-monet-grid .table-scroll td { padding: 8px 8px; white-space: nowrap; }
 @media (max-width: 1240px) { .tk-monet-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -150,11 +150,17 @@
     const g = picked();
     const rows = ask || !g ? state.rows : state.rows.filter((r) => String(r.kind || "") === String(g.kind || "") && String(r.where || "") === String(g.where || "")
       && (!g.platform || !r.platform || r.platform === g.platform));
-    byId("tenkeyIssueTotal").textContent = `${num(rows.length)}건${g ? " (묶음 선택됨)" : ""}`;
+    if (ask) {
+      const openAsks = rows.filter((a) => (a.triage?.status || ASK_STATUS[a.status] || "open") === "open").length;
+      byId("tenkeyIssueTotal").innerHTML = `${esc(num(rows.length))}건 · <span class="tk-badge" data-tone="${openAsks > 0 ? "watch" : "good"}">${openAsks > 0 ? `미처리 ${esc(num(openAsks))}건` : "모두 처리됨"}</span>`;
+    } else {
+      byId("tenkeyIssueTotal").textContent = `${num(rows.length)}건${g ? " (묶음 선택됨)" : ""}`;
+    }
     byId("tenkeyIssueTable").innerHTML = rows.length ? rows.map(ask ? askRow : issueRow).join("") : '<tr><td colspan="6" class="empty-panel">이 기간에 들어온 보고가 없습니다.</td></tr>';
     if (!ask) {
       byId("tenkeyIssueGroups").innerHTML = state.groups.length ? state.groups.map(groupRow).join("") : '<tr><td colspan="7" class="empty-panel">이 기간에 묶음이 없습니다.</td></tr>';
-      byId("tenkeyIssueGroupsTotal").textContent = `${num(state.groups.length)}묶음`;
+      const openGroups = state.groups.filter((x) => (x.triage?.status || "open") === "open").length;
+      byId("tenkeyIssueGroupsTotal").innerHTML = `${esc(num(state.groups.length))}묶음 · <span class="tk-badge" data-tone="${openGroups > 0 ? "watch" : "good"}">${openGroups > 0 ? `열림 ${esc(num(openGroups))}건` : "모두 처리됨"}</span>`;
     }
   }
 

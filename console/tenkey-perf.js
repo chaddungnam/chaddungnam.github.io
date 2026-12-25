@@ -7,7 +7,7 @@
   const T = root.ConsoleTenkey;
   const { esc, num, time, duration, platformName } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, build: "" };
+  const state = { bound: false, build: "", showEmpty: false };
   const ms = (v) => (v === null || v === undefined || v === "" ? "—" : `${num(v)}ms`);
   const mb = (v) => (v === null || v === undefined || Number(v) <= 0 ? "—" : `${num(v)}MB`);
   const rowsOf = (list, heads, cells) => list.map((r) => `<tr>${cells(r).map(([v, numeric], i) => `<td data-label="${esc(heads[i])}"${numeric ? ' class="tk-num"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("");
@@ -42,6 +42,28 @@
     const builds = [...new Set((d.builds || []).map((b) => String(b.build)))];
     byId("tenkeyPerfBuild").innerHTML = ['<option value="">전체</option>', ...builds.map((b) => `<option value="${esc(b)}">빌드 ${esc(b)}</option>`)].join("");
     byId("tenkeyPerfBuild").value = builds.includes(state.build) ? state.build : "";
+
+    // Collapse empty telemetry panels so the view stays clean when telemetry_on is quiet
+    const panelEmpty = {
+      devices: !(d.devices || []).length,
+      stages: !(d.stages || []).length,
+      areas: !(d.areas || []).length,
+      first_stalls: !(d.first_use || []).length && !(d.stalls || []).length,
+      builds: !(d.builds || []).length,
+    };
+    const emptyKeys = Object.entries(panelEmpty).filter(([, isEmpty]) => isEmpty).map(([k]) => k);
+    for (const [k, isEmpty] of Object.entries(panelEmpty)) {
+      const sec = document.querySelector(`[data-perf-panel="${k}"]`);
+      if (sec) sec.hidden = isEmpty && !state.showEmpty;
+    }
+    const bar = byId("tenkeyPerfEmptyBar");
+    if (bar) {
+      bar.hidden = emptyKeys.length === 0;
+      if (emptyKeys.length > 0) {
+        bar.innerHTML = `<span>이 기간에 성능 보고가 없는 항목 ${esc(num(emptyKeys.length))}개를 접어 두었습니다 (아래 웹·앱 이상 보고는 계속 표시).</span>`
+          + `<button type="button" class="ghost-button" id="tenkeyPerfToggleEmpty">${state.showEmpty ? "빈 항목 접기" : "빈 항목 펼쳐 보기"}</button>`;
+      }
+    }
   }
 
   // The web demo (and the apps) report hitches and stalls through app_issues, grouped by where they happened.
@@ -76,6 +98,16 @@
     if (!state.bound) {
       state.bound = true;
       byId("tenkeyPerfForm").addEventListener("submit", (event) => { event.preventDefault(); load(); });
+      byId("tenkeyPerfEmptyBar")?.addEventListener("click", (event) => {
+        if (!event.target.closest("#tenkeyPerfToggleEmpty")) return;
+        state.showEmpty = !state.showEmpty;
+        document.querySelectorAll("[data-perf-panel]").forEach((sec) => {
+          const isEmpty = Boolean(sec.querySelector(".empty-panel"));
+          if (isEmpty) sec.hidden = !state.showEmpty;
+        });
+        const btn = byId("tenkeyPerfToggleEmpty");
+        if (btn) btn.textContent = state.showEmpty ? "빈 항목 접기" : "빈 항목 펼쳐 보기";
+      });
     }
     load();
   }

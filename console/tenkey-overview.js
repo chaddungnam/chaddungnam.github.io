@@ -25,7 +25,7 @@
   // (mobile accounts first seen on / after the launch day, server launch_day), never the closed-test / TestFlight accounts;
   // and ("게임 설치가 곧 결제일텐데, 그거 안잡히는거도 이상하고"): the stores' own sales reports sit beside the in-app 결제
   // (tenkey-console-stats store.get), because the game server never sees a paid download.
-  const state = { bound: false, period: 7, platform: "", data: null, web: null, dau: null, pulse: null, store: null, reviews: null, money: null, compare: "d1", busy: false, req: 0 };
+  const state = { bound: false, period: 7, platform: "", data: null, web: null, dau: null, pulse: null, store: null, reviews: null, money: null, growthInputs: null, growthMeta: null, compare: "d1", busy: false, req: 0 };
   const GADS_CAMP_NAME = {
     "24659927928": "KR", "24659942088": "JP", "24664733021": "ZH",
     "24671264371": "EN", "24671317102": "ZH-CN",
@@ -53,25 +53,30 @@
   };
   const fmtEur = (v) => `€${Number(v || 0).toLocaleString("ko-KR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  function normalizeGrowthInputs(parsed) {
+    const out = defaultGrowthInputs();
+    if (!parsed || typeof parsed !== "object") return out;
+    for (const k of Object.keys(out)) {
+      const n = parseNonNeg(parsed[k]);
+      out[k] = n === null ? "" : String(n);
+    }
+    return out;
+  }
+
   function readGrowthInputs() {
+    if (state.growthInputs) return normalizeGrowthInputs(state.growthInputs);
     try {
       const raw = root.localStorage?.getItem(GROWTH_STORAGE_KEY);
       if (!raw) return defaultGrowthInputs();
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return defaultGrowthInputs();
-      const out = defaultGrowthInputs();
-      for (const k of Object.keys(out)) {
-        const n = parseNonNeg(parsed[k]);
-        out[k] = n === null ? "" : String(n);
-      }
-      return out;
+      return normalizeGrowthInputs(JSON.parse(raw));
     } catch (_e) {
       return defaultGrowthInputs();
     }
   }
 
   function writeGrowthInputs(next) {
-    try { root.localStorage?.setItem(GROWTH_STORAGE_KEY, JSON.stringify(next)); } catch (_e) { /* private mode / VM */ }
+    state.growthInputs = normalizeGrowthInputs(next);
+    try { root.localStorage?.setItem(GROWTH_STORAGE_KEY, JSON.stringify(state.growthInputs)); } catch (_e) { /* private mode / VM */ }
   }
 
   function sumMoneySinceLaunch(money) {
@@ -139,25 +144,38 @@
     const purStatus = purRate === null ? "pending" : purRate >= 3 ? "good" : purRate >= 1 ? "warn" : "bad";
 
     // 2) CPI (Cost Per Install · 설치당 광고비)
+    const pulse = opts.pulse ?? state.pulse;
     const adSpend = parseNonNeg(inputs.adSpendEur);
-    const adInstalls = parseNonNeg(inputs.adInstalls);
+    const manualInstalls = parseNonNeg(inputs.adInstalls);
+    const autoGadsInstalls = Number(pulse?.aos_ads?.google_ads_cohort?.d7?.installs || 0);
+    const adInstalls = (manualInstalls !== null && manualInstalls > 0) ? manualInstalls : (adSpend !== null && adSpend > 0 && autoGadsInstalls > 0 ? autoGadsInstalls : null);
+    const usedAutoInstalls = (manualInstalls === null || manualInstalls <= 0) && adInstalls !== null;
+    const saveTag = state.growthMeta?.fromServer ? "서버 저장" : "로컬 저장";
     let cpiVal = null, cpiStatus = "pending";
-    let cpiBasis = "위 ‘광고비 · AI 검색 입력’에 Google Ads 광고비·설치 수 입력 시 자동 계산";
+    let cpiBasis = autoGadsInstalls > 0
+      ? `Google Ads 최근 7일 유입 ${num(autoGadsInstalls)}명 감지됨 · 위 버튼에 광고비(€)만 넣으면 자동 계산`
+      : "위 ‘광고비 · AI 검색 입력’에 Google Ads 광고비·설치 수 입력 시 자동 계산";
     if (adSpend !== null && adSpend > 0 && adInstalls !== null && adInstalls > 0) {
       cpiVal = adSpend / adInstalls;
       cpiStatus = cpiVal <= 1.5 ? "good" : cpiVal <= 3.5 ? "warn" : "bad";
-      cpiBasis = `광고비 ${fmtEur(adSpend)} ÷ 광고 설치 ${num(Math.round(adInstalls))}건 (로컬 저장)`;
+      cpiBasis = `광고비 ${fmtEur(adSpend)} ÷ ${usedAutoInstalls ? `Google Ads 유입 ${num(adInstalls)}명(자동)` : `광고 설치 ${num(Math.round(adInstalls))}건`} (${saveTag})`;
     }
 
     // 3) ROAS (Return On Ad Spend · 광고비 대비 매출)
     const revInfo = sumMoneySinceLaunch(money);
+    const admobApi = pulse?.admob_api;
+    const admobUsd = admobApi?.ok ? Number((admobApi.d30 || admobApi.d7)?.earnings_usd || 0) : 0;
+    const admobEur = admobUsd > 0 ? Math.round(admobUsd * 0.92 * 100) / 100 : 0;
+    const combinedGrossEur = revInfo.grossEur + admobEur;
+    const combinedNetEur = revInfo.netEur + admobEur;
     const customRev = parseNonNeg(inputs.customRevenueEur);
     const useCustomRev = customRev !== null && customRev > 0;
-    const revEur = useCustomRev ? customRev : revInfo.grossEur;
-    const revAvailable = useCustomRev || revInfo.loaded;
+    const revEur = useCustomRev ? customRev : combinedGrossEur;
+    const revAvailable = useCustomRev || revInfo.loaded || admobEur > 0;
     let roasPct = null, roasStatus = "pending";
-    let roasBasis = revInfo.grossEur > 0
-      ? `현재 콘솔 실매출 ${fmtEur(revInfo.grossEur)} (순수익 ${fmtEur(revInfo.netEur)}) · 광고비 입력 시 자동 계산`
+    const admobNote = admobEur > 0 ? ` · AdMob +${fmtEur(admobEur)}` : "";
+    let roasBasis = combinedGrossEur > 0
+      ? `현재 콘솔 실매출 ${fmtEur(combinedGrossEur)} (순수익 ${fmtEur(combinedNetEur)}${admobNote}) · 광고비 입력 시 자동 계산`
       : "광고비 미입력 · 위 버튼에서 입력 시 콘솔 실매출로 자동 계산";
     if (adSpend !== null && adSpend > 0) {
       if (!revAvailable) {
@@ -165,8 +183,8 @@
       } else {
         roasPct = (revEur / adSpend) * 100;
         roasStatus = roasPct >= 150 ? "good" : roasPct >= 100 ? "warn" : "bad";
-        const netNote = !useCustomRev && revInfo.netEur > 0 ? ` · 순수익 기준 ${Math.round((revInfo.netEur / adSpend) * 100)}%` : "";
-        roasBasis = `${useCustomRev ? "직접 입력 매출" : "콘솔 실매출"} ${fmtEur(revEur)} ÷ 광고비 ${fmtEur(adSpend)}${netNote}`;
+        const netNote = !useCustomRev && combinedNetEur > 0 ? ` · 순수익 기준 ${Math.round((combinedNetEur / adSpend) * 100)}%` : "";
+        roasBasis = `${useCustomRev ? "직접 입력 매출" : (admobEur > 0 ? "스토어+AdMob 매출" : "콘솔 실매출")} ${fmtEur(revEur)} ÷ 광고비 ${fmtEur(adSpend)}${netNote}`;
       }
     }
 
@@ -244,7 +262,7 @@
     const host = byId("tenkeyGrowthGrid");
     if (!host) return [];
     const items = computeGrowthMetrics(data, opts);
-    host.innerHTML = items.map((m) => `<article class="tk-growth-card is-${esc(m.group)}" data-kpi="${esc(m.id)}" data-status="${esc(m.status)}" aria-label="${esc(`${m.code} ${m.name} ${m.value} (${m.statusLabel})`)}">
+    const cardHtml = (m) => `<article class="tk-growth-card is-${esc(m.group)}" data-kpi="${esc(m.id)}" data-status="${esc(m.status)}" aria-label="${esc(`${m.code} ${m.name} ${m.value} (${m.statusLabel})`)}">
       <header class="tk-growth-top">
         <div class="tk-growth-title"><span class="tk-growth-code">${esc(m.code)}</span><h4>${esc(m.name)}</h4></div>
         <span class="tk-kpi-chip" data-status="${esc(m.status)}">${esc(m.statusLabel)}</span>
@@ -253,8 +271,58 @@
       <p class="tk-growth-basis">${esc(m.basis)}</p>
       <p class="tk-growth-explain">${esc(m.explain)}</p>
       <p class="tk-growth-bench">${esc(m.benchmark)}</p>
-    </article>`).join("");
+    </article>`;
+    const main = items.filter((m) => m.group !== "ai_search");
+    const ai = items.filter((m) => m.group === "ai_search");
+    const aiPendingAll = ai.length > 0 && ai.every((m) => m.status === "pending");
+    const aiHtml = aiPendingAll
+      ? `<details class="tk-growth-ai-fold"><summary><span>AI 검색 지표 (AIO · AEO) · 수동 점검 대기</span></summary><div class="tk-growth-ai-grid">${ai.map(cardHtml).join("")}</div></details>`
+      : ai.map(cardHtml).join("");
+    host.innerHTML = main.map(cardHtml).join("") + aiHtml;
     return items;
+  }
+
+  function renderMorningBriefing(data, todayRow, yRow) {
+    const host = byId("tenkeyMorningBriefing");
+    if (!host) return;
+    if (state.platform === "web_itch") { host.hidden = true; return; }
+    const rev = sumMoneySinceLaunch(state.money);
+    const P = state.pulse || {};
+    const admob = P.admob_api;
+    const fb = P.firebase_ga4;
+    const br = data?.briefing || null;
+    const openCrashes = br ? Number(br.open_crashes_7d || 0) : null;
+    const openAsks = br ? Number(br.open_asks_7d || 0) : null;
+    const openTotal = (openCrashes ?? 0) + (openAsks ?? 0);
+
+    const revMain = rev.loaded ? fmtEur(rev.netEur) : "불러오는 중";
+    const revSub = admob?.ok
+      ? `스토어 순수익 · AdMob 오늘 $${Number(admob.d1?.earnings_usd || 0).toFixed(2)} (30일 $${Number((admob.d30 || admob.d7)?.earnings_usd || 0).toFixed(2)})`
+      : (rev.loaded ? `총매출 ${fmtEur(rev.grossEur)} · AdMob 확인 중` : "매출·AdMob 집계 대기");
+
+    const dauNow = Number(todayRow?.people || 0);
+    const dauYest = Number(yRow?.people || 0);
+    const pt7s = Number(P.playtime?.new_users?.d7?.avg_user_s || 0);
+    const dauSub = `어제 ${num(dauYest)}명${pt7s > 0 ? ` · 7일 신규 평균 ${durShort(pt7s)}` : ""}`;
+
+    const issueMain = openCrashes === null ? "확인 중" : openTotal === 0 ? "모두 처리됨" : `미처리 ${num(openTotal)}건`;
+    const issueSub = openCrashes === null ? "최근 7일 크래시·문의 집계 중" : `크래시 ${num(openCrashes)}묶음 · 1대1 문의 ${num(openAsks)}건`;
+    const issueTone = openCrashes === null ? "" : openTotal > 0 ? "watch" : "good";
+
+    const syncs = new Map((state.store?.sync || []).map((s) => [s.store, s]));
+    const playOk = syncs.get("google")?.ok === true;
+    const appleOk = syncs.get("apple")?.ok === true;
+    const ga4Ok = fb?.ok === true;
+    const admobOk = admob?.ok === true;
+    const dot = (label, ok) => `<span class="tk-brief-dot" data-on="${ok ? "1" : "0"}">${esc(label)}</span>`;
+
+    host.hidden = false;
+    host.innerHTML = [
+      `<a class="tk-brief-card" href="#/tenkey-purchases" data-tone="good"><span class="tk-brief-head"><span>누적 순수익 · AdMob</span><span>수익 →</span></span><strong class="tk-brief-val">${esc(revMain)}</strong><span class="tk-brief-sub">${esc(revSub)}</span></a>`,
+      `<a class="tk-brief-card" href="#/tenkey-retention"><span class="tk-brief-head"><span>오늘 DAU · 플레이</span><span>재방문 →</span></span><strong class="tk-brief-val">${esc(num(dauNow))}명</strong><span class="tk-brief-sub">${esc(dauSub)}</span></a>`,
+      `<a class="tk-brief-card" href="#/tenkey-issues" data-tone="${issueTone}"><span class="tk-brief-head"><span>7일 미처리 이슈</span><span>이슈함 →</span></span><strong class="tk-brief-val">${esc(issueMain)}</strong><span class="tk-brief-sub">${esc(issueSub)}</span></a>`,
+      `<div class="tk-brief-card"><span class="tk-brief-head"><span>외부 연동 상태</span><span>${playOk && appleOk && ga4Ok && admobOk ? "전체 정상" : "확인"}</span></span><div class="tk-brief-dots">${dot("Play", playOk)}${dot("Apple", appleOk)}${dot("GA4", ga4Ok)}${dot("AdMob", admobOk)}</div><span class="tk-brief-sub">스토어·분석·광고 실시간 연결</span></div>`,
+    ].join("");
   }
 
   function syncGrowthDrawer(inputs) {
@@ -597,6 +665,10 @@
       const dau = r.dau ?? r.users ?? null;
       return {
         code, label, since, devs30, dau,
+        payers: Number(r.payers || 0),
+        revenueEur: Number(r.revenue_eur || 0),
+        crashes: Number(r.crashes || 0),
+        crashEvents: Number(r.crash_events || 0),
         d1: rateText(r.d1_pct, r.d1_rate, r.d1, dau),
         d7: rateText(r.d7_pct, r.d7_rate, r.d7, dau),
         pay: rateText(r.paying_pct, r.paying_rate ?? r.pay_rate, r.payers, dau),
@@ -610,9 +682,9 @@
       <td data-label="DAU / 기기" class="tk-num">${m.dau != null ? esc(num(m.dau)) : m.devs30 > 0 ? `${esc(num(m.devs30))} <span class="tk-sub">(30일 기기)</span>` : "—"}</td>
       <td data-label="D1 잔존" class="tk-num">${esc(m.d1)}</td>
       <td data-label="D7 잔존" class="tk-num">${esc(m.d7)}</td>
-      <td data-label="과금 전환율" class="tk-num">${esc(m.pay)}</td>
-      <td data-label="ARPU" class="tk-num">${esc(m.arpu)}</td>
-      <td data-label="크래시율" class="tk-num">${esc(m.crash)}</td>
+      <td data-label="과금 전환율" class="tk-num">${esc(m.pay)}${m.payers > 0 ? `<span class="tk-sub">${esc(num(m.payers))}명</span>` : ""}</td>
+      <td data-label="ARPU" class="tk-num">${esc(m.arpu)}${m.revenueEur > 0 ? `<span class="tk-sub">${esc(fmtEur(m.revenueEur))}</span>` : ""}</td>
+      <td data-label="크래시율" class="tk-num">${esc(m.crash)}${m.crashEvents > 0 ? `<span class="tk-sub">${esc(num(m.crashes))}기기 · ${esc(num(m.crashEvents))}건</span>` : ""}</td>
     </tr>`).join("");
     host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? "라이브" : "집계 대기"}</span></header>
       <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·크래시율을 한 표에서 비교합니다.` : `총 21개 지원 언어 중 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·크래시율은 서버 집계 데이터가 쌓이면 자동 표시됩니다.`}</p>
@@ -675,6 +747,7 @@
       : noSignal ? "지금 테스트 빌드는 하루 접속 신호를 보내지 않아요. 그래서 사람 수는 게임 서버 기록(로그인·진행 저장·기록 전송)으로 셉니다. 설치 수와 판 수는 신호를 보내는 새 빌드가 나가면 채워집니다." : "";
     const todayRow = daily.at(-1) || {};
     const yRow = daily.at(-2) || {};
+    renderMorningBriefing(data, todayRow, yRow);
     const MOBILE_HELP = "모바일 앱(Android·iOS)에서 게임 서버가 본 계정 수 (로그인·진행 저장·기록 전송, 한 사람 한 번). 플랫폼은 그날 보낸 판, 없으면 평소 판, 그것도 없으면 로그인한 기기(앱인지 브라우저인지)로 정합니다. 웹(itch.io·Nekoland·GamePix)은 아래 ‘웹’ 칸에 따로 있습니다.";
     // 다음 날 다시 온 비율 without a "전체" frame (a platform filter, or the itch numbers failed to load). Owner 2026-11-12: the install
     // ping's id is new on every itch page load, so it read 0 %. The accounts the game server saw are used instead: of the accounts first
@@ -1128,6 +1201,9 @@
       const pulsePromise = (isAuto && state.pulse && !needHeavy)
         ? Promise.resolve({ data: state.pulse })
         : safeFetch("요약 지표", stats("overview.pulse", { days: 90, refresh: Boolean(opts?.reviews) }));
+      const growthPromise = (!isAuto || !state.growthMeta)
+        ? stats("growth.get", {}).then((g) => ({ data: g })).catch(() => null)
+        : Promise.resolve(null);
 
       const result = await primaryPromise;
       if (req !== state.req) return;
@@ -1141,13 +1217,22 @@
       render(state.data);
 
       // Hydrate fast secondary metrics together, then render immediately.
-      const [webResult, dauResult, pulseResult] = await Promise.all([webPromise, dauPromise, pulsePromise]);
+      const [webResult, dauResult, pulseResult, growthResult] = await Promise.all([webPromise, dauPromise, pulsePromise, growthPromise]);
       if (req !== state.req) return;
       if (!state.platform && webResult) state.web = webResult.data || null;
       if (dauResult) state.dau = dauResult.data || null;
       if (pulseResult) {
         state.pulse = pulseResult.data || null;
         if (needHeavy) state.pulseAt = Date.now();
+      }
+      if (growthResult?.data?.inputs && typeof growthResult.data.inputs === "object") {
+        const srvInputs = normalizeGrowthInputs(growthResult.data.inputs);
+        const hasSrvVal = Object.values(srvInputs).some((v) => v !== "");
+        if (hasSrvVal || !state.growthInputs) {
+          writeGrowthInputs(srvInputs);
+          syncGrowthDrawer(srvInputs);
+        }
+        state.growthMeta = { fromServer: true, updated_at: growthResult.data.updated_at || null };
       }
       rerenderIfCurrent();
 
@@ -1223,7 +1308,7 @@
           toggle.setAttribute("aria-expanded", String(open));
           if (open) syncGrowthDrawer(readGrowthInputs());
         });
-        drawer.addEventListener("submit", (event) => {
+        drawer.addEventListener("submit", async (event) => {
           event.preventDefault();
           if (typeof drawer.reportValidity === "function" && !drawer.reportValidity()) return;
           const next = defaultGrowthInputs();
@@ -1244,19 +1329,33 @@
           writeGrowthInputs(next);
           syncGrowthDrawer(next);
           renderGrowthKpis(state.data || {});
-          if (statusEl) {
-            statusEl.textContent = clamped
-              ? "저장됨 (인용·추천 수는 점검 수 이하로 자동 조정됨 · 이 브라우저 localStorage에만 보관)"
-              : "적용 · 로컬 저장 완료 (이 브라우저 localStorage에만 보관)";
+          if (statusEl) statusEl.textContent = "서버에 저장하는 중...";
+          try {
+            await T.stats("growth.set", { inputs: next });
+            state.growthMeta = { fromServer: true, updated_at: new Date().toISOString() };
+            renderGrowthKpis(state.data || {});
+            if (statusEl) {
+              statusEl.textContent = clamped
+                ? "서버 저장 완료 (인용·추천 수는 점검 수 이하로 자동 조정됨)"
+                : "적용 · 서버(DB) 저장 완료 (모든 기기·브라우저에서 유지됨)";
+            }
+          } catch (_e) {
+            if (statusEl) statusEl.textContent = "로컬 저장됨 (서버 동기화 실패 · 잠시 후 다시 시도)";
           }
         });
         if (resetBtn) {
-          resetBtn.addEventListener("click", () => {
+          resetBtn.addEventListener("click", async () => {
             const empty = defaultGrowthInputs();
             writeGrowthInputs(empty);
             syncGrowthDrawer(empty);
             renderGrowthKpis(state.data || {});
-            if (statusEl) statusEl.textContent = "입력값을 초기화했습니다 (로컬 저장 비움).";
+            try {
+              await T.stats("growth.set", { inputs: empty });
+              state.growthMeta = { fromServer: true, updated_at: new Date().toISOString() };
+              if (statusEl) statusEl.textContent = "입력값을 초기화하고 서버 저장을 비웠습니다.";
+            } catch (_e) {
+              if (statusEl) statusEl.textContent = "로컬 입력값을 초기화했습니다.";
+            }
           });
         }
       }
