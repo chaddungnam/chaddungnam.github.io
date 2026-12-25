@@ -24,6 +24,8 @@ const marketingPages = [
   ["index_en.html", "en"],
   ["index_de.html", "de"],
   ["index_ja.html", "ja"],
+  ["index_zh_cn.html", "zh-cn"],
+  ["index_id.html", "id"],
   ["quirky-ball/index.html", "ko"],
   ["quirky-ball/index_en.html", "en"],
   ["quirky-ball/index_de.html", "de"],
@@ -93,8 +95,9 @@ for (const [file, locale] of marketingPages) {
   assert.match(html, new RegExp(`data-locale="${locale}"`), `${file} locale`);
   assert.match(html, /<html[^>]*data-theme="light"/, `${file} must paint in light mode before JavaScript`);
   assert.doesNotMatch(html, /data-theme-toggle/, `${file} must not expose a dark-mode control`);
-  assert.equal((html.match(/data-lang-link=/g) || []).length, 4, `${file} language options`);
-  for (const language of ["ko", "en", "de", "ja"]) {
+  const isHome = /^index(?:_[a-z_]+)?\.html$/.test(file);
+  assert.equal((html.match(/data-lang-link=/g) || []).length, isHome ? 6 : 4, `${file} language options`);
+  for (const language of isHome ? ["ko", "en", "de", "ja", "zh-Hans", "id"] : ["ko", "en", "de", "ja"]) {
     assert.match(html, new RegExp(`hreflang="${language}"`), `${file} ${language} alternate`);
   }
 
@@ -135,11 +138,16 @@ for (const [file] of quirkyPages) {
   assert.doesNotMatch(publicText, /첨부된|supplied|bereitgestellten|提供された/i, `${file} must read like public copy, not a work request`);
 }
 
-for (const [file, locale] of marketingPages.filter(([name]) => /^index(?:_[a-z]{2})?\.html$/.test(name))) {
+for (const [file, locale] of marketingPages.filter(([name]) => /^index(?:_[a-z_]+)?\.html$/.test(name))) {
   const html = read(file);
   const quirkyBlock = (html.match(/<section class="hd-quirky"[\s\S]*?<\/section>/) || [""])[0];
   assert.match(html, /href="[^"]*quirky-ball\//, `${file} Quirky Ball link`);
-  const tenkeyHref = { ko: "10key/", en: "10key/index_en.html" }[locale] || `10key/index_${locale}.html?lang=${locale}`;
+  const tenkeyHref = {
+    ko: "10key/",
+    en: "10key/index_en.html",
+    "zh-cn": "10key/index_zh_cn.html?lang=zh-cn",
+    id: "10key/index_id.html?lang=id",
+  }[locale] || `10key/index_${locale}.html?lang=${locale}`;
   assert.ok(html.includes(`href="${tenkeyHref}"`), `${file} 10key Survival details link`);
   assert.doesNotMatch(html, /href="[^"]*hexaworld1984\//, `${file} must not link the dropped Comrade project`);
   assert.doesNotMatch(html, /European Restroom Map/, `${file} must not reveal non-game projects`);

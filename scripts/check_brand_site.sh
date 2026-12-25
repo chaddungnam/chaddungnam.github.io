@@ -38,6 +38,8 @@ content_pages=(
   "index_en.html"
   "index_de.html"
   "index_ja.html"
+  "index_zh_cn.html"
+  "index_id.html"
   "about/index.html"
   "about/index_en.html"
   "about/index_de.html"
@@ -84,7 +86,7 @@ for page in hexaworld1984/index_ko.html hexaworld1984/index_en.html hexaworld198
   require_token "$page" "assets/hexaworld1984-site.css"
 done
 
-for page in index.html index_en.html index_de.html index_ja.html; do
+for page in index.html index_en.html index_de.html index_ja.html index_zh_cn.html index_id.html; do
   require_token "$page" 'data-page="studio"'
   # Rebuilt home (owner 2026-12-25): Option 1 slow-mo clash loop hero (no CRT/CTA), #games CRT-right + 3-clips-left, soft-dissolve Quirky Ball, YouTube, support.
   require_token "$page" 'class="hd-hero"'
@@ -137,7 +139,7 @@ for page in index.html index_en.html index_de.html index_ja.html; do
   reject_token "$page" "European Restroom Map"
 done
 
-for asset in assets/home.css assets/home-desk.css assets/home.js assets/tenkey-minimal.css assets/media/home/tenkey-hero-clash.jpg assets/media/home/tenkey-hero-clash-loop.mp4 assets/media/home/crt-roulette-frame.png assets/media/home/tenkey-logo-horiz.png assets/media/home/tenkey-robot-icon.png assets/media/home/tenkey-wordmark.png; do
+for asset in assets/home.css assets/home-desk.css assets/home.js assets/tenkey-minimal.css assets/store-badges/app-store-zh-cn.svg assets/store-badges/app-store-id.svg assets/media/home/tenkey-hero-clash.jpg assets/media/home/tenkey-hero-clash-loop.mp4 assets/media/home/crt-roulette-frame.png assets/media/home/tenkey-logo-horiz.png assets/media/home/tenkey-robot-icon.png assets/media/home/tenkey-wordmark.png; do
   test -s "$repo_dir/$asset" || fail "$asset is missing"
 done
 
@@ -172,7 +174,7 @@ test "$(wc -c < "$repo_dir/assets/fonts/Chilgok_Kaj-subset.woff2")" -lt 300000 |
 require_token "llms.txt" "https://houseduck.in/assets/youtube-feed.json"
 require_token "llms.txt" "https://www.youtube.com/@Sergeant_Houseduck"
 
-for page in index.html index_en.html index_de.html index_ja.html; do
+for page in index.html index_en.html index_de.html index_ja.html index_zh_cn.html index_id.html; do
   require_token "$page" 'application/ld+json'
   require_token "$page" 'https://houseduck.in/#organization'
   require_token "$page" '"logo":"https://houseduck.in/assets/house-duck-logo.png"'

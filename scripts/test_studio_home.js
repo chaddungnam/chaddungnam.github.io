@@ -85,6 +85,8 @@ const homeLocales = {
   "index_en.html": { lang: "en", tenkeyHref: "10key/index_en.html", more: "Learn more", self: "index_en.html?lang=en", about: "about/index_en.html?lang=en", support: "support/#english", videoLabel: "10key Survival trailer", tenkeyTitle: "10key Survival", farewellName: "Comrade and the Brave New World", smallFirst: true, qbGroup: "Quirky Ball gameplay video", qbVideo: "Quirky Ball 2.0 gameplay", comradeGroup: "Comrade and the Brave New World gameplay video", comradeVideo: "Comrade and the Brave New World gameplay" },
   "index_de.html": { lang: "de", tenkeyHref: "10key/index_de.html?lang=de", more: "Mehr erfahren", self: "index_de.html?lang=de", about: "about/index_de.html?lang=de", support: "support/#german", videoLabel: "10key Survival Trailer", tenkeyTitle: "10key Survival", farewellName: "Genosse und die schöne neue Welt", smallFirst: true, qbGroup: "Quirky Ball Gameplay-Video", qbVideo: "Quirky Ball 2.0 Gameplay", comradeGroup: "Genosse und die schöne neue Welt – Gameplay-Video", comradeVideo: "Genosse und die schöne neue Welt – Gameplay" },
   "index_ja.html": { lang: "ja", tenkeyHref: "10key/index_ja.html?lang=ja", more: "詳しく見る", self: "index_ja.html?lang=ja", about: "about/index_ja.html?lang=ja", support: "support/#japanese", videoLabel: "10key Survival トレーラー", tenkeyTitle: "10key Survival", farewellName: "Comrade and the Brave New World", smallFirst: false, qbGroup: "Quirky Ballのプレイ映像", qbVideo: "Quirky Ball 2.0のプレイ", comradeGroup: "Comrade and the Brave New Worldのプレイ映像", comradeVideo: "Comrade and the Brave New Worldのプレイ" },
+  "index_zh_cn.html": { lang: "zh-Hans", tenkeyHref: "10key/index_zh_cn.html?lang=zh-cn", more: "查看详情", self: "index_zh_cn.html?lang=zh-cn", about: "about/index_en.html?lang=en", support: "support/#english", videoLabel: "咔哒求生预告片", tenkeyTitle: "咔哒求生", farewellName: "", smallFirst: true, qbGroup: "Quirky Ball 实机演示", qbVideo: "Quirky Ball 2.0 实机画面", comradeGroup: "", comradeVideo: "" },
+  "index_id.html": { lang: "id", tenkeyHref: "10key/index_id.html?lang=id", more: "Selengkapnya", self: "index_id.html?lang=id", about: "about/index_en.html?lang=en", support: "support/#english", videoLabel: "Trailer 10key Survival", tenkeyTitle: "10key Survival", farewellName: "", smallFirst: true, qbGroup: "Video gameplay Quirky Ball", qbVideo: "Gameplay Quirky Ball 2.0", comradeGroup: "", comradeVideo: "" },
 };
 // The Quirky Ball logo is cut into these pieces (assets/media/home/qb-logo/<piece>.webp); home.js lands them one by one.
 const QB_PIECES = ["q", "u", "i", "r", "k", "y", "b", "a", "l1", "l2", "dot", "hex", "ball"];
@@ -197,6 +199,8 @@ const expectedCopy = {
   "index_en.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "KEYBOARD ACTION ASMR", "Play on itch.io", "Scroll down to check it out!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
   "index_de.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "TASTATUR-ACTION ASMR", "Auf itch.io spielen", "Nach unten scrollen und ansehen!", "▶ English Trailer", "https://houseduck.itch.io/10key-survival#custom-l-de", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
   "index_ja.html": ["https://apps.apple.com/app/id6797996754", "ポチサバイバー", "キーボードアクションASMR", "itch.ioでプレイ", "下にスクロールしてチェック！", "▶ 日本語トレーラー", "https://houseduck.itch.io/10key-survival#custom-l-ja", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
+  "index_zh_cn.html": ["https://apps.apple.com/app/id6797996754", "咔哒求生", "机械键盘动作 ASMR", "在 itch.io 游玩", "往下滑看看！", "▶ 简体中文预告", "https://houseduck.itch.io/10key-survival#custom-l-zhcn", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
+  "index_id.html": ["https://apps.apple.com/app/id6797996754", "10key Survival", "AKSI KEYBOARD ASMR", "Main di itch.io", "Gulir ke bawah untuk lihat!", "▶ Trailer (EN)", "https://houseduck.itch.io/10key-survival", "https://www.threads.com/@houseduck_germany", "https://www.instagram.com/sergeant_houseduck/"],
 };
 
 for (const [file, copy] of Object.entries(expectedCopy)) {
@@ -234,7 +238,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.equal(hasSideYt, file === "index.html" || file === "index_ja.html", `${file} sidebar YouTube promo only on KO/JA`);
   const hasKoThreads = html.includes("data-ko-only-threads");
   assert.equal(hasKoThreads, file === "index.html", `${file} Threads pill beside trailer & in sidebar only on KO`);
-  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : "DLD_NYvc4oE";
+  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : file === "index_zh_cn.html" ? "WxXnBfOUdQk" : "DLD_NYvc4oE";
   assert.ok(html.includes(`data-side-shorts="${expectedShorts}"`), `${file} sidebar embeds language-matched unlisted Shorts ${expectedShorts}`);
   assert.doesNotMatch(html, /studio-music\.(?:css|js)/, `${file} removes music player`);
 }

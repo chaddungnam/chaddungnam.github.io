@@ -92,8 +92,8 @@ function makeElement({ dataset = {}, attributes = {}, hidden = false } = {}) {
   return element;
 }
 
-function runBrandSite({ locale = "en", menuButton, nav } = {}) {
-  const root = makeElement({ dataset: { locale } });
+function runBrandSite({ locale = "en", locales = "", menuButton, nav } = {}) {
+  const root = makeElement({ dataset: locales ? { locale, locales } : { locale } });
   const metaTheme = { content: "" };
   const documentListeners = new Map();
   const document = {
@@ -157,8 +157,10 @@ test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball,
     "index_en.html": "https://houseduck.itch.io/10key-survival",
     "index_de.html": "https://houseduck.itch.io/10key-survival#custom-l-de",
     "index_ja.html": "https://houseduck.itch.io/10key-survival#custom-l-ja",
+    "index_zh_cn.html": "https://houseduck.itch.io/10key-survival#custom-l-zhcn",
+    "index_id.html": "https://houseduck.itch.io/10key-survival",
   };
-  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html"]) {
+  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html"]) {
     const html = read(file);
     const hero = html.match(/<section class="hd-hero"[\s\S]*?<\/section>/)[0];
     const tenkey = html.match(/<section class="hd-tenkey"[\s\S]*?<\/section>/)[0];
@@ -197,7 +199,7 @@ test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball,
 });
 
 test("home footer exposes the business inquiry address", () => {
-  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html"]) {
+  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html"]) {
     const html = read(file);
     assert.match(html, /href="mailto:business@houseduck\.in"/);
     assert.ok(html.includes("business@houseduck.in"), `${file} must show the business address`);
@@ -210,12 +212,14 @@ test("brand controls keep localized mobile-menu labels", () => {
     en: { open: "Open menu", close: "Close menu" },
     de: { open: "Menü öffnen", close: "Menü schließen" },
     ja: { open: "メニューを開く", close: "メニューを閉じる" },
+    "zh-cn": { open: "打开菜单", close: "关闭菜单", locales: "ko,en,de,ja,zh-cn,id" },
+    id: { open: "Buka menu", close: "Tutup menu", locales: "ko,en,de,ja,zh-cn,id" },
   };
 
   for (const [locale, copy] of Object.entries(labels)) {
     const menuButton = makeElement({ attributes: { "aria-expanded": "false", "aria-label": copy.open } });
     const nav = makeElement();
-    const runtime = runBrandSite({ locale, menuButton, nav });
+    const runtime = runBrandSite({ locale, locales: copy.locales, menuButton, nav });
 
     menuButton.dispatch("click");
     assert.equal(menuButton.getAttribute("aria-label"), copy.close, `${locale} open-menu label`);

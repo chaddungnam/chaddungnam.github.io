@@ -7,7 +7,7 @@ const vm = require("node:vm");
 
 const script = fs.readFileSync(path.join(__dirname, "..", "assets", "brand-site.js"), "utf8");
 
-function run({ locale, languages = ["en-US"], query = "", saved = "", pathname = "", userAgent = "" }) {
+function run({ locale, locales = "", languages = ["en-US"], query = "", saved = "", pathname = "", userAgent = "" }) {
   let replacement = "";
   const values = new Map(saved ? [["house_duck_site_language", saved]] : []);
   const localStorage = {
@@ -19,7 +19,7 @@ function run({ locale, languages = ["en-US"], query = "", saved = "", pathname =
     URLSearchParams,
     navigator: { languages, language: languages[0] || "en-US", userAgent },
     document: {
-      documentElement: { dataset: { locale } },
+      documentElement: { dataset: locales ? { locale, locales } : { locale } },
       addEventListener() {}
     },
     window: {
@@ -60,5 +60,22 @@ assert.equal(run({ locale: "ko", pathname: "/hexaworld1984/index_ko.html", langu
 const switched = run({ locale: "ja", pathname: "/about/index_ja.html", query: "?lang=en", saved: "ja" });
 assert.equal(switched.replacement, "index_en.html");
 assert.equal(switched.saved, "en");
+
+// Homepage supports Simplified Chinese (zh-cn) & Indonesian (id) via data-locales.
+const homeLocales = "ko,en,de,ja,zh-cn,id";
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-CN"] }).replacement, "index_zh_cn.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-Hans-CN"] }).replacement, "index_zh_cn.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-SG"] }).replacement, "index_zh_cn.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-TW"] }).replacement, "index_en.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["id-ID"] }).replacement, "index_id.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["in-ID"] }).replacement, "index_id.html");
+assert.equal(run({ locale: "zh-cn", locales: homeLocales, pathname: "/index_zh_cn.html", languages: ["en-US"] }).replacement, "");
+assert.equal(run({ locale: "id", locales: homeLocales, pathname: "/index_id.html", languages: ["en-US"] }).replacement, "");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/index.html", query: "?lang=zh-cn" }).replacement, "index_zh_cn.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/index.html", query: "?lang=id" }).replacement, "index_id.html");
+
+// Subpages without zh-cn/id gracefully fall back to English (never 404).
+assert.equal(run({ locale: "ko", pathname: "/about/", saved: "zh-cn", languages: ["zh-CN"] }).replacement, "index_en.html");
+assert.equal(run({ locale: "ko", pathname: "/quirky-ball/", saved: "id", languages: ["id-ID"] }).replacement, "index_en.html");
 
 console.log("brand language routing: PASS");

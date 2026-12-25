@@ -243,7 +243,7 @@ button {
   top: calc(100% + 9px);
   right: 0;
   display: grid;
-  min-width: 172px;
+  min-width: 204px;
   overflow: hidden;
   padding: 7px;
   border: 1px solid var(--line);
@@ -254,10 +254,11 @@ button {
 
 .site-nav .language-menu a {
   min-height: 44px;
-  padding: 0 11px;
+  padding: 0 14px;
   border-radius: 10px;
   letter-spacing: 0;
   text-transform: none;
+  white-space: nowrap;
 }
 
 .site-nav .language-menu a::after {

@@ -23,7 +23,7 @@ const expectedHashes = {
 
 // The House Duck home is centred on 10key Survival (owner 2026-10-23); the Quirky Ball playable demo no longer launches from it.
 // The immutable snapshot and the site wrapper stay in the repository for later reuse.
-const homePages = ["index.html", "index_en.html", "index_de.html", "index_ja.html"];
+const homePages = ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html"];
 
 assert.ok(existsSync(snapshotDir), "play/quirky-ball snapshot directory must exist");
 assert.ok(existsSync(join(__dirname, "..", ".gdignore")), "parent Godot scans must not recreate website import sidecars");

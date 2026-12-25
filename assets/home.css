@@ -70,7 +70,8 @@ body[data-page="studio"] :focus-visible { outline: 3px solid var(--hd-crt); outl
 .hd-chip { text-transform: none; }
 /* Monospace has no Hangul or kana: CJK micro labels use the text face, without the wide Latin tracking. */
 :lang(ko) :is(.hd-micro, .hd-eyebrow, .hd-chip, .hd-research-total > span:first-child, .hd-research-count > span, .hd-farewell-name),
-:lang(ja) :is(.hd-micro, .hd-eyebrow, .hd-chip, .hd-research-total > span:first-child, .hd-research-count > span, .hd-farewell-name) {
+:lang(ja) :is(.hd-micro, .hd-eyebrow, .hd-chip, .hd-research-total > span:first-child, .hd-research-count > span, .hd-farewell-name),
+:lang(zh-Hans) :is(.hd-micro, .hd-eyebrow, .hd-chip, .hd-research-total > span:first-child, .hd-research-count > span, .hd-farewell-name) {
   font-family: var(--hd-font);
   font-size: 12.5px;
   letter-spacing: .01em;
@@ -800,8 +801,9 @@ body[data-page="studio"] .footer-links a:focus-visible { color: #fff; background
   .youtube-card canvas { display: none; }
 }
 
-/* Japanese has no spaces between words: keep-all would break lines only at punctuation. */
-html:lang(ja) body[data-page="studio"] * { word-break: normal; line-break: strict; }
+/* Japanese and Chinese have no spaces between words: keep-all would break lines only at punctuation. */
+html:lang(ja) body[data-page="studio"] *,
+html:lang(zh-Hans) body[data-page="studio"] * { word-break: normal; line-break: strict; }
 
 /* Long German compounds (e.g. "Entwicklungsraum") must not push narrow phones sideways. */
 html:lang(de) body[data-page="studio"] .hd-title { hyphens: auto; overflow-wrap: anywhere; }

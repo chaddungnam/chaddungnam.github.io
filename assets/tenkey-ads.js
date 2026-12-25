@@ -39,14 +39,17 @@
     window.gtag("event", "conversion", { send_to: SEND_TO });
   }
 
-  var lang = (document.documentElement.lang || "en").slice(0, 2);
+  var rawLang = String(document.documentElement.lang || "en").toLowerCase().trim();
+  var lang = /^zh-(cn|sg|hans)/.test(rawLang) ? "zh-cn" : rawLang.slice(0, 2);
   var T = {
     ko: { text: "광고를 보고 온 방문이 사전예약으로 이어지는지 세기 위해 Google 광고 측정 쿠키를 써도 될까요? 이 쿠키로는 이메일 주소를 Google에 보내지 않아요.", yes: "허용", no: "거부", more: "자세히" },
     en: { text: "May we use a Google Ads measurement cookie to count whether visits from our ads lead to pre-registrations? This cookie never sends your email address to Google.", yes: "Allow", no: "Decline", more: "Details" },
     de: { text: "Dürfen wir ein Google-Ads-Messcookie verwenden, um zu zählen, ob Besuche über unsere Anzeigen zu Vorregistrierungen führen? Über dieses Cookie wird deine E-Mail-Adresse nie an Google gesendet.", yes: "Erlauben", no: "Ablehnen", more: "Details" },
     ja: { text: "広告から来た訪問が事前登録につながったかを数えるために、Google広告の測定用Cookieを使ってもよいですか？このCookieでメールアドレスがGoogleに送られることはありません。", yes: "許可", no: "拒否", more: "詳細（英語）" },
-    zh: { text: "我們可以使用 Google Ads 成效衡量 Cookie，來計算從廣告進站的訪客是否完成事前預約嗎？這個 Cookie 不會把你的電子郵件地址傳給 Google。", yes: "允許", no: "拒絕", more: "詳細說明（英文）" }
-  }[lang === "ko" || lang === "de" || lang === "ja" || lang === "zh" ? lang : "en"];
+    zh: { text: "我們可以使用 Google Ads 成效衡量 Cookie，來計算從廣告進站的訪客是否完成事前預約嗎？這個 Cookie 不會把你的電子郵件地址傳給 Google。", yes: "允許", no: "拒絕", more: "詳細說明（英文）" },
+    "zh-cn": { text: "是否允许使用 Google Ads 效果统计 Cookie，以统计通过广告访问的转化情况？该 Cookie 不会向 Google 发送你的邮箱地址。", yes: "允许", no: "拒绝", more: "详情（英文）" },
+    id: { text: "Boleh kami memakai cookie pengukuran Google Ads untuk menghitung kunjungan dari iklan? Cookie ini tidak pernah mengirim alamat email kamu ke Google.", yes: "Izinkan", no: "Tolak", more: "Detail (EN)" }
+  }[lang === "ko" || lang === "de" || lang === "ja" || lang === "zh" || lang === "zh-cn" || lang === "id" ? lang : "en"];
   var privacy = lang === "ko" ? "/privacy/ko.html#10key-prereg" : lang === "de" ? "/privacy/de.html#10key-prereg" : "/privacy/en.html#10key-prereg";
 
   var bar = null;

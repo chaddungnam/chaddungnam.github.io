@@ -15,6 +15,7 @@ The `*-light.svg` files are House Duck custom variants explicitly requested by t
 
 `app-store-{ko,en,de,ja,zh}.svg` are the unmodified official black "Download on the App Store" badges, downloaded
 2026-11-18 from Apple Marketing Tools (https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/{ko-kr,en-us,de-de,ja-jp,zh-tw}).
+`app-store-{zh-cn,id}.svg` were downloaded unmodified 2026-12-25 from Apple Marketing Tools (`black/{zh-cn,id-id}`).
 Apple: use only the official badge, do not modify it, keep it at least 40px high on screen, keep clear space around it
 (at least one-tenth of its height), and show it only where the app is actually available on the App Store.
 

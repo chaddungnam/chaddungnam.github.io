@@ -908,16 +908,6 @@ body.tk-page .tkm-intro-lockup .tkm-speech-cue:focus-visible,
   object-fit: cover;
   border: 1.5px solid rgba(255, 210, 63, .60);
 }
-.tkm-teaser-badge {
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(255, 42, 68, .14);
-  border: 1px solid rgba(255, 78, 88, .38);
-  color: #ff949c;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: .08em;
-}
 .tkm-teaser-stage {
   position: relative;
   width: 100%;

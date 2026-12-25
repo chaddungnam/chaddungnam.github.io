@@ -4,16 +4,31 @@
   if (typeof document === "undefined") return;
 
   var root = document.documentElement;
-  var supportedLanguages = ["ko", "en", "de", "ja"];
+  var supportedLanguages = root.dataset.locales
+    ? String(root.dataset.locales).split(",").map(function (item) { return item.trim().toLowerCase(); }).filter(Boolean)
+    : ["ko", "en", "de", "ja"];
   root.dataset.theme = "light";
 
   function normalizeLanguage(value) {
-    var language = String(value || "").toLowerCase().split("-")[0];
-    return supportedLanguages.indexOf(language) >= 0 ? language : "";
+    var raw = String(value || "").toLowerCase().trim().replace(/_/g, "-");
+    if (!raw) return "";
+    var candidate = "";
+    if (/^zh-(cn|sg|hans)(?:-|$)/.test(raw)) {
+      candidate = "zh-cn";
+    } else if (/^zh-(tw|hk|mo|hant)(?:-|$)/.test(raw)) {
+      candidate = "zh";
+    } else if (raw === "zh") {
+      candidate = supportedLanguages.indexOf("zh-cn") >= 0 ? "zh-cn" : "zh";
+    } else if (/^(?:id|in)(?:-|$)/.test(raw)) {
+      candidate = "id";
+    } else {
+      candidate = raw.split("-")[0];
+    }
+    return supportedLanguages.indexOf(candidate) >= 0 ? candidate : "";
   }
 
   function languageFile(language) {
-    return language === "ko" ? "index.html" : "index_" + language + ".html";
+    return language === "ko" ? "index.html" : "index_" + language.replace(/-/g, "_") + ".html";
   }
 
   var requestedLanguage = normalizeLanguage(
@@ -36,6 +51,14 @@
     ja: {
       menuOpen: "メニューを開く",
       menuClose: "メニューを閉じる",
+    },
+    "zh-cn": {
+      menuOpen: "打开菜单",
+      menuClose: "关闭菜单",
+    },
+    id: {
+      menuOpen: "Buka menu",
+      menuClose: "Tutup menu",
     },
   };
   var controlCopy = controlLabels[locale] || controlLabels.en;

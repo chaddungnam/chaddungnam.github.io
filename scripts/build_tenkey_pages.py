@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Build all five localized 10key Survival detail pages (ko, en, de, ja, zh) cleanly.
+"""Build all seven localized 10key Survival detail pages (ko, en, de, ja, zh, zh-cn, id) cleanly.
 
-Preserves every page's exact <head> SEO metadata, Open Graph tags, JSON-LD, and hreflang while
-unifying the v3 minimal layout:
+Preserves every page's exact <head> SEO metadata, Open Graph tags, JSON-LD, while synchronizing
+hreflang alternates, browser language router, and the v5 minimal layout:
   - Fixed header matching houseduck.in (transparent over hero, expandable <details class="language-picker">, NO download CTA)
-  - Act I: Identical 6-second CRT boot opening choreography (mono->color clash loop, Robot icon + white speech bubble, early fast-forward)
-  - Act II: Left CRT monitor (official #FA5C5C itch.io keycap) + Stores (rainbow loop + external link badge) | Right Click-to-Play Multi-Language Teaser Shorts Player (zero GIFs!)
+  - Act I: Identical 4.5s CRT boot opening choreography (mono->color clash loop, Robot icon + white speech bubble, early fast-forward)
+  - Act II: Left CRT monitor (official #FA5C5C itch.io keycap) + Stores (rainbow loop + external link badge) | Right Click-to-Play Multi-Language Trailer Shorts Player (zero TEASER badge, zero GIFs)
   - Footer: High-contrast visible Terms, Privacy Policy, Odds, Impressum, Licenses, Support
 """
 import re
@@ -18,6 +18,29 @@ THREADS_SVG = '<svg class="hd-brand-ico hd-ico-threads" viewBox="0 0 192 192" wi
 IG_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>'
 ITCH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.13 1.338C2.08 1.96.02 4.328 0 4.95v1.03c0 1.303 1.22 2.45 2.325 2.45 1.33 0 2.436-1.102 2.436-2.41 0 1.308 1.07 2.41 2.4 2.41 1.328 0 2.362-1.102 2.362-2.41 0 1.308 1.137 2.41 2.466 2.41h.024c1.33 0 2.466-1.102 2.466-2.41 0 1.308 1.034 2.41 2.363 2.41 1.33 0 2.4-1.102 2.4-2.41 0 1.308 1.106 2.41 2.435 2.41C22.78 8.43 24 7.282 24 5.98V4.95c-.02-.62-2.082-2.99-3.13-3.612-3.253-.114-5.508-.134-8.87-.133-3.362 0-7.945.053-8.87.133zm6.376 6.477a2.74 2.74 0 0 1-.468.602c-.5.49-1.19.795-1.947.795a2.786 2.786 0 0 1-1.95-.795c-.182-.178-.32-.37-.446-.59-.127.222-.303.412-.486.59a2.788 2.788 0 0 1-1.95.795c-.092 0-.187-.025-.264-.052-.107 1.113-.152 2.175-.168 2.95v.005l-.006 1.167c.02 2.334-.23 7.564 1.03 8.85 1.952.454 5.545.662 9.15.663 3.605 0 7.198-.21 9.15-.664 1.26-1.284 1.01-6.514 1.03-8.848l-.006-1.167v-.004c-.016-.776-.06-1.838-.168-2.951-.077.027-.172.052-.263.052a2.788 2.788 0 0 1-1.95-.795c-.184-.178-.36-.368-.486-.59-.127.22-.265.412-.447.59a2.786 2.786 0 0 1-1.95.794c-.756 0-1.446-.304-1.946-.794a2.74 2.74 0 0 1-.469-.602 2.78 2.78 0 0 1-.49.602 2.786 2.786 0 0 1-1.95.794h-.12a2.786 2.786 0 0 1-1.95-.794 2.78 2.78 0 0 1-.49-.602zm-.448 2.576c.794 0 1.503.001 2.382.93h1.12c.879-.93 1.588-.93 2.382-.93 1.258 0 2.362 1.06 2.362 2.362 0 .454-.12.9-.356 1.298l.95 3.694c.233.903-.043 1.883-.912 2.132-.868.248-1.693-.18-2.062-1.014l-.932-2.094c-.787.12-1.565.174-2.062.174-.497 0-1.275-.054-2.062-.174l-.932 2.094c-.37.834-1.194 1.262-2.062 1.014-.869-.25-1.145-1.23-.912-2.132l.95-3.694a2.473 2.473 0 0 1-.356-1.298c0-1.302 1.104-2.362 2.362-2.362zm2.942 2.323l-1.95 2.043h1.16v1.696h1.58v-1.696h1.16l-1.95-2.043z"/></svg>'
 STEAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.67l6.43 2.66a3.43 3.43 0 0 1 1.94-.6c.06 0 .13 0 .19.01l2.86-4.14v-.06a4.58 4.58 0 1 1 4.58 4.58h-.11l-4.08 2.91v.14a3.44 3.44 0 0 1-6.82.68L.46 14.9A12 12 0 1 0 11.98 0z"/></svg>'
+
+TENKEY_ROUTER_SCRIPT = (
+    '<script>/* 10key language routing (owner 2026-12-25): ?lang=ko|en|de|ja|zh|zh-cn|id picks the page; '
+    'without it the browser language does (Traditional Chinese zh-TW/HK/MO/Hant -> zh, Simplified Chinese zh-CN/SG/Hans -> zh-cn, '
+    'Indonesian id/in -> id, Japanese, German, Korean; everything else English). */'
+    'try{var q=new URLSearchParams(location.search),r=String(q.get("lang")||"").toLowerCase().replace(/_/g,"-"),'
+    'h=location.pathname.split("/").pop()||"index.html",'
+    'P={ko:"index.html",en:"index_en.html",de:"index_de.html",ja:"index_ja.html",zh:"index_zh.html","zh-cn":"index_zh_cn.html",id:"index_id.html"};'
+    'var l=/^zh-(cn|sg|hans)/.test(r)?"zh-cn":/^zh-(tw|hk|mo|hant)/.test(r)?"zh":r==="in"?"id":r;'
+    'if(!l&&/bot|crawl|spider|slurp|inspectiontool|lighthouse|yeti|facebookexternalhit/i.test(navigator.userAgent||""))l="-";'
+    'if(!l){var n=String(navigator.language||"").toLowerCase().replace(/_/g,"-");'
+    'l=n.indexOf("ko")===0?"ko":/^zh-(tw|hk|mo|hant)/.test(n)?"zh":/^zh(?:-|$)/.test(n)?"zh-cn":/^(?:id|in)(?:-|$)/.test(n)?"id":n.indexOf("ja")===0?"ja":n.indexOf("de")===0?"de":"en";}'
+    'if(P[l]&&P[l]!==h)location.replace(P[l]+location.search+location.hash);}catch(e){}</script>'
+)
+
+HREFLANG_BLOCK = """  <link rel="alternate" hreflang="ko" href="https://houseduck.in/10key/">
+  <link rel="alternate" hreflang="en" href="https://houseduck.in/10key/index_en.html">
+  <link rel="alternate" hreflang="de" href="https://houseduck.in/10key/index_de.html">
+  <link rel="alternate" hreflang="ja" href="https://houseduck.in/10key/index_ja.html">
+  <link rel="alternate" hreflang="zh-Hant" href="https://houseduck.in/10key/index_zh.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://houseduck.in/10key/index_zh_cn.html">
+  <link rel="alternate" hreflang="id" href="https://houseduck.in/10key/index_id.html">
+  <link rel="alternate" hreflang="x-default" href="https://houseduck.in/10key/index_en.html">"""
 
 PAGES = [
     {
@@ -55,7 +78,7 @@ PAGES = [
         "share_copy": "링크 복사",
         "teaser_key": "ko",
         "teaser_id": "zu7ADdtnHeA",
-        "teaser_label": "한국어 티저",
+        "teaser_label": "한국어 예고편",
         "teaser_play_cta": "▶ 클릭해서 바로 재생",
         "fine": 'Android 무료 · iOS 유료(프로모션 변동) · 인앱·확률형 포함 · <a href="odds/ko.html">확률 정보</a>',
         "footer_aria": "약관과 지원",
@@ -106,7 +129,7 @@ PAGES = [
         "share_copy": "Copy link",
         "teaser_key": "en",
         "teaser_id": "DLD_NYvc4oE",
-        "teaser_label": "English Teaser",
+        "teaser_label": "English Trailer",
         "teaser_play_cta": "▶ Click to play",
         "fine": 'Android free · iOS paid (promo varies) · IAP &amp; draws · <a href="odds/en.html">Odds</a>',
         "footer_aria": "Terms and support",
@@ -157,7 +180,7 @@ PAGES = [
         "share_copy": "Link kopieren",
         "teaser_key": "en",
         "teaser_id": "DLD_NYvc4oE",
-        "teaser_label": "English Teaser",
+        "teaser_label": "English Trailer",
         "teaser_play_cta": "▶ Zum Abspielen klicken",
         "fine": 'Android gratis · iOS kostenpflichtig (Aktion vorbehalten) · IAP · <a href="odds/de.html">Wahrscheinlichkeiten</a>',
         "footer_aria": "Rechtliches und Support",
@@ -208,7 +231,7 @@ PAGES = [
         "share_copy": "リンクをコピー",
         "teaser_key": "ja",
         "teaser_id": "f5Jjwq0-doo",
-        "teaser_label": "日本語ティザー",
+        "teaser_label": "日本語トレーラー",
         "teaser_play_cta": "▶ クリックして再生",
         "fine": 'Android無料 · iOS有料（セール変動）· 課金・抽選あり · <a href="odds/ja.html">確率情報</a>',
         "footer_aria": "規約とサポート",
@@ -227,7 +250,7 @@ PAGES = [
     {
         "file": "10key/index_zh.html",
         "code": "zh",
-        "code_label": "中文",
+        "code_label": "繁中",
         "skip": "跳至主要內容",
         "menu_aria": "開啟選單",
         "nav_aria": "主要導覽",
@@ -275,6 +298,108 @@ PAGES = [
         "home_foot_label": "House Duck 首頁",
         "ads_label": "廣告衡量設定",
     },
+    {
+        "file": "10key/index_zh_cn.html",
+        "code": "zh-cn",
+        "code_label": "简中",
+        "skip": "跳至正文",
+        "menu_aria": "打开菜单",
+        "nav_aria": "主导航",
+        "lang_aria": "选择语言",
+        "home_href": "../index_zh_cn.html?lang=zh-cn",
+        "home_aria": "House Duck 首页",
+        "games_href": "../index_zh_cn.html?lang=zh-cn#games",
+        "games_label": "游戏",
+        "press_href": "press/en.html",
+        "press_label": "媒体资料",
+        "support_href": "/support/?game=tenkey&amp;lang=en",
+        "support_label": "支持",
+        "sr_title": "10key Survival 咔哒求生",
+        "ktitle": "咔哒求生",
+        "sec_title": "咔哒求生",
+        "pitch": "机械键盘动作 ASMR",
+        "bubble": "往下滑看看！ ↓",
+        "gp_svg": "/assets/store-badges/google-play-en.svg",
+        "gp_alt": "Google Play 下载",
+        "ap_svg": "/assets/store-badges/app-store-zh-cn.svg",
+        "ap_alt": "App Store 下载",
+        "free_cap": "完整版免费",
+        "event_cap": "限时免费",
+        "ct": "site_zh_cn",
+        "itch_href": "https://houseduck.itch.io/10key-survival#custom-l-zhcn",
+        "itch_label": "在 itch.io 游玩",
+        "has_threads_pill": False,
+        "share_open": "分享",
+        "share_copy": "复制链接",
+        "teaser_key": "zh-cn",
+        "teaser_id": "WxXnBfOUdQk",
+        "teaser_label": "简体中文预告",
+        "teaser_play_cta": "▶ 点击立即播放",
+        "fine": 'Android 免费 · iOS 付费（活动期间变动）· 含内购与随机道具 · <a href="odds/zh.html">概率公示</a>',
+        "footer_aria": "法律条款与支持",
+        "terms_href": "terms/en.html",
+        "terms_label": "使用条款（英文）",
+        "privacy_href": "/privacy/en.html#section-13",
+        "privacy_label": "隐私政策（英文）",
+        "odds_href": "odds/zh.html",
+        "odds_label": "概率公示",
+        "licenses_label": "开源许可",
+        "impressum_href": "/impressum/en.html",
+        "ai_label": "AI 政策",
+        "home_foot_label": "House Duck 首页",
+        "ads_label": "广告统计设置",
+    },
+    {
+        "file": "10key/index_id.html",
+        "code": "id",
+        "code_label": "ID",
+        "skip": "Langsung ke konten",
+        "menu_aria": "Buka menu",
+        "nav_aria": "Navigasi utama",
+        "lang_aria": "Pilih bahasa",
+        "home_href": "../index_id.html?lang=id",
+        "home_aria": "Beranda House Duck",
+        "games_href": "../index_id.html?lang=id#games",
+        "games_label": "Game",
+        "press_href": "press/en.html",
+        "press_label": "Press Kit",
+        "support_href": "/support/?game=tenkey&amp;lang=en",
+        "support_label": "Bantuan",
+        "sr_title": "10key Survival",
+        "ktitle": "",
+        "sec_title": "10key Survival",
+        "pitch": "AKSI KEYBOARD ASMR",
+        "bubble": "Gulir ke bawah untuk lihat! ↓",
+        "gp_svg": "/assets/store-badges/google-play-en.svg",
+        "gp_alt": "Unduh di Google Play",
+        "ap_svg": "/assets/store-badges/app-store-id.svg",
+        "ap_alt": "Unduh di App Store",
+        "free_cap": "VERSI PENUH · GRATIS",
+        "event_cap": "EVENT GRATIS",
+        "ct": "site_id",
+        "itch_href": "https://houseduck.itch.io/10key-survival",
+        "itch_label": "Main di itch.io",
+        "has_threads_pill": False,
+        "share_open": "Bagikan",
+        "share_copy": "Salin tautan",
+        "teaser_key": "en",
+        "teaser_id": "DLD_NYvc4oE",
+        "teaser_label": "English Trailer",
+        "teaser_play_cta": "▶ Klik untuk putar",
+        "fine": 'Android gratis · iOS berbayar (promo bervariasi) · IAP &amp; gacha · <a href="odds/en.html">Peluang</a>',
+        "footer_aria": "Ketentuan dan bantuan",
+        "terms_href": "terms/en.html",
+        "terms_label": "Ketentuan (EN)",
+        "privacy_href": "/privacy/en.html#section-13",
+        "privacy_label": "Privasi (EN)",
+        "odds_href": "odds/en.html",
+        "odds_label": "Peluang",
+        "licenses_label": "Lisensi Open Source",
+        "impressum_href": "/impressum/en.html",
+        "ai_label": "AI Policy",
+        "home_foot_label": "Beranda House Duck",
+        "ads_label": "Pengaturan iklan",
+    },
 ]
 
 LANG_MENU_ITEMS = [
@@ -283,6 +408,8 @@ LANG_MENU_ITEMS = [
     ("de", "index_de.html?lang=de", "de", "de", "Deutsch"),
     ("ja", "index_ja.html?lang=ja", "ja", "ja", "日本語"),
     ("zh", "index_zh.html?lang=zh", "zh-Hant", "zh-Hant", "繁體中文"),
+    ("zh-cn", "index_zh_cn.html?lang=zh-cn", "zh-Hans", "zh-Hans", "简体中文"),
+    ("id", "index_id.html?lang=id", "id", "id", "Bahasa Indonesia"),
 ]
 
 
@@ -295,14 +422,17 @@ def build_lang_menu(active_code: str) -> str:
 
 
 def update_head(head_html: str) -> str:
-    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v4">', head_html)
-    head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
-    head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
-    head_html = head_html.replace(
-        '<script src="/assets/tenkey-ads.js?v=20261119" defer></script>',
-        '<script src="/assets/tenkey-detail.js?v=20261225-v4" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261119" defer></script>',
-        1,
+    head_html = re.sub(r'<script>/\* 10key language routing[\s\S]*?</script>', TENKEY_ROUTER_SCRIPT, head_html)
+    head_html = re.sub(
+        r'  <link rel="alternate" hreflang="ko" href="https://houseduck\.in/10key/">[\s\S]*?<link rel="alternate" hreflang="x-default" href="https://houseduck\.in/10key/index_en\.html">',
+        HREFLANG_BLOCK,
+        head_html,
     )
+    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-v5">', head_html)
+    head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261225-i18n" defer></script>', head_html)
+    head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261225-v5" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
+    head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
     return head_html
 
 
@@ -386,7 +516,6 @@ def render_body(p: dict) -> str:
             <div class="tkm-teaser-card" data-tkm-teaser="{p["teaser_key"]}">
               <div class="tkm-teaser-head">
                 <span class="tkm-teaser-brand">{YT_SVG}<img class="tkm-duck" src="/assets/house-duck-logo-96.webp" width="26" height="26" alt="" decoding="async"><span data-tkm-teaser-label>{p["teaser_label"]}</span></span>
-                <span class="tkm-teaser-badge">TEASER</span>
               </div>
               <div class="tkm-teaser-stage" data-tkm-teaser-stage>
                 <button type="button" class="tkm-teaser-play" data-tkm-teaser-play aria-label="{p["teaser_label"]}">
@@ -395,7 +524,7 @@ def render_body(p: dict) -> str:
                   <span class="tkm-teaser-play-cta">{p["teaser_play_cta"]}</span>
                 </button>
               </div>
-              <div class="tkm-teaser-langs" data-hover-wave role="group" aria-label="Teaser language">{teaser_lang_btns}</div>
+              <div class="tkm-teaser-langs" data-hover-wave role="group" aria-label="Trailer language">{teaser_lang_btns}</div>
             </div>
           </div>
         </div>
