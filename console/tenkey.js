@@ -842,25 +842,27 @@
     return out;
   }
 
-  // Single Source of Truth for 10KEY issue severity grading (owner 2026-12-25: 크래시면 Critical, 에러코드별 등급).
+  // Single Source of Truth for 10KEY issue severity grading (owner 2026-12-25: Critical = 실제 크래시/저장 손상만, 멈춤 후 재개=Medium, 단순 버벅임=Low).
   const SEV_META = {
-    critical: { level: "critical", label: "Critical", rank: 4, help: "즉시 조치 필요 (이슈발생·비정상 종료·ANR·저장 이상)" },
-    high: { level: "high", label: "High", rank: 3, help: "우선 확인 필요 (스크립트·서버 오류·메모리 경고·긴 멈춤)" },
-    medium: { level: "medium", label: "Medium", rank: 2, help: "관찰·개선 권장 (실패 문구·버벅임·버그 문의)" },
-    low: { level: "low", label: "Low", rank: 1, help: "일반 참고 이슈·문의" },
+    critical: { level: "critical", label: "Critical", rank: 4, help: "즉시 조치 필요 (실제 앱 크래시·강제종료·저장 데이터 손상)" },
+    high: { level: "high", label: "High", rank: 3, help: "우선 확인 필요 (앱 종료 없는 스크립트·서버 오류·메모리 경고·결제 문의)" },
+    medium: { level: "medium", label: "Medium", rank: 2, help: "관찰·개선 권장 (일시 멈춤 후 정상 재개·화면 실패 문구·버그 문의)" },
+    low: { level: "low", label: "Low", rank: 1, help: "단순 버벅임·경미한 경고·일반 문의" },
   };
   function issueSeverity(kind, source = "", extraText = "") {
     const src = String(source || "").toLowerCase();
     const k = String(kind || "").toLowerCase().trim();
-    if (src === "crash") return SEV_META.critical;
-    if (["unclean_exit", "anr_suspect", "native_crash", "fatal", "oom", "sigsegv", "sigabrt", "save_issue", "suspect"].includes(k)) {
+    if (["unclean_exit", "native_crash", "fatal", "oom", "sigsegv", "sigabrt", "save_issue", "suspect"].includes(k)) {
       return SEV_META.critical;
     }
-    if (["script_error", "server_error", "memory_warning", "stall", "native_missing", "timeout", "auth_error", "purchase_error"].includes(k)) {
+    if (["script_error", "server_error", "memory_warning", "native_missing", "timeout", "auth_error", "purchase_error"].includes(k)) {
       return SEV_META.high;
     }
-    if (["ux_fail", "hitch", "network_retry", "warn"].includes(k)) {
+    if (["anr_suspect", "stall", "ux_fail"].includes(k)) {
       return SEV_META.medium;
+    }
+    if (["hitch", "network_retry", "warn"].includes(k)) {
+      return SEV_META.low;
     }
     if (src === "ask") {
       const txt = `${k} ${String(extraText || "")}`;
@@ -869,8 +871,9 @@
       return SEV_META.low;
     }
     if (/(crash|fatal|oom|panic|corrupt)/i.test(k)) return SEV_META.critical;
-    if (/(error|err|fail|timeout|stall|memory)/i.test(k)) return SEV_META.high;
-    if (/(warn|hitch|slow|ux)/i.test(k)) return SEV_META.medium;
+    if (/(error|err|fail|timeout|memory)/i.test(k)) return SEV_META.high;
+    if (/(anr|stall|freeze|ux)/i.test(k)) return SEV_META.medium;
+    if (/(warn|hitch|slow)/i.test(k)) return SEV_META.low;
     return SEV_META.low;
   }
   function triageState(triage) {

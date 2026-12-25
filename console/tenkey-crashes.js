@@ -74,11 +74,16 @@
     byId("tenkeyCrashGroups").innerHTML = state.groups.length
       ? state.groups.map(groupRow).join("")
       : '<tr><td colspan="9" class="empty-panel">이 기간에 보고된 이슈발생이 없습니다.</td></tr>';
-    const activeN = state.groups.filter((g) => !triageState(g.triage).resolved).length;
+    const activeGroups = state.groups.filter((g) => !triageState(g.triage).resolved);
+    const critN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(g.kinds?.[0] || g.key, "crash").level === "critical").length;
+    const highN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(g.kinds?.[0] || g.key, "crash").level === "high").length;
+    const medN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(g.kinds?.[0] || g.key, "crash").level === "medium").length;
     const nextN = state.groups.filter((g) => triageState(g.triage).pendingRelease).length;
     const doneN = state.groups.filter((g) => { const s = triageState(g.triage); return s.resolved && !s.pendingRelease; }).length;
     const parts = [`${esc(num(state.groups.length))}묶음`];
-    if (activeN > 0) parts.push(`<span class="tk-sev" data-sev="critical">Critical ${esc(num(activeN))}</span>`);
+    if (critN > 0) parts.push(`<span class="tk-sev" data-sev="critical">Critical ${esc(num(critN))}</span>`);
+    if (highN > 0) parts.push(`<span class="tk-sev" data-sev="high">High ${esc(num(highN))}</span>`);
+    if (medN > 0) parts.push(`<span class="tk-sev" data-sev="medium">Medium ${esc(num(medN))}</span>`);
     if (nextN > 0) parts.push(`<span class="tk-sev" data-sev="next-build">다음 빌드 해결 ${esc(num(nextN))}</span>`);
     if (doneN > 0) parts.push(`<span class="tk-sev" data-sev="resolved">해결됨 ${esc(num(doneN))}</span>`);
     byId("tenkeyCrashGroupsTotal").innerHTML = parts.join(" · ");

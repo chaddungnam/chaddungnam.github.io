@@ -291,6 +291,7 @@
     const admob = P.admob_api;
     const fb = P.firebase_ga4;
     const br = data?.briefing || null;
+    const openCritical1d = br ? Number(br.open_critical_1d ?? 0) : 0;
     const openCrashes1d = br ? Number(br.open_crashes_1d ?? br.open_crashes_7d ?? 0) : null;
     const nextBuild1d = br ? Number(br.next_build_crashes_1d ?? 0) : 0;
     const fixed1d = br ? Number(br.fixed_crashes_1d ?? 0) : 0;
@@ -309,13 +310,15 @@
     const pt7s = Number(P.playtime?.new_users?.d7?.avg_user_s || 0);
     const dauSub = `어제 ${num(dauYest)}명${pt7s > 0 ? ` · 7일 신규 평균 ${durShort(pt7s)}` : ""}`;
 
-    const issueChip = (openCrashes1d ?? 0) > 0
+    const issueChip = openCritical1d > 0
       ? ' <span class="tk-sev" data-sev="critical">Critical</span>'
-      : nextBuild1d > 0
-        ? ` <span class="tk-sev" data-sev="next-build">다음 빌드 해결 ${num(nextBuild1d)}</span>`
-        : fixed1d > 0
-          ? ` <span class="tk-sev" data-sev="resolved">해결됨 ${num(fixed1d)}</span>`
-          : "";
+      : (openCrashes1d ?? 0) > 0
+        ? ' <span class="tk-sev" data-sev="high">비크래시 이슈</span>'
+        : nextBuild1d > 0
+          ? ` <span class="tk-sev" data-sev="next-build">다음 빌드 해결 ${num(nextBuild1d)}</span>`
+          : fixed1d > 0
+            ? ` <span class="tk-sev" data-sev="resolved">해결됨 ${num(fixed1d)}</span>`
+            : "";
     const issueMain = openCrashes1d === null ? "확인 중" : openTotal === 0 ? (nextBuild1d > 0 ? "미처리 0건" : "모두 처리됨") : `미처리 ${num(openTotal)}건`;
     const issueSub = openCrashes1d === null
       ? "최근 1일 이슈발생·문의 집계 중"
@@ -792,20 +795,26 @@
       const openAos = hasOpenSplit ? Number(psToday.crashes_24h_open_android ?? 0) : cAos;
       const openIos = hasOpenSplit ? Number(psToday.crashes_24h_open_ios ?? 0) : cIos;
       const openCrashes = hasOpenSplit ? (openAos + openIos) : crashes;
+      const hasCritSplit = psToday && Object.hasOwn(psToday, "crashes_24h_crit_open_android");
+      const openCrit = hasCritSplit ? (Number(psToday.crashes_24h_crit_open_android ?? 0) + Number(psToday.crashes_24h_crit_open_ios ?? 0)) : 0;
       const nextAos = hasOpenSplit ? Number(psToday.crashes_24h_next_build_android ?? 0) : 0;
       const nextIos = hasOpenSplit ? Number(psToday.crashes_24h_next_build_ios ?? 0) : 0;
       const nextCrashes = nextAos + nextIos;
       const fixedCrashes = hasOpenSplit ? (Number(psToday.crashes_24h_fixed_android ?? 0) + Number(psToday.crashes_24h_fixed_ios ?? 0)) : 0;
       const instAos = Number(psToday?.installs_android ?? 0), instIos = Number(psToday?.installs_ios ?? 0);
       const runAos = Number(psToday?.runs_android ?? 0), runIos = Number(psToday?.runs_ios ?? 0);
-      const crashCard = openCrashes > 0
+      const crashCard = openCrit > 0
         ? glance("이슈발생 (24시간 · Critical)", num(openCrashes), "건",
-            psToday ? `AOS ${num(openAos)} · iOS ${num(openIos)}${nextCrashes > 0 ? ` · 다음 빌드 해결 ${num(nextCrashes)}건` : ""} · 이슈함 →` : "이슈함에서 확인 →",
-            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 미해결 이슈발생 보고 (Critical). Android ${num(openAos)}건 · iOS ${num(openIos)}건.` })
-        : nextCrashes > 0
-          ? glance("이슈발생 (24시간 · 다음 빌드 해결)", "0", "건",
-              `구빌드 ${num(nextCrashes)}건 대응 완료 (AOS ${num(nextAos)} · iOS ${num(nextIos)}) · 이슈함 →`,
-              { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 신규 미해결 이슈발생 0건. 구빌드 보고 ${num(nextCrashes)}건은 모두 다음 빌드에서 해결 반영됨.` })
+            psToday ? `실제 크래시 ${num(openCrit)}건 · AOS ${num(openAos)} · iOS ${num(openIos)} · 이슈함 →` : "이슈함에서 확인 →",
+            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시(앱 강제종료) ${num(openCrit)}건 포함 미해결 이슈발생.` })
+        : openCrashes > 0
+          ? glance("이슈발생 (24시간 · 크래시 0)", num(openCrashes), "건",
+              psToday ? `AOS ${num(openAos)} · iOS ${num(openIos)} (멈춤·오류) · 이슈함 →` : "이슈함에서 확인 →",
+              { tone: "watch", href: "#/tenkey-issues", help: `실제 앱 크래시 0건. 비치명적 스크립트 오류·일시 멈춤 후 재개 ${num(openCrashes)}건.` })
+          : nextCrashes > 0
+            ? glance("이슈발생 (24시간 · 크래시 0)", "0", "건",
+                `구빌드 ${num(nextCrashes)}건 다음 빌드 해결 (AOS ${num(nextAos)} · iOS ${num(nextIos)}) · 이슈함 →`,
+                { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 실제 앱 크래시 0건 · 신규 미해결 0건. 구빌드 보고 ${num(nextCrashes)}건은 모두 다음 빌드에서 해결 반영됨.` })
           : fixedCrashes > 0
             ? glance("이슈발생 (24시간)", "0", "건", `구빌드 ${num(fixedCrashes)}건 해결됨 · 이슈함 →`,
                 { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 신규 미해결 이슈발생 0건 (구빌드 해결 ${num(fixedCrashes)}건).` })
@@ -824,6 +833,7 @@
       const pKey = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
       const hasOpenSplit = pKey && psToday && Object.hasOwn(psToday, `crashes_24h_open_${pKey}`);
       const pCrash = hasOpenSplit ? Number(psToday[`crashes_24h_open_${pKey}`] ?? 0) : (pKey && psToday ? Number(psToday[`crashes_24h_${pKey}`] ?? crashes) : crashes);
+      const pCrit = pKey && psToday && Object.hasOwn(psToday, `crashes_24h_crit_open_${pKey}`) ? Number(psToday[`crashes_24h_crit_open_${pKey}`] ?? 0) : 0;
       const pNext = hasOpenSplit ? Number(psToday[`crashes_24h_next_build_${pKey}`] ?? 0) : 0;
       const crashScope = pKey && psToday ? "" : anyPlatform;
       byId("tenkeyGlanceToday").classList.remove("is-5");
@@ -840,13 +850,16 @@
             { help: "오늘 이번 주 자기 최고 기록을 넘겨 서버에 기록을 올린 사람. 게임은 최고 기록을 넘긴 판만 서버에 보냅니다. 몇 판 했는지는 접속 신호를 보내는 새 빌드부터 셉니다." })
           : glance("플레이", num(runs.d1), "판", `어제 하루 ${num(runs.d1_prev)}판`,
             { help: "기기·날마다 앱이 알려준 판 수의 증가분(열 때 값과 닫을 때 값의 차이)과 판마다 오는 기록 중 큰 쪽. 웹(itch)은 판마다 오는 기록으로 셉니다." }),
-        pCrash > 0
-          ? glance("이슈발생 (최근 24시간 · Critical)", num(pCrash), "건", `이슈함에서 확인${crashScope} →`,
-            { tone: "risk", href: "#/tenkey-issues", help: "최근 24시간의 미해결 이슈발생·멈춤·오류 보고 (Critical · 같은 오류 합산). 홈 키나 최근 앱에서 끈 것은 세지 않습니다." })
-          : pNext > 0
-            ? glance("이슈발생 (최근 24시간 · 다음 빌드 해결)", "0", "건", `구빌드 ${num(pNext)}건 대응 완료 · 이슈함 →`,
-              { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 신규 미해결 이슈발생 0건. 구빌드 보고 ${num(pNext)}건은 다음 빌드에서 해결 예정.` })
-            : glance("이슈발생 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (같은 오류 합산)." }),
+        pCrit > 0
+          ? glance("이슈발생 (최근 24시간 · Critical)", num(pCrash), "건", `실제 크래시 ${num(pCrit)}건 · 이슈함${crashScope} →`,
+            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시 ${num(pCrit)}건 포함 미해결 이슈발생.` })
+          : pCrash > 0
+            ? glance("이슈발생 (최근 24시간 · 크래시 0)", num(pCrash), "건", `멈춤·오류 · 이슈함${crashScope} →`,
+              { tone: "watch", href: "#/tenkey-issues", help: "실제 앱 크래시 0건. 비치명적 스크립트 오류·일시 멈춤 후 재개 보고." })
+            : pNext > 0
+              ? glance("이슈발생 (최근 24시간 · 크래시 0)", "0", "건", `구빌드 ${num(pNext)}건 다음 빌드 해결 · 이슈함 →`,
+                { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시 0건 · 구빌드 보고 ${num(pNext)}건은 다음 빌드에서 해결 예정.` })
+              : glance("이슈발생 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (같은 오류 합산)." }),
       ].join("");
     }
     const peopleWeek = versus(opened("d7"), opened("d7_prev"), "명");

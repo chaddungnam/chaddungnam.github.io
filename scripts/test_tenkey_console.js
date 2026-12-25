@@ -452,24 +452,32 @@ test("growth KPIs (PUR/CPI/ROAS/AIO/AEO) compute live values, status chips, and 
   assert.doesNotMatch(balHtml, /50\.0%|90\.0%/);
 });
 
-test("issue severity grading (Critical/High/Medium/Low), 이슈발생 rename, and 1-day default", () => {
+test("issue severity grading (Critical=real crash only, High/Medium/Low), 이슈발생 rename, and 1-day default", () => {
   const { window } = pageFixture(async () => ({ ok: true, data: SERVER_CONFIG }));
   const T = window.ConsoleTenkey;
-  assert.equal(T.issueSeverity("script_error", "crash").label, "Critical");
+  // Critical = real app crashes (unclean_exit/native_crash/oom) & save corruption only
   assert.equal(T.issueSeverity("unclean_exit", "crash").label, "Critical");
-  assert.equal(T.issueSeverity("anr_suspect", "crash").label, "Critical");
   assert.equal(T.issueSeverity("save_issue", "app").label, "Critical");
+  assert.equal(T.issueSeverity("suspect", "app").label, "Critical");
+  // Non-fatal script/server/memory errors = High (even when stored in crash_reports)
+  assert.equal(T.issueSeverity("script_error", "crash").label, "High");
   assert.equal(T.issueSeverity("script_error", "app").label, "High");
   assert.equal(T.issueSeverity("server_error", "app").label, "High");
-  assert.equal(T.issueSeverity("stall", "app").label, "High");
-  assert.equal(T.issueSeverity("hitch", "app").label, "Medium");
+  assert.equal(T.issueSeverity("memory_warning", "app").label, "High");
+  // Temporary freeze/stall that resumed without crashing = Medium
+  assert.equal(T.issueSeverity("anr_suspect", "crash").label, "Medium");
+  assert.equal(T.issueSeverity("stall", "app").label, "Medium");
   assert.equal(T.issueSeverity("ux_fail", "app").label, "Medium");
+  // Simple frame hitch & general inquiries = Low
+  assert.equal(T.issueSeverity("hitch", "app").label, "Low");
   assert.equal(T.issueSeverity("other", "ask", "결제 환불 문의").label, "High");
   assert.equal(T.issueSeverity("other", "ask", "재밌어요 응원합니다").label, "Low");
   assert.match(T.severityBadge("unclean_exit", "crash"), /data-sev="critical"[^>]*>Critical</);
-  // Next-build resolved crashes show calm '다음 빌드 해결' instead of alarming red Critical, unless regressed (back=true)
+  assert.match(T.severityBadge("anr_suspect", "crash"), /data-sev="medium"[^>]*>Medium</);
+  assert.match(T.severityBadge("hitch", "app"), /data-sev="low"[^>]*>Low</);
+  // Next-build resolved crashes show calm '다음 빌드 해결' instead of alarming severity, unless regressed (back=true)
   assert.match(
-    T.severityBadge("anr_suspect", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 50, pending_release: true, back: false }),
+    T.severityBadge("unclean_exit", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 50, pending_release: true, back: false }),
     /data-sev="next-build"[^>]*>다음 빌드 해결</
   );
   assert.match(
@@ -477,8 +485,12 @@ test("issue severity grading (Critical/High/Medium/Low), 이슈발생 rename, an
     /data-sev="resolved"[^>]*>해결됨</
   );
   assert.match(
-    T.severityBadge("script_error", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 51, pending_release: false, back: true }),
+    T.severityBadge("unclean_exit", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 51, pending_release: false, back: true }),
     /data-sev="critical"[^>]*>Critical</
+  );
+  assert.match(
+    T.severityBadge("script_error", "crash", "", { status: "fixed", fixed_in_build: 51, live_build: 51, pending_release: false, back: true }),
+    /data-sev="high"[^>]*>High</
   );
 
   const html = source("index.html");
