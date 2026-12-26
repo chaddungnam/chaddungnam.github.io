@@ -10,7 +10,7 @@
     { key: "ja", lang: "ja", label: "日本語", id: "f5Jjwq0-doo" },
     { key: "zh", lang: "zh-Hant", label: "繁體中文", id: "_0IX_JzNKt8" },
     { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" },
-    { key: "id", lang: "id", label: "Bahasa Indonesia", id: "yGZkQyy7YIc" },
+    { key: "id", lang: "id", label: "Bahasa Indonesia", id: "wtph06zrAvQ" },
     { key: "pt", lang: "pt-BR", label: "Português", id: "vvc9efW8F88" },
     { key: "th", lang: "th", label: "ไทย", id: "NMeBkzpuQxY" }
   ];

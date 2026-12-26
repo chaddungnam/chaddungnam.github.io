@@ -25,7 +25,8 @@ const TRAILER_IDS = new Set([
   "f5Jjwq0-doo", // ja v2 unlisted trailer
   "_0IX_JzNKt8", // zh-Hant v2 unlisted trailer
   "WxXnBfOUdQk", // zh-Hans v2 unlisted trailer
-  "yGZkQyy7YIc", // id v2 unlisted trailer
+  "yGZkQyy7YIc", // id v1 deprecated unlisted trailer
+  "wtph06zrAvQ", // id v2 safe unlisted trailer
   "vvc9efW8F88", // pt-BR v2 unlisted trailer
   "NMeBkzpuQxY", // th v2 unlisted trailer
 ]);

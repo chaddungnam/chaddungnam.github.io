@@ -238,7 +238,7 @@ for (const [file, copy] of Object.entries(expectedCopy)) {
   assert.equal(hasSideYt, file === "index.html" || file === "index_ja.html", `${file} sidebar YouTube promo only on KO/JA`);
   const hasKoThreads = html.includes("data-ko-only-threads");
   assert.equal(hasKoThreads, file === "index.html", `${file} Threads pill beside trailer & in sidebar only on KO`);
-  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : file === "index_zh_cn.html" ? "WxXnBfOUdQk" : file === "index_id.html" ? "yGZkQyy7YIc" : "DLD_NYvc4oE";
+  const expectedShorts = file === "index.html" ? "zu7ADdtnHeA" : file === "index_ja.html" ? "f5Jjwq0-doo" : file === "index_zh_cn.html" ? "WxXnBfOUdQk" : file === "index_id.html" ? "wtph06zrAvQ" : "DLD_NYvc4oE";
   assert.ok(html.includes(`data-side-shorts="${expectedShorts}"`), `${file} sidebar embeds language-matched unlisted Shorts ${expectedShorts}`);
   assert.doesNotMatch(html, /studio-music\.(?:css|js)/, `${file} removes music player`);
 }

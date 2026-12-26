@@ -949,7 +949,7 @@
       ja: { id: "f5Jjwq0-doo", title: "10key Survival — 日本語トレーラー" },
       zh: { id: "_0IX_JzNKt8", title: "10key Survival — 繁體中文預告" },
       "zh-cn": { id: "WxXnBfOUdQk", title: "10key Survival — 简体中文预告" },
-      id: { id: "yGZkQyy7YIc", title: "10key Survival — Trailer Bahasa Indonesia" },
+      id: { id: "wtph06zrAvQ", title: "10key Survival — Trailer Bahasa Indonesia" },
       pt: { id: "vvc9efW8F88", title: "Clique Survival — Trailer PT-BR" },
       th: { id: "NMeBkzpuQxY", title: "10key Survival — ตัวอย่างไทย" },
     };

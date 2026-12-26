@@ -267,12 +267,12 @@
       ja: { videoId: "f5Jjwq0-doo", title: "ガチで隠す気ゼロの広告動画w [ポチサバイバー]", lang: "ja", isPromo: true },
       zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
       "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true },
-      id: { videoId: "yGZkQyy7YIc", title: "Gak Usah Ngumpet, Ini Emang Iklan wkwk [10key Survival]", lang: "id", isPromo: true },
+      id: { videoId: "wtph06zrAvQ", title: "Semua Yang Cowok Demen Masuk Ke Keyboard wkwk [10key Survival]", lang: "id", isPromo: true },
       pt: { videoId: "vvc9efW8F88", title: "Tudo que homem curte socado num teclado [Clique Survival]", lang: "pt", isPromo: true },
       th: { videoId: "NMeBkzpuQxY", title: "ยัดของที่ผู้ชายคลั่งลงคีย์บอร์ดเดียว 555 [10key Survival]", lang: "th", isPromo: true }
     };
     var ALL_PROMO_IDS = {
-      zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1,
+      zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1, wtph06zrAvQ: 1,
       vvc9efW8F88: 1, NMeBkzpuQxY: 1,
       VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
     };

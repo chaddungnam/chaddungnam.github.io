@@ -556,7 +556,7 @@ def translate_main(main, lang, badges):
     main = main.replace('data-hd-shorts="ko"', f'data-hd-shorts="{trailer_key}"')
     itch_hash = {"en": "", "de": "#custom-l-de", "ja": "#custom-l-ja", "zh-cn": "#custom-l-zhcn", "id": "#custom-l-id"}.get(lang, "")
     main = main.replace("https://houseduck.itch.io/10key-survival#custom-l-ko", f"https://houseduck.itch.io/10key-survival{itch_hash}")
-    shorts_id = {"en": "DLD_NYvc4oE", "de": "DLD_NYvc4oE", "ja": "f5Jjwq0-doo", "zh-cn": "WxXnBfOUdQk", "id": "yGZkQyy7YIc"}[lang]
+    shorts_id = {"en": "DLD_NYvc4oE", "de": "DLD_NYvc4oE", "ja": "f5Jjwq0-doo", "zh-cn": "WxXnBfOUdQk", "id": "wtph06zrAvQ"}[lang]
     main = main.replace('data-side-shorts="zu7ADdtnHeA"', f'data-side-shorts="{shorts_id}"')
     main = main.replace('https://i.ytimg.com/vi/zu7ADdtnHeA/maxresdefault.jpg', f'https://i.ytimg.com/vi/{shorts_id}/maxresdefault.jpg')
     # Threads quick-link pill in #games & sidebar is Korean page ONLY (owner 2026-12-25)

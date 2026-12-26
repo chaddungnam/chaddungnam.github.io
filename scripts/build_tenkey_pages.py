@@ -383,7 +383,7 @@ PAGES = [
         "share_open": "Bagikan",
         "share_copy": "Salin tautan",
         "teaser_key": "id",
-        "teaser_id": "yGZkQyy7YIc",
+        "teaser_id": "wtph06zrAvQ",
         "teaser_label": "Trailer Bahasa Indonesia",
         "teaser_play_cta": "▶ Klik untuk putar",
         "fine": 'Android gratis · iOS berbayar (promo bervariasi) · IAP &amp; gacha · <a href="odds/en.html">Peluang</a>',
@@ -429,11 +429,11 @@ def update_head(head_html: str) -> str:
         head_html,
     )
     head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-ptth2">', head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261225-ptth1" defer></script>', head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261225-ptth1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261226-idv2" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261226-idv2" defer></script>', head_html)
     head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261225-i18n" defer></script>', head_html)
     head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261225-ptth1" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261226-idv2" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
     head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
     return head_html
 
