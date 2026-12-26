@@ -499,24 +499,29 @@
     if (!host) return;
     const rows = state.insights?.patch_compare || [];
     if (!rows.length || state.platform === "web_itch") { host.hidden = true; return; }
+    const total24h = Number(state.insights?.devices_24h_total ?? rows.reduce((s, r) => s + Number(r.devices_24h || 0), 0));
     const body = rows.map((r, idx) => {
       const adopt = Number(r.adoption_pct || 0);
       const d1 = r.d1_pct == null ? "표본 대기" : `${Number(r.d1_pct).toFixed(1)}%`;
+      const runsN = Number(r.runs || 0);
+      const avgRun = runsN > 0 && r.avg_run_s != null ? durShort(r.avg_run_s) : "—";
+      const pctUnder = runsN > 0 ? `${Number(r.pct_under_60s || 0).toFixed(1)}%` : "—";
+      const pctOver = runsN > 0 ? `${Number(r.pct_over_3m || 0).toFixed(1)}%` : "—";
       const crashes = Number(r.real_crashes || 0);
       const issueRate = Number(r.issue_rate_pct || 0);
       return `<tr class="${idx === 0 ? "is-latest" : ""}">
         <td data-label="버전"><span class="tk-ver-tag">v${esc(r.version)}${idx === 0 ? ' <span class="tk-badge" data-tone="good">최신</span>' : ""}</span></td>
         <td data-label="24h 보급률"><span class="tk-mini-meter"><span class="tk-mini-meter-track"><span class="tk-mini-meter-fill" style="width:${Math.min(100, adopt).toFixed(1)}%"></span></span><b>${esc(adopt.toFixed(1))}%</b><span class="tk-sub">${esc(num(r.devices_24h))}대</span></span></td>
         <td data-label="D1 재방문" class="tk-num"><strong>${esc(d1)}</strong>${Number(r.d1_cohort || 0) > 0 ? `<span class="tk-sub">${esc(num(r.d1_cohort))}명</span>` : ""}</td>
-        <td data-label="평균 판 시간" class="tk-num">${esc(durShort(r.avg_run_s))}<span class="tk-sub">${esc(num(r.runs))}판</span></td>
-        <td data-label="1분 미만" class="tk-num">${esc(Number(r.pct_under_60s || 0).toFixed(1))}%</td>
-        <td data-label="3분+" class="tk-num">${esc(Number(r.pct_over_3m || 0).toFixed(1))}%</td>
+        <td data-label="평균 판 시간" class="tk-num">${esc(avgRun)}<span class="tk-sub">${esc(num(runsN))}판</span></td>
+        <td data-label="1분 미만" class="tk-num">${esc(pctUnder)}</td>
+        <td data-label="3분+" class="tk-num">${esc(pctOver)}</td>
         <td data-label="이슈발생률" class="tk-num">${esc(issueRate.toFixed(1))}%<span class="tk-sub">${esc(num(r.issue_devices))}대</span></td>
         <td data-label="실제 크래시" class="tk-num"><span class="tk-badge" data-tone="${crashes > 0 ? "risk" : "good"}">${esc(num(crashes))}건</span></td>
       </tr>`;
     }).join("");
     host.hidden = false;
-    host.innerHTML = `<div class="tk-min-head"><div><h3 id="tenkeyPatchCompareTitle">패치 전후 비교 · 버전 보급률</h3><small>최근 30일 앱 버전별 보급률(24시간 활성 기기 기준), D1 재방문, 플레이시간, 이슈·실제 크래시를 나란히 비교합니다.</small></div><span class="tk-min-meta">${esc(num(rows.length))}개 버전 감지</span></div>
+    host.innerHTML = `<div class="tk-min-head"><div><h3 id="tenkeyPatchCompareTitle">패치 전후 비교 · 버전 보급률</h3><small>최근 30일 앱 버전별 보급률(최근 24시간 앱 접속 모바일 기기 기준 · 웹 제외), D1 재방문, 플레이시간, 이슈·실제 크래시를 나란히 비교합니다.</small></div><span class="tk-min-meta">${esc(num(rows.length))}개 버전 · 24h 활성 ${esc(num(total24h))}대</span></div>
       <div class="table-scroll tk-patch-table"><table><thead><tr><th>버전</th><th>24h 보급률</th><th class="tk-num">D1 재방문</th><th class="tk-num">평균 판 시간</th><th class="tk-num">1분 미만</th><th class="tk-num">3분+</th><th class="tk-num">이슈발생률</th><th class="tk-num">실제 크래시</th></tr></thead><tbody>${body}</tbody></table></div>`;
   }
   function multiLine(rows, series, tips, showAnno = false) {
@@ -850,15 +855,22 @@
         new_mobile: Number(dp.new_app || 0), players_itch: Number(dp.players_itch || 0),
         launch: Number(dp.mobile_launch || 0), tester: Number(dp.mobile_tester || 0), players_launch: Number(dp.players_launch || 0),
         u7_launch: Number(dp.u7_launch || 0), u7_mobile: Number(dp.u7_mobile || 0),
+        has_ret7: Object.hasOwn(dp, "prev7_launch"),
+        prev7_launch: Number(dp.prev7_launch || 0), ret7_launch: Number(dp.ret7_launch || 0),
+        new_launch: Object.hasOwn(dp, "new_launch") ? Number(dp.new_launch || 0) : Number(dp.new_app || 0),
+        ret_launch: Number(dp.ret_launch || 0),
+        prev7_mobile: Number(dp.prev7_mobile || 0), ret7_mobile: Number(dp.ret7_mobile || 0),
         visits: Number(w.dau || 0), app_new: Math.max(0, Number(r.new_installs || 0) - Number(w.new_installs || 0)), web_runs: Number(w.runs || 0), app_runs: Math.max(0, Number(r.runs || 0) - Number(w.runs || 0)) };
     });
-    const shareBase = (r) => (W && r.u7_mobile > 0 ? r.u7_mobile : r.players);
-    const share = (r) => { const b = shareBase(r); return b > 0 ? Math.round(Math.min(r.people, b) / b * 100) : null; };
-    // Launch view (owner 2026-12-26): rolling 7-day active mobile users (excluding web demos & pre-launch testers) as denominator.
+    const shareBase = (r) => (W && r.has_ret7 ? r.prev7_mobile : W && r.u7_mobile > 0 ? r.u7_mobile : r.players);
+    const shareNum = (r) => (W && r.has_ret7 ? r.ret7_mobile : r.people);
+    const share = (r) => { const b = shareBase(r); return b > 0 ? Math.round(Math.min(shareNum(r), b) / b * 100) : null; };
+    // Launch view (owner 2026-12-26): existing mobile users from the prior 7 days returning on that day (strictly excluding same-day new installs, web demos & pre-launch testers).
     const launchDay = String(state.dau?.launch_day || "");
     const launched = (r) => W && launchDay && String(r.day) >= launchDay;
-    const launchBase = (r) => (r.u7_launch > 0 ? r.u7_launch : r.players_launch);
-    const launchShare = (r) => { const b = launchBase(r); return b > 0 ? Math.round(Math.min(r.launch, b) / b * 100) : null; };
+    const launchBase = (r) => (r.has_ret7 ? r.prev7_launch : (r.u7_launch > 0 ? r.u7_launch : r.players_launch));
+    const launchNum = (r) => (r.has_ret7 ? r.ret7_launch : r.launch);
+    const launchShare = (r) => { const b = launchBase(r); return b > 0 ? Math.round(Math.min(launchNum(r), b) / b * 100) : null; };
 
     byId("tenkeyOverviewNotice").hidden = !noSignal && !web;
     byId("tenkeyOverviewNotice").textContent = web ? "웹(itch)은 게임 페이지를 열 때마다 새 익명 번호를 씁니다. 그래서 ‘앱을 연 사람’은 방문 수, ‘새로 설치’는 새 방문 수입니다. ‘다음 날 다시 온 비율’만은 게임 서버에 로그인한 itch 계정으로 셉니다. 판 수는 판마다 오는 기록으로 셉니다."
@@ -1068,8 +1080,8 @@
     const today = String(data.today || all.at(-1)?.day || "");
     const dauSub = byId("tenkeyDauTitle")?.nextElementSibling;
     if (dauSub) dauSub.textContent = W && launchDay
-      ? `최근 7일 내 접속한 모바일 계정(웹 데모·테스터 제외) 중 그날 플레이한 비율 (DAU ÷ 7일 순 유저)`
-      : W ? "그날 모바일 플레이어(Android + iOS, 웹 제외) ÷ 최근 7일 모바일 순 유저" : "그날 플레이어(계정) ÷ 그날까지 가입한 플레이어";
+      ? "직전 7일 모바일 기존 유저(당일 신규·웹·테스터 제외) 중 그날 재접속한 비율"
+      : W ? "직전 7일 모바일 기존 유저(당일 신규·웹 제외) 중 그날 재접속한 비율" : "그날 플레이어(계정) ÷ 그날까지 가입한 플레이어";
     byId("tenkeyDauWeek").innerHTML = daily.slice(-7).map((r) => {
       const isToday = String(r.day) === today;
       if (W && launchDay && !launched(r)) {
@@ -1079,14 +1091,30 @@
       }
       const L = W && launchDay;
       const p = L ? launchShare(r) : share(r);
-      const n = L ? r.launch : r.people, d = L ? launchBase(r) : shareBase(r);
+      const n = L ? launchNum(r) : shareNum(r), d = L ? launchBase(r) : shareBase(r);
       const text = p === null ? "—" : `${p}%`;
-      return `<li class="tk-dau-day${isToday ? " is-today" : ""}${p === null ? " is-empty" : ""}" tabindex="0" style="--share:${p ?? 0}%" aria-label="${esc(`${dayLabel(r.day)} ${num(n)}명, ${L || W ? "최근 7일 모바일" : "그날까지 가입한"} ${num(d)}명 중 ${text}`)}"
+      const exactPct = d > 0 ? `${(Math.min(n, d) / d * 100).toFixed(1)}%` : "—";
+      const dormantRet = L && r.has_ret7 ? Math.max(0, r.ret_launch - r.ret7_launch) : 0;
+      return `<li class="tk-dau-day${isToday ? " is-today" : ""}${p === null ? " is-empty" : ""}" tabindex="0" style="--share:${p ?? 0}%" aria-label="${esc(`${dayLabel(r.day)} 기존 재접속 ${num(n)}명, ${L || W ? "직전 7일 기존 모바일" : "그날까지 가입한"} ${num(d)}명 중 ${text}`)}"
         data-tip="${tip(dayLabel(r.day), L
-          ? [["그날 모바일 유저 (웹 제외)", `${num(r.launch)}명`], ["최근 7일 모바일 순 유저", `${num(d)}명`], ["비율 (DAU ÷ 7일)", text], ["참고: 출시 후 누적 계정", `${num(r.players_launch)}명`], ["참고: 테스터", `${num(r.tester)}명`], ["  Android / iOS (전체)", `${num(r.dau_android)} / ${num(r.dau_ios)}명`]]
-          : [[W ? "모바일 플레이어" : "앱을 연 사람", `${num(r.people)}명`], [W ? "최근 7일 모바일 순 유저" : "그날까지 가입한 플레이어", `${num(d)}명`], ["비율", text]],
-          L && String(r.day) === launchDay ? "출시 첫날은 들어온 사람이 모두 그날 플레이해서 100%에 가깝습니다. 다음 날부터 의미가 있습니다." : isToday ? "오늘은 아직 끝나지 않은 날" : "")}">
-        <strong>${esc(text)}</strong><span>${d > 0 ? `${esc(num(n))} / ${esc(num(d))}명` : "최근 7일 유저 없음"}</span>${W ? `<small>A ${esc(num(r.dau_android))} · i ${esc(num(r.dau_ios))}</small>` : ""}<small>${isToday ? "오늘" : esc(dayLabel(r.day))}</small></li>`;
+          ? [
+              [r.has_ret7 ? "기존 유저 재접속 (당일 신규 제외)" : "그날 모바일 유저 (웹 제외)", `${num(n)}명`],
+              [r.has_ret7 ? "직전 7일 기존 모바일 유저" : "최근 7일 모바일 순 유저", `${num(d)}명`],
+              ["재접속 비율", exactPct],
+              r.has_ret7 ? ["당일 신규 유입 (비율 제외)", `${num(r.new_launch)}명`] : null,
+              r.has_ret7 ? ["당일 전체 모바일 DAU", `${num(r.launch)}명`] : null,
+              dormantRet > 0 ? ["참고: 7일 초과 휴면 복귀", `+${num(dormantRet)}명`] : null,
+              ["  Android / iOS (전체)", `${num(r.dau_android)} / ${num(r.dau_ios)}명`],
+              ["참고: 출시 후 누적 계정", `${num(r.players_launch)}명`],
+              ["참고: 테스터", `${num(r.tester)}명`],
+            ]
+          : [
+              [W && r.has_ret7 ? "기존 유저 재접속 (신규 제외)" : W ? "모바일 플레이어" : "앱을 연 사람", `${num(n)}명`],
+              [W && r.has_ret7 ? "직전 7일 기존 모바일 유저" : W ? "최근 7일 모바일 순 유저" : "그날까지 가입한 플레이어", `${num(d)}명`],
+              ["비율", exactPct],
+            ],
+          L && String(r.day) === launchDay ? "출시 첫날은 직전 7일 기존 유저가 없어 다음 날부터 집계됩니다." : isToday ? "오늘은 아직 끝나지 않은 날 · 당일 신규 유입 제외" : "")}">
+        <strong>${esc(text)}</strong><span>${d > 0 ? `${esc(num(n))} / ${esc(num(d))}명` : (L && r.has_ret7 ? "직전 7일 없음" : "최근 7일 유저 없음")}</span>${W ? `<small>${r.has_ret7 ? `신규 +${esc(num(r.new_launch))}` : `A ${esc(num(r.dau_android))} · i ${esc(num(r.dau_ios))}`}</small>` : ""}<small>${isToday ? "오늘" : esc(dayLabel(r.day))}</small></li>`;
     }).join("");
 
     const dailyRows = daily.slice(-state.period);

@@ -220,6 +220,8 @@
           return { day: r.day, all: 20 + i, web_itch: 12 + i, android: 5, ios: 2, other: 1, unknown: 0, mobile: 7, u7: 50 + i, u3: 30 + i,
             u7_mobile: 20 + i, u3_mobile: 12 + i, u7_itch: 30 + i, u3_itch: 18 + i, players_mobile: 40 + i, players_itch: 300 + i,
             mobile_launch: on ? 4 : 0, mobile_tester: on ? 3 : 7, players_launch: on ? 5 + (2 - k) * 3 : 0, u3_launch: on ? 4 : 0, u7_launch: on ? 5 + (2 - k) * 2 : 0,
+            prev7_launch: on ? (k === 2 ? 0 : 5 + (1 - k) * 2) : 0, ret7_launch: on ? (k === 2 ? 0 : 2) : 0, new_launch: on ? (k === 2 ? 4 : 2) : 0, ret_launch: on ? (k === 2 ? 0 : 2) : 0,
+            prev7_mobile: 18 + i, ret7_mobile: 5,
             web_gamepix: 1, web_nekoland: 2, visits_itch: 15 + i, visits_gamepix: 0, visits_nekoland: 3,
             new_itch: 3, back_itch: 1, new_app: 2, back_app: 1, new_other: 0, back_other: 0 }; }) }; }
       // money per purchase and totals (synthetic dummy data): first fixture purchase uses store-reported revenue, second uses estimate

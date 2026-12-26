@@ -608,13 +608,15 @@ test("overview (owner 2026-11-24 launch): the default view counts DAU on the mob
   await expect(today.nth(0)).toHaveAttribute("data-tip", new RegExp(`출시 후 ${last.mobile_launch}명 · 테스터 ${last.mobile_tester}명`));
   await expect(today.nth(1).locator(".tk-glance-value")).toHaveText(`${want.installs}명`);
   await expect(today.nth(2).locator(".tk-glance-value")).toHaveText(`${want.runs}판`);
-  // 최근 7일 DAU (owner 12-26): rolling 7-day active mobile users (excluding web demos & pre-launch testers).
+  // 최근 7일 DAU (owner 12-26): returning existing mobile users from prior 7 days (strictly excluding same-day new installs, web demos & pre-launch testers).
   await expect(page.locator("#tenkeyDauTitle")).toHaveText("최근 7일 DAU");
-  await expect(page.locator("#tenkeyDauTitle + small")).toContainText("최근 7일 내 접속한 모바일 계정");
+  await expect(page.locator("#tenkeyDauTitle + small")).toContainText("당일 신규");
   const cells = await page.locator("#tenkeyDauWeek .tk-dau-day").evaluateAll((els) => els.map((c) => `${c.querySelector("strong").textContent}|${c.querySelector("span").textContent}`));
-  expect(cells).toEqual(want.days.map((d) => (d.u7_launch > 0
-    ? `${Math.round(d.mobile_launch / d.u7_launch * 100)}%|${d.mobile_launch} / ${d.u7_launch}명`
-    : `출시 전|테스터 ${d.mobile_tester}명`)));
+  expect(cells).toEqual(want.days.map((d) => (d.mobile_launch === 0 && d.prev7_launch === 0 && d.new_launch === 0
+    ? `출시 전|테스터 ${d.mobile_tester}명`
+    : d.prev7_launch > 0
+      ? `${Math.round(d.ret7_launch / d.prev7_launch * 100)}%|${d.ret7_launch} / ${d.prev7_launch}명`
+      : `—|직전 7일 없음`)));
   expect(cells.filter((c) => c.startsWith("출시 전")).length).toBe(4);
   // charts: mobile (DAU + app installs), Android · iOS, itch reference; nothing about pre-registration on the page
   await expect(page.locator("#tenkeyOverviewCharts > .ov-card")).toHaveCount(5);  // + 스토어 평점 · 리뷰
