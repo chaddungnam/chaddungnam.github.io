@@ -86,6 +86,7 @@
     ambiguous: "같은 문의 번호가 둘 이상이라 고를 수 없습니다. 서버에서 직접 확인해 주세요.",
     invalid_webhook: "웹훅 주소는 허용된 HTTPS 주소(ntfy·Discord·Slack 등 공개 호스트)여야 합니다.",
     invalid_signal_phone: "시그널 번호(+국가번호 포함) 또는 CallMeBot UUID 형식을 확인해 주세요.",
+    invalid_schedule: "발송 시작 시각은 마감 시각보다 늦을 수 없으며, 간격(1~12시간)·최대 횟수(1~24회) 범위를 확인해 주세요.",
     invalid_segment: "푸시 대상 세그먼트를 다시 선택해 주세요.",
     invalid_reason: "푸시 알림 분류를 다시 선택해 주세요.",
     invalid_copy: "푸시 제목과 본문을 모두 입력해 주세요.",
@@ -767,6 +768,27 @@
     }
   }
 
+  function updateOpsSchedulePreview(sentToday = null) {
+    const form = byId("tenkeyOpsAlertsForm");
+    const box = byId("tenkeyOpsSchedulePreview");
+    if (!form || !form.elements || !box) return;
+    const f = form.elements;
+    const sh = Math.max(0, Math.min(23, Number(f.active_start_hour?.value ?? 9)));
+    const eh = Math.max(0, Math.min(23, Number(f.active_end_hour?.value ?? 18)));
+    const iv = Math.max(1, Math.min(12, Number(f.interval_hours?.value ?? 3)));
+    const mx = Math.max(1, Math.min(24, Number(f.max_per_day?.value ?? 4)));
+    if (sh > eh) {
+      box.textContent = "시작 시각은 마감 시각보다 빠르거나 같아야 합니다.";
+      return;
+    }
+    const slots = [];
+    for (let h = sh; h <= eh && slots.length < mx; h += iv) {
+      slots.push(`${String(h).padStart(2, "0")}:00`);
+    }
+    const sentPart = sentToday != null ? ` · 오늘 ${num(sentToday)}/${num(mx)}회 발송` : "";
+    box.textContent = `독일시간(베를린) 기준 매일 ${slots.join(" · ")} (하루 최대 ${mx}회 · 야간 완전 무음${sentPart})`;
+  }
+
   function fillOpsAlerts(data) {
     const form = byId("tenkeyOpsAlertsForm");
     if (!form || !form.elements) return;
@@ -786,7 +808,11 @@
     if (f.daily_digest_enabled) f.daily_digest_enabled.checked = cfg.daily_digest_enabled !== false;
     if (f.alert_dau_drop_pct) f.alert_dau_drop_pct.value = cfg.alert_dau_drop_pct ?? 30;
     if (f.alert_server_err_spike) f.alert_server_err_spike.value = cfg.alert_server_err_spike ?? 20;
-    if (f.daily_digest_hour_utc) f.daily_digest_hour_utc.value = cfg.daily_digest_hour_utc ?? 0;
+    if (f.active_start_hour) f.active_start_hour.value = cfg.active_start_hour ?? 9;
+    if (f.active_end_hour) f.active_end_hour.value = cfg.active_end_hour ?? 18;
+    if (f.interval_hours) f.interval_hours.value = cfg.interval_hours ?? 3;
+    if (f.max_per_day) f.max_per_day.value = cfg.max_per_day ?? 4;
+    updateOpsSchedulePreview(cfg.sent_today ?? 0);
 
     const st = byId("tenkeyOpsAlertsState");
     if (st) {
@@ -856,7 +882,10 @@
         daily_digest_enabled: Boolean(f.daily_digest_enabled?.checked),
         alert_dau_drop_pct: Number(f.alert_dau_drop_pct?.value || 30),
         alert_server_err_spike: Number(f.alert_server_err_spike?.value || 20),
-        daily_digest_hour_utc: Number(f.daily_digest_hour_utc?.value || 0),
+        active_start_hour: Number(f.active_start_hour?.value ?? 9),
+        active_end_hour: Number(f.active_end_hour?.value ?? 18),
+        interval_hours: Number(f.interval_hours?.value ?? 3),
+        max_per_day: Number(f.max_per_day?.value ?? 4),
       });
       await loadOpsAlerts();
       setMessage("tenkeyOpsAlertsMessage", res?.ok ? "자동 알림 설정을 저장했습니다." : "설정을 저장했습니다.");
@@ -898,6 +927,11 @@
       byId("tenkeyHotfixReset")?.addEventListener("click", () => fillHotfix({}));
       byId("tenkeyDummyTrickForm")?.addEventListener("submit", submitDummyTrick);
       byId("tenkeyOpsAlertsForm")?.addEventListener("submit", submitOpsAlerts);
+      byId("tenkeyOpsAlertsForm")?.addEventListener("input", (event) => {
+        if (["active_start_hour", "active_end_hour", "interval_hours", "max_per_day"].includes(event.target?.name)) {
+          updateOpsSchedulePreview();
+        }
+      });
       byId("tenkeyOpsAlertsTest")?.addEventListener("click", testOpsAlerts);
     }
     loadConfig();

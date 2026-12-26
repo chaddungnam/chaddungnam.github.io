@@ -1330,13 +1330,22 @@
               </div>
             </div>
           </details>
+          <div class="tk-alert-box">
+            <h3>발송 시간 · 주기 (독일시간 베를린 기준 · 야간 발송 차단)</h3>
+            <div class="tk-dummy-grid">
+              <label>시작 시각 (독일시, 0~23)<input name="active_start_hour" type="number" min="0" max="23" step="1" value="9"></label>
+              <label>마감 시각 (독일시, 0~23)<input name="active_end_hour" type="number" min="0" max="23" step="1" value="18"></label>
+              <label>발송 간격 (시간, 1~12)<input name="interval_hours" type="number" min="1" max="12" step="1" value="3"></label>
+              <label>하루 최대 횟수 (1~24)<input name="max_per_day" type="number" min="1" max="24" step="1" value="4"></label>
+            </div>
+            <p id="tenkeyOpsSchedulePreview" class="tk-push-legal">독일시간 기준 09:00 · 12:00 · 15:00 · 18:00 (하루 최대 4회 · 야간 완전 무음)</p>
+          </div>
           <div class="tk-alert-rules">
-            <label class="check-label"><input name="alert_crash" type="checkbox" checked> 실제 크래시(Critical) 즉시 알림</label>
-            <label class="check-label"><input name="alert_low_review" type="checkbox" checked> 1~2점 미답변 리뷰 즉시 알림</label>
-            <label class="check-label"><input name="daily_digest_enabled" type="checkbox" checked> 매일 아침 운영 요약 보내기</label>
+            <label class="check-label"><input name="alert_crash" type="checkbox" checked> 실제 크래시(Critical) 포함</label>
+            <label class="check-label"><input name="alert_low_review" type="checkbox" checked> 1~2점 미답변 리뷰 포함</label>
+            <label class="check-label"><input name="daily_digest_enabled" type="checkbox" checked> 이상 없을 때도 정기 요약 보내기</label>
             <label>DAU 급락 경보 기준 (7일 평균 대비 %)<input name="alert_dau_drop_pct" type="number" min="10" max="90" step="5" value="30"></label>
-            <label>서버 오류 급증 기준 (최근 1시간 건수)<input name="alert_server_err_spike" type="number" min="5" max="500" step="5" value="20"></label>
-            <label>아침 요약 시각 (UTC · 0 = 한국 09시)<input name="daily_digest_hour_utc" type="number" min="0" max="23" step="1" value="0"></label>
+            <label>서버 오류 급증 기준 (직전 구간 건수)<input name="alert_server_err_spike" type="number" min="5" max="500" step="5" value="20"></label>
           </div>
           <p id="tenkeyOpsAlertsMessage" class="dashboard-message" role="status" aria-live="polite"></p>
           <div class="tk-actions"><button class="primary-button" type="submit">알림 설정 저장</button><button id="tenkeyOpsAlertsTest" class="secondary-button" type="button">테스트 알림 보내기</button></div>
@@ -1402,7 +1411,7 @@
   <script src="../assets/notice-links.js?v=20261007-hx" defer></script>
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
-  <script src="tenkey.js?v=20261226-v8" defer></script>
+  <script src="tenkey.js?v=20261226-v8b" defer></script>
   <script src="tenkey-overview.js?v=20261226-v7" defer></script>
   <script src="tenkey-unlocks.js?v=20261221-105" defer></script>
   <script src="tenkey-watch.js?v=20261226-v7" defer></script>
