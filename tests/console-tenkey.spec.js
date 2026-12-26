@@ -604,16 +604,16 @@ test("overview (owner 2026-11-24 launch): the default view counts DAU on the mob
   });
   const last = want.days.at(-1);
   await expect(today.nth(0).locator(".tk-glance-value")).toHaveText(`${last.mobile}명`);
-  await expect(today.nth(0)).toContainText(`출시 후 ${last.mobile_launch} · 테스터 ${last.mobile_tester}`);
+  await expect(today.nth(0)).toContainText(`AOS ${last.android} · iOS ${last.ios}`);
+  await expect(today.nth(0)).toHaveAttribute("data-tip", new RegExp(`출시 후 ${last.mobile_launch}명 · 테스터 ${last.mobile_tester}명`));
   await expect(today.nth(1).locator(".tk-glance-value")).toHaveText(`${want.installs}명`);
   await expect(today.nth(2).locator(".tk-glance-value")).toHaveText(`${want.runs}판`);
-  // 최근 7일 DAU (owner 11-24 afternoon): store players only. Before the launch day "출시 전" with the testers; from it, the
-  // launch cohort that played over the launch cohort so far (testers never in the base).
+  // 최근 7일 DAU (owner 12-26): rolling 7-day active mobile users (excluding web demos & pre-launch testers).
   await expect(page.locator("#tenkeyDauTitle")).toHaveText("최근 7일 DAU");
-  await expect(page.locator("#tenkeyDauTitle + small")).toContainText("테스터 계정은 빼고");
+  await expect(page.locator("#tenkeyDauTitle + small")).toContainText("최근 7일 내 접속한 모바일 계정");
   const cells = await page.locator("#tenkeyDauWeek .tk-dau-day").evaluateAll((els) => els.map((c) => `${c.querySelector("strong").textContent}|${c.querySelector("span").textContent}`));
-  expect(cells).toEqual(want.days.map((d) => (d.players_launch > 0
-    ? `${Math.round(d.mobile_launch / d.players_launch * 100)}%|${d.mobile_launch} / ${d.players_launch}명`
+  expect(cells).toEqual(want.days.map((d) => (d.u7_launch > 0
+    ? `${Math.round(d.mobile_launch / d.u7_launch * 100)}%|${d.mobile_launch} / ${d.u7_launch}명`
     : `출시 전|테스터 ${d.mobile_tester}명`)));
   expect(cells.filter((c) => c.startsWith("출시 전")).length).toBe(4);
   // charts: mobile (DAU + app installs), Android · iOS, itch reference; nothing about pre-registration on the page

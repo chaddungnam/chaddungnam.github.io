@@ -849,13 +849,16 @@
         dau_itch: Number(dp.web_itch || 0), dau_android: Number(dp.android || 0), dau_ios: Number(dp.ios || 0), dau_other: Number(dp.other || 0),
         new_mobile: Number(dp.new_app || 0), players_itch: Number(dp.players_itch || 0),
         launch: Number(dp.mobile_launch || 0), tester: Number(dp.mobile_tester || 0), players_launch: Number(dp.players_launch || 0),
+        u7_launch: Number(dp.u7_launch || 0), u7_mobile: Number(dp.u7_mobile || 0),
         visits: Number(w.dau || 0), app_new: Math.max(0, Number(r.new_installs || 0) - Number(w.new_installs || 0)), web_runs: Number(w.runs || 0), app_runs: Math.max(0, Number(r.runs || 0) - Number(w.runs || 0)) };
     });
-    const share = (r) => (r.players > 0 ? Math.round(Math.min(r.people, r.players) / r.players * 100) : null);
-    // Launch view: before the launch day there were only testers; from it, store players over store players so far.
+    const shareBase = (r) => (W && r.u7_mobile > 0 ? r.u7_mobile : r.players);
+    const share = (r) => { const b = shareBase(r); return b > 0 ? Math.round(Math.min(r.people, b) / b * 100) : null; };
+    // Launch view (owner 2026-12-26): rolling 7-day active mobile users (excluding web demos & pre-launch testers) as denominator.
     const launchDay = String(state.dau?.launch_day || "");
     const launched = (r) => W && launchDay && String(r.day) >= launchDay;
-    const launchShare = (r) => (r.players_launch > 0 ? Math.round(Math.min(r.launch, r.players_launch) / r.players_launch * 100) : null);
+    const launchBase = (r) => (r.u7_launch > 0 ? r.u7_launch : r.players_launch);
+    const launchShare = (r) => { const b = launchBase(r); return b > 0 ? Math.round(Math.min(r.launch, b) / b * 100) : null; };
 
     byId("tenkeyOverviewNotice").hidden = !noSignal && !web;
     byId("tenkeyOverviewNotice").textContent = web ? "웹(itch)은 게임 페이지를 열 때마다 새 익명 번호를 씁니다. 그래서 ‘앱을 연 사람’은 방문 수, ‘새로 설치’는 새 방문 수입니다. ‘다음 날 다시 온 비율’만은 게임 서버에 로그인한 itch 계정으로 셉니다. 판 수는 판마다 오는 기록으로 셉니다."
@@ -1065,8 +1068,8 @@
     const today = String(data.today || all.at(-1)?.day || "");
     const dauSub = byId("tenkeyDauTitle")?.nextElementSibling;
     if (dauSub) dauSub.textContent = W && launchDay
-      ? `출시(${shortDay(launchDay)}) 후 들어온 모바일 계정 중 그날 플레이한 비율 · 출시 전 테스터 계정은 빼고 셈`
-      : W ? "그날 모바일 플레이어(계정, Android + iOS) ÷ 그날까지 모바일 앱에서 들어온 계정" : "그날 플레이어(계정) ÷ 그날까지 가입한 플레이어";
+      ? `최근 7일 내 접속한 모바일 계정(웹 데모·테스터 제외) 중 그날 플레이한 비율 (DAU ÷ 7일 순 유저)`
+      : W ? "그날 모바일 플레이어(Android + iOS, 웹 제외) ÷ 최근 7일 모바일 순 유저" : "그날 플레이어(계정) ÷ 그날까지 가입한 플레이어";
     byId("tenkeyDauWeek").innerHTML = daily.slice(-7).map((r) => {
       const isToday = String(r.day) === today;
       if (W && launchDay && !launched(r)) {
@@ -1076,14 +1079,14 @@
       }
       const L = W && launchDay;
       const p = L ? launchShare(r) : share(r);
-      const n = L ? r.launch : r.people, d = L ? r.players_launch : r.players;
+      const n = L ? r.launch : r.people, d = L ? launchBase(r) : shareBase(r);
       const text = p === null ? "—" : `${p}%`;
-      return `<li class="tk-dau-day${isToday ? " is-today" : ""}${p === null ? " is-empty" : ""}" tabindex="0" style="--share:${p ?? 0}%" aria-label="${esc(`${dayLabel(r.day)} ${num(n)}명, ${L ? "출시 후 들어온" : "그날까지 가입한"} ${num(d)}명 중 ${text}`)}"
+      return `<li class="tk-dau-day${isToday ? " is-today" : ""}${p === null ? " is-empty" : ""}" tabindex="0" style="--share:${p ?? 0}%" aria-label="${esc(`${dayLabel(r.day)} ${num(n)}명, ${L || W ? "최근 7일 모바일" : "그날까지 가입한"} ${num(d)}명 중 ${text}`)}"
         data-tip="${tip(dayLabel(r.day), L
-          ? [["플레이한 출시 후 계정", `${num(r.launch)}명`], ["출시 후 들어온 계정 (그날까지)", `${num(r.players_launch)}명`], ["비율", text], ["참고: 테스터", `${num(r.tester)}명`], ["  Android / iOS (전체)", `${num(r.dau_android)} / ${num(r.dau_ios)}명`]]
-          : [[W ? "모바일 플레이어" : "앱을 연 사람", `${num(r.people)}명`], [W ? "그날까지 모바일 계정" : "그날까지 가입한 플레이어", `${num(r.players)}명`], ["비율", text]],
+          ? [["그날 모바일 유저 (웹 제외)", `${num(r.launch)}명`], ["최근 7일 모바일 순 유저", `${num(d)}명`], ["비율 (DAU ÷ 7일)", text], ["참고: 출시 후 누적 계정", `${num(r.players_launch)}명`], ["참고: 테스터", `${num(r.tester)}명`], ["  Android / iOS (전체)", `${num(r.dau_android)} / ${num(r.dau_ios)}명`]]
+          : [[W ? "모바일 플레이어" : "앱을 연 사람", `${num(r.people)}명`], [W ? "최근 7일 모바일 순 유저" : "그날까지 가입한 플레이어", `${num(d)}명`], ["비율", text]],
           L && String(r.day) === launchDay ? "출시 첫날은 들어온 사람이 모두 그날 플레이해서 100%에 가깝습니다. 다음 날부터 의미가 있습니다." : isToday ? "오늘은 아직 끝나지 않은 날" : "")}">
-        <strong>${esc(text)}</strong><span>${d > 0 ? `${esc(num(n))} / ${esc(num(d))}명` : "가입자 없음"}</span>${W ? `<small>A ${esc(num(r.dau_android))} · i ${esc(num(r.dau_ios))}</small>` : ""}<small>${isToday ? "오늘" : esc(dayLabel(r.day))}</small></li>`;
+        <strong>${esc(text)}</strong><span>${d > 0 ? `${esc(num(n))} / ${esc(num(d))}명` : "최근 7일 유저 없음"}</span>${W ? `<small>A ${esc(num(r.dau_android))} · i ${esc(num(r.dau_ios))}</small>` : ""}<small>${isToday ? "오늘" : esc(dayLabel(r.day))}</small></li>`;
     }).join("");
 
     const dailyRows = daily.slice(-state.period);
