@@ -54,7 +54,10 @@
     const emptyKeys = Object.entries(panelEmpty).filter(([, isEmpty]) => isEmpty).map(([k]) => k);
     for (const [k, isEmpty] of Object.entries(panelEmpty)) {
       const sec = document.querySelector(`[data-perf-panel="${k}"]`);
-      if (sec) sec.hidden = isEmpty && !state.showEmpty;
+      if (sec) {
+        sec.dataset.perfEmpty = isEmpty ? "1" : "0";
+        sec.hidden = isEmpty && !state.showEmpty;
+      }
     }
     const bar = byId("tenkeyPerfEmptyBar");
     if (bar) {
@@ -67,28 +70,34 @@
   }
 
   // The web demo (and the apps) report hitches and stalls through app_issues, grouped by where they happened.
-  async function loadWeb(days) {
+  async function loadWeb(days, req) {
     for (const [kind, id] of [["hitch", "tenkeyPerfWebHitch"], ["stall", "tenkeyPerfWebStall"]]) {
       try {
         const data = await T.stats("issues.list", { days, source: "app", kind, limit: 50 });
+        if (req !== state.req) return;
         table(id, Array.isArray(data?.groups) ? data.groups : [], ["곳", "플랫폼", "횟수", "버전", "마지막"],
           (g) => [[g.where || "—"], [platformName(g.platform)], [num(g.n), true], [Array.isArray(g.versions) ? g.versions.join(", ") : g.versions || "—"], [time(g.last_at)]], kind === "hitch" ? "이 기간에 버벅임 보고가 없습니다." : "이 기간에 멈춤 보고가 없습니다.");
       } catch (error) {
+        if (req !== state.req) return;
         byId(id).innerHTML = `<tr><td colspan="5" class="empty-panel">${esc(T.errorText(error))}</td></tr>`;
       }
     }
   }
 
   async function load() {
+    const req = (state.req = (state.req || 0) + 1);
     T.setMessage("tenkeyPerfMessage", "성능 보고를 불러오는 중입니다...");
     const days = Number(byId("tenkeyPerfDays").value) || 7;
     state.build = byId("tenkeyPerfBuild").value;
     T.fillKeep(byId("tenkeyPerfView"));
-    loadWeb(days);
+    loadWeb(days, req);
     try {
-      render((await T.stats("telemetry.get", { days, build: state.build === "" ? undefined : Number(state.build) })) || {});
+      const data = (await T.stats("telemetry.get", { days, build: state.build === "" ? undefined : Number(state.build) })) || {};
+      if (req !== state.req) return;
+      render(data);
       T.setMessage("tenkeyPerfMessage", `${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 기준 · 최근 ${days}일`);
     } catch (error) {
+      if (req !== state.req) return;
       render({});
       T.report("tenkeyPerfMessage", error);
     }
@@ -102,7 +111,7 @@
         if (!event.target.closest("#tenkeyPerfToggleEmpty")) return;
         state.showEmpty = !state.showEmpty;
         document.querySelectorAll("[data-perf-panel]").forEach((sec) => {
-          const isEmpty = Boolean(sec.querySelector(".empty-panel"));
+          const isEmpty = sec.dataset.perfEmpty === "1";
           if (isEmpty) sec.hidden = !state.showEmpty;
         });
         const btn = byId("tenkeyPerfToggleEmpty");

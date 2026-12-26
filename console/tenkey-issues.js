@@ -52,7 +52,8 @@
       ? (st.pendingRelease ? `다음 빌드에서 해결 · 빌드 ${t.fixed_in_build}` : t?.fixed_in_build ? `해결됨 · 빌드 ${t.fixed_in_build}` : "해결됨")
       : (STATUS[s] || dash(s));
     const back = t?.back ? ` <span class="tk-badge" data-tone="risk">고친 뒤 재발 ${esc(num(t.fixed_in_build ? t.rows_fixed_build : t.rows_after))}건</span>` : "";
-    return `<span class="tk-badge" data-tone="${s === "fixed" ? "good" : s === "seen" ? "quiet" : "watch"}">${esc(label)}</span>${back}`;
+    const mainTone = t?.back ? "risk" : (s === "fixed" ? "good" : s === "seen" ? "quiet" : "watch");
+    return `<span class="tk-badge" data-tone="${mainTone}">${esc(label)}</span>${back}`;
   }
   const facts = (items) => `<dl class="tk-detail-grid">${items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(dash(v))}</dd></div>`).join("")}</dl>`;
   const appText = (version, build) => [version ? `v${version}` : "", build ? `빌드 ${build}` : ""].filter(Boolean).join(" · ") || "—";
@@ -197,6 +198,8 @@
   }
 
   async function load() {
+    const req = (state.req = (state.req || 0) + 1);
+    const tab = state.tab;
     T.setMessage("tenkeyIssueMessage", "불러오는 중입니다...");
     byId("tenkeyIssueDetail").hidden = true;
     state.pick = null;
@@ -204,7 +207,8 @@
     renderHead();
     const days = Number(byId("tenkeyIssueDays").value) || 1;
     try {
-      const data = state.tab === "ask" ? await T.stats("issues.asks", { days }) : await T.stats("issues.list", { days, source: state.tab, limit: 200 });
+      const data = tab === "ask" ? await T.stats("issues.asks", { days }) : await T.stats("issues.list", { days, source: tab, limit: 200 });
+      if (req !== state.req || tab !== state.tab) return;
       state.liveBuilds = data?.live_builds && typeof data.live_builds === "object" ? data.live_builds : {};
       state.groups = Array.isArray(data?.groups)
         ? [...data.groups].sort((a, b) => {
@@ -218,6 +222,7 @@
       renderList();
       T.setMessage("tenkeyIssueMessage", `${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 기준 · 최근 ${days}일`);
     } catch (error) {
+      if (req !== state.req) return;
       state.groups = []; state.rows = [];
       renderList();
       T.report("tenkeyIssueMessage", error);
@@ -262,9 +267,10 @@
     if (!a) return;
     const meta = a.meta && typeof a.meta === "object" ? a.meta : {};
     const ctx = a.ctx && typeof a.ctx === "object" ? a.ctx : {};
-    show(`${head(`1대1 문의 ${dash(a.receipt)}`, a.display_name || "플레이어 기록 없음", time(a.submitted_at), sevBadge(a.kind, "ask", a.body))}
+    const effStatus = a.triage?.status || ASK_STATUS[a.status] || "open";
+    show(`${head(`1대1 문의 ${dash(a.receipt)}`, a.display_name || "플레이어 기록 없음", time(a.submitted_at), sevBadge(a.kind, "ask", a.body, a.triage))}
       <div class="tk-section"><h3>보낸 글</h3><p class="tk-report-body tk-wrap">${esc(a.body)}</p></div>
-      ${facts([["답장 이메일", a.email || "없음 (이전 빌드)"], ["앱", appText(meta.version, meta.build)], ["플랫폼", platformName(meta.platform)], ["기기", meta.device], ["언어", meta.locale], ["세션 번호", ctx.sid], ["상태", STATUS[ASK_STATUS[a.status]] || a.status]])}
+      ${facts([["답장 이메일", a.email || "없음 (이전 빌드)"], ["앱", appText(meta.version, meta.build)], ["플랫폼", platformName(meta.platform)], ["기기", meta.device], ["언어", meta.locale], ["세션 번호", ctx.sid], ["상태", STATUS[effStatus] || effStatus]])}
       ${runBox(ctx.run)}${steps(ctx.steps, "보내기 전 앱 순서")}${saveBox(ctx.save)}
       ${"triage" in a ? triageForm(a.triage, ASK_STATUS[a.status] || "open") : ""}`, null);
     if (!("triage" in a)) return;

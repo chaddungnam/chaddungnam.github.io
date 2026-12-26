@@ -36,7 +36,7 @@
       const inn = Number(d.gems_in || 0), out = Number(d.gems_out || 0), bought = Number(d.gems_bought || 0);
       const tip = `${d.day}\n생긴 젬 ${num(inn)} (구매 ${num(bought)})\n쓴 젬 ${num(out)}\n움직인 계정 ${num(d.accounts)}`;
       return `<div class="tk-econ-col" title="${esc(tip)}" tabindex="0" aria-label="${esc(tip.replaceAll("\n", ", "))}">
-        <span class="tk-econ-up" style="height:${(inn / max * 100).toFixed(1)}%"><span class="tk-econ-bought" style="height:${inn ? (bought / inn * 100).toFixed(1) : 0}%"></span></span>
+        <span class="tk-econ-up" style="height:${(inn / max * 100).toFixed(1)}%"><span class="tk-econ-bought" style="height:${inn ? Math.min(100, bought / inn * 100).toFixed(1) : 0}%"></span></span>
         <span class="tk-econ-down" style="height:${(out / max * 100).toFixed(1)}%"></span>
         <small>${esc(String(d.day).slice(5).replace("-", "."))}</small></div>`;
     }).join("");
@@ -62,7 +62,7 @@
     const gIn = sum("gems_in"), gOut = sum("gems_out"), bought = sum("gems_bought");
     const card = (label, value, note, tone = "neutral") => `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
     byId("tenkeyEconSummary").innerHTML = [
-      card(`생긴 젬 (${state.days}일)`, num(gIn), `구매 ${num(bought)} · 플레이 등 ${num(gIn - bought)}`, "good"),
+      card(`생긴 젬 (${state.days}일)`, num(gIn), `구매 ${num(bought)} · 플레이 등 ${num(Math.max(0, gIn - bought))}`, "good"),
       card(`쓴 젬 (${state.days}일)`, num(gOut), gIn ? `생긴 것의 ${Math.round(gOut / gIn * 100)}%` : "—", "watch"),
       card("젬 순증", `${gIn - gOut >= 0 ? "+" : ""}${num(gIn - gOut)}`, gIn - gOut > 0 ? "쌓이는 중" : "줄어드는 중", gIn - gOut > 0 ? "risk" : "good"),
       card("스크랩 순증", `${sum("scrap_in") - sum("scrap_out") >= 0 ? "+" : ""}${num(sum("scrap_in") - sum("scrap_out"))}`, `생김 ${num(sum("scrap_in"))} · 씀 ${num(sum("scrap_out"))}`),
@@ -73,7 +73,9 @@
     const bal = new Map((d.balances || []).map((b) => [b.currency, b]));
     byId("tenkeyEconBalances").innerHTML = ["gems", "scrap", "parts"].map((cur) => {
       const b = bal.get(cur);
-      return `<div><dt>${esc(CUR[cur])} 보유 (계정 ${esc(num(b?.accounts || 0))})</dt><dd>${b ? `평균 ${esc(num(b.avg))} · 중앙 ${esc(num(Math.round(b.median)))} · 상위 10% ${esc(num(Math.round(b.p90)))} · 최대 ${esc(num(b.max))}` : "—"}</dd></div>`;
+      const med = b?.median == null ? "—" : num(Math.round(Number(b.median)));
+      const p90 = b?.p90 == null ? "—" : num(Math.round(Number(b.p90)));
+      return `<div><dt>${esc(CUR[cur])} 보유 (계정 ${esc(num(b?.accounts || 0))})</dt><dd>${b ? `평균 ${esc(num(b.avg))} · 중앙 ${esc(med)} · 상위 10% ${esc(p90)} · 최대 ${esc(num(b.max))}` : "—"}</dd></div>`;
     }).join("");
     renderVipAndGacha(d);
   }
@@ -86,16 +88,19 @@
     const reasonsList = Array.isArray(d?.reasons) ? d.reasons : [];
     const boxLedger = reasonsList.filter((r) => ["module_box", "rune_box", "rune_bought", "rune_free"].includes(r.reason))
       .reduce((acc, r) => acc + Number(r.events || 0), 0);
-    const has103 = Boolean(vip || gacha);
+    const has103 = Boolean(
+      (vip && (vip.starter_buyers != null || vip.vip_buyers != null || vip.active_subs != null)) ||
+      (gacha && (gacha.open_1 != null || gacha.open_10 != null || gacha.free != null || gacha.gem != null))
+    );
 
     const starters = vip?.starter_buyers ?? null;
     const vipBuyers = vip?.vip_buyers ?? vip?.converted ?? null;
-    const convPct = vip?.starter_to_vip_pct ?? (Number(starters) > 0 && vipBuyers != null ? Math.round(Number(vipBuyers) / Number(starters) * 1000) / 10 : null);
+    const convPct = vip?.starter_to_vip_pct ?? (Number(starters) > 0 && vipBuyers != null ? Math.min(100, Math.round(Number(vipBuyers) / Number(starters) * 1000) / 10) : null);
     const activeSubs = vip?.active_subs ?? vip?.active_30d ?? null;
     const completed30 = vip?.completed_30d ?? null;
     const curve = Array.isArray(vip?.claim_curve) ? vip.claim_curve : [];
     const curveMap = new Map(curve.map((r) => [Number(r.day), r]));
-    const maxClaims = Math.max(1, ...curve.map((r) => Number(r.claims || r.rate || 0)));
+    const maxClaims = Math.max(1, ...curve.map((r) => Number(r.claims ?? r.rate ?? 0)));
 
     const g1 = gacha?.open_1 ?? gacha?.single ?? null;
     const g10 = gacha?.open_10 ?? gacha?.ten ?? null;
@@ -171,19 +176,20 @@
       badge.dataset.tone = totalAds > 0 ? "good" : "quiet";
     }
     const kpis = `<div class="tk-v106-kpis">
-      <article class="tk-v106-tile"><span>무료 7일 반복 출석 (1.0.6)</span><strong>${esc(num(f7.users || 0))}명</strong><small>수령 ${esc(num(f7.claims || 0))}회 · 2주차+ 반복 ${esc(num(f7.repeat_users || 0))}명</small></article>
-      <article class="tk-v106-tile"><span>7일 스타터 패키지</span><strong>${esc(num(st7.users || 0))}명</strong><small>수령 ${esc(num(st7.claims || 0))}회 · 7일 완주 ${esc(num(st7.completed_7d || 0))}명</small></article>
-      <article class="tk-v106-tile"><span>30일 VIP 보석 출석</span><strong>${esc(num(v30.users || 0))}명</strong><small>활성 ${esc(num(v30.active_users || 0))}명 · 30일 완주 ${esc(num(v30.completed_30d || 0))}명</small></article>
+      <article class="tk-v106-tile"><span>무료 7일 반복 출석 (누적)</span><strong>${esc(num(f7.users || 0))}명</strong><small>수령 ${esc(num(f7.claims || 0))}회 · 2주차+ 반복 ${esc(num(f7.repeat_users || 0))}명</small></article>
+      <article class="tk-v106-tile"><span>7일 스타터 패키지 (누적)</span><strong>${esc(num(st7.users || 0))}명</strong><small>수령 ${esc(num(st7.claims || 0))}회 · 7일 완주 ${esc(num(st7.completed_7d || 0))}명</small></article>
+      <article class="tk-v106-tile"><span>30일 VIP 보석 출석 (누적)</span><strong>${esc(num(v30.users || 0))}명</strong><small>활성 ${esc(num(v30.active_users || 0))}명 · 30일 완주 ${esc(num(v30.completed_30d || 0))}명</small></article>
     </div>`;
     const adRows = ads.length
       ? `<div class="tk-min-head"><div><h3>Android 보상형 광고 5종 위치별 효율</h3><small>최근 ${esc(num(ins.days || state.days))}일 기준 (괄호는 최근 7일) · 비중과 1일 평균 시청 횟수</small></div></div>
         <div class="tk-ad-rows">${ads.map((r) => {
-          const v = Number(r.views_30d || 0);
+          const v = Number(r.views_period ?? r.views_30d ?? 0);
           const w = v > 0 ? Math.max(3, Math.round(v / maxAds * 100)) : 0;
+          const dAvg = r.daily_avg != null ? ` · 일평균 ${esc(Number(r.daily_avg).toFixed(1))}회` : "";
           return `<div class="tk-ad-row">
             <span class="tk-ad-name">${esc(r.label || r.placement)}</span>
             <div class="tk-ad-track"><div class="tk-ad-fill" style="width:${w}%"></div></div>
-            <span class="tk-ad-stat"><b>${esc(num(v))}회</b> · ${esc(Number(r.share_pct || 0).toFixed(1))}% (7일 ${esc(num(r.views_7d || 0))})</span>
+            <span class="tk-ad-stat"><b>${esc(num(v))}회</b> · ${esc(Number(r.share_pct || 0).toFixed(1))}%${dAvg} (7일 ${esc(num(r.views_7d || 0))})</span>
           </div>`;
         }).join("")}</div>`
       : '<p class="empty-panel">보상형 광고 시청 기록이 아직 없습니다.</p>';
@@ -191,12 +197,14 @@
   }
 
   async function load() {
+    const req = (state.req = (state.req || 0) + 1);
     T.setMessage("tenkeyEconMessage", "불러오는 중입니다...");
     try {
       const [econ, ins] = await Promise.all([
         T.stats("economy.get", { days: state.days }),
         T.stats("liveops.insights", { days: Math.min(90, Math.max(7, state.days)) }).catch(() => null),
       ]);
+      if (req !== state.req) return;
       state.data = econ;
       state.insights = ins;
       render();
@@ -204,6 +212,7 @@
       const older = state.data.live_from && state.data.first_day < state.data.live_from ? ` · ${state.data.live_from} 이전은 하루 요약으로 셉니다 (장부는 30일만 보관, 그날 사람 수는 하루 최대값).` : "";
       T.setMessage("tenkeyEconMessage", `베를린 날짜 ${state.data.first_day} ~ ${state.data.today} · 장부 기준이라 앱이 아직 못 보낸 기록은 빠질 수 있습니다.${older}`);
     } catch (error) {
+      if (req !== state.req) return;
       T.report("tenkeyEconMessage", error);
     }
   }

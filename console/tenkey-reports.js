@@ -76,8 +76,8 @@
       : '<span class="tk-sub">플레이어 기록 없음</span>';
     const app = [meta.version ? `v${meta.version}` : "", meta.build ? `빌드 ${meta.build}` : ""].filter(Boolean).join(" · ") || "—";
     const device = [meta.platform ? platformName(meta.platform) : "", meta.device || ""].filter(Boolean).join(" · ") || "—";
-    const mail = typeof report.email === "string" && report.email
-      ? `<a href="mailto:${esc(encodeURIComponent(report.email))}">${esc(report.email)}</a> <button type="button" class="text-button" data-copy-email="${esc(report.email)}">복사</button>`
+    const mail = typeof report.email === "string" && report.email.trim()
+      ? `<a href="mailto:${esc(report.email.trim())}">${esc(report.email.trim())}</a> <button type="button" class="text-button" data-copy-email="${esc(report.email.trim())}">복사</button>`
       : '<span class="tk-sub">없음 (이전 빌드)</span>';
     return `<tr><td data-label="시각">${esc(time(report.submitted_at))}</td><td data-label="플레이어">${who}</td>`
       + `<td data-label="내용" class="tk-report-body">${esc(report.body)}</td><td data-label="답장 이메일">${mail}</td><td data-label="앱">${esc(app)}<span class="tk-sub">${esc(device)}</span></td>`
@@ -85,15 +85,14 @@
   }
 
   async function load() {
-    if (state.busy) return;
-    state.busy = true;
+    const req = (state.req = (state.req || 0) + 1);
     const days = Number(byId("tenkeyReportDays").value) || 7;
     byId("tenkeyReportTable").innerHTML = '<tr><td colspan="7" class="empty-panel">불러오는 중입니다...</td></tr>';
     T.setMessage("tenkeyReportMessage", "");
     T.fillKeep(byId("tenkeyReportsView"));
     try {
-      const result = await root.ConsoleAPI.postProject("houseduck", "tenkey-console-stats", { action: "reports.list", params: { days, limit: 200 } });
-      const data = result?.data;
+      const data = await T.stats("reports.list", { days, limit: 200 });
+      if (req !== state.req) return;
       if (!data || !Array.isArray(data.rows)) throw new Error("console_invalid_response");
       byId("tenkeyReportTotal").textContent = `${num(data.total)}건`;
       byId("tenkeyReportTable").innerHTML = data.rows.length
@@ -102,11 +101,10 @@
       const more = Number(data.total) > data.rows.length ? ` · 최신 ${num(data.rows.length)}건만 표시` : "";
       T.setMessage("tenkeyReportMessage", `${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 기준${more}`);
     } catch (error) {
+      if (req !== state.req) return;
       byId("tenkeyReportTotal").textContent = "—";
       byId("tenkeyReportTable").innerHTML = '<tr><td colspan="7" class="empty-panel">제보 목록을 읽지 못했습니다.</td></tr>';
       T.report("tenkeyReportMessage", error);
-    } finally {
-      state.busy = false;
     }
   }
 

@@ -173,7 +173,14 @@
     const who = player.name || player.id;
     const info = () => read(ctx.data());
     const stepOf = (id) => STEPS.find((s) => s.id === id);
-    const busy = (on) => host.querySelectorAll("button, input").forEach((el) => { el.disabled = on ? true : el.disabled; });
+    const busy = (on) => host.querySelectorAll("button, input").forEach((el) => {
+      if (on) {
+        el.dataset.wasDisabled = el.disabled ? "1" : "0";
+        el.disabled = true;
+      } else {
+        el.disabled = el.dataset.wasDisabled === "1";
+      }
+    });
 
     async function write(label, run) {
       busy(true);

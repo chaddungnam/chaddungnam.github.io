@@ -334,8 +334,10 @@
     const admobOk = admob?.ok === true;
     const dot = (label, ok) => `<span class="tk-brief-dot" data-on="${ok ? "1" : "0"}">${esc(label)}</span>`;
     const rb = state.insights?.reviews_brief || null;
-    const revLinkHtml = rb && Number(rb.total || 0) > 0
-      ? `<a class="tk-brief-sub" href="#/tenkey-watch" style="color:var(--hd-text-2);text-decoration:none">스토어 ★${esc(Number(rb.avg_rating || 0).toFixed(2))} · 미답변 ${esc(num(rb.unreplied || 0))}건${Number(rb.unreplied_low || 0) > 0 ? ` (1~2점 ${esc(num(rb.unreplied_low))})` : ""} →</a>`
+    const revStar = rb?.store_rating_avg != null ? Number(rb.store_rating_avg) : (rb?.avg_rating != null ? Number(rb.avg_rating) : null);
+    const revStarLabel = rb?.store_rating_avg != null ? `앱스토어 ★${revStar.toFixed(2)}` : (revStar != null ? `글 리뷰 ★${revStar.toFixed(2)}` : "");
+    const revLinkHtml = rb && (Number(rb.total || 0) > 0 || revStar != null)
+      ? `<a class="tk-brief-sub" href="#/tenkey-watch" style="color:var(--hd-text-2);text-decoration:none">${esc(revStarLabel)} · 미답변 ${esc(num(rb.unreplied || 0))}건${Number(rb.unreplied_low || 0) > 0 ? ` (1~2점 ${esc(num(rb.unreplied_low))})` : ""} →</a>`
       : '<span class="tk-brief-sub">스토어·분석·광고 실시간 연결</span>';
 
     host.hidden = false;
@@ -448,7 +450,7 @@
   }
   function renderAnnotationBar() {
     const list = state.insights?.annotations || [];
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayIso = String(state.data?.today || state.insights?.today || new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date()));
     const chips = list.slice(0, 10).map((a) => {
       const cat = a.category || "release";
       const t = tip(`${a.day} · ${a.label}`, [["분류", ANNO_CAT[cat] || cat], a.note ? ["메모", a.note] : null]);
@@ -580,7 +582,7 @@
 
   function distribution(title, rows, total, nameOf = (k) => k) {
     if (!rows.length) return `<h4>${esc(title)}</h4><p class="overview-drill-note">아직 기록이 없어요</p>`;
-    const max = Math.max(...rows.map((r) => r.n));
+    const max = Math.max(1, ...rows.map((r) => Number(r.n || 0)));
     return `<h4>${esc(title)}</h4><ul class="overview-bars">${rows.map((r) => `<li><span class="bar-label">${esc(nameOf(r.key))}</span><span class="bar-track"><span class="bar-fill" style="width:${(r.n / max * 100).toFixed(1)}%"></span></span><span class="bar-value">${esc(num(r.n))}${total ? ` · ${esc(pct(r.n, total))}` : ""}</span></li>`).join("")}</ul>`;
   }
 
@@ -806,9 +808,10 @@
       <td data-label="ARPU" class="tk-num">${esc(m.arpu)}${m.revenueEur > 0 ? `<span class="tk-sub">${esc(fmtEur(m.revenueEur))}</span>` : ""}</td>
       <td data-label="이슈발생률" class="tk-num">${esc(m.crash)}${m.crashEvents > 0 ? `<span class="tk-sub">${esc(num(m.crashes))}기기 · ${esc(num(m.crashEvents))}건</span>` : ""}</td>
     </tr>`).join("");
-    host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? "라이브" : "집계 대기"}</span></header>
-      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다. 언어별 잔존·전환율·ARPU·이슈발생률을 한 표에서 비교합니다.` : `총 21개 지원 언어 중 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·이슈발생률은 서버 집계 데이터가 쌓이면 자동 표시됩니다.`}</p>
-      <div class="table-scroll tk-stack"><table><thead><tr><th>언어</th><th class="tk-num">DAU / 기기</th><th class="tk-num">D1 잔존</th><th class="tk-num">D7 잔존</th><th class="tk-num">과금 전환율</th><th class="tk-num">ARPU</th><th class="tk-num">이슈발생률</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    const roiDays = Number(state.data?.days || 90);
+    host.innerHTML = `<header class="ov-card-head"><h3 id="tenkeyLocaleRoiTitle">21개 언어별 구매력 ROI</h3><span class="tk-badge" data-tone="${hasRoi ? "good" : "quiet"}">${hasRoi ? `라이브 · 최근 ${esc(num(roiDays))}일` : "집계 대기"}</span></header>
+      <p class="overview-drill-note">${hasRoi ? `총 21개 지원 언어 중 ${esc(num(observed))}개 언어에서 활동이 관측되었습니다 (최근 ${esc(num(roiDays))}일 활성 기기·확정 코호트 기준).` : `총 21개 지원 언어 중 현재 30일 기기 분포 기준 ${esc(num(observed))}개 언어 관측됨 · DAU·D1/D7 잔존·과금 전환율·ARPU·이슈발생률은 서버 집계 데이터가 쌓이면 자동 표시됩니다.`}</p>
+      <div class="table-scroll tk-stack"><table><thead><tr><th>언어</th><th class="tk-num">${esc(num(roiDays))}일 활성 / 기기</th><th class="tk-num">D1 잔존</th><th class="tk-num">D7 잔존</th><th class="tk-num">과금 전환율</th><th class="tk-num">ARPU</th><th class="tk-num">이슈발생률</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
   }
 
   function render(data) {
@@ -833,7 +836,21 @@
     const webActive = (k) => Number(state.web?.active?.[k] || 0);
     // Owner 2026-11-03: itch players sign in too, so in 전체 the people are the accounts the game server saw (app + itch,
     // one per person); the pings stay for the Android / iOS filters. Anonymous itch page loads are shown apart as visits.
-    const opened = (k) => (web ? Number(active[k] || 0) : !state.platform && state.web ? Number(seen[k] || 0) : Math.max(Number(active[k] || 0), Number(seen[k] || 0)));
+    const platFiltered = state.platform === "android" || state.platform === "ios";
+    const dauDays = new Map((state.dau?.days || []).map((d) => [String(d.day), d]));
+    const opened = (k) => {
+      if (web) return Number(active[k] || 0);
+      if (platFiltered) {
+        // Platform-filtered view must NEVER fall back to unfiltered all-platform `seen[k]`!
+        const dList = state.dau?.days || [];
+        if (dList.length && (k === "d1" || k === "d1_prev")) {
+          const row = k === "d1" ? dList.at(-1) : dList.at(-2);
+          if (row && Object.hasOwn(row, state.platform)) return Number(row[state.platform] || 0);
+        }
+        return noSignal ? Number(seen[k] || 0) : Number(active[k] || 0);
+      }
+      return !state.platform && state.web ? Number(seen[k] || 0) : Math.max(Number(active[k] || 0), Number(seen[k] || 0));
+    };
     const newToday = Number(all.at(-1)?.new_accounts || 0);
     const newYesterday = Number(all.at(-2)?.new_accounts || 0);
     const OPENED_HELP = "게임 서버가 본 사람(로그인·진행 저장·기록 전송, 앱·웹 합산)과 앱이 하루 한 번 보내는 접속 신호 중 큰 쪽. 같은 사람은 한 번만 셉니다.";
@@ -843,14 +860,27 @@
     // them the page keeps the plain four-card layout. people = mobile accounts (Android + iOS), players = mobile accounts so far.
     const W = !state.platform && state.web && state.dau ? state.web : null;
     const webDays = new Map((W?.series || []).map((d) => [String(d.day), d]));
-    const dauDays = new Map((state.dau?.days || []).map((d) => [String(d.day), d]));
+    const P = state.pulse;
+    const psToday = P?.platform_split?.today || null;
+    const psWin = P?.platform_split?.windows || null;
+    const psDays = new Map((P?.platform_split?.days || []).map((d) => [String(d.day), d]));
     const daily = all.map((r) => {
       const srv = serverDays.get(String(r.day)) || {};
       const w = webDays.get(String(r.day)) || {};
       const dp = dauDays.get(String(r.day)) || {};
+      const ps = psDays.get(String(r.day)) || null;
       const mobile = Object.hasOwn(dp, "mobile") ? Number(dp.mobile || 0) : Number(dp.android || 0) + Number(dp.ios || 0);
-      return { ...r, people: web ? Number(r.dau || 0) : W ? mobile : Math.max(Number(r.dau || 0), Number(srv.active || 0)),
-        players: W ? Number(dp.players_mobile || 0) : Number(srv.players || 0),
+      const platPeople = platFiltered
+        ? (Object.hasOwn(dp, state.platform) ? Number(dp[state.platform] || 0) : (noSignal ? Number(srv.active || 0) : Number(r.dau || 0)))
+        : (web ? Number(r.dau || 0) : W ? mobile : Math.max(Number(r.dau || 0), Number(srv.active || 0)));
+      const appNew = ps && Object.hasOwn(ps, "installs_android")
+        ? Number(ps.installs_android || 0) + Number(ps.installs_ios || 0)
+        : Math.max(0, Number(r.new_installs || 0) - Number(w.new_installs || 0));
+      const appRuns = ps && Object.hasOwn(ps, "runs_android")
+        ? Number(ps.runs_android || 0) + Number(ps.runs_ios || 0)
+        : Math.max(0, Number(r.runs || 0) - Number(w.runs || 0));
+      return { ...r, people: platPeople,
+        players: W ? Number(dp.players_mobile || 0) : platFiltered ? (noSignal ? Number(srv.players || 0) : Number(r.dau || 0)) : Number(srv.players || 0),
         dau_itch: Number(dp.web_itch || 0), dau_android: Number(dp.android || 0), dau_ios: Number(dp.ios || 0), dau_other: Number(dp.other || 0),
         new_mobile: Number(dp.new_app || 0), players_itch: Number(dp.players_itch || 0),
         launch: Number(dp.mobile_launch || 0), tester: Number(dp.mobile_tester || 0), players_launch: Number(dp.players_launch || 0),
@@ -860,7 +890,7 @@
         new_launch: Object.hasOwn(dp, "new_launch") ? Number(dp.new_launch || 0) : Number(dp.new_app || 0),
         ret_launch: Number(dp.ret_launch || 0),
         prev7_mobile: Number(dp.prev7_mobile || 0), ret7_mobile: Number(dp.ret7_mobile || 0),
-        visits: Number(w.dau || 0), app_new: Math.max(0, Number(r.new_installs || 0) - Number(w.new_installs || 0)), web_runs: Number(w.runs || 0), app_runs: Math.max(0, Number(r.runs || 0) - Number(w.runs || 0)) };
+        visits: Number(w.dau || 0), app_new: appNew, web_runs: Number(w.runs || 0), app_runs: appRuns };
     });
     const shareBase = (r) => (W && r.has_ret7 ? r.prev7_mobile : W && r.u7_mobile > 0 ? r.u7_mobile : r.players);
     const shareNum = (r) => (W && r.has_ret7 ? r.ret7_mobile : r.people);
@@ -897,10 +927,6 @@
         web ? "계정 기록을 불러오지 못함 (익명 번호는 방문마다 바뀌어 셀 수 없음)" : Number(ret.d1?.cohort) > 0 ? `설치한 ${num(ret.d1.cohort)}명 중 ${num(ret.d1.back)}명` : noSignal ? "새 빌드부터 셈" : "아직 셀 수 없음 (설치 이틀 뒤부터)",
         { help: "2~8일 전에 설치한 기기 가운데 설치한 다음 날 앱을 다시 연 비율. 7일 뒤·30일 뒤 비율은 ‘그래프 더 보기’에 있습니다." });
     }
-    const P = state.pulse;
-    const psToday = P?.platform_split?.today || null;
-    const psWin = P?.platform_split?.windows || null;
-    const psDays = new Map((P?.platform_split?.days || []).map((d) => [String(d.day), d]));
     if (W) {
       const cAos = Number(psToday?.crashes_24h_android ?? 0), cIos = Number(psToday?.crashes_24h_ios ?? 0);
       const hasOpenSplit = psToday && Object.hasOwn(psToday, "crashes_24h_open_android");
@@ -915,14 +941,17 @@
       const fixedCrashes = hasOpenSplit ? (Number(psToday.crashes_24h_fixed_android ?? 0) + Number(psToday.crashes_24h_fixed_ios ?? 0)) : 0;
       const instAos = Number(psToday?.installs_android ?? 0), instIos = Number(psToday?.installs_ios ?? 0);
       const runAos = Number(psToday?.runs_android ?? 0), runIos = Number(psToday?.runs_ios ?? 0);
-      const crashCard = openCrit > 0
-        ? glance("이슈발생 (24시간 · Critical)", num(openCrashes), "건",
-            psToday ? `실제 크래시 ${num(openCrit)}건 · AOS ${num(openAos)} · iOS ${num(openIos)} · 이슈함 →` : "이슈함에서 확인 →",
-            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시(앱 강제종료) ${num(openCrit)}건 포함 미해결 이슈발생.` })
-        : openCrashes > 0
-          ? glance("이슈발생 (24시간 · 크래시 0)", num(openCrashes), "건",
-              psToday ? `AOS ${num(openAos)} · iOS ${num(openIos)} (멈춤·오류) · 이슈함 →` : "이슈함에서 확인 →",
-              { tone: "watch", href: "#/tenkey-issues", help: `실제 앱 크래시 0건. 비치명적 스크립트 오류·일시 멈춤 후 재개 ${num(openCrashes)}건.` })
+      const crashCard = !hasCritSplit && openCrashes > 0
+        ? glance("이슈발생 (24시간)", num(openCrashes), "건", "이슈함에서 확인 →",
+            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 미해결 이슈발생 ${num(openCrashes)}건 (치명/일반 분류 대기).` })
+        : openCrit > 0
+          ? glance("이슈발생 (24시간 · Critical)", num(openCrashes), "건",
+              psToday ? `실제 크래시 ${num(openCrit)}건 · AOS ${num(openAos)} · iOS ${num(openIos)} · 이슈함 →` : "이슈함에서 확인 →",
+              { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시(앱 강제종료) ${num(openCrit)}건 포함 미해결 이슈발생.` })
+          : openCrashes > 0
+            ? glance("이슈발생 (24시간 · 크래시 0)", num(openCrashes), "건",
+                psToday ? `AOS ${num(openAos)} · iOS ${num(openIos)} (멈춤·오류) · 이슈함 →` : "이슈함에서 확인 →",
+                { tone: "watch", href: "#/tenkey-issues", help: `실제 앱 크래시 0건. 비치명적 스크립트 오류·일시 멈춤 후 재개 ${num(openCrashes)}건.` })
           : nextCrashes > 0
             ? glance("이슈발생 (24시간 · 크래시 0)", "0", "건",
                 `구빌드 ${num(nextCrashes)}건 다음 빌드 해결 (AOS ${num(nextAos)} · iOS ${num(nextIos)}) · 이슈함 →`,
@@ -943,14 +972,15 @@
       ].join("");
     } else {
       const pKey = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
-      const hasOpenSplit = pKey && psToday && Object.hasOwn(psToday, `crashes_24h_open_${pKey}`);
+      const hasOpenSplit = Boolean(pKey && psToday && Object.hasOwn(psToday, `crashes_24h_open_${pKey}`));
+      const hasCritSplit = Boolean(pKey && psToday && Object.hasOwn(psToday, `crashes_24h_crit_open_${pKey}`));
       const pCrash = hasOpenSplit ? Number(psToday[`crashes_24h_open_${pKey}`] ?? 0) : (pKey && psToday ? Number(psToday[`crashes_24h_${pKey}`] ?? crashes) : crashes);
-      const pCrit = pKey && psToday && Object.hasOwn(psToday, `crashes_24h_crit_open_${pKey}`) ? Number(psToday[`crashes_24h_crit_open_${pKey}`] ?? 0) : 0;
+      const pCrit = hasCritSplit ? Number(psToday[`crashes_24h_crit_open_${pKey}`] ?? 0) : 0;
       const pNext = hasOpenSplit ? Number(psToday[`crashes_24h_next_build_${pKey}`] ?? 0) : 0;
       const crashScope = pKey && psToday ? "" : anyPlatform;
       byId("tenkeyGlanceToday").classList.remove("is-5");
       byId("tenkeyGlanceToday").innerHTML = [
-        glance("앱을 연 사람", num(opened("d1")), "명", `어제 하루 ${num(opened("d1_prev"))}명${anyPlatform}`,
+        glance("앱을 연 사람", num(opened("d1")), "명", `어제 하루 ${num(opened("d1_prev"))}명${platFiltered ? "" : anyPlatform}`,
           { help: `오늘 게임에 들어온 사람. ${OPENED_HELP} 오늘은 아직 끝나지 않은 날이라 어제 하루 전체와 나란히만 보여 줍니다.` }),
         noSignal
           ? glance("새 플레이어", num(newToday), "명", `어제 하루 ${num(newYesterday)}명${anyPlatform}`,
@@ -962,16 +992,19 @@
             { help: "오늘 이번 주 자기 최고 기록을 넘겨 서버에 기록을 올린 사람. 게임은 최고 기록을 넘긴 판만 서버에 보냅니다. 몇 판 했는지는 접속 신호를 보내는 새 빌드부터 셉니다." })
           : glance("플레이", num(runs.d1), "판", `어제 하루 ${num(runs.d1_prev)}판`,
             { help: "기기·날마다 앱이 알려준 판 수의 증가분(열 때 값과 닫을 때 값의 차이)과 판마다 오는 기록 중 큰 쪽. 웹(itch)은 판마다 오는 기록으로 셉니다." }),
-        pCrit > 0
-          ? glance("이슈발생 (최근 24시간 · Critical)", num(pCrash), "건", `실제 크래시 ${num(pCrit)}건 · 이슈함${crashScope} →`,
-            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시 ${num(pCrit)}건 포함 미해결 이슈발생.` })
-          : pCrash > 0
-            ? glance("이슈발생 (최근 24시간 · 크래시 0)", num(pCrash), "건", `멈춤·오류 · 이슈함${crashScope} →`,
-              { tone: "watch", href: "#/tenkey-issues", help: "실제 앱 크래시 0건. 비치명적 스크립트 오류·일시 멈춤 후 재개 보고." })
-            : pNext > 0
-              ? glance("이슈발생 (최근 24시간 · 크래시 0)", "0", "건", `구빌드 ${num(pNext)}건 다음 빌드 해결 · 이슈함 →`,
-                { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시 0건 · 구빌드 보고 ${num(pNext)}건은 다음 빌드에서 해결 예정.` })
-              : glance("이슈발생 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (같은 오류 합산)." }),
+        !hasCritSplit && pCrash > 0
+          ? glance("이슈발생 (최근 24시간)", num(pCrash), "건", `이슈함${crashScope} →`,
+            { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 이슈발생 ${num(pCrash)}건 (치명/일반 분류 정보 없음).` })
+          : pCrit > 0
+            ? glance("이슈발생 (최근 24시간 · Critical)", num(pCrash), "건", `실제 크래시 ${num(pCrit)}건 · 이슈함${crashScope} →`,
+              { tone: "risk", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시 ${num(pCrit)}건 포함 미해결 이슈발생.` })
+            : pCrash > 0
+              ? glance("이슈발생 (최근 24시간 · 크래시 0)", num(pCrash), "건", `멈춤·오류 · 이슈함${crashScope} →`,
+                { tone: "watch", href: "#/tenkey-issues", help: "실제 앱 크래시 0건. 비치명적 스크립트 오류·일시 멈춤 후 재개 보고." })
+              : pNext > 0
+                ? glance("이슈발생 (최근 24시간 · 크래시 0)", "0", "건", `구빌드 ${num(pNext)}건 다음 빌드 해결 · 이슈함 →`,
+                  { tone: "good", href: "#/tenkey-issues", help: `최근 24시간 실제 크래시 0건 · 구빌드 보고 ${num(pNext)}건은 다음 빌드에서 해결 예정.` })
+                : glance("이슈발생 (최근 24시간)", "0", "건", `없음${crashScope}`, { tone: "good", help: "최근 24시간의 이슈발생·멈춤·오류 보고 (같은 오류 합산)." }),
       ].join("");
     }
     const peopleWeek = versus(opened("d7"), opened("d7_prev"), "명");
@@ -1024,6 +1057,8 @@
       const pKey = state.platform === "android" ? "android" : state.platform === "ios" ? "ios" : "";
       const pBuys = pKey && psWin?.d7 ? Number(psWin.d7[`purchases_${pKey}`] ?? 0) : week("purchases");
       byId("tenkeyGlanceWeekTitle").textContent = "최근 7일";
+      const subElse = byId("tenkeyGlanceWeekTitle")?.nextElementSibling;
+      if (subElse) subElse.textContent = pKey ? `오늘 포함 · ${pKey === "android" ? "Android" : "iOS"} 단독 7일 집계 · 화살표는 그 전 7일과 비교` : "오늘 포함 · 화살표는 그 전 7일과 비교";
       byId("tenkeyGlanceWeek").classList.remove("is-5");
       byId("tenkeyGlanceWeek").innerHTML = [
         glance("앱을 연 사람", num(opened("d7")), "명", `${peopleWeek.note}${anyPlatform}`,
@@ -1239,11 +1274,13 @@
         new_aos_m: Math.round(Number(r.new_android_s || 0) / 6) / 10,
         new_ios_m: Math.round(Number(r.new_ios_s || 0) / 6) / 10,
         act_all_m: Math.round(Number(r.active_all_s || 0) / 6) / 10,
+        act_aos_m: Math.round(Number(r.active_android_s || 0) / 6) / 10,
+        act_ios_m: Math.round(Number(r.active_ios_s || 0) / 6) / 10,
       }));
       const ptSeries = state.platform === "android"
-        ? [{ key: "new_aos_m", color: COLOR.app, label: "신규 AOS (분)" }, { key: "act_all_m", color: COLOR.pre, label: "전체 활성 평균 (분)" }]
+        ? [{ key: "new_aos_m", color: COLOR.app, label: "신규 AOS (분)" }, { key: "act_aos_m", color: COLOR.pre, label: "AOS 활성 평균 (분)" }]
         : state.platform === "ios"
-          ? [{ key: "new_ios_m", color: COLOR.ko, label: "신규 iOS (분)" }, { key: "act_all_m", color: COLOR.pre, label: "전체 활성 평균 (분)" }]
+          ? [{ key: "new_ios_m", color: COLOR.ko, label: "신규 iOS (분)" }, { key: "act_ios_m", color: COLOR.pre, label: "iOS 활성 평균 (분)" }]
           : [{ key: "new_aos_m", color: COLOR.app, label: "신규 AOS (분)" }, { key: "new_ios_m", color: COLOR.ko, label: "신규 iOS (분)" }, { key: "act_all_m", color: COLOR.pre, label: "전체 활성 평균 (분)" }];
       const ptLine = multiLine(ptRows, ptSeries, ptRows.map((r) => tip(dayLabel(r.day), [
         ["신규 유저 평균 (전체)", `${durShort(r.new_all_s)} (${num(r.new_played_n)}명)`],
@@ -1383,7 +1420,7 @@
         ? Promise.resolve({ data: state.pulse })
         : safeFetch("요약 지표", stats("overview.pulse", { days: 90, refresh: Boolean(opts?.reviews) }));
       const growthPromise = (!isAuto || !state.growthMeta)
-        ? stats("growth.get", {}).then((g) => ({ data: g })).catch(() => null)
+        ? stats("growth.get", {}).catch(() => null)
         : Promise.resolve(null);
       const insightsPromise = (isAuto && state.insights && !needHeavy)
         ? Promise.resolve({ data: state.insights })
@@ -1393,10 +1430,8 @@
       if (req !== state.req) return;
       state.data = result.data;
       if (state.platform) {
+        // Keep cached store/reviews/money across Android/iOS switches so Morning Briefing & sync dots never turn blank/red.
         state.web = null;
-        state.store = null;
-        state.reviews = null;
-        state.money = null;
       }
       render(state.data);
 

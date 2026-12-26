@@ -60,7 +60,7 @@
     const sumAll = rows.reduce((t, r) => t + total(r), 0);
     byId("tenkeyMoneyFacts").innerHTML = [
       [`${label} 순수익`, eur(total(now))], [`${label} 결제액 (인앱 + 앱)`, eur(Number(now.iap_gross_eur || 0) + Number(now.app_gross_eur || 0))],
-      [`${{ day: "어제", week: "지난주", month: "지난달" }[m.unit] || "앞 기간"} 순수익`, eur(total(prev))], [`출시 후 합계 (${rows.length}${{ day: "일", week: "주", month: "개월" }[m.unit]})`, eur(sumAll)],
+      [`${{ day: "어제", week: "지난주", month: "지난달" }[m.unit] || "앞 기간"} 순수익`, eur(total(prev))], [`표시 기간 합계 (${rows.length}${{ day: "일", week: "주", month: "개월" }[m.unit]})`, eur(sumAll)],
     ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     byId("tenkeyMoneyTable").innerHTML = rows.map((r) => `<tr>
       <td data-label="기간">${esc(periodLabel(r.period, m.unit))}</td>
@@ -136,7 +136,7 @@
     const kpis = `<div class="purchase-summary tenkey-summary">
       ${card("광고 없음 계정", `${num(at.ad_free_accounts)}명`, `기존 보호 ${num(at.grandfathered_accounts)} · 광고제거 구매 ${num(at.iap_remove_ads_accounts)}`, "good")}
       ${card("광고 노출 코호트", `${num(at.ad_enabled_accounts)}명`, `48시간 할인 진행 중 ${num(at.offer_48h_active)}명`, at.ad_enabled_accounts > 0 ? "watch" : "quiet")}
-      ${card(`보상형 광고 (${m.days || 30}일)`, `${num((ra.gem_claims_window || 0) + (ra.box_claims_window || 0) + (ra.race_refills_window || 0))}회`, `보석 ${num(ra.gem_claims_window)} (${num(ra.gem_amount_window)}개) · 상자 ${num(ra.box_claims_window)} · 레이싱 ${num(ra.race_refills_window)}`, "neutral")}
+      ${card(`보상형 광고 (${m.days || 30}일 · AOS)`, `${num(Number(ra.revive_window || 0) + Number(ra.gem_claims_window || 0) + Number(ra.box_claims_window || 0) + Number(ra.race_refills_window || 0) + Number(ra.race_doubles_window || 0))}회`, `부활 ${num(ra.revive_window || 0)} · 보석 ${num(ra.gem_claims_window || 0)} (${num(ra.gem_amount_window || 0)}개) · 상자 ${num(ra.box_claims_window || 0)} · 레이싱 ${num(Number(ra.race_refills_window || 0) + Number(ra.race_doubles_window || 0))}`, "neutral")}
       ${admobCard}
       ${card("핵심 패키지 보유", `성장펀드 ${num(ent.growth_fund || 0)} · VIP ${num(ent.vip_attendance || 0)}`, `광고제거 ${num(ent.remove_ads || 0)} · 로봇 ${num(ent.transformer || 0)} · 7일스타터 ${num(ent.starter_7d || 0)}`, "neutral")}
       ${card("레이싱 2주 정산", `${num(rs.total_claims || 0)}건 · ${num(rs.total_gems || 0)}보석`, `현재 시즌 ${rs.cur_season || "—"} · 라이브 밸런스 조정 ${(m.knobs_103_overrides || []).length}개`, "neutral")}
@@ -161,7 +161,8 @@
 
   async function loadMonetization() {
     try {
-      const days = Number(state.purchases.q.range || 30) || 365;
+      const rawRange = state.purchases.q.range;
+      const days = rawRange === 0 || rawRange === "0" ? 365 : (Number(rawRange) || 30);
       const [monet, pulse] = await Promise.all([
         T.stats("monetization.summary", { days }),
         T.stats("overview.pulse", { days: 7 }).catch(() => null),
@@ -258,7 +259,7 @@
     const rec = r.rec_platform ? buildText(r.rec_platform, r.rec_version, r.rec_build) : "";
     const now = r.now_platform ? buildText(r.now_platform, r.now_version, r.now_build) : "";
     if (!rec && !now) return "—";
-    const moved = now && rec && (r.now_platform !== r.rec_platform || String(r.now_build) !== String(r.rec_build));
+    const moved = now && rec && (r.now_platform !== r.rec_platform || String(r.now_build ?? "") !== String(r.rec_build ?? ""));
     return `${esc(rec || now)}<span class="tk-sub">${moved ? `최근 판 ${esc(now)}${r.now_at ? ` · ${esc(time(r.now_at))}` : ""}` : rec ? "이 기록의 판 기준" : "최근 판 기준"}</span>`;
   }
 

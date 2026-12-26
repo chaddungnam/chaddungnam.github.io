@@ -32,7 +32,7 @@
     { name: "late_lv10_tempo_mult", group: "압박", label: "Lv 10–14+ 위협 템포 배율", min: 1.0, max: 2.0, step: 0.02, int: false, default: 1.28, since: "1.0.3" },
     { name: "hit_wear", group: "압박", label: "노멀·DRIFT 타격당 기본 내구 마모", min: 0.02, max: 0.12, step: 0.002, int: false, default: 0.056, since: "1.0.3" },
     { name: "brink_enabled", group: "압박", label: "빈사 생존 버퍼 (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
-    { name: "ovc_from_lv", group: "오버클럭", label: "오버클럭 키가 처음 나오는 레벨", min: 1, max: 5, step: 1, int: true, default: 2, since: "1.0.3" },
+    { name: "ovc_from_lv", group: "오버클럭", label: "오버클럭 키가 처음 나오는 레벨", min: 1, max: 5, step: 1, int: true, default: 3, since: "1.0.3" },
     { name: "prd_enabled", group: "보상", label: "비과금 인런 PRD (0=끔, 1=켬)", min: 0, max: 1, step: 1, int: true, default: 1, since: "1.0.3" },
     { name: "free7d_runs", group: "해금", label: "7일 출석체크 해금 필요 판수", min: 0, max: 10, step: 1, int: true, default: 2, since: "1.0.6" },
     { name: "remove_ads_runs", group: "해금", label: "홈 광고제거 HUD 노출 필요 판수", min: 0, max: 10, step: 1, int: true, default: 3, since: "1.0.6" },
@@ -71,7 +71,7 @@
     { name: "bug_swat_spawn_x", group: "레이싱", label: "나노버그 스매시 스폰 속도 배수", min: 0.6, max: 1.8, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
     { name: "bug_swat_miss_dmg_x", group: "레이싱", label: "나노버그 스매시 헛방 피해 배수", min: 0.5, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.5" },
     { name: "early_press_5", group: "압박", label: "초반 Lv 5 내구도 압박 배율", min: 0.4, max: 1.2, step: 0.02, int: false, default: 0.72, since: "1.0.6" },
-    { name: "early_press_6", group: "압박", label: "초반 Lv 6 내구도 압박 배율", min: 0.45, max: 1.3, step: 0.02, int: false, default: 0.84, since: "1.0.6" },
+    { name: "early_press_6", group: "압박", label: "초반 Lv 6 내구도 압박 배율", min: 0.44, max: 1.3, step: 0.02, int: false, default: 0.84, since: "1.0.6" },
     { name: "early_press_7", group: "압박", label: "초반 Lv 7 내구도 압박 배율", min: 0.5, max: 1.4, step: 0.02, int: false, default: 0.94, since: "1.0.6" },
     { name: "late_wall_lv", group: "압박", label: "후반 급경사 벽 시작 레벨", min: 15, max: 28, step: 1, int: true, default: 22, since: "1.0.6" },
     { name: "late_wall_22", group: "압박", label: "Lv 22~30 후반 벽 내구도 압박 배수", min: 1.0, max: 2.5, step: 0.02, int: false, default: 1.68, since: "1.0.6" },
@@ -161,7 +161,7 @@
 
   function bars(rows, total, label, extra = () => "") {
     if (!rows.length) return '<p class="overview-drill-note">아직 기록이 없습니다.</p>';
-    const max = Math.max(...rows.map((r) => Number(r.n)));
+    const max = Math.max(1, ...rows.map((r) => Number(r.n || 0)));
     return `<ul class="overview-bars">${rows.map((r) => `<li><span class="bar-label">${esc(label(r))}</span><span class="bar-track"><span class="bar-fill" style="width:${(Number(r.n) / max * 100).toFixed(1)}%"></span></span><span class="bar-value">${esc(num(r.n))} · ${esc(pct(r.n, total))}${esc(extra(r))}</span></li>`).join("")}</ul>`;
   }
   // Level 1..60 (60 = 60 and up) in steps of five, so a 30-level run reads as one short list.
@@ -218,7 +218,7 @@
     // How long a level holds the player (the next level's median minus this one's); far above both neighbours = "여기 보기".
     const at = new Map(d.reach.map((r) => [Number(r.lv), Number(r.median_ms)]));
     const stay = (lv) => (at.has(lv) && at.has(lv + 1) ? at.get(lv + 1) - at.get(lv) : null);
-    const slow = (lv) => { const s = stay(lv), a = stay(lv - 1), b = stay(lv + 1); return s !== null && a !== null && b !== null && s > 2 * Math.max(1, (a + b) / 2); };
+    const slow = (lv) => { const s = stay(lv), a = stay(lv - 1), b = stay(lv + 1); return s !== null && a !== null && b !== null && s > 0 && a > 0 && b > 0 && s > 2 * ((a + b) / 2); };
     const shown = d.reach.filter((r) => Number(r.lv) % 5 === 0 || Number(r.lv) <= 3 || slow(Number(r.lv)));
     byId("tenkeyBalanceReachRows").innerHTML = has ? rowsOf(shown, ["레벨", "도착한 판", "가운데 값", "느린 쪽 10%", "다음 레벨까지"], (r) => [[`Lv ${r.lv}`], [num(r.n), true], [duration(r.median_ms), true], [duration(r.p90_ms), true],
       [stay(Number(r.lv)) === null ? "—" : duration(stay(Number(r.lv))), true, slow(Number(r.lv)) ? look("이 레벨에 앞뒤 레벨보다 두 배 넘게 머묾") : ""]]) : emptyRow(5);
@@ -309,25 +309,24 @@
 
     const lift = race?.lift || race || {};
     const fmtPct = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${Number(v).toFixed(1)}%`);
-    const fmtRatio = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) > 0 && Number(v) <= 1 ? Number(v) * 100 : Number(v)).toFixed(1)}%`);
+    // Server admin_balance_v6 already returns racer_d1/d7 & finish_rate on 0..100 scale — never multiply (0,1]% by 100!
+    const fmtShare01 = (v) => (v == null || !Number.isFinite(Number(v)) ? "—" : `${(Number(v) * 100).toFixed(1)}%`);
     const liftDiff = (a, b) => {
       if (a == null || b == null || !Number.isFinite(Number(a)) || !Number.isFinite(Number(b))) return "레이싱 집계 대기";
-      const va = Number(a) > 0 && Number(a) <= 1 ? Number(a) * 100 : Number(a);
-      const vb = Number(b) > 0 && Number(b) <= 1 ? Number(b) * 100 : Number(b);
-      const delta = Math.round((va - vb) * 10) / 10;
+      const delta = Math.round((Number(a) - Number(b)) * 10) / 10;
       return `리프트 ${delta >= 0 ? "+" : ""}${delta}%p`;
     };
     const kpi = (label, value, note, tone = "neutral") =>
       `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
 
     const raceKpis = [
-      kpi("D1 재방문 (레이싱 vs 미플레이)", lift.racer_d1 != null ? `${fmtRatio(lift.racer_d1)} / ${fmtRatio(lift.non_racer_d1)}` : "—",
+      kpi("D1 재방문 (레이싱 vs 미플레이)", lift.racer_d1 != null ? `${fmtPct(lift.racer_d1)} / ${fmtPct(lift.non_racer_d1)}` : "—",
         liftDiff(lift.racer_d1, lift.non_racer_d1), lift.racer_d1 != null ? "good" : "quiet"),
-      kpi("D7 재방문 (레이싱 vs 미플레이)", lift.racer_d7 != null ? `${fmtRatio(lift.racer_d7)} / ${fmtRatio(lift.non_racer_d7)}` : "—",
+      kpi("D7 재방문 (레이싱 vs 미플레이)", lift.racer_d7 != null ? `${fmtPct(lift.racer_d7)} / ${fmtPct(lift.non_racer_d7)}` : "—",
         liftDiff(lift.racer_d7, lift.non_racer_d7), lift.racer_d7 != null ? "good" : "quiet"),
-      kpi("오버클럭 가동 비중", race?.overclock_pct != null ? fmtPct(race.overclock_pct) : race?.overclock_share != null ? fmtRatio(race.overclock_share) : "—",
+      kpi("오버클럭 가동 비중", race?.overclock_pct != null ? fmtPct(race.overclock_pct) : race?.overclock_share != null ? fmtShare01(race.overclock_share) : "—",
         race?.runs != null ? `무료 티켓 ${num(race.free_runs || 0)} · 보석 ${num(race.gem_runs || 0)}` : "티켓 vs 보석 입장 대기", "watch"),
-      kpi("트랙 완주율", race?.finish_rate != null ? fmtRatio(race.finish_rate) : "—",
+      kpi("트랙 완주율", race?.finish_rate != null ? fmtPct(race.finish_rate) : "—",
         race?.runs != null ? `레이싱 ${num(race.runs)}판` : "레이싱 집계 대기", "neutral"),
     ].join("");
 
@@ -454,11 +453,15 @@
   }
 
   async function load() {
+    const req = ++state.loadReq || (state.loadReq = 1);
     T.setMessage("tenkeyBalanceMessage", "판 기록을 불러오는 중입니다...");
     try {
-      render(await fetchBalance(state.q));
+      const data = await fetchBalance(state.q);
+      if (req !== state.loadReq) return;
+      render(data);
       T.setMessage("tenkeyBalanceMessage", "");
     } catch (error) {
+      if (req !== state.loadReq) return;
       T.report("tenkeyBalanceMessage", error);
     }
   }
@@ -667,7 +670,8 @@
         const was = state.tune[r.name];
         if (raw) {
           const value = Number(raw);
-          const off = Number(r.step) > 0 && Math.abs(value / r.step - Math.round(value / r.step)) > 1e-9;
+          const stepBase = Number.isFinite(Number(r.min)) ? Number(r.min) : 0;
+          const off = Number(r.step) > 0 && Math.abs((value - stepBase) / r.step - Math.round((value - stepBase) / r.step)) > 1e-6;
           if (!Number.isFinite(value) || value < r.min || value > r.max || (r.int && !Number.isInteger(value)) || off) {
             T.setMessage("tenkeyKnobMessage", `${r.label}: ${r.min}~${r.max}${r.int ? " 정수" : off ? ` ${r.step} 단위` : ""}만 입력하세요.`, true);
             return;

@@ -53,9 +53,14 @@
     return null;
   }
 
+  function berlinNowMonth() {
+    try { return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date()).slice(0, 7); }
+    catch { return new Date().toISOString().slice(0, 7); }
+  }
+
   function monthsOf(year) {
     const first = year === 2026 ? "2026-08" : `${year}-01`;
-    const nowMonth = new Date().toISOString().slice(0, 7);
+    const nowMonth = berlinNowMonth();
     const last = String(year) < nowMonth.slice(0, 4) ? `${year}-12` : nowMonth;
     const out = [];
     for (let m = first; m <= last; ) { out.push(m); const [y, mo] = m.split("-").map(Number); m = mo === 12 ? `${y + 1}-01` : `${y}-${String(mo + 1).padStart(2, "0")}`; }
@@ -67,12 +72,15 @@
   function render() {
     const d = state.data || {};
     const exp = d.expenses || [];
+    const months = monthsOf(state.year);
+    const monthSet = new Set(months);
     const biz = exp.filter((r) => r.business !== false);
+    const unsureCount = biz.filter((r) => r.business === null).length;
     const fixed = biz.filter((r) => isFixed(r, exp));
     const missing = exp.filter((r) => r.business !== false && (r.amount === null || r.eur === null));
-    const hasAdmobMonthly = (state.admobMonthly?.months || []).some((m) => m.net_eur != null && Number(m.net_eur) > 0);
+    const admobInYear = (state.admobMonthly?.months || []).filter((m) => monthSet.has(m.month) && m.net_eur != null && Number(m.net_eur) > 0);
+    const hasAdmobMonthly = admobInYear.length > 0;
     const stores = ["google", "apple", ...(hasAdmobMonthly ? ["admob"] : []), ...new Set([...(d.income || []), ...(d.live || [])].map((r) => r.store).filter((s) => !["google", "apple", ...(hasAdmobMonthly ? ["admob"] : [])].includes(s)))];
-    const months = monthsOf(state.year);
     const rows = months.map((m) => {
       const per = stores.map((s) => revenue(d, m, s));
       const rev = sum(per, (x) => x?.eur);
@@ -80,19 +88,21 @@
       const fix = sum(fixed.filter((r) => String(r.paid_on).slice(0, 7) === m), (r) => r.eur);
       return { m, per, rev, cost, fix, est: per.some((x) => x?.est) };
     });
-    const revAll = sum(rows, (r) => r.rev), costAll = sum(biz, (r) => r.eur), fixAll = sum(fixed, (r) => r.eur);
+    const revAll = sum(rows, (r) => r.rev), costAll = sum(rows, (r) => r.cost), fixAll = sum(rows, (r) => r.fix);
     const thisMonth = rows[0], lastMonth = rows[1];
+    const nowM = berlinNowMonth();
+    const isCurThis = thisMonth?.m === nowM;
     const since = state.year === 2026 ? " (8/24~)" : "";
     const card = (label, value, note, tone = "neutral") => `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
     byId("tenkeyTaxSummary").innerHTML = (state.net ? [
       card(`${state.year} 순이익${since}`, eur(revAll - costAll), "매출 − 비용 (고정지출 포함, 소득세 전)", revAll - costAll >= 0 ? "good" : "risk"),
       card(`${state.year} 매출${since}`, eur(revAll), "스토어 수수료·부가세 뺀 금액"),
-      card("비용", eur(costAll), `고정지출 ${eur(fixAll)} 포함 · 부가세 포함`, "watch"),
+      card("비용", eur(costAll), `고정지출 ${eur(fixAll)} 포함${unsureCount ? ` · 미정 ${unsureCount}건 포함` : ""} · 부가세 포함`, "watch"),
       card("확인 필요", `${missing.length}건`, missing.length ? "금액이 메일에 없거나 유로 환산 전" : "없음", missing.length ? "risk" : "good"),
     ] : [
       card(`${state.year} 매출${since}`, eur(revAll), "스토어 수수료·부가세 뺀 금액 (정산 전 달은 추정)", "good"),
-      card("이번 달 매출", eur(thisMonth?.rev), thisMonth?.est ? `${thisMonth.m} · 정산 전 추정` : thisMonth?.m || ""),
-      card("지난달 매출", eur(lastMonth?.rev), lastMonth ? `${lastMonth.m}${lastMonth.est ? " · 정산 전 추정" : ""}` : "—"),
+      card(isCurThis ? "이번 달 매출" : `최근 달 매출 (${thisMonth?.m || "—"})`, eur(thisMonth?.rev), thisMonth?.est ? `${thisMonth.m} · 정산 전 추정` : thisMonth?.m || ""),
+      card(isCurThis ? "지난달 매출" : `직전 달 매출 (${lastMonth?.m || "—"})`, eur(lastMonth?.rev), lastMonth ? `${lastMonth.m}${lastMonth.est ? " · 정산 전 추정" : ""}` : "—"),
     ]).join("");
 
     byId("tenkeyTaxRevHead").innerHTML = `<tr><th>월</th>${stores.map((s) => `<th class="tk-num">${esc(STORE[s] || s)}</th>`).join("")}<th class="tk-num">매출</th>${state.net ? '<th class="tk-num">비용</th><th class="tk-num">순이익</th>' : ""}</tr>`;
@@ -104,7 +114,7 @@
     const sync = new Map((d.sync || []).map((s) => [s.store, s]));
     const admobLiveText = () => {
       const a = state.admob;
-      const mTotal = (state.admobMonthly?.months || []).reduce((t, x) => t + Number(x.net_eur || 0), 0);
+      const mTotal = admobInYear.reduce((t, x) => t + Number(x.net_eur || 0), 0);
       if (a?.ok) {
         const d30 = a.d30 ? ` · 30일 $${Number(a.d30.earnings_usd || 0).toFixed(2)} (${Number(a.d30.impressions || 0).toLocaleString("ko-KR")}회)` : "";
         const eurPart = mTotal > 0 ? ` · ${state.year}년 합계 ${eur(mTotal)} (ECB 환율)` : "";
@@ -141,6 +151,7 @@
   }
 
   async function load() {
+    const req = (state.req = (state.req || 0) + 1);
     T.setMessage("tenkeyTaxMessage", "불러오는 중입니다...");
     try {
       const [ledger, admobMonthly, pulse] = await Promise.all([
@@ -148,12 +159,14 @@
         T.stats("admob.monthly", { year: state.year }).catch(() => null),
         T.stats("overview.pulse", { days: 7 }).catch(() => null),
       ]);
+      if (req !== state.req) return;
       state.data = ledger;
       state.admobMonthly = admobMonthly || null;
       state.admob = pulse?.admob_api || null;
       render();
       T.setMessage("tenkeyTaxMessage", "");
     } catch (error) {
+      if (req !== state.req) return;
       T.report("tenkeyTaxMessage", error);
     }
   }
@@ -236,15 +249,23 @@
   function exportCsv(kind) {
     const d = state.data || {};
     if (kind === "income") {
-      const settledAdmobMonths = new Set((d.income || []).filter((r) => r.store === "admob").map((r) => r.month));
+      const monthSet = new Set(monthsOf(state.year));
+      const settledKeys = new Set((d.income || []).map((r) => `${r.month}|${r.store}`));
+      const liveRows = (d.live || [])
+        .filter((r) => monthSet.has(r.month) && !settledKeys.has(`${r.month}|${r.store}`) && Number(r.net_eur || 0) > 0)
+        .map((r) => ({
+          month: r.month, store: r.store, app: "10key Survival", currency: "EUR",
+          units: r.units ?? "", gross: r.gross_eur ?? "", fee: "", tax: "", net: r.net_eur,
+          net_eur: r.net_eur, eur_source: "정산 전 추정", paid_eur: null, paid_on: null,
+        }));
       const admobRows = (state.admobMonthly?.months || [])
-        .filter((m) => !settledAdmobMonths.has(m.month) && m.net_eur != null && Number(m.net_eur) > 0)
+        .filter((m) => monthSet.has(m.month) && !settledKeys.has(`${m.month}|admob`) && m.net_eur != null && Number(m.net_eur) > 0)
         .map((m) => ({
           month: m.month, store: "admob", app: "10key Survival", currency: "USD",
           units: m.impressions, gross: m.earnings_usd, fee: 0, tax: 0, net: m.earnings_usd,
           net_eur: m.net_eur, eur_source: "ecb_estimate", paid_eur: null, paid_on: null,
         }));
-      const incomeAll = [...(d.income || []), ...admobRows].sort((a, b) => String(b.month).localeCompare(String(a.month)));
+      const incomeAll = [...(d.income || []), ...liveRows, ...admobRows].sort((a, b) => String(b.month).localeCompare(String(a.month)));
       save(`houseduck-${state.year}-수입.csv`, csv(incomeAll, [["월", (r) => r.month], ["스토어", (r) => STORE[r.store] || r.store], ["앱", (r) => r.app], ["통화", (r) => r.currency],
         ["수량", (r) => r.units], ["판매액", (r) => r.gross], ["스토어 수수료", (r) => r.fee], ["세금", (r) => r.tax], ["순수익", (r) => r.net], ["순수익 EUR", (r) => r.net_eur],
         ["EUR 기준", (r) => (r.eur_source === "store" ? "스토어" : r.eur_source === "ecb_estimate" ? "ECB 환율 추정" : r.eur_source)], ["입금 EUR", (r) => r.paid_eur], ["입금일", (r) => r.paid_on]]));

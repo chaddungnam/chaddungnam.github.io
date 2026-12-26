@@ -21,7 +21,7 @@ test("데이터 보관: every dataset in plain words with who sends it, days kep
   const row = (tbl) => page.locator("#tenkeyKeepTable tr", { has: page.locator("code", { hasText: new RegExp(`\\.${tbl}$`) }) });
   await expect(row("crash_reports").locator('td[data-label="보관"]')).toHaveText("60일");
   await expect(row("log_tail").locator('td[data-label="보관"]')).toHaveText("7일");   // the server's name: tenkey.crash_reports.log_tail
-  await expect(row("crash_reports").locator('td[data-label="데이터"] strong')).toHaveText("크래시 보고");
+  await expect(row("crash_reports").locator('td[data-label="데이터"] strong')).toHaveText("이슈발생 보고");
   await expect(row("crash_reports").locator('td[data-label="보내는 곳"]')).toContainText("GamePix·에디터·디버그 빌드는 보내지 않음");
   await expect(row("crash_reports").locator('td[data-label="보내는 곳"]')).toContainText("itch·네코랜드");
   await expect(row("issue_reports").locator('td[data-label="보내는 곳"]')).toContainText("14세 미만");
@@ -45,7 +45,7 @@ test("데이터 보관: every dataset in plain words with who sends it, days kep
 
 test("데이터 보관: the other pages' retention words come from the same keep list (crash 60일 / log 7일, 1대1 문의 60일, 성능 60일)", async ({ page }) => {
   const errors = await open(page, "#/tenkey-crashes");
-  await expect(page.locator("#tenkeyCrashMessage")).toContainText("크래시 보고는 60일, 로그는 7일 보관합니다 (서버 값)");
+  await expect(page.locator("#tenkeyCrashMessage")).toContainText("이슈발생 보고는 60일, 로그는 7일 보관합니다 (서버 값)");
   await page.evaluate(() => { window.location.hash = "#/tenkey-reports"; });
   await expect(page.locator('#tenkeyReportsView [data-tk-keep="issue_reports"]')).toHaveText("60일");
   await expect(page.locator("#tenkeyReportsView")).not.toContainText("7일만");

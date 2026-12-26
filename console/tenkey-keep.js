@@ -70,9 +70,11 @@
       const rows = await keepRows(true);
       byId("tenkeyKeepTable").innerHTML = rows.length ? rows.map(keepRow).join("") : '<tr><td colspan="8" class="empty-panel">서버가 보관 현황을 보내지 않았습니다.</td></tr>';
       byId("tenkeyKeepTotal").textContent = `${num(rows.length)}종류`;
-      const sum = (k) => rows.filter((r) => !LOG.includes(tblName(r.tbl))).reduce((s, r) => s + (Number(r[k]) || 0), 0);  // the log row is part of crash_reports: counted once
+      const nonLog = rows.filter((r) => !LOG.includes(tblName(r.tbl)));
+      const sum = (k) => nonLog.reduce((s, r) => s + (Number(r[k]) || 0), 0);  // the log row is part of crash_reports: counted once
+      const hasBytes = nonLog.some((r) => r.bytes != null);
       const purged = rows.map((r) => r.last_purge_at).filter(Boolean).sort().at(-1);
-      set("sets", num(rows.length)); set("rows", num(sum("rows"))); set("bytes", bytes(sum("bytes"))); set("purge", purged ? time(purged) : "아직 없음");
+      set("sets", num(rows.length)); set("rows", num(sum("rows"))); set("bytes", hasBytes ? bytes(sum("bytes")) : "—"); set("purge", purged ? time(purged) : "아직 없음");
       T.setMessage("tenkeyKeepMessage", `${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 기준 · 서버 값`);
     } catch (error) {
       byId("tenkeyKeepTable").innerHTML = '<tr><td colspan="8" class="empty-panel">보관 현황을 읽지 못했습니다.</td></tr>';

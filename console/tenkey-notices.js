@@ -447,6 +447,7 @@
   }
 
   async function loadPushPreview() {
+    const req = (state.pushPreviewReq = (state.pushPreviewReq || 0) + 1);
     const previewEl = byId("tenkeyPushPreview");
     const form = byId("tenkeyPushForm");
     if (!previewEl || !form) return;
@@ -455,6 +456,7 @@
     previewEl.textContent = "대상 기기 수를 계산하는 중입니다...";
     try {
       const d = await T.stats("push.preview", { segment, platform });
+      if (req !== state.pushPreviewReq) return;
       state.pushPreview = d;
       const locs = (d.locales || []).slice(0, 8).map((l) => `<span class="tk-push-loc">${esc(l.locale)} ${esc(num(l.count))}</span>`).join("");
       previewEl.innerHTML = `<div class="tk-push-count"><strong>${esc(num(d.total || 0))}대</strong><span class="tk-sub">예상 수신 기기 · Android ${esc(num(d.android || 0))} · iOS ${esc(num(d.ios || 0))}</span></div><div class="tk-push-locales">${locs || '<span class="tk-sub">해당 기기 없음</span>'}</div>`;
@@ -494,7 +496,11 @@
       const bodyKo = f.bodyKo.value.trim();
       const auditReason = f.auditReason.value.trim();
       T.setMessage("tenkeyPushMessage", "21개 언어로 자동 번역하는 중입니다...");
-      await translatePushCopy();
+      const translatedOk = await translatePushCopy();
+      if (!translatedOk) {
+        T.setMessage("tenkeyPushMessage", "자동 번역에 실패해 발송을 중단했습니다. 다시 시도해 주세요.", true);
+        return;
+      }
       const enTitle = state.pushTr.texts.en?.title || titleKo;
       const targetN = state.pushPreview?.total ?? "—";
       const summary = [

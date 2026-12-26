@@ -123,21 +123,30 @@
     return date && !Number.isNaN(date.getTime()) ? date.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "—";
   };
   const dayText = (value) => {
-    const date = value ? new Date(value) : null;
-    return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }) : "—";
+    if (!value) return "—";
+    const s = String(value);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (m) return `${Number(m[2])}. ${Number(m[3])}.`;
+    const date = new Date(s);
+    return !Number.isNaN(date.getTime()) ? date.toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }) : "—";
   };
   const duration = (ms) => {
+    if (ms === null || ms === undefined || ms === "") return "—";
     const sec = Math.round(Number(ms) / 1000);
     if (!Number.isFinite(sec) || sec < 0) return "—";
     return sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`;
   };
   const bytes = (value) => {
+    if (value === null || value === undefined || value === "") return "—";
     const n = Number(value);
-    if (!Number.isFinite(n)) return "—";
+    if (!Number.isFinite(n) || n < 0) return "—";
     if (n >= 1024 * 1024 * 1024) return `${(n / 1024 / 1024 / 1024).toFixed(2)} GB`;
     return n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`;
   };
-  const pct = (part, whole) => (Number(whole) > 0 ? `${Math.round(Number(part) / Number(whole) * 1000) / 10}%` : "—");
+  const pct = (part, whole) => {
+    if (part === null || part === undefined || part === "" || !Number.isFinite(Number(part))) return "—";
+    return Number(whole) > 0 ? `${Math.round(Number(part) / Number(whole) * 1000) / 10}%` : "—";
+  };
   // The platform names the game sends (a run's platform, an install ping, a crash report): OS.get_name() lowercased for the
   // store apps and desktop builds, "web" for a web build with no portal, the portal builds by name. "mobile" = a guest
   // account the server cannot place (no stored run, no sign-in from the game's own HTTP client).
@@ -228,6 +237,7 @@
     return PRODUCT_NAMES[`tk_cos_${stripped}`] || PRODUCT_NAMES[COSMETIC_ALIASES[stripped]] || raw;
   };
   const raceMs = (ms) => {
+    if (ms === null || ms === undefined || ms === "") return "—";
     const n = Number(ms);
     if (!Number.isFinite(n) || n < 0) return "—";
     const total = Math.round(n);
@@ -438,7 +448,12 @@
     if (form.elements.hf_banner_en) form.elements.hf_banner_en.value = bm.en || "";
     const badge = byId("tenkeyHotfixState");
     if (badge) {
-      const n = Object.keys(data).length;
+      const n = Object.entries(data).filter(([, v]) => {
+        if (v == null || v === "") return false;
+        if (Array.isArray(v)) return v.length > 0;
+        if (typeof v === "object") return Object.values(v).some((x) => x != null && String(x).trim() !== "");
+        return true;
+      }).length;
       badge.dataset.tone = n > 0 ? "risk" : "good";
       badge.textContent = n > 0 ? `활성 항목 ${n}개` : "적용 없음 (정상)";
     }
@@ -903,12 +918,12 @@
         alert_crash: Boolean(f.alert_crash?.checked),
         alert_low_review: Boolean(f.alert_low_review?.checked),
         daily_digest_enabled: Boolean(f.daily_digest_enabled?.checked),
-        alert_dau_drop_pct: Number(f.alert_dau_drop_pct?.value || 30),
-        alert_server_err_spike: Number(f.alert_server_err_spike?.value || 20),
-        active_start_hour: Number(f.active_start_hour?.value ?? 9),
-        active_end_hour: Number(f.active_end_hour?.value ?? 18),
-        interval_hours: Number(f.interval_hours?.value ?? 3),
-        max_per_day: Number(f.max_per_day?.value ?? 4),
+        alert_dau_drop_pct: f.alert_dau_drop_pct?.value === "" ? 30 : Number(f.alert_dau_drop_pct?.value ?? 30),
+        alert_server_err_spike: f.alert_server_err_spike?.value === "" ? 20 : Number(f.alert_server_err_spike?.value ?? 20),
+        active_start_hour: f.active_start_hour?.value === "" ? 9 : Number(f.active_start_hour?.value ?? 9),
+        active_end_hour: f.active_end_hour?.value === "" ? 18 : Number(f.active_end_hour?.value ?? 18),
+        interval_hours: f.interval_hours?.value === "" ? 3 : Number(f.interval_hours?.value ?? 3),
+        max_per_day: f.max_per_day?.value === "" ? 4 : Number(f.max_per_day?.value ?? 4),
       });
       await loadOpsAlerts();
       const msgEl = byId("tenkeyOpsAlertsMessage");
@@ -1027,11 +1042,18 @@
     const maxB = limits.maxBody || 8000;
     const out = {};
     const queue = [...langs];
+    let failed = 0;
+    let aborted = false;
     const workers = Array.from({ length: Math.min(4, queue.length) }, async () => {
-      while (queue.length) {
+      while (queue.length && !aborted) {
         const lang = queue.shift();
         const text = await browserTranslateOne(source, lang, maxT, maxB);
-        if (text) out[lang] = text;
+        if (text) {
+          out[lang] = text;
+        } else {
+          failed += 1;
+          if (failed >= 4 && Object.keys(out).length === 0) aborted = true;
+        }
       }
     });
     await Promise.all(workers);

@@ -27,16 +27,18 @@
     const totalBuyers = rows.reduce((s, r) => s + Number(r.buyers || 0), 0);
     const paidRows = rows.reduce((s, r) => s + Number(r.with_gclid || 0), 0);
     const paidCamps = rows.filter((r) => Boolean(GADS_CAMPAIGNS[r.utm_campaign]?.isPaid));
+    const uniquePaidCampCount = new Set(paidCamps.map((r) => r.utm_campaign)).size;
     const paidInstalls = paidCamps.reduce((s, r) => s + Number(r.rows || 0), 0);
     const paidSignups = paidCamps.reduce((s, r) => s + Number(r.buyers || 0), 0);
     const admob = pulse?.admob_api;
     const card = (label, value, note, tone = "neutral") =>
       `<article data-tone="${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong><small class="tk-sub">${esc(note)}</small></article>`;
+    const admobLabel = admob?.d30 ? "AdMob 실시간 수익 (30일)" : "AdMob 실시간 수익 (7일)";
     host.innerHTML = [
       card("전체 설치 기록", `${num(totalRows)}건`, `닉네임 가입 ${num(totalBuyers)}명 (${pct(totalBuyers, totalRows)})`, "neutral"),
-      card("Google Ads 캠페인 유입", `${num(paidInstalls)}명`, paidInstalls > 0 ? `가입 ${num(paidSignups)}명 (${pct(paidSignups, paidInstalls)}) · ${paidCamps.length}개 국가 캠페인` : `광고 클릭 ID ${num(paidRows)}건`, paidInstalls > 0 ? "good" : "quiet"),
+      card("Google Ads 캠페인 유입", `${num(paidInstalls)}명`, paidInstalls > 0 ? `가입 ${num(paidSignups)}명 (${pct(paidSignups, paidInstalls)}) · ${uniquePaidCampCount}개 국가 캠페인` : `광고 클릭 ID ${num(paidRows)}건`, paidInstalls > 0 ? "good" : "quiet"),
       card("광고 클릭 보유 (업로드 대상)", `${num(paidRows)}건`, "GCLID · GBRAID · WBRAID 포함 설치", "watch"),
-      card("AdMob 실시간 수익", admob?.ok ? `$${Number((admob.d30 || admob.d7)?.earnings_usd || 0).toFixed(2)}` : "—",
+      card(admobLabel, admob?.ok ? `$${Number((admob.d30 || admob.d7)?.earnings_usd || 0).toFixed(2)}` : "—",
         admob?.ok ? `오늘 ${num(admob.d1?.impressions || 0)}회 ($${Number(admob.d1?.earnings_usd || 0).toFixed(2)}) · 7일 ${num(admob.d7?.impressions || 0)}회` : "AdMob API 확인 중", admob?.ok ? "good" : "quiet"),
     ].join("");
   }
@@ -49,7 +51,7 @@
     try {
       const [rows, ovRes, pulse] = await Promise.all([
         T.stats("ads.summary", { days }),
-        T.call("overview.get", { days: 90 }).catch(() => null),
+        T.call("overview.get", { days: Math.min(90, Math.max(7, days)) }).catch(() => null),
         T.stats("overview.pulse", { days: Math.min(days, 90) }).catch(() => null),
       ]);
       if (request !== generation) return;

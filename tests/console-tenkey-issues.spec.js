@@ -14,7 +14,7 @@ test("이슈함 크래시: groups narrow the list, one report shows how to rebui
   await expect(page.locator("#tenkeyIssueGroups tr")).toHaveCount(2);
   await expect(page.locator("#tenkeyIssueTable tr")).toHaveCount(2);
   await expect(page.locator("#tenkeyIssueKeepNote")).toContainText("crash_reports에 60일, 로그는 7일 보관");
-  expect((await calls(page, "issues.list")).at(-1)).toMatchObject({ fn: "tenkey-console-stats", params: { days: 7, source: "crash", limit: 200 } });
+  expect((await calls(page, "issues.list")).at(-1)).toMatchObject({ fn: "tenkey-console-stats", params: { days: 1, source: "crash", limit: 200 } });
   await page.locator('#tenkeyIssueGroups tr[data-tk-issue-group="unclean_exit|DigScene"]').click();
   await expect(page.locator("#tenkeyIssueTable tr")).toHaveCount(1);
   await expect(page.locator("#tenkeyIssueTotal")).toHaveText("1건 (묶음 선택됨)");
@@ -50,7 +50,7 @@ test("이슈함 크래시: groups narrow the list, one report shows how to rebui
   await expect(line).toHaveCount(3);
   await expect(line.nth(0)).toContainText("성능 보고 · 가장 긴 한 프레임 480ms · 버벅임 2");
   await expect(line.nth(1)).toContainText("판 흐름 · 10key 모드 · Lv 12 · 게임 오버 (텐키 파손) · 4분 5초 판");
-  await expect(line.nth(2)).toContainText("크래시 · 화면을 켠 채 꺼짐 · DigScene · signal 11");
+  await expect(line.nth(2)).toContainText("이슈발생 · 화면을 켠 채 꺼짐 · DigScene · signal 11");
   await expect(line.nth(2).locator(".tk-badge")).toHaveText("이 보고");
   await expect(line.nth(0)).not.toContainText("undefined");
   // the server finds the device from the report itself: the page sends the report, never an install id
@@ -81,7 +81,7 @@ test("이슈함 앱 이상: hitches, stalls and script errors grouped by place; 
   await page.locator('#tenkeyIssueTabs [data-issue-tab="app"]').click();
   await expect(page.locator('#tenkeyIssueTabs [data-issue-tab="app"]')).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator("#tenkeyIssueListTitle")).toHaveText("앱 이상 목록");
-  await expect.poll(async () => (await calls(page, "issues.list")).at(-1).params).toEqual({ days: 7, source: "app", limit: 200 });
+  await expect.poll(async () => (await calls(page, "issues.list")).at(-1).params).toEqual({ days: 1, source: "app", limit: 200 });
   await expect(page.locator("#tenkeyIssueGroups tr")).toHaveCount(4);
   await expect(page.locator("#tenkeyIssueGroups tr", { hasText: "level_up_cards" })).toContainText("버벅임");
   await expect(page.locator("#tenkeyIssueKeepNote")).toContainText("app_issues에 60일 보관");
@@ -130,7 +130,7 @@ test("이슈함 1대1 문의: the inquiry with its reply email, the steps before
   await page.locator('#tenkeyIssueTabs [data-issue-tab="ask"]').click();
   await expect(page.locator("#tenkeyIssueGroupsPanel")).toBeHidden();
   await expect(page.locator("#tenkeyIssueTable tr")).toHaveCount(2);
-  expect((await calls(page, "issues.asks")).at(-1).params).toEqual({ days: 7 });
+  expect((await calls(page, "issues.asks")).at(-1).params).toEqual({ days: 1 });
   await expect(page.locator("#tenkeyIssueKeepNote")).toContainText("글과 답장 이메일은 60일 보관");
   await expect(page.locator('#tenkeyIssueTable tr[data-tk-ask="c0ffee01"] td[data-label="앱 순서"]')).toHaveText("4단계");
   await expect(page.locator('#tenkeyIssueTable tr[data-tk-ask="c0ffee00"] td[data-label="앱 순서"]')).toHaveText("—");
@@ -172,8 +172,9 @@ test("이슈함 처리 상태: each group shows its state; picking one opens the
   const exitRow = page.locator('#tenkeyIssueGroups tr[data-tk-issue-group="unclean_exit|DigScene"]');
   await expect(exitRow.locator('td[data-label="상태"]')).toHaveText("열림");
   const anr = page.locator('#tenkeyIssueGroups tr[data-tk-issue-group="anr_suspect|"]');
-  await expect(anr.locator('td[data-label="상태"] .tk-badge').nth(0)).toHaveText("고침 · 빌드 2");
-  await expect(anr.locator('td[data-label="상태"] .tk-badge[data-tone="risk"]')).toHaveText("고친 뒤 다시 1건");
+  await expect(anr.locator('td[data-label="상태"] .tk-badge').nth(0)).toHaveText("해결됨 · 빌드 2");
+  await expect(anr.locator('td[data-label="상태"] .tk-badge').nth(0)).toHaveAttribute("data-tone", "risk");
+  await expect(anr.locator('td[data-label="상태"] .tk-badge').nth(1)).toHaveText("고친 뒤 재발 1건");
   await expect(page.locator("#tenkeyIssueTriage")).toBeHidden();
 
   await exitRow.click();
@@ -207,8 +208,8 @@ test("이슈함 처리 상태: each group shows its state; picking one opens the
   expect(sent).toMatchObject({ fn: "tenkey-admin", params: { source: "crash", kind: "unclean_exit", where: "DigScene", platform: "android", status: "fixed", build: 41,
     note: "화면 끄기 전 저장", reason: "빌드 41에서 고침 확인" } });
   expect(sent.request_id).toMatch(/^[0-9a-f-]{36}$/);
-  await expect(exitRow.locator('td[data-label="상태"]')).toHaveText("고침 · 빌드 41");
-  await expect(page.locator("#tenkeyTriageForm .tk-triage-now")).toContainText("지금: 고침 (빌드 41)");
+  await expect(exitRow.locator('td[data-label="상태"]')).toHaveText("해결됨 · 빌드 41");
+  await expect(page.locator("#tenkeyTriageForm .tk-triage-now")).toContainText("지금: 해결됨 (빌드 41)");
   await expect(page.locator("#tenkeyTriageForm .tk-triage-now")).toContainText("qa@houseduck.in · 메모: 화면 끄기 전 저장");
   await expect(page.locator("#tenkeyIssueTable tr")).toHaveCount(1);     // the list still shows the picked group only
   await shot(page, "issues_triage", "#tenkeyIssueGroupsPanel");
@@ -227,7 +228,7 @@ test("이슈함 처리 상태: each group shows its state; picking one opens the
   await expect(page.locator("#confirmDialog")).toContainText("고침 → 확인함");
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect(page.locator("#tenkeyTriageMessage")).toContainText("고친 빌드 번호는 1 이상의 정수로 입력해 주세요");
-  await expect(exitRow.locator('td[data-label="상태"]')).toHaveText("고침 · 빌드 41");
+  await expect(exitRow.locator('td[data-label="상태"]')).toHaveText("해결됨 · 빌드 41");
 
   await exitRow.click();                                                  // a second press lets the group go
   await expect(page.locator("#tenkeyIssueTriage")).toBeHidden();
@@ -251,10 +252,10 @@ test("이슈함 처리 상태: 고침 without a build (a server-side fix) says s
   await expect(page.locator("#tenkeyTriageMessage")).toHaveText("저장했습니다. 감사 기록에 남았습니다.");
   expect((await calls(page, "issues.mark")).at(-1).params).toEqual({ source: "app", kind: "hitch", where: "level_up_cards", platform: "web_itch", status: "fixed",
     build: null, note: "", reason: "서버 응답 캐시로 고침" });
-  await expect(hitch.locator('td[data-label="상태"]')).toHaveText("고침");
+  await expect(hitch.locator('td[data-label="상태"]')).toHaveText("해결됨");
   await page.locator("#tenkeyIssueForm button[type=submit]").click();
   await expect(page.locator("#tenkeyIssueTriage")).toBeHidden();
-  await expect(page.locator('#tenkeyIssueGroups tr[data-tk-issue-group="hitch|level_up_cards"] td[data-label="상태"]')).toHaveText("고침");
+  await expect(page.locator('#tenkeyIssueGroups tr[data-tk-issue-group="hitch|level_up_cards"] td[data-label="상태"]')).toHaveText("해결됨");
   expect(errors).toEqual([]);
 });
 
@@ -274,7 +275,7 @@ test("이슈함 처리 상태: an inquiry shows its state in the list and marks 
   await page.locator("#confirmDialog button[value=confirm]").click();
   await expect(page.locator("#tenkeyTriageMessage")).toHaveText("저장했습니다. 감사 기록에 남았습니다.");
   expect((await calls(page, "issues.mark")).at(-1).params).toEqual({ source: "ask", receipt: "c0ffee01", status: "fixed", build: 42, note: "", reason: "보스 멈춤 고침" });
-  await expect(row.locator('td[data-label="상태"]')).toHaveText("고침 · 빌드 42");
+  await expect(row.locator('td[data-label="상태"]')).toHaveText("해결됨 · 빌드 42");
   await expect(detail).toContainText("보스 앞에서 화면이 멈췄어요");
   await expect(detail.locator(".tk-detail-grid").first()).toContainText("상태고침");
   await shot(page, "issues_ask_triage", "#tenkeyIssueDetail");

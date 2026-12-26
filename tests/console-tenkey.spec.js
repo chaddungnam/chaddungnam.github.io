@@ -95,7 +95,7 @@ test("overview: today and 7-day numbers first in plain words, one chart, the res
   await expect(today.nth(1).locator(".tk-glance-value")).toHaveText("8명");
   await expect(today.nth(2).locator(".tk-glance-value")).toHaveText("721판");
   await expect(today.nth(3)).toHaveAttribute("data-tone", "risk");
-  await expect(today.nth(3).locator("a.tk-glance-note")).toHaveAttribute("href", "#/tenkey-crashes");
+  await expect(today.nth(3).locator("a.tk-glance-note")).toHaveAttribute("href", "#/tenkey-issues");
   await expect(week.nth(0).locator(".tk-glance-value")).toHaveText("420명");
   await expect(week.nth(0)).toContainText("▲ 그 전 7일보다 110명 많음");
   await expect(week.nth(3).locator(".tk-glance-value")).toHaveText("42.7%");
@@ -703,7 +703,7 @@ test("제보 page: the common links panel saves a CONTACT Short with a reason an
   const errors = await open(page, "#/tenkey-reports", MOCK);
   const form = page.locator("#tenkeyCommunityForm");
   await expect(form).toBeVisible();
-  await expect(page.locator("[data-outside-link]")).toHaveCount(5);
+  await expect(page.locator('[data-outside-link]:not([data-outside-link^="community_"])')).toHaveCount(5);
   await expect(page.locator("#tenkeyCommunityCurrent")).toHaveText("https://www.youtube.com/@Sergeant_Houseduck");
   await expect(page.locator("#tenkeyCommunityNote")).toContainText("기본값");
   await form.locator("[name=url]").fill("https://evil.example/watch?v=1");
@@ -832,14 +832,15 @@ test("플레이어 page (owner 2026-11-24): app players first, the web demo play
   await expect(rows.first()).toBeVisible();
   await expect(page.locator('#tenkeyPlayersTable td[data-label="플랫폼"]', { hasText: "웹" })).toHaveCount(0);
   await expect(page.locator("#tenkeyPlayerPlatform option[value=web]")).toHaveCount(0);
-  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_itch]")).toHaveCount(1);
-  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_nekoland]")).toHaveCount(1);
-  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_gamepix]")).toHaveCount(1);
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_itch]")).toHaveCount(0);
   await page.locator('[data-tk-plist="web"]').click();
   await expect.poll(async () => (await calls(page, "players.list")).at(-1)?.params.platform).toBe("web");
   await expect(page.locator("#tenkeyPlayerListTitle")).toHaveText("웹 데모 플레이어");
   await expect(page.locator("#tenkeyPlayerListNote")).toContainText("데모 플레이어");
   await expect(page.locator("#tenkeyPlayerPlatformField")).toBeVisible();
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_itch]")).toHaveCount(1);
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_nekoland]")).toHaveCount(1);
+  await expect(page.locator("#tenkeyPlayerPlatform option[value=web_gamepix]")).toHaveCount(1);
   await expect(rows.first().locator('td[data-label="플랫폼"]')).toContainText("웹");
   await page.locator("#tenkeyPlayerPlatform").selectOption("web_itch");
   await page.locator("#tenkeyPlayerSearchForm button[type=submit]").click();
@@ -967,7 +968,7 @@ test("1.0.3: ranking tabs (normal/hard/racing, legacy/month/quarter), config swi
   const LIVE_STATS = `\n(()=>{const real=window.ConsoleAPI.postProject;window.ConsoleAPI.postProject=async(pj,fn,b)=>{const r=await real(pj,fn,b);if(fn==="tenkey-admin"&&b.action==="overview.get"&&r?.data){r.data.locale_roi=[{locale:"tr",dau:120,d1:42,d7:18,payers:6,arpu:1.45,crashes:1}];}if(fn==="tenkey-console-stats"&&b.action==="economy.get"&&r?.data){r.data.vip_funnel={starter_buyers:50,vip_buyers:15,active_subs:12,completed_30d:2,claim_curve:[{day:1,claims:15,rate:100}]};r.data.gacha_funnel={open_1:30,open_10:70,free:20,gem:80,basic:60,rare:40,pity_hits:5,encore_hits:2};}return r;};})();`;
   const errors2 = await open(page, "#/tenkey-overview", LIVE_STATS);
   await page.locator("#tenkeyOverviewMore summary").click();
-  await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("1.0.3 라이브");
+  await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("라이브 · 최근 90일");
   await expect(page.locator("#tenkeyOverviewLocaleRoi")).toContainText("튀르키예어");
   await page.evaluate(() => { window.location.hash = "#/tenkey-economy"; });
   await expect(page.locator("#tenkeyEconVipGacha")).toContainText("라이브");

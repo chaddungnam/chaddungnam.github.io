@@ -10,15 +10,18 @@
   // Owner 2026-11-24 ("플레이어쪽도 웹빌드 목록을 별도로 ... 데모라서 파악은 선택적으로, 앱 플레이 위주로 추적"): two lists. `list` app
   // (default: Android, iOS, not yet known) or web (the demo builds: itch.io, Nekoland, GamePix, CrazyGames). Both open the same
   // player page with its runs. Read through tenkey-console-stats players.list (admin_players_list_v3 knows 'app').
-  const PLAYER_PLATFORMS = [
+  const PLAYER_PLATFORMS_APP = [
     ["android", "Android"],
     ["ios", "iOS"],
+    ["unknown", "모름"],
+  ];
+  const PLAYER_PLATFORMS_WEB = [
     ["web_itch", "웹 · itch.io"],
     ["web_nekoland", "웹 · 네코랜드"],
     ["web_gamepix", "웹 · GamePix"],
-    ["unknown", "모름"],
+    ["web_crazygames", "웹 · CrazyGames"],
   ];
-  const state = { bound: false, list: "app", query: "", platform: "", country: "", sort: "last_seen_at", direction: "desc", detail: null, detailReq: 0 };
+  const state = { bound: false, list: "app", query: "", platform: "", country: "", sort: "last_seen_at", direction: "desc", detail: null, detailReq: 0, listReq: 0 };
   const LIST_NOTE = {
     app: null,
     web: "웹 빌드(itch.io · Nekoland · GamePix · CrazyGames)에서 들어온 데모 플레이어입니다. 참고용으로 따로 둡니다. 판 기록은 상세에서 앱 플레이어와 똑같이 볼 수 있습니다. 웹은 나이를 묻지 않습니다.",
@@ -99,17 +102,22 @@
     if (!sel) return;
     const prev = sel.value;
     const emptyLabel = state.list === "web" ? "웹 전체" : "앱 전체";
+    const opts = state.list === "web" ? PLAYER_PLATFORMS_WEB : PLAYER_PLATFORMS_APP;
     sel.innerHTML = [`<option value="">${emptyLabel}</option>`,
-      ...PLAYER_PLATFORMS.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`)].join("");
-    sel.value = prev;
+      ...opts.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`)].join("");
+    const valid = opts.some(([v]) => v === prev);
+    sel.value = valid ? prev : "";
+    if (!valid) state.platform = "";
   }
 
   async function loadList(page = 1, quiet = false) {
+    const req = ++state.listReq;
     if (!quiet) T.setMessage("tenkeyPlayersMessage", "플레이어를 불러오는 중입니다...");
     try {
       const platform = state.list === "dummy" ? "dummy" : (state.platform || (state.list === "web" ? "web" : "app"));
       const data = await T.stats("players.list", { query: state.query, platform, country: state.country || undefined, sort: state.sort, direction: state.direction, page });
       await T.watch.load();
+      if (req !== state.listReq) return;
       pager.st.page = page;
       pager.st.total = Number(data.total || 0);
       byId("tenkeyPlayerTotal").textContent = `${num(data.total)}명`;
@@ -387,7 +395,7 @@
         ["가입", time(p.created_at)], ["마지막 접속", time(p.last_seen_at)],
         ["전체 기간 순위", d.rank?.all ? `${num(d.rank.all)}위` : "—"], [`이번 시즌 순위`, d.rank?.week ? `${num(d.rank.week)}위` : "—"],
         ["플랫폼", d.platform ? `${platformName(d.platform.value)} (${SOURCE_WHY[d.platform.source] || "—"})` : "—"],
-        ["나이대", d.age_state && d.age_state !== "given" ? AGE_STATE[d.age_state].join(" · ") : ageName(account.age_band)],
+        ["나이대", d.age_state && d.age_state !== "given" ? (AGE_STATE[d.age_state] || [String(d.age_state)]).join(" · ") : ageName(account.age_band)],
         ...(hasAccount ? [["약관 버전", account.terms_version || "—"], ["닉네임 변경", `${num(account.rename_count)}회`]] : []),
         ...(mobile ? [
           ["광고 상태", `${adFree ? "광고 없음" : "광고 있음"} (${adSource})`],

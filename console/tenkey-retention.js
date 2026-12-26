@@ -133,13 +133,15 @@
     churn(data);
   }
 
-  function resolveCpi(growthData) {
+  function resolveCpi(growthData, pulseData) {
     let inp = growthData?.inputs || null;
     if (!inp || !Object.values(inp).some((v) => v !== "" && v != null)) {
       try { inp = JSON.parse(root.localStorage?.getItem("hd_tenkey_growth_inputs_v1") || "null"); } catch { inp = null; }
     }
     const spend = Number(inp?.adSpendEur || 0);
-    const installs = Number(inp?.adInstalls || 0);
+    const manualInstalls = Number(inp?.adInstalls || 0);
+    const autoGadsInstalls = Number(pulseData?.aos_ads?.google_ads_cohort?.d7?.installs || 0);
+    const installs = manualInstalls > 0 ? manualInstalls : autoGadsInstalls;
     return spend > 0 && installs > 0 ? Math.round((spend / installs) * 1000) / 1000 : null;
   }
 
@@ -156,7 +158,7 @@
     const DAYS = [0, 1, 3, 7, 14, 30];
     const fmtEur = (v) => `€${Number(v || 0).toFixed(2)}`;
     const cell = (val, age, d) => {
-      if (age < d) return `<td data-label="D${d}" class="tk-num"><span class="tk-ltv-cell is-wait">—</span></td>`;
+      if (val === null || val === undefined || age < d) return `<td data-label="D${d}" class="tk-num"><span class="tk-ltv-cell is-wait">—</span></td>`;
       const v = Number(val || 0);
       const cls = cpi != null && v >= cpi ? "is-paid" : v >= 0.3 ? "is-mid" : "is-low";
       return `<td data-label="D${d}" class="tk-num"><span class="tk-ltv-cell ${cls}">${esc(fmtEur(v))}</span></td>`;
@@ -165,11 +167,16 @@
       if (cpi == null) return '<span class="tk-badge" data-tone="quiet">—</span>';
       const age = Number(r.age_days || 0);
       for (const d of DAYS) {
-        if (age >= d && Number(r[`ltv_d${d}`] || 0) >= cpi) {
+        const v = r[`ltv_d${d}`];
+        if (v != null && age >= d && Number(v) >= cpi) {
           return `<span class="tk-badge" data-tone="good">D${d} 회수</span>`;
         }
       }
-      const best = Math.max(...DAYS.filter((d) => age >= d).map((d) => Number(r[`ltv_d${d}`] || 0)), 0);
+      const totalLtv = Number(r.users || 0) > 0 ? Number(r.rev_eur || 0) / Number(r.users) : 0;
+      if (totalLtv >= cpi) {
+        return '<span class="tk-badge" data-tone="good">D30+ 회수</span>';
+      }
+      const best = Math.max(totalLtv, ...DAYS.filter((d) => r[`ltv_d${d}`] != null && age >= d).map((d) => Number(r[`ltv_d${d}`] || 0)), 0);
       const pct = Math.min(99, Math.round(best / cpi * 100));
       return `<span class="tk-badge" data-tone="${pct >= 70 ? "watch" : "quiet"}">${pct}% 진행</span>`;
     };
@@ -213,10 +220,11 @@
     Promise.all([
       T.stats("liveops.insights", { days: Math.min(90, Math.max(30, days)) }).catch(() => null),
       T.stats("growth.get", {}).catch(() => null),
-    ]).then(([ins, growth]) => {
+      T.stats("overview.pulse", { days: 7 }).catch(() => null),
+    ]).then(([ins, growth, pulse]) => {
       if (req !== state.req) return;
       state.insights = ins;
-      state.cpi = resolveCpi(growth);
+      state.cpi = resolveCpi(growth, pulse);
       renderLtv(ins, state.cpi);
     });
     try {

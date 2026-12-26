@@ -152,8 +152,12 @@ function selectProject(projectKey) {
   byId("currentProject").textContent = project.title;
   Object.values(PROJECTS).forEach((entry) => { byId(entry.nav).hidden = entry !== project; });
   showOnly("consoleApp");
-  window.location.hash = project.routePattern.test(window.location.hash) ? window.location.hash : project.home;
-  renderRoute();
+  const nextHash = project.routePattern.test(window.location.hash) ? window.location.hash : project.home;
+  if (window.location.hash !== nextHash) {
+    window.location.hash = nextHash;
+  } else {
+    renderRoute();
+  }
 }
 
 function returnToProjectPicker() {

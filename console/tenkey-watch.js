@@ -180,7 +180,7 @@
     const R = state.reviewsData || {};
     const all = Array.isArray(R.reviews) ? R.reviews : [];
     const unreplied = all.filter((r) => !String(r.reply || "").trim());
-    const low = all.filter((r) => Number(r.rating || 0) <= 2);
+    const low = all.filter((r) => r.rating != null && Number(r.rating) >= 1 && Number(r.rating) <= 2);
     const filtered = state.revFilter === "unreplied" ? unreplied : state.revFilter === "low" ? low : all;
     document.querySelectorAll("[data-rev-filter]").forEach((btn) => {
       const k = btn.dataset.revFilter;
@@ -281,7 +281,7 @@
     const state2 = !known ? "확인 못 함" : on ? "켜짐" : granted ? "꺼짐 · 권한 있음" : "꺼짐 · 권한 없음";
     return `<form id="tenkeyReviewForm" class="admin-form impact-form impact-form-critical tk-god-form tk-review-form" data-review="${on}" data-granted="${granted}">
         <p class="eyebrow">REVIEW · 검수 모드</p>
-        <label class="tk-switch"><input type="checkbox" role="switch" name="on" ${on ? "checked" : ""} ${can ? "" : "disabled"}><span class="tk-switch-track" aria-hidden="true"></span><strong>검수 모드 <span id="tenkeyReviewState">${state2}</span></strong></label>
+        <label class="tk-switch"><input type="checkbox" role="switch" name="on" ${on ? "checked" : ""} ${can && on ? "" : "disabled"}><span class="tk-switch-track" aria-hidden="true"></span><strong>검수 모드 <span id="tenkeyReviewState">${state2}</span></strong></label>
         <p class="impact-note">iOS 심사관용입니다 (무적 모드와는 별개). 켜져 있는 동안 모든 해금 단계와 상점 상품이 열려 있고, 이 계정의 판은 랭킹 · 통계에 반영되지 않습니다. 사이트에서는 끄기와 권한 회수만 할 수 있고, 켜는 것은 앱에서 코드를 넣는 것으로만 됩니다. 끄면 권한도 함께 회수되어 다시 쓰려면 코드를 새로 입력해야 합니다.${known ? "" : " (검수 정보를 서버에서 받지 못해 지금은 바꿀 수 없습니다.)"}</p>
         <label>사유 (감사 기록용)<input name="reason" maxlength="300" required placeholder="예: 심사 끝남" ${can ? "" : "disabled"}></label>
         <p id="tenkeyReviewMessage" class="dashboard-message" role="status" aria-live="polite"></p>

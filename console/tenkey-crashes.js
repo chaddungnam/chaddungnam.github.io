@@ -28,13 +28,18 @@
 
   const triageState = (t) => (typeof T.triageState === "function" ? T.triageState(t) : { resolved: false, pendingRelease: false, regressed: false, fixedBuild: null });
   const sevBadge = (kind, triage = null) => (typeof T.severityBadge === "function" ? T.severityBadge(kind, "crash", "", triage) : '<span class="tk-sev" data-sev="critical">Critical</span>');
+  const worstKind = (g) => {
+    const list = Array.isArray(g?.kinds) && g.kinds.length ? g.kinds : [g?.key];
+    if (typeof T.issueSeverity !== "function") return list[0];
+    return list.reduce((best, k) => (T.issueSeverity(k, "crash").rank > T.issueSeverity(best, "crash").rank ? k : best), list[0]);
+  };
 
   function groupRow(g) {
     const selected = state.group === g.key;
     const st = triageState(g.triage);
     const fixNote = st.resolved && g.triage?.note ? `<span class="tk-sub">${esc(g.triage.note)}</span>` : "";
     return `<tr class="${st.resolved ? "tk-row-resolved" : ""}" data-tk-group="${esc(g.key)}" tabindex="0" aria-selected="${selected}">
-      <td data-label="등급">${sevBadge(g.kinds?.[0] || g.key, g.triage)}</td>
+      <td data-label="등급">${sevBadge(worstKind(g), g.triage)}</td>
       <td class="tk-wrap" data-label="묶음"><strong>${esc(state.groupBy === "kind" ? kindName(g.key) : g.key)}</strong>${g.said && state.groupBy === "message" ? `<span class="tk-sub">${esc(g.said)}</span>` : ""}${fixNote}<span class="tk-sub">${esc((g.kinds || []).map(kindName).join(" · "))} · ${esc((g.platforms || []).map((p) => platformName(String(p).toLowerCase())).join(", "))}</span></td>
       <td class="tk-num" data-label="횟수"><strong>${esc(num(g.times))}</strong></td><td class="tk-num" data-label="보고">${esc(num(g.rows))}</td>
       <td class="tk-num" data-label="설치 수" title="설치 번호를 보낸 보고만 셉니다. 웹과 옛 빌드는 번호를 보내지 않아 —">${esc(g.installs ? num(g.installs) : "—")}</td><td class="tk-num" data-label="기기">${esc(num(g.devices))}</td><td class="tk-num" data-label="버전">${esc(num(g.versions))}</td>
@@ -42,10 +47,13 @@
   }
 
   function crashTriageFor(c) {
+    if (c.triage) return c.triage;
     const match = state.groups.find((g) => {
       if (!g.triage) return false;
       if (state.groupBy === "message") return g.key === c.message || (c.kind === "anr_suspect" && g.key === "anr_suspect");
       if (state.groupBy === "kind") return g.key === c.kind;
+      if (state.groupBy === "version") return g.key === c.app_version;
+      if (state.groupBy === "device") return g.key === `${c.device_model || ""} / ${c.os_version || ""}`;
       return false;
     });
     return match?.triage || null;
@@ -75,9 +83,9 @@
       ? state.groups.map(groupRow).join("")
       : '<tr><td colspan="9" class="empty-panel">이 기간에 보고된 이슈발생이 없습니다.</td></tr>';
     const activeGroups = state.groups.filter((g) => !triageState(g.triage).resolved);
-    const critN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(g.kinds?.[0] || g.key, "crash").level === "critical").length;
-    const highN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(g.kinds?.[0] || g.key, "crash").level === "high").length;
-    const medN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(g.kinds?.[0] || g.key, "crash").level === "medium").length;
+    const critN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(worstKind(g), "crash").level === "critical").length;
+    const highN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(worstKind(g), "crash").level === "high").length;
+    const medN = activeGroups.filter((g) => typeof T.issueSeverity === "function" && T.issueSeverity(worstKind(g), "crash").level === "medium").length;
     const nextN = state.groups.filter((g) => triageState(g.triage).pendingRelease).length;
     const doneN = state.groups.filter((g) => { const s = triageState(g.triage); return s.resolved && !s.pendingRelease; }).length;
     const parts = [`${esc(num(state.groups.length))}묶음`];
@@ -89,10 +97,11 @@
     byId("tenkeyCrashGroupsTotal").innerHTML = parts.join(" · ");
     const set = (name, value) => { byId("tenkeyCrashSummary").querySelector(`[data-crash-summary="${name}"]`).textContent = value; };
     const more = state.groups.length >= 50 ? "+" : "";
-    set("rows", `${num(state.groups.reduce((s, g) => s + g.rows, 0))}${more}`);
-    set("times", `${num(state.groups.reduce((s, g) => s + g.times, 0))}${more}`);
+    set("rows", `${num(state.groups.reduce((s, g) => s + Number(g.rows || 0), 0))}${more}`);
+    set("times", `${num(state.groups.reduce((s, g) => s + Number(g.times || 0), 0))}${more}`);
     set("groups", `${num(state.groups.length)}${more}`);
-    set("last", state.groups.length ? shortTime(state.groups.map((g) => g.last_at).sort().at(-1)) : "—");
+    const latestAt = state.groups.map((g) => g.last_at).filter(Boolean).sort().at(-1);
+    set("last", latestAt ? shortTime(latestAt) : "—");
   }
 
   async function loadList(page = 1) {
@@ -123,10 +132,10 @@
       byId("tenkeyBuildHealthTotal").textContent = `${num(rows.length)}개 빌드`;
       box.innerHTML = rows.length ? rows.map((b) => {
         const dev = Number(b.devices) || 0;
-        const bad = Number(b.exits || 0) + Number(b.anrs || 0);
-        const rate = dev > 0 ? Math.round(bad / dev * 1000) / 10 : null;
+        const badDevs = b.bad_devices != null ? Math.min(dev, Number(b.bad_devices || 0)) : Math.min(dev, Number(b.exit_devices || 0) + Number(b.anrs || 0));
+        const rate = dev > 0 ? Math.round(badDevs / dev * 1000) / 10 : null;
         const tone = rate === null ? "" : rate >= 5 ? "risk" : rate > 0 ? "watch" : "good";
-        const name = `${b.platform === "ios" ? "iOS" : "Android"} ${b.build ? `빌드 ${b.build}` : "빌드 모름"}`;
+        const name = `${platformName(String(b.platform || "").toLowerCase())} ${b.build ? `빌드 ${b.build}` : "빌드 모름"}`;
         const tag = Number(b.build) === newest[b.platform] && Number(b.build) > 0 ? ' <span class="tk-badge" data-tone="good">최신</span>' : "";
         return `<tr><td data-label="빌드">${esc(name)}${tag}<span class="tk-sub">${esc(b.app_version || "—")}</span></td>
           <td data-label="기기 (7일)" class="tk-num">${esc(num(dev))}</td><td data-label="오늘" class="tk-num">${esc(num(b.devices_today))}</td>
@@ -160,10 +169,11 @@
   const facts = (items) => `<dl class="tk-detail-grid">${items.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
 
   function detailMarkup(c) {
+    const tj = crashTriageFor(c);
     const detail = c.detail || {};
     const trail = Array.isArray(detail.trail) ? detail.trail : [];
-    const extra = Object.entries(detail).filter(([k]) => k !== "trail").map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
-    return `<div class="panel-heading"><div><p class="eyebrow">ISSUE #${esc(c.id)}</p><h2>${sevBadge(c.kind)} ${esc(kindName(c.kind))}</h2><small class="tk-wrap">${esc(c.message)}</small></div><button id="tenkeyCrashClose" class="text-button" type="button">닫기</button></div>
+    const extra = Object.entries(detail).filter(([k]) => !["trail"].includes(k)).map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
+    return `<div class="panel-heading"><div><p class="eyebrow">ISSUE #${esc(c.id)}</p><h2>${sevBadge(c.kind, tj)} ${esc(kindName(c.kind))}</h2><small class="tk-wrap">${esc(c.message)}</small></div><button id="tenkeyCrashClose" class="text-button" type="button">닫기</button></div>
       ${facts([
         ["받은 시각", time(c.received_at)], ["마지막 반복", time(c.last_at)], ["반복 횟수", `${num(Number(c.repeats || 0))}회 더`], ["같은 묶음 보고", `${num(c.same_signature_rows)}건`],
         ["앱 버전", c.app_version || "—"], ["빌드", c.build ? String(c.build) : "—"], ["플랫폼 · OS", `${platformName(String(c.platform).toLowerCase())} ${c.os_version || ""}`], ["기기", c.device_model || "—"],
