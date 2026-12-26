@@ -189,7 +189,7 @@
       const totalPayers = ttfp.reduce((t, r) => t + Number(r.payers || 0), 0);
       if (totalPayers > 0) {
         const colors = ["var(--hd-green)", "var(--hd-blue)", "var(--hd-yellow)", "var(--hd-purple)"];
-        const segClasses = ["is-b3", "is-b2", "is-b1", "is-b0"];
+        const segClasses = ["is-b3", "is-b2", "is-b1", "is-b4"];
         ttfpHost.hidden = false;
         ttfpHost.innerHTML = `<div class="tk-min-head"><div><h3>첫 결제 시점 분포 (가입 → 첫 구매)</h3><small>누적 결제자 ${esc(num(totalPayers))}명 기준 · 초반 온보딩 오퍼 타이밍 참고</small></div></div>
           <div class="tk-seg-bar" role="img" aria-label="첫 결제 시점 분포">${ttfp.map((r, i) => `<span class="tk-seg-part ${segClasses[i] || "is-b2"}" style="width:${Number(r.share_pct || 0)}%"></span>`).join("")}</div>
