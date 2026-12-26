@@ -20,7 +20,7 @@
   const KNOBS = ["xp_scale", "mouse_pace", "battery_drain_scale", "robot_power_scale"];
   const KNOB_NAMES = { xp_scale: "경험치 배율", mouse_pace: "마우스 속도", battery_drain_scale: "배터리 소모 배율", robot_power_scale: "로봇 공격력" };
   const TUNE_BUILDS = "읽는 빌드: 라이브 스토어 앱 (1.0.5 · 1.0.6+, 기본 선택) · 1.0.2 구버전은 상단 레거시 탭에서 별도 관리 · 웹은 일일 퀘스트 목표만";
-  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트/광고/룰렛 보상 · 앱을 켤 때 받은 값", "해금": "홈 HUD · 하단 탭 해금 필요 판수 · 앱·웹 켤 때 받은 값", "레이싱": "레이싱 · 고양이 앞발 미니게임 · 판 시작 때 고정", "압박": "노멀 후반 · 마우스모드 체력/피해/체험 설정", "기판": "노멀 기본 타격속도 · 키캡 내구도" };
+  const TUNE_SCOPE = { "강화 비용": "강화 화면 가격 = 서버 청구 가격 · 앱을 켤 때 받은 값 · 마우스모드 포함", "보상": "판 밖 · 퀘스트/광고/룰렛 보상 · 앱을 켤 때 받은 값", "해금": "홈 HUD · 하단 탭 해금 필요 판수 · 앱·웹 켤 때 받은 값", "초대": "친구 초대 이벤트 3단계 누적 보상 · 14일 유효기간 · 입력 조건 · 즉시 서버 반영", "레이싱": "레이싱 · 고양이 앞발 미니게임 · 판 시작 때 고정", "압박": "노멀 후반 · 마우스모드 체력/피해/체험 설정", "기판": "노멀 기본 타격속도 · 키캡 내구도" };
   const BALANCE_DIAL_META = [
     { name: "drift_speed_base", group: "DRIFT", label: "DRIFT 기본 속도 배율", min: 1.0, max: 1.3, step: 0.01, int: false, default: 1.02, since: "1.0.3" },
     { name: "drift_speed_top", group: "DRIFT", label: "DRIFT 최고 속도 배율", min: 1.15, max: 1.7, step: 0.01, int: false, default: 1.15, since: "1.0.3" },
@@ -98,7 +98,25 @@
     { name: "revive_ad_share", group: "보상", label: "광고 부활 시 내구도·배터리 회복 비율", min: 0.4, max: 1.0, step: 0.05, int: false, default: 1.0, since: "1.0.6" },
     { name: "jackpot_chance", group: "보상", label: "레벨업 잭팟 이벤트 등장 확률", min: 0.0, max: 0.5, step: 0.01, int: false, default: 0.08, since: "1.0.6" },
     { name: "fever_chance_x", group: "보상", label: "골든 피버 등장 확률 배수", min: 0.3, max: 2.0, step: 0.05, int: false, default: 1.0, since: "1.0.6" },
-    { name: "gacha_dud_scrap_x", group: "보상", label: "일반 가챠 꽝 재활용 부품 배수 (1,000~4,000)", min: 0.5, max: 3.0, step: 0.05, int: false, default: 1.0, since: "1.0.6" },
+    { name: "gacha_dud_scrap_x", group: "보상", label: "가챠 꽝 재활용 부품 배수 (일반 1k~4k / 레어 2k~8k)", min: 0.5, max: 3.0, step: 0.05, int: false, default: 1.0, since: "1.0.6" },
+    { name: "qn_d_gacha5", group: "보상", label: "일일 가챠 페이백 목표 횟수 (회)", min: 1, max: 20, step: 1, int: true, default: 5, since: "1.0.6" },
+    { name: "q_d_gacha5", group: "보상", label: "일일 가챠 페이백 지급 상자 수 (기본)", min: 1, max: 10, step: 1, int: true, default: 5, since: "1.0.6" },
+    { name: "qn_d_roulette", group: "보상", label: "일일 레벨업 룰렛 당첨 퀘스트 목표", min: 1, max: 30, step: 1, int: true, default: 5, since: "1.0.6" },
+    { name: "qn_d_revive", group: "보상", label: "일일 부활 퀘스트 목표", min: 1, max: 10, step: 1, int: true, default: 1, since: "1.0.6" },
+    { name: "qn_w_friend_add", group: "보상", label: "주간 친구 추가 퀘스트 목표", min: 1, max: 10, step: 1, int: true, default: 1, since: "1.0.6" },
+    { name: "qn_w_roulette", group: "보상", label: "주간 레벨업 룰렛 당첨 퀘스트 목표", min: 5, max: 100, step: 5, int: true, default: 30, since: "1.0.6" },
+    { name: "qn_w_revive", group: "보상", label: "주간 부활 퀘스트 목표", min: 1, max: 20, step: 1, int: true, default: 5, since: "1.0.6" },
+    { name: "invite_max_count", group: "초대", label: "친구 초대 최대 보상 인원 (명)", min: 1, max: 10, step: 1, int: true, default: 3, since: "1.0.6" },
+    { name: "invite_window_days", group: "초대", label: "초대 이벤트 유효기간 (팝업 첫 진입 후 일)", min: 3, max: 60, step: 1, int: true, default: 14, since: "1.0.6" },
+    { name: "invite_min_runs", group: "초대", label: "초대 코드 입력 최소 플레이 판수", min: 1, max: 20, step: 1, int: true, default: 4, since: "1.0.6" },
+    { name: "invite_min_level", group: "초대", label: "초대 코드 입력 최소 달성 레벨", min: 1, max: 15, step: 1, int: true, default: 3, since: "1.0.6" },
+    { name: "invite_entry_gems", group: "초대", label: "코드 입력자 보상: 보석", min: 10, max: 500, step: 10, int: true, default: 100, since: "1.0.6" },
+    { name: "invite_entry_basic_box", group: "초대", label: "코드 입력자 보상: 기본 모듈 상자", min: 0, max: 5, step: 1, int: true, default: 1, since: "1.0.6" },
+    { name: "invite_step1_gems", group: "초대", label: "초대 1명 누적 보상: 보석", min: 10, max: 500, step: 10, int: true, default: 100, since: "1.0.6" },
+    { name: "invite_step2_gems", group: "초대", label: "초대 2명 누적 보상: 보석", min: 10, max: 500, step: 10, int: true, default: 150, since: "1.0.6" },
+    { name: "invite_step2_basic_box", group: "초대", label: "초대 2명 누적 보상: 기본 모듈 상자", min: 0, max: 5, step: 1, int: true, default: 1, since: "1.0.6" },
+    { name: "invite_step3_gems", group: "초대", label: "초대 3명 누적 보상: 보석", min: 10, max: 1000, step: 10, int: true, default: 250, since: "1.0.6" },
+    { name: "invite_step3_rare_box", group: "초대", label: "초대 3명 누적 보상: 레어 모듈 상자", min: 0, max: 5, step: 1, int: true, default: 1, since: "1.0.6" },
   ];
   const DIAL_META_BY_NAME = Object.fromEntries(BALANCE_DIAL_META.map((m) => [m.name, m]));
 
