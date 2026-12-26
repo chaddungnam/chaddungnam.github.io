@@ -1301,21 +1301,35 @@
         <form id="tenkeyOpsAlertsForm" class="panel admin-form impact-form">
           <p class="eyebrow">OPS AUTO ALERTS &amp; MORNING DIGEST</p><h2>이상 징후 자동 알림 · 아침 요약 (30분 크론)</h2>
           <p class="tk-sub">상태: <span id="tenkeyOpsAlertsState" class="tk-badge" data-tone="quiet">—</span></p>
-          <p class="impact-note">실제 크래시 발생, DAU 급락, 1~2점 저평점 리뷰 유입, 서버 오류 급증 시 Discord · Slack · Telegram으로 즉시 알리고 매일 아침 요약 리포트를 보냅니다. 저장된 웹훅·토큰은 보안상 다시 노출되지 않습니다.</p>
+          <p class="impact-note">실제 크래시 발생, DAU 급락, 1~2점 저평점 리뷰 유입, 서버 오류 급증 시 Signal(시그널) 또는 ntfy·웹훅으로 즉시 알리고 매일 아침 요약 리포트를 보냅니다. 저장된 인증키·웹훅·토큰은 보안상 다시 노출되지 않습니다.</p>
           <label class="check-label"><input name="enabled" type="checkbox"> 자동 알림 · 아침 요약 켜기</label>
-          <div class="tk-alert-channels">
-            <div class="tk-alert-box">
-              <h3>Discord · Slack 웹훅 <span id="tenkeyOpsWebhookBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
-              <label>웹훅 주소 (HTTPS)<input name="webhook_url" type="url" maxlength="400" placeholder="https://discord.com/api/webhooks/... 또는 hooks.slack.com/..." autocomplete="off"></label>
-              <label class="check-label"><input name="clear_webhook" type="checkbox"> 저장된 웹훅 삭제</label>
+          <div class="tk-alert-box">
+            <h3>Signal (시그널 · CallMeBot) <span id="tenkeyOpsSignalBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
+            <p class="tk-sub">시그널에서 CallMeBot(<code>+34 644 52 74 88</code>)에 <code>I allow callmebot to send me messages</code>를 보내 받은 전화번호(또는 UUID)와 인증키를 넣습니다. <a href="https://signal.me/#p/+34644527488" target="_blank" rel="noopener noreferrer">시그널 봇 바로 열기 ↗</a></p>
+            <div class="form-pair">
+              <label>시그널 번호 또는 UUID<input name="signal_phone" type="text" maxlength="64" placeholder="예: +4917612345678 또는 UUID" autocomplete="off"></label>
+              <label>CallMeBot 인증키<input name="signal_token" type="password" maxlength="120" placeholder="새 키 입력 시에만 교체" autocomplete="off"></label>
             </div>
-            <div class="tk-alert-box">
-              <h3>Telegram 봇 <span id="tenkeyOpsTgBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
-              <label>봇 토큰 (BotFather)<input name="telegram_bot_token" type="password" maxlength="200" placeholder="새 토큰 입력 시에만 교체" autocomplete="off"></label>
-              <label>채팅 ID<input name="telegram_chat_id" type="text" maxlength="64" placeholder="예: 123456789 또는 -100..." autocomplete="off"></label>
-              <label class="check-label"><input name="clear_telegram" type="checkbox"> 저장된 텔레그램 삭제</label>
-            </div>
+            <label class="check-label"><input name="clear_signal" type="checkbox"> 저장된 시그널 설정 삭제</label>
           </div>
+          <details class="ov-details">
+            <summary><strong>다른 알림 채널 (ntfy · Discord · Slack · Telegram)</strong><small>시그널 외 백업 알림을 추가할 때만 펼쳐서 설정합니다.</small></summary>
+            <div class="ov-details-body">
+              <div class="tk-alert-channels">
+                <div class="tk-alert-box">
+                  <h3>ntfy · Discord · Slack 웹훅 <span id="tenkeyOpsWebhookBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
+                  <label>웹훅 또는 ntfy 토픽 주소 (HTTPS)<input name="webhook_url" type="url" maxlength="400" placeholder="https://ntfy.sh/나만의토픽 또는 Discord/Slack 웹훅" autocomplete="off"></label>
+                  <label class="check-label"><input name="clear_webhook" type="checkbox"> 저장된 웹훅 삭제</label>
+                </div>
+                <div class="tk-alert-box">
+                  <h3>Telegram 봇 <span id="tenkeyOpsTgBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
+                  <label>봇 토큰 (BotFather)<input name="telegram_bot_token" type="password" maxlength="200" placeholder="새 토큰 입력 시에만 교체" autocomplete="off"></label>
+                  <label>채팅 ID<input name="telegram_chat_id" type="text" maxlength="64" placeholder="예: 123456789 또는 -100..." autocomplete="off"></label>
+                  <label class="check-label"><input name="clear_telegram" type="checkbox"> 저장된 텔레그램 삭제</label>
+                </div>
+              </div>
+            </div>
+          </details>
           <div class="tk-alert-rules">
             <label class="check-label"><input name="alert_crash" type="checkbox" checked> 실제 크래시(Critical) 즉시 알림</label>
             <label class="check-label"><input name="alert_low_review" type="checkbox" checked> 1~2점 미답변 리뷰 즉시 알림</label>
@@ -1388,7 +1402,7 @@
   <script src="../assets/notice-links.js?v=20261007-hx" defer></script>
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
-  <script src="tenkey.js?v=20261226-v7" defer></script>
+  <script src="tenkey.js?v=20261226-v8" defer></script>
   <script src="tenkey-overview.js?v=20261226-v7" defer></script>
   <script src="tenkey-unlocks.js?v=20261221-105" defer></script>
   <script src="tenkey-watch.js?v=20261226-v7" defer></script>

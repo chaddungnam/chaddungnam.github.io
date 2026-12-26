@@ -84,14 +84,15 @@
     invalid_kind: "이 묶음의 종류 값이 맞지 않습니다. 목록을 다시 불러와 주세요.",
     invalid_receipt: "문의 번호가 맞지 않습니다. 목록을 다시 불러와 주세요.",
     ambiguous: "같은 문의 번호가 둘 이상이라 고를 수 없습니다. 서버에서 직접 확인해 주세요.",
-    invalid_webhook: "웹훅 주소는 허용된 HTTPS 주소(Discord·Slack 등 공개 호스트)여야 합니다.",
+    invalid_webhook: "웹훅 주소는 허용된 HTTPS 주소(ntfy·Discord·Slack 등 공개 호스트)여야 합니다.",
+    invalid_signal_phone: "시그널 번호(+국가번호 포함) 또는 CallMeBot UUID 형식을 확인해 주세요.",
     invalid_segment: "푸시 대상 세그먼트를 다시 선택해 주세요.",
     invalid_reason: "푸시 알림 분류를 다시 선택해 주세요.",
     invalid_copy: "푸시 제목과 본문을 모두 입력해 주세요.",
     invalid_day: "날짜 형식이 맞지 않습니다.",
     invalid_label: "이벤트 라벨은 1~80자로 입력해 주세요.",
     invalid_category: "이벤트 분류를 다시 선택해 주세요.",
-    no_channel: "먼저 Discord/Slack 웹훅 또는 Telegram 봇을 입력하고 저장해 주세요.",
+    no_channel: "먼저 Signal(시그널) 또는 ntfy·웹훅·Telegram 채널을 입력하고 저장해 주세요.",
     admin_session_required: "로그인이 만료되었습니다. 다시 로그인하면 7일 동안 유지됩니다.",
     admin_required: "이 Google 계정은 관리자 목록에 없습니다. 다른 관리자 계정으로 전환해 주세요.",
     origin_not_allowed: "허용되지 않은 주소에서 접속했습니다. houseduck.in에서 다시 열어 주세요.",
@@ -772,6 +773,9 @@
     const cfg = data?.config || {};
     const f = form.elements;
     if (f.enabled) f.enabled.checked = Boolean(cfg.enabled);
+    if (f.signal_phone) f.signal_phone.value = "";
+    if (f.signal_token) f.signal_token.value = "";
+    if (f.clear_signal) f.clear_signal.checked = false;
     if (f.webhook_url) f.webhook_url.value = "";
     if (f.clear_webhook) f.clear_webhook.checked = false;
     if (f.telegram_bot_token) f.telegram_bot_token.value = "";
@@ -786,9 +790,14 @@
 
     const st = byId("tenkeyOpsAlertsState");
     if (st) {
-      const hasCh = Boolean(cfg.has_webhook || cfg.has_telegram);
+      const hasCh = Boolean(cfg.has_signal || cfg.has_webhook || cfg.has_telegram);
       st.textContent = cfg.enabled ? (hasCh ? "켜짐 · 30분 주기 감시 중" : "켜짐 · 채널 미설정") : "꺼짐";
       st.dataset.tone = cfg.enabled && hasCh ? "good" : cfg.enabled ? "watch" : "quiet";
+    }
+    const sb = byId("tenkeyOpsSignalBadge");
+    if (sb) {
+      sb.textContent = cfg.has_signal ? `연결됨 (${cfg.signal_phone_masked || "Signal"})` : "미설정";
+      sb.dataset.tone = cfg.has_signal ? "good" : "quiet";
     }
     const wb = byId("tenkeyOpsWebhookBadge");
     if (wb) {
@@ -834,6 +843,9 @@
       setMessage("tenkeyOpsAlertsMessage", "자동 알림 설정을 저장하는 중입니다...");
       const res = await stats("alerts.set", {
         enabled: Boolean(f.enabled?.checked),
+        signal_phone: (f.signal_phone?.value || "").trim(),
+        signal_token: (f.signal_token?.value || "").trim(),
+        clear_signal: Boolean(f.clear_signal?.checked),
         webhook_url: (f.webhook_url?.value || "").trim(),
         clear_webhook: Boolean(f.clear_webhook?.checked),
         telegram_bot_token: (f.telegram_bot_token?.value || "").trim(),
