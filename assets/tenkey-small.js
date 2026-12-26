@@ -170,49 +170,28 @@
       if (LAUNCH) return !!(LAUNCH.on && LAUNCH.stores[key] && LAUNCH.stores[key].live);
       return STORES[key].live;
     };
-    // Store links carry where the visit came from (?src=, e.g. ads_kr, meta_ig_kr, mail, shorts; default "get"), so App Store
+    // Store links carry where the visit came from (?src=, e.g. ads_kr, mail, shorts; default "get"), so App Store
     // Connect (campaign links, pt = House Duck provider id) and Play Console (utm referrer) can count downloads per source.
     var src = String(params.get("src") || "get").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "get";
-    // Meta Ads / non-redirect landing mode (2026-12-22): ?noredirect=1 or src=meta_* keeps mobile visitors on a fast,
-    // Meta-policy-compliant landing card so they tap the store badge intentionally instead of bouncing via auto-redirect.
-    // Default /10key/get/ links (Google Ads / Shorts / QR) remain 100% unchanged and auto-redirect as before.
-    var noRedirect = params.get("noredirect") === "1" || /^meta_/i.test(src);
-    // Click identifiers from ad clicks (Google Ads auto-tagging + Meta fbclid) are carried through to Google Play, so the
-    // app's Play install referrer can hand them to our server / MMP later (iOS only takes ct= for App Store campaign reports).
-    var rawFbclid = String(params.get("fbclid") || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 200);
+    // Optional non-redirect landing mode (?noredirect=1) keeps mobile visitors on the store-choice card instead of
+    // auto-redirecting. Default /10key/get/ links (Google Ads / Shorts / QR) auto-redirect directly to the matching store.
+    var noRedirect = params.get("noredirect") === "1";
+    // Click identifiers from Google Ads auto-tagging are carried through to Google Play Install Referrer.
     var clickId = function (name) {
       var v = String(params.get(name) || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 200);
       return v ? name + "=" + v : "";
     };
     var storeUrl = function (key) {
       if (key === "ios") return "https://apps.apple.com/app/10key-survival/id6824972492?pt=129265473&ct=" + src + "&mt=8";
-      var referrer = ["utm_source=houseduck", "utm_medium=get", "utm_campaign=" + src, clickId("gclid"), clickId("gbraid"), clickId("wbraid"), clickId("fbclid"), clickId("utm_content")]
+      var referrer = ["utm_source=houseduck", "utm_medium=get", "utm_campaign=" + src, clickId("gclid"), clickId("gbraid"), clickId("wbraid"), clickId("utm_content")]
         .filter(Boolean).join("&");
       return STORES.android.url + "&referrer=" + encodeURIComponent(referrer);
     };
-    var bindStoreTracking = function (anchor, storeKey) {
-      if (!anchor || anchor.dataset.metaClickBound) return;
-      anchor.dataset.metaClickBound = "1";
-      anchor.addEventListener("click", function (ev) {
-        if (window.hdMeta && typeof window.hdMeta.trackStoreClick === "function") {
-          window.hdMeta.trackStoreClick(storeKey, ev, anchor);
-        }
-      });
-    };
     var mineKey = isIOS ? "ios" : (isAndroid ? "android" : null);
-    if (window.hdMeta && typeof window.hdMeta.init === "function") {
-      window.hdMeta.init({
-        lang: lang,
-        src: src,
-        fbclid: rawFbclid,
-        preview: params.get("meta_preview") === "1",
-        noAutoRedirect: noRedirect || !!preview || !mineKey
-      });
-    }
     if (mineKey && isLive(mineKey)) {
       var name = mineKey === "ios" ? "App Store" : "Google Play";
       if (noRedirect) {
-        document.documentElement.classList.add("tk-meta-landing");
+        document.documentElement.classList.add("tk-noredirect-landing");
         title.textContent = T.landing[0];
         text.textContent = T.landing[1].replace("{store}", name);
         document.title = T.landing[0] + " | House Duck";
@@ -230,14 +209,13 @@
           b.classList.toggle("is-primary-store", k === mineKey);
           b.classList.toggle("is-alt-store", k !== mineKey);
           if (actionsBox) actionsBox.appendChild(b);
-          bindStoreTracking(b, k);
         });
       } else {
         title.textContent = T.opening[0].replace("{store}", name);
         text.textContent = T.opening[1];
         document.title = name + " | 10key Survival";
         var btn = document.querySelector("[data-store='" + mineKey + "']");
-        if (btn) { btn.href = storeUrl(mineKey); btn.hidden = false; bindStoreTracking(btn, mineKey); }
+        if (btn) { btn.href = storeUrl(mineKey); btn.hidden = false; }
       }
       // Owner 2026-11-24: for the visitor who comes back from the store, the free demo note, the share keys and the
       // YouTube / Threads links under the store button.
@@ -290,7 +268,6 @@
       a.href = storeUrl(key);
       var item = a.closest(".tk-badge-item");
       if (!isLive(key)) { a.hidden = true; if (item) item.classList.add("is-soon"); }
-      else bindStoreTracking(a, key);
     });
     var card = document.querySelector("[data-get-card]");
     if (card) card.hidden = true;

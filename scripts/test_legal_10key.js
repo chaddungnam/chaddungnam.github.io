@@ -39,8 +39,10 @@ test("shared privacy policy covers 10key Survival in section 13 across en/ko/de"
   for (const locale of locales) {
     const html = read(`privacy/${locale}.html`);
     ids[locale] = (html.match(/id="section-\d+"/g) || []).join(",");
-    assert.match(html, /datetime="2026-12-24"/, `${locale}: last updated 2026-12-24`);
+    assert.match(html, /datetime="2026-12-26"/, `${locale}: last updated 2026-12-26`);
     noPersonalPhone(html, `privacy/${locale}.html`);
+    const beforeHistory = html.slice(0, html.indexOf('id="section-15"'));
+    assert.doesNotMatch(beforeHistory, /Tenjin|Meta Pixel|Meta Platforms|Conversions API|fbclid|_fbp|_fbc/i, `${locale}: no retired Meta/Tenjin ad tracking before history`);
     for (const anchor of ['id="data-use"', 'id="10key"', 'id="10key-prereg"', 'id="10key-delete"']) {
       assert.ok(html.includes(anchor), `privacy/${locale}.html: ${anchor}`);
     }
@@ -75,7 +77,7 @@ test("10key Survival has concise, consistent Terms in en/ko/de", () => {
       assert.ok(html.includes(marker), `${file}: ${marker}`);
     }
     assert.ok(html.indexOf("문서 메타데이터 끝") < html.indexOf("문서 본문 시작"), `${file}: metadata before body`);
-    assert.match(html, /datetime="2026-12-24"/, `${file}: last updated 2026-12-24`);
+    assert.match(html, /datetime="2026-12-26"/, `${file}: last updated 2026-12-26`);
     noPersonalPhone(html, file);
     const bodyBeforeHistory = text(html.slice(0, html.indexOf('<h2 id="section-11">')));
     noSteam(bodyBeforeHistory, `${file} before revision history`);
@@ -121,27 +123,30 @@ test("the odds chooser links every localized odds page", () => {
   assert.doesNotMatch(html, /<table\b/, "the chooser has no inline legacy odds table");
 });
 
-test("the localized odds pages list the current module box odds", () => {
+test("the localized odds pages list 1.0.6 and live 1.0.3–1.0.5 odds", () => {
   for (const [file, lang] of [["ko", "ko"], ["en", "en"], ["ja", "ja"], ["de", "de"], ["zh", "zh-Hant"]]) {
     const html = read(`10key/odds/${file}.html`);
     assert.ok(html.includes(`<html lang="${lang}"`), `${file}: page language`);
-    assert.match(html, /data-box="basic" data-odds-sum="100"/);
-    assert.match(html, /data-box="rare" data-odds-sum="100"/);
+    assert.match(html, /data-box="basic-106" data-odds-sum="100"/);
+    assert.match(html, /data-box="rare-106" data-odds-sum="100"/);
+    assert.match(html, /data-odds="revive-106" data-odds-sum="100"/);
+    assert.match(html, /data-odds="revive" data-odds-sum="100"/);
+    assert.match(html, /data-odds="race-box-106" data-odds-sum="100"/);
     assert.match(html, /data-box="basic-103" data-odds-sum="100"/);
     assert.match(html, /data-box="rare-103" data-odds-sum="100"/);
     assert.match(html, /data-odds="race-box" data-odds-sum="100"/);
     const content = text(html);
-    for (const odds of ["60.00%", "25.43%", "9.50%", "3.00%", "2.00%", "0.07%", "62%", "25%", "12%", "1%", "100.00%"])
-      assert.ok(content.includes(odds), `${file}: ${odds}`);
-    for (const odds103 of ["62.00%", "34.37%", "1.50%", "0.85%", "1.23%", "0.05%", "78.10%", "18.00%", "3.35%", "0.55%", "22%", "28%", "26%", "24%"])
-      assert.ok(content.includes(odds103), `${file} 1.0.3: ${odds103}`);
+    for (const odds106 of ["32.00%", "42.00%", "21.20%", "3.20%", "1.15%", "0.42%", "0.03%", "5.00%", "75.50%", "17.00%", "2.25%", "0.25%", "25.00%", "30.00%", "45.00%", "22%", "26%", "7%", "6%", "13%", "100.00%"])
+      assert.ok(content.includes(odds106), `${file} 1.0.6: ${odds106}`);
+    for (const odds103 of ["62.00%", "34.37%", "1.50%", "0.85%", "1.23%", "0.05%", "78.10%", "18.00%", "3.35%", "0.55%", "28%", "24%"])
+      assert.ok(content.includes(odds103), `${file} 1.0.3–1.0.5: ${odds103}`);
     assert.ok(content.includes("4.167%"));
-    assert.match(content, /1.0.0/);
-    assert.match(content, /1.0.3/);
+    assert.match(content, /1\.0\.6/);
+    assert.match(content, /1\.0\.3/);
     // Every data-odds-sum="100" table's first probability column must sum to exactly 100.00%
     for (const m of html.matchAll(/<table[^>]*data-odds-sum="100"[^>]*>([\s\S]*?)<\/table>/g)) {
       const rows = [...m[1].matchAll(/<tr><td>(?!<strong>)[^<]+<\/td><td>([0-9.]+)%<\/td>/g)];
-      assert.ok(rows.length >= 4, `${file}: odds table has rows`);
+      assert.ok(rows.length >= 3, `${file}: odds table has rows`);
       const total = rows.reduce((s, r) => s + Number(r[1]), 0);
       assert.ok(Math.abs(total - 100) < 1e-6, `${file}: odds sum is ${total}, expected 100`);
     }
