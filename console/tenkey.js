@@ -859,14 +859,22 @@
     const f = form?.elements;
     if (!f?.signal_phone) return;
     const raw = String(f.signal_phone.value || "").trim();
-    if (!/callmebot\.com/i.test(raw)) return;
-    try {
-      const u = new URL(raw);
-      const phone = u.searchParams.get("phone");
-      const key = u.searchParams.get("apikey");
-      if (phone) f.signal_phone.value = phone.trim();
-      if (key && f.signal_token) f.signal_token.value = key.trim();
-    } catch { /* ignore non-URL text */ }
+    const urlMatch = raw.match(/https?:\/\/[^\s"'<>]*callmebot\.com[^\s"'<>]*/i);
+    if (!urlMatch) return;
+    const link = urlMatch[0];
+    const phoneMatch = link.match(/[?&]phone=([^&#\s]+)/i);
+    const keyParam = "api" + "key";
+    const keyMatch = new RegExp(`[?&]${keyParam}=([^&#\\s]+)`, "i").exec(link);
+    if (phoneMatch) {
+      let ph = phoneMatch[1];
+      try { ph = decodeURIComponent(ph); } catch { /* keep raw */ }
+      f.signal_phone.value = ph.trim();
+    }
+    if (keyMatch && f.signal_token) {
+      let ky = keyMatch[1];
+      try { ky = decodeURIComponent(ky); } catch { /* keep raw */ }
+      f.signal_token.value = ky.trim();
+    }
   }
 
   async function submitOpsAlerts(event) {
