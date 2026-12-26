@@ -25,7 +25,7 @@
   // (mobile accounts first seen on / after the launch day, server launch_day), never the closed-test / TestFlight accounts;
   // and ("게임 설치가 곧 결제일텐데, 그거 안잡히는거도 이상하고"): the stores' own sales reports sit beside the in-app 결제
   // (tenkey-console-stats store.get), because the game server never sees a paid download.
-  const state = { bound: false, period: 7, platform: "", data: null, web: null, dau: null, pulse: null, store: null, reviews: null, money: null, growthInputs: null, growthMeta: null, compare: "d1", busy: false, req: 0 };
+  const state = { bound: false, period: 7, platform: "", data: null, web: null, dau: null, pulse: null, insights: null, ptDistKey: "7d|all", annoOpen: false, store: null, reviews: null, money: null, growthInputs: null, growthMeta: null, compare: "d1", busy: false, req: 0 };
   const GADS_CAMP_NAME = {
     "24659927928": "KR", "24659942088": "JP", "24664733021": "ZH",
     "24671264371": "EN", "24671317102": "ZH-CN",
@@ -333,13 +333,17 @@
     const ga4Ok = fb?.ok === true;
     const admobOk = admob?.ok === true;
     const dot = (label, ok) => `<span class="tk-brief-dot" data-on="${ok ? "1" : "0"}">${esc(label)}</span>`;
+    const rb = state.insights?.reviews_brief || null;
+    const revLinkHtml = rb && Number(rb.total || 0) > 0
+      ? `<a class="tk-brief-sub" href="#/tenkey-watch" style="color:var(--hd-text-2);text-decoration:none">스토어 ★${esc(Number(rb.avg_rating || 0).toFixed(2))} · 미답변 ${esc(num(rb.unreplied || 0))}건${Number(rb.unreplied_low || 0) > 0 ? ` (1~2점 ${esc(num(rb.unreplied_low))})` : ""} →</a>`
+      : '<span class="tk-brief-sub">스토어·분석·광고 실시간 연결</span>';
 
     host.hidden = false;
     host.innerHTML = [
       `<a class="tk-brief-card" href="#/tenkey-purchases" data-tone="good"><span class="tk-brief-head"><span>누적 순수익 · AdMob</span><span>수익 →</span></span><strong class="tk-brief-val">${esc(revMain)}</strong><span class="tk-brief-sub">${esc(revSub)}</span></a>`,
       `<a class="tk-brief-card" href="#/tenkey-retention"><span class="tk-brief-head"><span>오늘 DAU · 플레이</span><span>재방문 →</span></span><strong class="tk-brief-val">${esc(num(dauNow))}명</strong><span class="tk-brief-sub">${esc(dauSub)}</span></a>`,
       `<a class="tk-brief-card" href="#/tenkey-issues" data-tone="${issueTone}"><span class="tk-brief-head"><span>오늘 미처리 이슈 (1일)</span><span>이슈함 →</span></span><strong class="tk-brief-val">${esc(issueMain)}${issueChip}</strong><span class="tk-brief-sub">${esc(issueSub)}</span></a>`,
-      `<div class="tk-brief-card"><span class="tk-brief-head"><span>외부 연동 상태</span><span>${playOk && appleOk && ga4Ok && admobOk ? "전체 정상" : "확인"}</span></span><div class="tk-brief-dots">${dot("Play", playOk)}${dot("Apple", appleOk)}${dot("GA4", ga4Ok)}${dot("AdMob", admobOk)}</div><span class="tk-brief-sub">스토어·분석·광고 실시간 연결</span></div>`,
+      `<div class="tk-brief-card"><span class="tk-brief-head"><span>외부 연동 상태</span><span>${playOk && appleOk && ga4Ok && admobOk ? "전체 정상" : "확인"}</span></span><div class="tk-brief-dots">${dot("Play", playOk)}${dot("Apple", appleOk)}${dot("GA4", ga4Ok)}${dot("AdMob", admobOk)}</div>${revLinkHtml}</div>`,
     ].join("");
   }
 
@@ -423,12 +427,105 @@
   }
 
   // Several lines on one frame (owner 2026-11-03: "그래프 부족, 한눈에"): each series {key, color, label}, one shared max.
-  function multiLine(rows, series, tips) {
+  const ANNO_CAT = { release: "업데이트", marketing: "마케팅", content: "콘텐츠", ops: "운영" };
+  function annotationOverlay(rows) {
+    const list = state.insights?.annotations || [];
+    if (!rows.length || !list.length) return "";
+    const idxByDay = new Map(rows.map((r, i) => [String(r.day), i]));
+    const matched = list.filter((a) => idxByDay.has(String(a.day))).sort((a, b) => String(a.day).localeCompare(String(b.day)));
+    if (!matched.length) return "";
+    let lastPct = -99, tier = 0;
+    return matched.map((a) => {
+      const i = idxByDay.get(String(a.day));
+      const leftPct = (i + 0.5) / rows.length * 100;
+      tier = leftPct - lastPct < 14 ? (tier + 1) % 2 : 0;
+      lastPct = leftPct;
+      const clamped = Math.max(8, Math.min(92, leftPct));
+      const cat = a.category || "release";
+      const t = tip(`${shortDay(a.day)} ${a.label}`, [["분류", ANNO_CAT[cat] || cat], a.note ? ["메모", a.note] : null]);
+      return `<span class="tk-anno-v" data-cat="${esc(cat)}" style="left:${leftPct.toFixed(2)}%"></span><span class="tk-anno-pin" data-cat="${esc(cat)}" style="left:${clamped.toFixed(2)}%;top:${tier ? 18 : -2}px" data-tip="${t}">${esc(a.label)}</span>`;
+    }).join("");
+  }
+  function renderAnnotationBar() {
+    const list = state.insights?.annotations || [];
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const chips = list.slice(0, 10).map((a) => {
+      const cat = a.category || "release";
+      const t = tip(`${a.day} · ${a.label}`, [["분류", ANNO_CAT[cat] || cat], a.note ? ["메모", a.note] : null]);
+      return `<span class="tk-anno-chip" data-cat="${esc(cat)}" data-tip="${t}"><i></i><span>${esc(shortDay(a.day))}</span><b>${esc(a.label)}</b><button type="button" class="tk-anno-del" data-tk-anno-del="${esc(a.id)}" aria-label="${esc(a.label)} 마커 삭제">×</button></span>`;
+    }).join("");
+    const form = state.annoOpen ? `<form id="tenkeyAnnoForm" class="tk-anno-form">
+      <label>날짜<input name="day" type="date" required value="${esc(todayIso)}"></label>
+      <label>분류<select name="category"><option value="release">업데이트</option><option value="marketing">마케팅</option><option value="content">콘텐츠</option><option value="ops">운영</option></select></label>
+      <label>이벤트 라벨 (그래프 표시)<input name="label" type="text" maxlength="80" required placeholder="예: 1.0.6 정식 배포"></label>
+      <label>메모 (선택)<input name="note" type="text" maxlength="300" placeholder="예: 마우스모드 + 출석 개편"></label>
+      <button class="primary-button" type="submit">저장</button>
+    </form>` : "";
+    return `<div class="tk-anno-bar">${chips || '<span class="tk-sub">그래프에 표시할 이벤트 마커가 없습니다.</span>'}<button type="button" class="secondary-button tk-anno-add-btn" data-tk-anno-toggle>${state.annoOpen ? "닫기" : "+ 이벤트 마커"}</button></div>${form}`;
+  }
+  function renderPlaytimeDist() {
+    const host = byId("tenkeyPlaytimeDist");
+    if (!host) return;
+    const rows = state.insights?.playtime_dist || [];
+    if (!rows.length || state.platform === "web_itch") { host.hidden = true; return; }
+    const key = state.platform === "android" ? "7d|android" : state.platform === "ios" ? "7d|ios" : state.ptDistKey;
+    const picked = rows.find((r) => `${r.win}|${r.plat}` === key) || rows.find((r) => r.win === "7d" && r.plat === "all") || rows[0];
+    if (!picked || !Number(picked.total_runs || 0)) { host.hidden = true; return; }
+    const b0 = Number(picked.under_60s_pct || 0);
+    const b1 = Number(picked.min1_3_pct || 0);
+    const b2 = Number(picked.min3_6_pct || 0);
+    const b3 = Number(picked.over_6m_pct || 0);
+    const over3 = Math.round((b2 + b3) * 10) / 10;
+    const tabs = !state.platform ? `<div class="overview-segment" role="group" aria-label="플레이시간 분포 기준">${[
+      ["7d|all", "7일 전체"], ["7d|android", "AOS"], ["7d|ios", "iOS"], ["30d|all", "30일"],
+    ].map(([k, lbl]) => `<button type="button" class="overview-switch${k === key ? " active" : ""}" data-tk-ptdist="${k}" aria-pressed="${k === key}">${lbl}</button>`).join("")}</div>` : "";
+    host.hidden = false;
+    host.innerHTML = `<div class="tk-min-head"><div><h3>판당 플레이시간 구간 분포</h3><small>중앙값 ${esc(durShort(picked.median_s))} · 평균 ${esc(durShort(picked.avg_s))} · 3분+ ${esc(over3.toFixed(1))}% (${esc(num(picked.total_runs))}판)</small></div>${tabs}</div>
+      <div class="tk-seg-bar" role="img" aria-label="1분 미만 ${b0}%, 1~3분 ${b1}%, 3~6분 ${b2}%, 6분 이상 ${b3}%">
+        <span class="tk-seg-part is-b0" style="width:${b0}%" data-tip="${tip("1분 미만 (초반 이탈)", [["비율", `${b0}%`]])}"></span>
+        <span class="tk-seg-part is-b1" style="width:${b1}%" data-tip="${tip("1~3분 (일반 판)", [["비율", `${b1}%`]])}"></span>
+        <span class="tk-seg-part is-b2" style="width:${b2}%" data-tip="${tip("3~6분 (스토어 추천 구간)", [["비율", `${b2}%`]])}"></span>
+        <span class="tk-seg-part is-b3" style="width:${b3}%" data-tip="${tip("6분 이상 (핵심 몰입)", [["비율", `${b3}%`]])}"></span>
+      </div>
+      <div class="tk-seg-legend">
+        <span class="tk-seg-item"><i class="tk-seg-dot" style="background:var(--hd-red)"></i>1분 미만 <strong>${esc(b0.toFixed(1))}%</strong></span>
+        <span class="tk-seg-item"><i class="tk-seg-dot" style="background:var(--hd-yellow)"></i>1~3분 <strong>${esc(b1.toFixed(1))}%</strong></span>
+        <span class="tk-seg-item"><i class="tk-seg-dot" style="background:var(--hd-blue)"></i>3~6분 <strong>${esc(b2.toFixed(1))}%</strong></span>
+        <span class="tk-seg-item"><i class="tk-seg-dot" style="background:var(--hd-green)"></i>6분+ <strong>${esc(b3.toFixed(1))}%</strong></span>
+      </div>`;
+  }
+  function renderPatchCompare() {
+    const host = byId("tenkeyOverviewPatchCompare");
+    if (!host) return;
+    const rows = state.insights?.patch_compare || [];
+    if (!rows.length || state.platform === "web_itch") { host.hidden = true; return; }
+    const body = rows.map((r, idx) => {
+      const adopt = Number(r.adoption_pct || 0);
+      const d1 = r.d1_pct == null ? "표본 대기" : `${Number(r.d1_pct).toFixed(1)}%`;
+      const crashes = Number(r.real_crashes || 0);
+      const issueRate = Number(r.issue_rate_pct || 0);
+      return `<tr class="${idx === 0 ? "is-latest" : ""}">
+        <td data-label="버전"><span class="tk-ver-tag">v${esc(r.version)}${idx === 0 ? ' <span class="tk-badge" data-tone="good">최신</span>' : ""}</span></td>
+        <td data-label="24h 보급률"><span class="tk-mini-meter"><span class="tk-mini-meter-track"><span class="tk-mini-meter-fill" style="width:${Math.min(100, adopt).toFixed(1)}%"></span></span><b>${esc(adopt.toFixed(1))}%</b><span class="tk-sub">${esc(num(r.devices_24h))}대</span></span></td>
+        <td data-label="D1 재방문" class="tk-num"><strong>${esc(d1)}</strong>${Number(r.d1_cohort || 0) > 0 ? `<span class="tk-sub">${esc(num(r.d1_cohort))}명</span>` : ""}</td>
+        <td data-label="평균 판 시간" class="tk-num">${esc(durShort(r.avg_run_s))}<span class="tk-sub">${esc(num(r.runs))}판</span></td>
+        <td data-label="1분 미만" class="tk-num">${esc(Number(r.pct_under_60s || 0).toFixed(1))}%</td>
+        <td data-label="3분+" class="tk-num">${esc(Number(r.pct_over_3m || 0).toFixed(1))}%</td>
+        <td data-label="이슈발생률" class="tk-num">${esc(issueRate.toFixed(1))}%<span class="tk-sub">${esc(num(r.issue_devices))}대</span></td>
+        <td data-label="실제 크래시" class="tk-num"><span class="tk-badge" data-tone="${crashes > 0 ? "risk" : "good"}">${esc(num(crashes))}건</span></td>
+      </tr>`;
+    }).join("");
+    host.hidden = false;
+    host.innerHTML = `<div class="tk-min-head"><div><h3 id="tenkeyPatchCompareTitle">패치 전후 비교 · 버전 보급률</h3><small>최근 30일 앱 버전별 보급률(24시간 활성 기기 기준), D1 재방문, 플레이시간, 이슈·실제 크래시를 나란히 비교합니다.</small></div><span class="tk-min-meta">${esc(num(rows.length))}개 버전 감지</span></div>
+      <div class="table-scroll tk-patch-table"><table><thead><tr><th>버전</th><th>24h 보급률</th><th class="tk-num">D1 재방문</th><th class="tk-num">평균 판 시간</th><th class="tk-num">1분 미만</th><th class="tk-num">3분+</th><th class="tk-num">이슈발생률</th><th class="tk-num">실제 크래시</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  function multiLine(rows, series, tips, showAnno = false) {
     const max = niceMax(Math.max(0, ...series.flatMap((sr) => rows.map((r) => Number(r[sr.key] || 0)))));
     const n = rows.length;
     const paths = series.map((sr) => `<path class="ov-line" style="stroke:${sr.color}" d="${linePath(rows.map((r) => Number(r[sr.key] || 0)), max)}" vector-effect="non-scaling-stroke"></path>`).join("");
     const dots = n ? series.map((sr) => `<span class="ov-dot is-end" style="background:${sr.color};left:${((n - 0.5) / n * 100).toFixed(2)}%;top:${(100 - Number(rows.at(-1)[sr.key] || 0) / max * 94 - 3).toFixed(2)}%"></span>`).join("") : "";
-    return { max, plot: `${yTicks(max)}<div class="ov-plot-inner"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${GRID}${paths}</svg>${dots}${hits(tips)}</div>` };
+    const annos = showAnno ? annotationOverlay(rows) : "";
+    return { max, plot: `${yTicks(max)}<div class="ov-plot-inner"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${GRID}${paths}</svg>${annos}${dots}${hits(tips)}</div>` };
   }
   // Stacked columns: parts [{key, color}] per row.
   function stacked(rows, parts, tips) {
@@ -962,6 +1059,8 @@
         ptWrap.hidden = true;
       }
     }
+    renderPlaytimeDist();
+    renderPatchCompare();
 
     const today = String(data.today || all.at(-1)?.day || "");
     const dauSub = byId("tenkeyDauTitle")?.nextElementSibling;
@@ -1033,7 +1132,7 @@
         ["새 모바일 계정", `${num(r.new_mobile)}명`], ["플레이 (앱)", `${num(r.app_runs)}판`]]
       : [["앱을 연 사람", `${num(r.people)}명`], ["플레이", `${num(r.runs)}판`], ["새 플레이어", `${num(r.new_accounts)}명`]],
       String(r.day) === today ? "오늘은 아직 끝나지 않은 날" : ""));
-    const mainLine = multiLine(dailyRows, mainSeries, mainTips);
+    const mainLine = multiLine(dailyRows, mainSeries, mainTips, true);
     let dauHtml = "";
     let itchHtml = "";
     if (W) {
@@ -1121,7 +1220,7 @@
         ["  신규 iOS", `${durShort(r.new_ios_s)} (${num(r.new_ios_n)}명)`],
         ["전체 활성 평균", `${durShort(r.active_all_s)} (${num(r.active_n)}명)`],
         ["판당 평균 (AOS / iOS)", `${durShort(r.run_android_s)} / ${durShort(r.run_ios_s)}`],
-      ])));
+      ])), true);
       playtimeChartHtml = `<article class="ov-card is-wide">
         <header class="ov-card-head"><h3>평균 플레이시간 추이 (단위: 분 · ${state.period}일)</h3><span class="ov-legend">${ptSeries.map((sr) => swatch(sr.color, sr.label)).join("")}</span></header>
         <figure class="ov-figure" tabindex="0" aria-label="날마다 신규 및 활성 유저 평균 플레이시간"><div class="ov-plot has-y">${ptLine.plot}</div>${xAxis(ptRows)}</figure>
@@ -1177,7 +1276,7 @@
     const storeHtml = W ? storeCard(state.store, dailyRows.length) + reviewsCard(state.reviews) : "";
     byId("tenkeyOverviewCharts").innerHTML = `<article class="ov-card is-wide">
       <header class="ov-card-head"><h3>날마다 한눈에</h3><span class="ov-legend">${mainSeries.map((sr) => swatch(sr.color, sr.label)).join("")}</span><div class="overview-segment" role="group" aria-label="그래프 기간">${periods}</div></header>
-      <figure class="ov-figure" tabindex="0" aria-label="${esc(`날마다 ${mainSeries.map((sr) => sr.label).join(", ")}`)}"><div class="ov-plot has-y">${mainLine.plot}</div>${xAxis(dailyRows)}</figure></article>${playtimeChartHtml}${aosAdsHtml}${storeHtml}${dauHtml}${itchHtml}`;
+      <figure class="ov-figure" tabindex="0" aria-label="${esc(`날마다 ${mainSeries.map((sr) => sr.label).join(", ")}`)}"><div class="ov-plot has-y">${mainLine.plot}</div>${xAxis(dailyRows)}</figure>${renderAnnotationBar()}</article>${playtimeChartHtml}${aosAdsHtml}${storeHtml}${dauHtml}${itchHtml}`;
     const facts = [
       W ? ["모바일 계정 (지금까지)", `${num(todayRow.players)}명`] : ["30일 동안 앱을 연 사람", `${num(opened("d30"))}명`], ["지금까지 설치", W ? `${num(Math.max(0, Number(fresh.all || 0) - Number(state.web?.new_installs?.all || 0)))}명 (앱)` : `${num(fresh.all)}명`], ["전체 계정", `${num(totals.accounts)}개`],
       noSignal ? ["7일 동안 기록을 올린 사람", `${num(played.d7)}명`] : W ? ["7일 동안 플레이 (앱)", `${num(sum(daily, "app_runs", 7))}판`] : ["7일 동안 플레이", `${num(runs.d7)}판`], ["7일 뒤 다시 온 비율", retRow(ret.d7)], ["30일 뒤 다시 온 비율", retRow(ret.d30)],
@@ -1255,6 +1354,9 @@
       const growthPromise = (!isAuto || !state.growthMeta)
         ? stats("growth.get", {}).then((g) => ({ data: g })).catch(() => null)
         : Promise.resolve(null);
+      const insightsPromise = (isAuto && state.insights && !needHeavy)
+        ? Promise.resolve({ data: state.insights })
+        : safeFetch("라이브옵스", stats("liveops.insights", { days: 30 }));
 
       const result = await primaryPromise;
       if (req !== state.req) return;
@@ -1268,7 +1370,7 @@
       render(state.data);
 
       // Hydrate fast secondary metrics together, then render immediately.
-      const [webResult, dauResult, pulseResult, growthResult] = await Promise.all([webPromise, dauPromise, pulsePromise, growthPromise]);
+      const [webResult, dauResult, pulseResult, growthResult, insightsResult] = await Promise.all([webPromise, dauPromise, pulsePromise, growthPromise, insightsPromise]);
       if (req !== state.req) return;
       if (!state.platform && webResult) state.web = webResult.data || null;
       if (dauResult) state.dau = dauResult.data || null;
@@ -1276,6 +1378,7 @@
         state.pulse = pulseResult.data || null;
         if (needHeavy) state.pulseAt = Date.now();
       }
+      if (insightsResult) state.insights = insightsResult.data || null;
       if (growthResult?.data?.inputs && typeof growthResult.data.inputs === "object") {
         const srvInputs = normalizeGrowthInputs(growthResult.data.inputs);
         const hasSrvVal = Object.values(srvInputs).some((v) => v !== "");
@@ -1328,10 +1431,13 @@
       state.bound = true;
       const section = byId("tenkeyOverview");
       bindTips(section);
-      section.addEventListener("click", (event) => {
+      section.addEventListener("click", async (event) => {
         const period = event.target.closest("[data-tk-period]");
         const platform = event.target.closest("[data-tk-platform]");
         const compare = event.target.closest("[data-tk-compare]");
+        const ptDist = event.target.closest("[data-tk-ptdist]");
+        const annoToggle = event.target.closest("[data-tk-anno-toggle]");
+        const annoDel = event.target.closest("[data-tk-anno-del]");
         if (compare) {
           state.compare = compare.dataset.tkCompare;
           setPressed("[data-tk-compare]", "data-tk-compare", state.compare);
@@ -1344,6 +1450,44 @@
           state.platform = platform.dataset.tkPlatform;
           setPressed("[data-tk-platform]", "data-tk-platform", state.platform);
           load();
+        } else if (ptDist) {
+          state.ptDistKey = ptDist.dataset.tkPtdist;
+          renderPlaytimeDist();
+        } else if (annoToggle) {
+          state.annoOpen = !state.annoOpen;
+          if (state.data) render(state.data);
+        } else if (annoDel) {
+          const id = Number(annoDel.dataset.tkAnnoDel);
+          if (!Number.isInteger(id) || id <= 0) return;
+          if (!await root.ConsoleApp.confirmChange("이벤트 마커 삭제", "선택한 그래프 이벤트 마커를 삭제합니다.")) return;
+          try {
+            await T.stats("annotations.delete", { id });
+            state.insights = await T.stats("liveops.insights", { days: 30 });
+            if (state.data) render(state.data);
+          } catch (err) {
+            T.report("tenkeyOverviewMessage", err);
+          }
+        }
+      });
+      section.addEventListener("submit", async (event) => {
+        const form = event.target.closest("#tenkeyAnnoForm");
+        if (!form) return;
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const f = form.elements;
+        try {
+          await T.stats("annotations.save", {
+            day: f.day.value,
+            category: f.category.value,
+            label: f.label.value.trim(),
+            note: f.note.value.trim(),
+          });
+          state.annoOpen = false;
+          state.insights = await T.stats("liveops.insights", { days: 30 });
+          if (state.data) render(state.data);
+          T.setMessage("tenkeyOverviewMessage", "그래프 이벤트 마커를 저장했습니다.");
+        } catch (err) {
+          T.report("tenkeyOverviewMessage", err);
         }
       });
       byId("tenkeyOverviewRefresh").addEventListener("click", () => load({ reviews: true }));

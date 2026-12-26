@@ -12,7 +12,8 @@
   const { esc, num } = T.fmt;
   const { CORE_LANGS, PACK_LANGS, LANGS, browserTranslate } = T.tr;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, packOpen: false, notices: new Map(), tr: emptyTranslations() };
+  const state = { bound: false, packOpen: false, tab: "inapp", notices: new Map(), tr: emptyTranslations(), pushPreview: null, pushTr: { source: "", texts: {}, busy: false } };
+  const PUSH_SEG = { all: "전체 기기", dormant_3d: "3일+ 휴면", dormant_7d: "7일+ 장기 휴면", outdated: "구버전 앱" };
   const STATUS = { live: ["게시 중", "good"], scheduled: ["예약", "watch"], ended: ["종료", "quiet"], off: ["꺼짐", "risk"] };
   const KST_OFFSET_MIN = 9 * 60;
   const TOTAL_LANGS = 1 + LANGS.length;
@@ -368,9 +369,194 @@
     }
   }
 
+  // ── Target Push Campaign tab (2026-12-26) ──
+  function setNoticeTab(tab) {
+    state.tab = tab === "push" ? "push" : "inapp";
+    const inapp = byId("tenkeyNoticeInappPane");
+    const push = byId("tenkeyNoticePushPane");
+    if (inapp) inapp.hidden = state.tab !== "inapp";
+    if (push) push.hidden = state.tab !== "push";
+    document.querySelectorAll("[data-notice-tab]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.noticeTab === state.tab));
+    });
+    if (state.tab === "push") loadPushPreview();
+  }
+
+  function updatePushLegalHint() {
+    const form = byId("tenkeyPushForm");
+    const hint = byId("tenkeyPushLegalHint");
+    if (!form || !hint) return;
+    const promo = Boolean(form.elements.promotional?.checked);
+    const title = (form.elements.titleKo?.value || "").trim() || "제목";
+    hint.textContent = promo
+      ? `한국어 기기 미리보기: "(광고) ${title}" · 본문 끝에 "수신거부: 설정 > 알림"이 자동 추가됩니다.`
+      : "이벤트·할인·혜택 홍보는 정보통신망법상 '(광고)' 표기를 권장합니다. 단순 업데이트·시즌 안내는 체크 해제 가능합니다.";
+  }
+
+  function renderPushTr() {
+    const status = byId("tenkeyPushTrStatus");
+    const list = byId("tenkeyPushTrList");
+    const btn = byId("tenkeyPushTranslate");
+    const form = byId("tenkeyPushForm");
+    if (!status || !list || !form) return;
+    const key = sourceKey({ title: form.elements.titleKo.value.trim(), body: form.elements.bodyKo.value.trim() });
+    const isFresh = state.pushTr.source !== "" && state.pushTr.source === key;
+    const entries = LANGS.filter(([l]) => isFresh && state.pushTr.texts[l]);
+    if (btn) btn.disabled = state.pushTr.busy;
+    if (state.pushTr.busy) {
+      status.textContent = "20개 언어로 자동 번역하는 중입니다...";
+    } else if (entries.length) {
+      status.textContent = `${entries.length + 1}/${TOTAL_LANGS} 언어 준비 완료 (마우스를 올리면 번역문 확인)`;
+    } else {
+      status.textContent = "아직 번역 전 · 발송 전 자동 번역되거나 위 버튼으로 미리 확인합니다.";
+    }
+    list.innerHTML = entries.map(([code, name]) => {
+      const t = state.pushTr.texts[code];
+      return `<span class="tk-push-loc" title="${esc(`${name}\n${t.title}\n${t.body}`)}">${esc(code)} ✓</span>`;
+    }).join("");
+  }
+
+  async function translatePushCopy() {
+    const form = byId("tenkeyPushForm");
+    if (!form) return false;
+    const title = form.elements.titleKo.value.trim();
+    const body = form.elements.bodyKo.value.trim();
+    if (!title || !body) { form.elements.titleKo.reportValidity(); form.elements.bodyKo.reportValidity(); return false; }
+    const key = sourceKey({ title, body });
+    if (state.pushTr.source === key && Object.keys(state.pushTr.texts).length >= LANGS.length) return true;
+    state.pushTr = { source: key, texts: {}, busy: true };
+    renderPushTr();
+    try {
+      const allCodes = LANGS.map(([c]) => c);
+      let got = await browserTranslate({ title, body }, allCodes, { maxTitle: 100, maxBody: 320 });
+      const missing = allCodes.filter((c) => !got[c]);
+      if (missing.length) {
+        try {
+          const srv = await serverTranslate({ title, body }, missing);
+          got = { ...(srv.data?.translations || {}), ...got };
+        } catch { /* keep browser translations */ }
+      }
+      if (sourceKey({ title: form.elements.titleKo.value.trim(), body: form.elements.bodyKo.value.trim() }) !== key) return false;
+      state.pushTr = { source: key, texts: got, busy: false };
+      renderPushTr();
+      return Object.keys(got).length > 0;
+    } finally {
+      state.pushTr.busy = false;
+      renderPushTr();
+    }
+  }
+
+  async function loadPushPreview() {
+    const previewEl = byId("tenkeyPushPreview");
+    const form = byId("tenkeyPushForm");
+    if (!previewEl || !form) return;
+    const segment = form.elements.segment.value || "dormant_3d";
+    const platform = form.elements.platform.value || undefined;
+    previewEl.textContent = "대상 기기 수를 계산하는 중입니다...";
+    try {
+      const d = await T.stats("push.preview", { segment, platform });
+      state.pushPreview = d;
+      const locs = (d.locales || []).slice(0, 8).map((l) => `<span class="tk-push-loc">${esc(l.locale)} ${esc(num(l.count))}</span>`).join("");
+      previewEl.innerHTML = `<div class="tk-push-count"><strong>${esc(num(d.total || 0))}대</strong><span class="tk-sub">예상 수신 기기 · Android ${esc(num(d.android || 0))} · iOS ${esc(num(d.ios || 0))}</span></div><div class="tk-push-locales">${locs || '<span class="tk-sub">해당 기기 없음</span>'}</div>`;
+      const camps = Array.isArray(d.campaigns) ? d.campaigns : [];
+      const totalEl = byId("tenkeyPushHistoryTotal");
+      const tbody = byId("tenkeyPushHistoryTable");
+      if (totalEl) totalEl.textContent = `${num(camps.length)}건`;
+      if (tbody) {
+        tbody.innerHTML = camps.length ? camps.map((c) => `<tr>
+          <td data-label="시각">${esc(T.fmt.shortTime(c.created_at))}</td>
+          <td data-label="대상 · 플랫폼">${esc(PUSH_SEG[c.segment] || c.segment)}${c.platform ? ` · ${esc(c.platform.toUpperCase())}` : ""}</td>
+          <td data-label="제목">${c.promotional ? '<span class="tk-badge" data-tone="watch">(광고)</span> ' : ""}${esc(c.title_ko)}</td>
+          <td data-label="대상" class="tk-num">${esc(num(c.target_count))}</td>
+          <td data-label="큐 등록" class="tk-num">${esc(num(c.queued_count))}</td>
+          <td data-label="발송자"><span class="tk-sub">${esc(String(c.created_by || "").split("@")[0])}</span></td>
+        </tr>`).join("") : '<tr><td colspan="6" class="empty-panel">아직 발송한 타겟 푸시 캠페인이 없습니다.</td></tr>';
+      }
+    } catch (error) {
+      previewEl.textContent = "대상 기기 수를 불러오지 못했습니다.";
+      T.report("tenkeyPushMessage", error);
+    }
+  }
+
+  async function submitPush(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finish = root.ConsoleUiState.beginRequest(form);
+    if (!finish) return;
+    try {
+      if (!form.reportValidity()) return;
+      const f = form.elements;
+      const segment = f.segment.value;
+      const platform = f.platform.value || null;
+      const reason = f.reason.value;
+      const promotional = Boolean(f.promotional.checked);
+      const titleKo = f.titleKo.value.trim();
+      const bodyKo = f.bodyKo.value.trim();
+      const auditReason = f.auditReason.value.trim();
+      T.setMessage("tenkeyPushMessage", "21개 언어로 자동 번역하는 중입니다...");
+      await translatePushCopy();
+      const enTitle = state.pushTr.texts.en?.title || titleKo;
+      const targetN = state.pushPreview?.total ?? "—";
+      const summary = [
+        `대상: ${PUSH_SEG[segment] || segment} (${platform ? platform.toUpperCase() : "Android + iOS"} · 예상 ${num(targetN)}대)`,
+        `광고 표기: ${promotional ? "(광고) + 수신거부 문구 자동 부착" : "일반 안내"}`,
+        `한국어: ${titleKo}`,
+        `영어: ${enTitle}`,
+        `언어: 한국어 + 자동 번역 ${Object.keys(state.pushTr.texts).length}개`,
+        `사유: ${auditReason}`,
+        "현지 야간(21:00~09:00)은 자동으로 아침 9시 이후에 발송됩니다.",
+      ].join("\n");
+      if (!await root.ConsoleApp.confirmChange("타겟 푸시 발송 예약", summary)) {
+        T.setMessage("tenkeyPushMessage", "");
+        return;
+      }
+      T.setMessage("tenkeyPushMessage", "푸시 발송 큐에 등록하는 중입니다...");
+      const res = await T.call("push.send", {
+        segment,
+        platform,
+        reason,
+        promotional,
+        title_ko: titleKo,
+        body_ko: bodyKo,
+        translations: state.pushTr.texts,
+        audit_reason: auditReason,
+      }, form);
+      const q = res.data?.queued_count ?? 0;
+      const t = res.data?.target_count ?? 0;
+      f.titleKo.value = "";
+      f.bodyKo.value = "";
+      f.auditReason.value = "";
+      state.pushTr = { source: "", texts: {}, busy: false };
+      renderPushTr();
+      updatePushLegalHint();
+      await loadPushPreview();
+      T.setMessage("tenkeyPushMessage", `타겟 푸시 캠페인 #${res.data?.campaign_id || ""} 예약 완료 (대상 ${num(t)}대 · 큐 등록 ${num(q)}대, 10분 이내 순차 발송).`);
+    } catch (error) {
+      T.report("tenkeyPushMessage", error);
+    } finally {
+      finish();
+    }
+  }
+
   function mountNotices() {
     if (!state.bound) {
       state.bound = true;
+      byId("tenkeyNoticesTabs")?.addEventListener("click", (event) => {
+        const b = event.target.closest("[data-notice-tab]");
+        if (b) setNoticeTab(b.dataset.noticeTab);
+      });
+      const pushForm = byId("tenkeyPushForm");
+      if (pushForm) {
+        pushForm.addEventListener("submit", submitPush);
+        byId("tenkeyPushSegment")?.addEventListener("change", loadPushPreview);
+        byId("tenkeyPushPlatform")?.addEventListener("change", loadPushPreview);
+        pushForm.addEventListener("input", () => { updatePushLegalHint(); renderPushTr(); });
+        pushForm.elements.promotional?.addEventListener("change", updatePushLegalHint);
+        byId("tenkeyPushTranslate")?.addEventListener("click", async () => {
+          T.setMessage("tenkeyPushMessage", "");
+          await translatePushCopy();
+        });
+      }
       const form = byId("tenkeyNoticeForm");
       form.addEventListener("submit", submit);
       form.addEventListener("input", (event) => {
@@ -418,8 +604,10 @@
         if (del) { const n = state.notices.get(Number(del.dataset.deleteNotice)); act("notices.delete", n.id, `공지 #${n.id} 삭제`, `${n.title_ko}\n지우면 되돌릴 수 없습니다.`); }
       });
       resetForm();
+      updatePushLegalHint();
     }
     load();
+    if (state.tab === "push") loadPushPreview();
   }
 
   T.mountNotices = mountNotices;

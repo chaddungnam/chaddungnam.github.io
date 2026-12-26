@@ -498,3 +498,23 @@ test("issue severity grading (Critical=real crash only, High/Medium/Low), 이슈
   assert.match(html, /id="tenkeyCrashDays"[^>]*><option value="1" selected>최근 1일<\/option>/);
   assert.match(html, /data-issue-tab="crash"[^>]*>이슈발생<\/button>/);
 });
+
+test("2026-12-26 LiveOps studio suite: patch compare, playtime dist, markers, LTV, 1.0.6 funnel, reviews, push, alerts", () => {
+  const { window } = pageFixture(async () => ({ ok: true, data: SERVER_CONFIG }));
+  const T = window.ConsoleTenkey;
+  for (const code of ["invalid_webhook", "invalid_segment", "invalid_reason", "invalid_copy", "invalid_day", "invalid_label", "invalid_category", "no_channel"]) {
+    assert.doesNotMatch(T.errorText({ message: code }), /알 수 없는 오류|요청을 처리하지 못했습니다:/, `Korean error text for ${code}`);
+  }
+  const html = source("index.html");
+  for (const id of [
+    "tenkeyPlaytimeDist", "tenkeyOverviewPatchCompare",
+    "tenkeyLtvPanel", "tenkeyLtvTable", "tenkeyTtfpWrap",
+    "tenkeyStoreReviewsPanel", "tenkeyWatchReviewsSummary", "tenkeyWatchReviewsList",
+    "tenkeyNoticesTabs", "tenkeyNoticePushPane", "tenkeyPushForm", "tenkeyPushPreview", "tenkeyPushHistoryTable",
+    "tenkeyEconV106", "tenkeyEconV106Body",
+    "tenkeyOpsAlertsForm", "tenkeyOpsAlertsTest", "tenkeyOpsAlertsLogs",
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `console HTML exposes LiveOps container #${id}`);
+  }
+  assert.match(source("theme.css"), /--hd-bg: #0b0d11;[\s\S]*\.tk-seg-bar[\s\S]*\.tk-anno-v[\s\S]*\.tk-ltv-cell[\s\S]*\.tk-v106-kpis[\s\S]*\.tk-rev-feed[\s\S]*\.tk-push-preview[\s\S]*\.tk-alert-channels/);
+});

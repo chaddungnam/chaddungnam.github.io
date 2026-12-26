@@ -12,7 +12,12 @@
   const byId = (id) => document.getElementById(id);
   const CACHE_MS = 60000;
   const cache = { at: 0, ok: false, rows: new Map(), season: "", total: 0 };
-  const state = { bound: false, filter: "all", loading: false, open: new Set() };
+  const state = { bound: false, filter: "all", revFilter: "all", reviewsData: null, loading: false, open: new Set() };
+  const STORE_REPLY = {
+    apple: "https://appstoreconnect.apple.com/apps/6755013199/distribution/activity/ios/ratingsResponses",
+    google: "https://play.google.com/console/u/0/developers/6859298164484039460/app/4972531390302559667/user-feedback/reviews",
+  };
+  const stars = (n) => "★".repeat(Math.max(0, Math.min(5, Math.round(Number(n || 0))))) + "☆".repeat(Math.max(0, 5 - Math.round(Number(n || 0))));
 
   // ── tags: one pure function, used by the players list, the player page and the watch page ──
   const GOD_TITLE = "무적 모드: 이 계정의 판은 기록·보상이 반영되지 않음";
@@ -167,7 +172,69 @@
     }
   }
 
+  function renderReviews() {
+    const sumHost = byId("tenkeyWatchReviewsSummary");
+    const listHost = byId("tenkeyWatchReviewsList");
+    const totalEl = byId("tenkeyWatchReviewsTotal");
+    if (!sumHost || !listHost) return;
+    const R = state.reviewsData || {};
+    const all = Array.isArray(R.reviews) ? R.reviews : [];
+    const unreplied = all.filter((r) => !String(r.reply || "").trim());
+    const low = all.filter((r) => Number(r.rating || 0) <= 2);
+    const filtered = state.revFilter === "unreplied" ? unreplied : state.revFilter === "low" ? low : all;
+    document.querySelectorAll("[data-rev-filter]").forEach((btn) => {
+      const k = btn.dataset.revFilter;
+      btn.setAttribute("aria-pressed", String(k === state.revFilter));
+      const cnt = k === "unreplied" ? unreplied.length : k === "low" ? low.length : all.length;
+      const b = btn.querySelector("b");
+      if (b) b.textContent = num(cnt);
+    });
+    if (totalEl) totalEl.textContent = `${num(filtered.length)}건`;
+    const appleRatings = (R.ratings || []).filter((r) => r.store === "apple" && Number(r.count || 0) > 0);
+    const appleN = appleRatings.reduce((t, r) => t + Number(r.count || 0), 0);
+    const appleAvg = appleN > 0 ? (appleRatings.reduce((t, r) => t + Number(r.average || 0) * Number(r.count || 0), 0) / appleN).toFixed(2) : "—";
+    const googleRevs = all.filter((r) => r.store === "google");
+    const googleAvg = googleRevs.length ? (googleRevs.reduce((t, r) => t + Number(r.rating || 0), 0) / googleRevs.length).toFixed(2) : "—";
+    sumHost.innerHTML = [
+      `<article class="tk-rev-stat"><span>App Store 평점</span><strong>${appleAvg === "—" ? "—" : `★ ${esc(appleAvg)}`}</strong><small>${appleN ? `${esc(num(appleN))}개 평가 (${esc(num(appleRatings.length))}개국)` : "집계 대기"}</small></article>`,
+      `<article class="tk-rev-stat"><span>Google Play 글 리뷰</span><strong>${googleAvg === "—" ? "—" : `★ ${esc(googleAvg)}`}</strong><small>글 리뷰 ${esc(num(googleRevs.length))}건</small></article>`,
+      `<article class="tk-rev-stat"><span>미답변 리뷰</span><strong>${esc(num(unreplied.length))}건</strong><small>전체 ${esc(num(all.length))}건 중</small></article>`,
+      `<article class="tk-rev-stat"><span>1~2점 주의 리뷰</span><strong style="${low.length ? "color:var(--hd-red)" : ""}">${esc(num(low.length))}건</strong><small>${low.filter((r) => !String(r.reply || "").trim()).length ? `미답변 ${esc(num(low.filter((r) => !String(r.reply || "").trim()).length))}건` : "미답변 없음"}</small></article>`,
+    ].join("");
+    listHost.innerHTML = filtered.length ? filtered.map((r) => {
+      const storeLabel = r.store === "apple" ? "App Store" : "Google Play";
+      const url = r.store === "apple" ? STORE_REPLY.apple : STORE_REPLY.google;
+      const meta = [storeLabel, r.territory || r.lang || "", r.app_version ? `v${r.app_version}` : "", r.created_at ? new Date(r.created_at).toLocaleDateString("ko-KR") : ""].filter(Boolean).join(" · ");
+      const hasReply = Boolean(String(r.reply || "").trim());
+      return `<li class="tk-rev-item">
+        <div class="tk-rev-item-head">
+          <span class="tk-rev-stars" data-low="${Number(r.rating || 0) <= 2}" aria-label="별 ${esc(r.rating)}개">${esc(stars(r.rating))}</span>
+          <span>${esc(meta)}</span>
+          <span class="tk-badge" data-tone="${hasReply ? "good" : "watch"}">${hasReply ? "답글 완료" : "미답변"}</span>
+          <a class="player-open-link" style="margin-left:auto;min-height:26px;padding:2px 10px;font-size:12px" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${hasReply ? "스토어 보기 ↗" : "답글 달기 ↗"}</a>
+        </div>
+        ${r.title ? `<strong>${esc(r.title)}</strong>` : ""}
+        <p class="tk-rev-body">${esc(r.body || "(내용 없음)")}</p>
+        ${hasReply ? `<p class="tk-rev-reply">개발자 답글: ${esc(r.reply)}</p>` : ""}
+      </li>`;
+    }).join("") : '<li class="empty-panel">조건에 맞는 스토어 리뷰가 없습니다.</li>';
+  }
+
+  async function loadReviews() {
+    if (!byId("tenkeyStoreReviewsPanel")) return;
+    T.setMessage("tenkeyWatchReviewsMessage", "스토어 리뷰를 불러오는 중입니다...");
+    try {
+      state.reviewsData = await T.stats("reviews.get", { limit: 100 });
+      renderReviews();
+      T.setMessage("tenkeyWatchReviewsMessage", `App Store · Google Play 최근 리뷰 ${num((state.reviewsData?.reviews || []).length)}건을 표시합니다.`);
+    } catch (error) {
+      T.report("tenkeyWatchReviewsMessage", error);
+    }
+  }
+
   function onClick(event) {
+    const revFilter = event.target.closest("[data-rev-filter]");
+    if (revFilter) { state.revFilter = revFilter.dataset.revFilter; renderReviews(); return; }
     const filter = event.target.closest("[data-watch-filter]");
     if (filter) { state.filter = filter.dataset.watchFilter; render(); return; }
     const runs = event.target.closest("[data-watch-runs]");
@@ -198,8 +265,10 @@
       state.bound = true;
       byId("tenkeyWatchView").addEventListener("click", onClick);
       byId("tenkeyWatchRefresh").addEventListener("click", () => reload(true));
+      byId("tenkeyWatchReviewsRefresh")?.addEventListener("click", loadReviews);
     }
     reload(true);
+    loadReviews();
   }
 
   // ── review switch of the player page (next to the 무적 switch; only OFF / revoke, the owner's code is what turns it on) ──

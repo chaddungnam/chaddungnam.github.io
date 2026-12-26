@@ -84,6 +84,14 @@
     invalid_kind: "이 묶음의 종류 값이 맞지 않습니다. 목록을 다시 불러와 주세요.",
     invalid_receipt: "문의 번호가 맞지 않습니다. 목록을 다시 불러와 주세요.",
     ambiguous: "같은 문의 번호가 둘 이상이라 고를 수 없습니다. 서버에서 직접 확인해 주세요.",
+    invalid_webhook: "웹훅 주소는 허용된 HTTPS 주소(Discord·Slack 등 공개 호스트)여야 합니다.",
+    invalid_segment: "푸시 대상 세그먼트를 다시 선택해 주세요.",
+    invalid_reason: "푸시 알림 분류를 다시 선택해 주세요.",
+    invalid_copy: "푸시 제목과 본문을 모두 입력해 주세요.",
+    invalid_day: "날짜 형식이 맞지 않습니다.",
+    invalid_label: "이벤트 라벨은 1~80자로 입력해 주세요.",
+    invalid_category: "이벤트 분류를 다시 선택해 주세요.",
+    no_channel: "먼저 Discord/Slack 웹훅 또는 Telegram 봇을 입력하고 저장해 주세요.",
     admin_session_required: "로그인이 만료되었습니다. 다시 로그인하면 7일 동안 유지됩니다.",
     admin_required: "이 Google 계정은 관리자 목록에 없습니다. 다른 관리자 계정으로 전환해 주세요.",
     origin_not_allowed: "허용되지 않은 주소에서 접속했습니다. houseduck.in에서 다시 열어 주세요.",
@@ -758,6 +766,114 @@
     }
   }
 
+  function fillOpsAlerts(data) {
+    const form = byId("tenkeyOpsAlertsForm");
+    if (!form || !form.elements) return;
+    const cfg = data?.config || {};
+    const f = form.elements;
+    if (f.enabled) f.enabled.checked = Boolean(cfg.enabled);
+    if (f.webhook_url) f.webhook_url.value = "";
+    if (f.clear_webhook) f.clear_webhook.checked = false;
+    if (f.telegram_bot_token) f.telegram_bot_token.value = "";
+    if (f.telegram_chat_id) f.telegram_chat_id.value = cfg.telegram_chat_id || "";
+    if (f.clear_telegram) f.clear_telegram.checked = false;
+    if (f.alert_crash) f.alert_crash.checked = cfg.alert_crash !== false;
+    if (f.alert_low_review) f.alert_low_review.checked = cfg.alert_low_review !== false;
+    if (f.daily_digest_enabled) f.daily_digest_enabled.checked = cfg.daily_digest_enabled !== false;
+    if (f.alert_dau_drop_pct) f.alert_dau_drop_pct.value = cfg.alert_dau_drop_pct ?? 30;
+    if (f.alert_server_err_spike) f.alert_server_err_spike.value = cfg.alert_server_err_spike ?? 20;
+    if (f.daily_digest_hour_utc) f.daily_digest_hour_utc.value = cfg.daily_digest_hour_utc ?? 0;
+
+    const st = byId("tenkeyOpsAlertsState");
+    if (st) {
+      const hasCh = Boolean(cfg.has_webhook || cfg.has_telegram);
+      st.textContent = cfg.enabled ? (hasCh ? "켜짐 · 30분 주기 감시 중" : "켜짐 · 채널 미설정") : "꺼짐";
+      st.dataset.tone = cfg.enabled && hasCh ? "good" : cfg.enabled ? "watch" : "quiet";
+    }
+    const wb = byId("tenkeyOpsWebhookBadge");
+    if (wb) {
+      wb.textContent = cfg.has_webhook ? `연결됨 (${cfg.webhook_host || "HTTPS"})` : "미설정";
+      wb.dataset.tone = cfg.has_webhook ? "good" : "quiet";
+    }
+    const tb = byId("tenkeyOpsTgBadge");
+    if (tb) {
+      tb.textContent = cfg.has_telegram ? `연결됨 (${cfg.telegram_chat_id || "Chat"})` : "미설정";
+      tb.dataset.tone = cfg.has_telegram ? "good" : "quiet";
+    }
+    const logs = Array.isArray(data?.logs) ? data.logs : [];
+    const wrap = byId("tenkeyOpsAlertsLogsWrap");
+    const tbody = byId("tenkeyOpsAlertsLogs");
+    if (wrap && tbody) {
+      wrap.hidden = !logs.length;
+      tbody.innerHTML = logs.map((l) => `<tr>
+        <td data-label="시각">${esc(shortTime(l.created_at))}</td>
+        <td data-label="종류">${esc(l.kind)}</td>
+        <td data-label="채널">${esc(l.channel)}</td>
+        <td data-label="내용">${esc(l.title)}</td>
+        <td data-label="결과"><span class="tk-badge" data-tone="${l.ok ? "good" : "risk"}">${l.ok ? "성공" : esc(l.detail || "실패")}</span></td>
+      </tr>`).join("");
+    }
+  }
+
+  async function loadOpsAlerts() {
+    const form = byId("tenkeyOpsAlertsForm");
+    if (!form || !form.elements) return;
+    try {
+      const data = await stats("alerts.get", {});
+      fillOpsAlerts(data);
+    } catch { /* optional panel on older backends */ }
+  }
+
+  async function submitOpsAlerts(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const finish = root.ConsoleUiState.beginRequest(form);
+    if (!finish) return;
+    try {
+      const f = form.elements;
+      setMessage("tenkeyOpsAlertsMessage", "자동 알림 설정을 저장하는 중입니다...");
+      const res = await stats("alerts.set", {
+        enabled: Boolean(f.enabled?.checked),
+        webhook_url: (f.webhook_url?.value || "").trim(),
+        clear_webhook: Boolean(f.clear_webhook?.checked),
+        telegram_bot_token: (f.telegram_bot_token?.value || "").trim(),
+        clear_telegram: Boolean(f.clear_telegram?.checked),
+        telegram_chat_id: (f.telegram_chat_id?.value || "").trim(),
+        alert_crash: Boolean(f.alert_crash?.checked),
+        alert_low_review: Boolean(f.alert_low_review?.checked),
+        daily_digest_enabled: Boolean(f.daily_digest_enabled?.checked),
+        alert_dau_drop_pct: Number(f.alert_dau_drop_pct?.value || 30),
+        alert_server_err_spike: Number(f.alert_server_err_spike?.value || 20),
+        daily_digest_hour_utc: Number(f.daily_digest_hour_utc?.value || 0),
+      });
+      await loadOpsAlerts();
+      setMessage("tenkeyOpsAlertsMessage", res?.ok ? "자동 알림 설정을 저장했습니다." : "설정을 저장했습니다.");
+    } catch (error) {
+      report("tenkeyOpsAlertsMessage", error);
+    } finally {
+      finish();
+    }
+  }
+
+  async function testOpsAlerts() {
+    const btn = byId("tenkeyOpsAlertsTest");
+    if (btn) btn.disabled = true;
+    setMessage("tenkeyOpsAlertsMessage", "테스트 알림을 보내는 중입니다...");
+    try {
+      const res = await stats("alerts.test", {});
+      await loadOpsAlerts();
+      const dels = Array.isArray(res?.deliveries) ? res.deliveries : [];
+      const okN = dels.filter((d) => d.ok).length;
+      setMessage("tenkeyOpsAlertsMessage", okN > 0
+        ? `테스트 알림 발송 성공 (${dels.map((d) => `${d.channel} ${d.ok ? "성공" : "실패"}`).join(" · ")}).`
+        : "테스트 알림을 보내지 못했습니다. 채널 주소·토큰을 확인해 주세요.", okN === 0);
+    } catch (error) {
+      report("tenkeyOpsAlertsMessage", error);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function mountConfig() {
     if (!state.bound) {
       state.bound = true;
@@ -769,9 +885,12 @@
       byId("tenkeyHotfixForm")?.addEventListener("submit", submitHotfix);
       byId("tenkeyHotfixReset")?.addEventListener("click", () => fillHotfix({}));
       byId("tenkeyDummyTrickForm")?.addEventListener("submit", submitDummyTrick);
+      byId("tenkeyOpsAlertsForm")?.addEventListener("submit", submitOpsAlerts);
+      byId("tenkeyOpsAlertsTest")?.addEventListener("click", testOpsAlerts);
     }
     loadConfig();
     loadDummyTrick();
+    loadOpsAlerts();
   }
 
   // Shared 21-language notice/mail translation definitions & browser Google Translate helper.

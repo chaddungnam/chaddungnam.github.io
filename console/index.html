@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#0b0d11">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'self'; object-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://frepunpqswciugwoyvxo.supabase.co https://bbgwvpwzkyudbtcgrbtm.supabase.co https://accounts.google.com https://oauth2.googleapis.com https://gmail.googleapis.com https://translate.googleapis.com; frame-src https://accounts.google.com; upgrade-insecure-requests">
@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="base.css?v=20261124-ui2">
   <link rel="stylesheet" href="styles.css?v=20261213-audit">
   <link rel="stylesheet" href="../assets/notice-links.css?v=20260909-1">
-  <link rel="stylesheet" href="theme.css?v=20261225-v5">
+  <link rel="stylesheet" href="theme.css?v=20261226-v7">
 </head>
 <body>
   <a id="skipLink" class="skip-link" href="#loginPanel">본문으로 건너뛰기</a>
@@ -486,6 +486,7 @@
           <section id="tenkeyGlancePlaytimeWrap" class="tk-glance" aria-labelledby="tenkeyGlancePlaytimeTitle" hidden>
             <div class="tk-glance-head"><h3 id="tenkeyGlancePlaytimeTitle">유저 평균 플레이시간</h3><small>신규 유입 유저(오늘 · 3일 · 7일) 및 오늘 활성 유저 1인당 누적 플레이시간 (AOS · iOS 구분)</small></div>
             <div id="tenkeyGlancePlaytime" class="tk-glance-row" aria-live="polite"></div>
+            <div id="tenkeyPlaytimeDist" class="tk-pt-dist" hidden></div>
           </section>
           <section class="tk-glance is-dau" aria-labelledby="tenkeyDauTitle">
             <div class="tk-glance-head"><h3 id="tenkeyDauTitle">최근 7일 DAU</h3><small>그날 모바일 플레이어(계정, Android + iOS) ÷ 그날까지 모바일 앱에서 들어온 계정</small></div>
@@ -530,6 +531,7 @@
             <div id="tenkeyGrowthGrid" class="tk-growth-grid" aria-live="polite"></div>
           </section>
           <div id="tenkeyOverviewCharts" class="ov-charts tk-main-chart"></div>
+          <section id="tenkeyOverviewPatchCompare" class="tk-min-panel" aria-labelledby="tenkeyPatchCompareTitle" hidden></section>
           <section id="tenkeyOverviewLocaleRoi" class="ov-card is-wide tk-locale-roi" aria-labelledby="tenkeyLocaleRoiTitle"></section>
           <details id="tenkeyOverviewMore" class="ov-details">
             <summary><strong>그래프 더 보기</strong><small>새로 설치 · 플레이 · 이슈발생 · 결제의 날짜별 그래프와 플랫폼 · 버전 · 언어</small></summary>
@@ -577,6 +579,11 @@
         <div id="tenkeyRetentionSummary" class="tk-retention-summary" aria-live="polite"></div>
         <section class="panel tk-retention-panel"><div class="panel-heading"><div><p class="eyebrow">COHORT RETENTION</p><h2>첫 활동 코호트</h2><small>첫 활동일 · 빌드 · 플랫폼 · 스토어 국가별 재방문 계정</small></div></div>
           <div id="tenkeyRetentionCohorts"></div></section>
+        <section id="tenkeyLtvPanel" class="panel tk-retention-panel" aria-labelledby="tenkeyLtvTitle">
+          <div class="panel-heading"><div><p class="eyebrow">COHORT LTV &amp; PAYBACK</p><h2 id="tenkeyLtvTitle">코호트 누적 LTV (인앱 순수익) · CPI 회수일</h2><small>주차별 설치 계정의 D0~D30 누적 인앱 순수익(EUR)과 첫 결제 시점 분포입니다. 한눈 요약의 광고비·설치로 계산된 CPI와 비교해 회수 시점을 표시합니다.</small></div><span id="tenkeyLtvCpiBadge" class="tk-badge" data-tone="quiet">CPI 확인 중</span></div>
+          <div id="tenkeyLtvTable"><p class="empty-panel">코호트 LTV를 불러오는 중입니다...</p></div>
+          <div id="tenkeyTtfpWrap" class="tk-pt-dist" hidden></div>
+        </section>
         <section class="panel tk-retention-panel"><div class="panel-heading"><div><p class="eyebrow">FIRST-TIME MILESTONES</p><h2>첫 행동 흐름</h2><small>이 기간에 처음 접속한 계정이 각 단계에 닿은 수입니다. 단계마다 따로 센 값이라 서로 겹칠 수 있습니다.</small></div></div>
           <div id="tenkeyRetentionFunnel" class="tk-retention-funnel"></div></section>
         <section class="panel tk-retention-panel"><div class="panel-heading"><div><p class="eyebrow">CHURN FACTORS</p><h2>쉬기 시작한 계정</h2><small>마지막으로 접속한 지 3일 또는 7일이 넘은 계정입니다. 마지막 판 레벨과 그 전 일주일 활동을 봅니다.</small></div><div class="tk-retention-tabs" role="group" aria-label="마지막 활동 기간"><button type="button" data-retention-churn-days="3" aria-pressed="true">3일 이상</button><button type="button" data-retention-churn-days="7" aria-pressed="false">7일 이상</button></div></div>
@@ -601,6 +608,20 @@
           <div class="panel-heading"><div><p class="eyebrow">RARE DRAW BROADCAST</p><h2>UR / SSR 서버 뽑기 방송 피드</h2><small>앱에서 UR 또는 SSR 모듈을 뽑았을 때 서버 전광판 피드(rare_draw_feed)에 올라간 방송 내역입니다. 부적절한 항목은 내릴 수 있습니다.</small></div><div class="tenkey-tr-actions"><label class="tk-sub">조회<select id="tenkeyRareDrawsLimit"><option value="25">25건</option><option value="50" selected>50건</option><option value="100">100건</option></select></label><button id="tenkeyRareDrawsRefresh" class="refresh-button" type="button">새로고침</button><span id="tenkeyRareDrawsTotal" class="panel-total">—</span></div></div>
           <div class="table-scroll tk-stack"><table><thead><tr><th>등급</th><th>모듈</th><th>출처</th><th>플레이어</th><th>시각</th><th>관리</th></tr></thead><tbody id="tenkeyRareDrawsTable"></tbody></table></div>
           <p id="tenkeyRareDrawsMessage" class="dashboard-message" role="status"></p>
+        </section>
+        <section class="panel" id="tenkeyStoreReviewsPanel" aria-labelledby="tenkeyStoreReviewsTitle">
+          <div class="panel-heading">
+            <div><p class="eyebrow">STORE RATINGS &amp; REVIEWS</p><h2 id="tenkeyStoreReviewsTitle">스토어 평점 · 리뷰 보드</h2><small>App Store · Google Play 평점과 유저 리뷰를 한곳에서 확인하고 미답변·저평점 리뷰에 바로 답글을 답니다.</small></div>
+            <div class="tenkey-tr-actions"><button id="tenkeyWatchReviewsRefresh" class="refresh-button" type="button">새로고침</button><span id="tenkeyWatchReviewsTotal" class="panel-total">—</span></div>
+          </div>
+          <div id="tenkeyWatchReviewsSummary" class="tk-rev-strip"></div>
+          <div class="tk-retention-tabs" role="group" aria-label="스토어 리뷰 필터">
+            <button type="button" data-rev-filter="all" aria-pressed="true">전체 <b>0</b></button>
+            <button type="button" data-rev-filter="unreplied" aria-pressed="false">미답변 <b>0</b></button>
+            <button type="button" data-rev-filter="low" aria-pressed="false">1~2점 주의 <b>0</b></button>
+          </div>
+          <ul id="tenkeyWatchReviewsList" class="tk-rev-feed"></ul>
+          <p id="tenkeyWatchReviewsMessage" class="dashboard-message" role="status"></p>
         </section>
       </section>
 
@@ -643,6 +664,11 @@
       </section>
 
       <section id="tenkeyNoticesView" class="route-view" data-route="tenkey-notices" hidden>
+        <div id="tenkeyNoticesTabs" class="tk-retention-tabs tk-mode-tabs" role="group" aria-label="공지 및 타겟 푸시 전환">
+          <button type="button" data-notice-tab="inapp" aria-pressed="true">인앱 공지</button>
+          <button type="button" data-notice-tab="push" aria-pressed="false">타겟 푸시 (휴면 · 업데이트)</button>
+        </div>
+        <div id="tenkeyNoticeInappPane">
         <nav class="workspace-jumps" aria-label="공지 바로가기"><button type="button" data-console-jump="tenkeyNoticeForm">공지 작성</button><button type="button" data-console-jump="tenkeyNoticeList">공지 목록</button></nav>
         <p id="tenkeyNoticesMessage" class="dashboard-message" role="status"></p>
         <form id="tenkeyNoticeForm" class="panel admin-form impact-form impact-form-critical">
@@ -671,6 +697,37 @@
           <div class="form-pair"><button class="danger-button" type="submit" data-submit-label="공지 발행" data-edit-label="공지 수정">공지 발행</button><button id="tenkeyNoticeReset" class="warning-button" type="button">새 공지</button></div>
         </form>
         <section id="tenkeyNoticeList" class="panel"><div class="panel-heading"><div><p class="eyebrow">NOTICES</p><h2>공지 목록</h2><small>상태: 게시 중 · 예약 · 종료 · 꺼짐. 앱에는 게시 중인 것만, 우선순위 높은 순에 최신순으로 보입니다.</small></div><span id="tenkeyNoticesTotal" class="panel-total">—</span></div><div id="tenkeyNoticesListing" class="audit-list"></div></section>
+        </div>
+        <div id="tenkeyNoticePushPane" hidden>
+          <form id="tenkeyPushForm" class="panel admin-form impact-form impact-form-critical">
+            <p class="eyebrow">TARGET PUSH CAMPAIGN</p><h2>타겟 푸시 발송 (휴면 복귀 · 업데이트)</h2>
+            <p class="impact-note">기기별 현지 야간 방해금지(21:00~09:00)를 자동으로 지키며 10분 주기 워커가 순차 발송합니다. 한국어 문구를 쓰면 21개 언어로 자동 번역해 기기 언어에 맞춰 전달합니다.</p>
+            <div class="tk-dummy-grid">
+              <label>대상 세그먼트<select name="segment" id="tenkeyPushSegment"><option value="dormant_3d" selected>3일+ 휴면 기기</option><option value="dormant_7d">7일+ 장기 휴면</option><option value="outdated">구버전 앱 기기</option><option value="all">알림 허용 전체 기기</option></select></label>
+              <label>플랫폼<select name="platform" id="tenkeyPushPlatform"><option value="">Android + iOS 전체</option><option value="android">Android만</option><option value="ios">iOS만</option></select></label>
+              <label>알림 분류<select name="reason" id="tenkeyPushReason"><option value="return_3d">휴면 복귀 (3일)</option><option value="return_7d">장기 복귀 (7일)</option><option value="reward_waiting">보상·업데이트 안내</option><option value="season_reset">새 시즌 시작</option><option value="season_ending">시즌 마감 임박</option><option value="ops_test">운영 테스트</option></select></label>
+            </div>
+            <div id="tenkeyPushPreview" class="tk-push-preview" aria-live="polite">대상 기기 수를 확인하는 중입니다...</div>
+            <label>푸시 제목 (한국어 · 최대 80자)<input name="titleKo" maxlength="80" required placeholder="예: 1.0.6 마우스모드 오픈! 무료 출석 보상이 기다려요"></label>
+            <label>푸시 본문 (한국어 · 최대 240자)<textarea name="bodyKo" maxlength="240" rows="3" required placeholder="예: 지금 접속해서 새 모드와 7일 출석 보상을 받아 보세요."></textarea></label>
+            <label class="check-label"><input name="promotional" type="checkbox"> 광고성 푸시로 표시 (한국어 기기에 '(광고) ' 접두 + '수신거부: 설정 &gt; 알림' 자동 부착)</label>
+            <p id="tenkeyPushLegalHint" class="tk-push-legal">이벤트·할인·혜택 홍보는 정보통신망법상 '(광고)' 표기를 권장합니다. 단순 업데이트·시즌 안내는 체크 해제 가능합니다.</p>
+            <section class="tenkey-tr" aria-labelledby="tenkeyPushTrTitle">
+              <div class="tenkey-tr-bar">
+                <div><p id="tenkeyPushTrTitle" class="eyebrow">21개 언어 자동 번역</p><p id="tenkeyPushTrStatus" class="tenkey-tr-status" role="status">아직 번역 전 · 발송 전 자동 번역되거나 아래 버튼으로 미리 확인합니다.</p></div>
+                <div class="tenkey-tr-buttons"><button id="tenkeyPushTranslate" class="tenkey-tr-button" type="button">21개 언어 미리 번역</button></div>
+              </div>
+              <div id="tenkeyPushTrList" class="tk-push-locales"></div>
+            </section>
+            <label>발송 사유 (감사 기록용)<input name="auditReason" maxlength="300" required placeholder="예: 1.0.6 업데이트 휴면 유저 복귀 푸시"></label>
+            <p id="tenkeyPushMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+            <div class="tk-actions"><button class="danger-button" type="submit">타겟 푸시 발송 예약</button></div>
+          </form>
+          <section id="tenkeyPushHistoryPanel" class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">PUSH CAMPAIGNS</p><h2>최근 타겟 푸시 발송 이력</h2><small>발송 예약된 캠페인과 대상·큐 등록 기기 수입니다.</small></div><span id="tenkeyPushHistoryTotal" class="panel-total">—</span></div>
+            <div class="table-scroll"><table><thead><tr><th>시각</th><th>대상 · 플랫폼</th><th>제목 (한국어)</th><th class="tk-num">대상</th><th class="tk-num">큐 등록</th><th>발송자</th></tr></thead><tbody id="tenkeyPushHistoryTable"></tbody></table></div>
+          </section>
+        </div>
       </section>
 
       <section id="tenkeyPurchasesView" class="route-view" data-route="tenkey-purchases" hidden>
@@ -939,6 +996,10 @@
         <section class="panel"><div class="panel-heading"><div><h2>어디서 생기고 어디에 쓰나</h2><small>기간 안의 사유별 합계. 사람 수는 그 사유가 한 번이라도 있었던 계정 수입니다.</small></div></div><div id="tenkeyEconReasons" class="tk-econ-reasons"></div></section>
         <section class="panel"><div class="panel-heading"><div><h2>지금 쥐고 있는 양</h2><small>기간 안에 움직임이 있었던 계정의 장부 잔액 (통계 제외 계정 빼고).</small></div></div><div id="tenkeyEconBalances" class="lab-facts"></div></section>
         <section id="tenkeyEconVipGacha" class="panel" aria-labelledby="tenkeyEconVipTitle"></section>
+        <section id="tenkeyEconV106" class="panel" aria-labelledby="tenkeyEconV106Title">
+          <div class="panel-heading"><div><p class="eyebrow">1.0.6 CHECK-IN &amp; REWARDED ADS</p><h2 id="tenkeyEconV106Title">1.0.6 출석 · 스타터 · 보상광고 5종 위치별 효율</h2><small>무료 7일 반복 출석 · 7일 스타터 · 30일 VIP 현황과 Android 보상형 광고 5개 위치별 시청 비중입니다.</small></div><span id="tenkeyEconV106Badge" class="tk-badge" data-tone="quiet">불러오는 중</span></div>
+          <div id="tenkeyEconV106Body"><p class="empty-panel">집계 데이터를 불러오는 중입니다...</p></div>
+        </section>
         <p id="tenkeyEconMessage" class="dashboard-message" role="status"></p>
       </section>
 
@@ -1237,6 +1298,36 @@
           <p id="tenkeyConfigFormMessage" class="dashboard-message" role="status" aria-live="polite"></p>
           <button class="danger-button" type="submit">앱 설정 저장</button>
         </form>
+        <form id="tenkeyOpsAlertsForm" class="panel admin-form impact-form">
+          <p class="eyebrow">OPS AUTO ALERTS &amp; MORNING DIGEST</p><h2>이상 징후 자동 알림 · 아침 요약 (30분 크론)</h2>
+          <p class="tk-sub">상태: <span id="tenkeyOpsAlertsState" class="tk-badge" data-tone="quiet">—</span></p>
+          <p class="impact-note">실제 크래시 발생, DAU 급락, 1~2점 저평점 리뷰 유입, 서버 오류 급증 시 Discord · Slack · Telegram으로 즉시 알리고 매일 아침 요약 리포트를 보냅니다. 저장된 웹훅·토큰은 보안상 다시 노출되지 않습니다.</p>
+          <label class="check-label"><input name="enabled" type="checkbox"> 자동 알림 · 아침 요약 켜기</label>
+          <div class="tk-alert-channels">
+            <div class="tk-alert-box">
+              <h3>Discord · Slack 웹훅 <span id="tenkeyOpsWebhookBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
+              <label>웹훅 주소 (HTTPS)<input name="webhook_url" type="url" maxlength="400" placeholder="https://discord.com/api/webhooks/... 또는 hooks.slack.com/..." autocomplete="off"></label>
+              <label class="check-label"><input name="clear_webhook" type="checkbox"> 저장된 웹훅 삭제</label>
+            </div>
+            <div class="tk-alert-box">
+              <h3>Telegram 봇 <span id="tenkeyOpsTgBadge" class="tk-badge" data-tone="quiet">미설정</span></h3>
+              <label>봇 토큰 (BotFather)<input name="telegram_bot_token" type="password" maxlength="200" placeholder="새 토큰 입력 시에만 교체" autocomplete="off"></label>
+              <label>채팅 ID<input name="telegram_chat_id" type="text" maxlength="64" placeholder="예: 123456789 또는 -100..." autocomplete="off"></label>
+              <label class="check-label"><input name="clear_telegram" type="checkbox"> 저장된 텔레그램 삭제</label>
+            </div>
+          </div>
+          <div class="tk-alert-rules">
+            <label class="check-label"><input name="alert_crash" type="checkbox" checked> 실제 크래시(Critical) 즉시 알림</label>
+            <label class="check-label"><input name="alert_low_review" type="checkbox" checked> 1~2점 미답변 리뷰 즉시 알림</label>
+            <label class="check-label"><input name="daily_digest_enabled" type="checkbox" checked> 매일 아침 운영 요약 보내기</label>
+            <label>DAU 급락 경보 기준 (7일 평균 대비 %)<input name="alert_dau_drop_pct" type="number" min="10" max="90" step="5" value="30"></label>
+            <label>서버 오류 급증 기준 (최근 1시간 건수)<input name="alert_server_err_spike" type="number" min="5" max="500" step="5" value="20"></label>
+            <label>아침 요약 시각 (UTC · 0 = 한국 09시)<input name="daily_digest_hour_utc" type="number" min="0" max="23" step="1" value="0"></label>
+          </div>
+          <p id="tenkeyOpsAlertsMessage" class="dashboard-message" role="status" aria-live="polite"></p>
+          <div class="tk-actions"><button class="primary-button" type="submit">알림 설정 저장</button><button id="tenkeyOpsAlertsTest" class="secondary-button" type="button">테스트 알림 보내기</button></div>
+          <div id="tenkeyOpsAlertsLogsWrap" class="table-scroll tk-stack" hidden><table><thead><tr><th>시각</th><th>종류</th><th>채널</th><th>내용</th><th>결과</th></tr></thead><tbody id="tenkeyOpsAlertsLogs"></tbody></table></div>
+        </form>
         <section class="panel" id="tenkeyReviewCodeCard">
           <p class="eyebrow">REVIEW CODE</p><h2>검수 코드 · 심사 빌드 상태</h2>
           <p class="tk-sub">앱의 설정 &gt; 계정에서 [관리자 실험 모드]에 코드를 넣을 수 있는지입니다. <span id="tenkeyReviewCodeState" class="tk-badge" data-tone="quiet">—</span></p>
@@ -1297,23 +1388,23 @@
   <script src="../assets/notice-links.js?v=20261007-hx" defer></script>
   <script src="announcement-editor.js?v=20261028-caret" defer></script>
   <script src="operations.js?v=20260909-1" defer></script>
-  <script src="tenkey.js?v=20261225-v6" defer></script>
-  <script src="tenkey-overview.js?v=20261225-v6" defer></script>
+  <script src="tenkey.js?v=20261226-v7" defer></script>
+  <script src="tenkey-overview.js?v=20261226-v7" defer></script>
   <script src="tenkey-unlocks.js?v=20261221-105" defer></script>
-  <script src="tenkey-watch.js?v=20261221-105" defer></script>
+  <script src="tenkey-watch.js?v=20261226-v7" defer></script>
   <script src="tenkey-signals.js?v=20261225-v3" defer></script>
   <script src="tenkey-players.js?v=20261221-105" defer></script>
-  <script src="tenkey-retention.js?v=20261225-v3" defer></script>
+  <script src="tenkey-retention.js?v=20261226-v7" defer></script>
   <script src="tenkey-titles.js?v=20261221-105" defer></script>
   <script src="tenkey-crashes.js?v=20261225-v6" defer></script>
   <script src="tenkey-reports.js?v=20261225-106" defer></script>
   <script src="tenkey-mail.js?v=20261208-103" defer></script>
-  <script src="tenkey-notices.js?v=20261225-oauth" defer></script>
+  <script src="tenkey-notices.js?v=20261226-v7" defer></script>
   <script src="tenkey-more.js?v=20261225-v3" defer></script>
   <script src="tenkey-balance.js?v=20261225-oauth" defer></script>
   <script src="tenkey-keep.js?v=20261225-v3" defer></script>
   <script src="tenkey-issues.js?v=20261225-v5" defer></script>
-  <script src="tenkey-economy.js?v=20261225-oauth" defer></script>
+  <script src="tenkey-economy.js?v=20261226-v7" defer></script>
   <script src="tenkey-perf.js?v=20261225-v2" defer></script>
   <script src="tenkey-quests.js?v=20261125-quest" defer></script>
   <script src="tax-receipts.js?v=20261128-tax2" defer></script>

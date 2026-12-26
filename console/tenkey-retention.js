@@ -3,7 +3,7 @@
   const T = root.ConsoleTenkey;
   const { esc, num, time, platformName } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, data: null, churnDays: 3, req: 0 };
+  const state = { bound: false, data: null, insights: null, cpi: null, churnDays: 3, req: 0 };
   const MILESTONES = {
     game_opened: "게임 열기", name_set: "이름 설정", first_run_started: "첫 판 시작", first_run_ended: "첫 판 종료",
     run_2: "두 번째 판 시작", first_shop_visit: "첫 상점 방문", first_purchase: "첫 구매", first_module: "첫 모듈 보유",
@@ -133,6 +133,73 @@
     churn(data);
   }
 
+  function resolveCpi(growthData) {
+    let inp = growthData?.inputs || null;
+    if (!inp || !Object.values(inp).some((v) => v !== "" && v != null)) {
+      try { inp = JSON.parse(root.localStorage?.getItem("hd_tenkey_growth_inputs_v1") || "null"); } catch { inp = null; }
+    }
+    const spend = Number(inp?.adSpendEur || 0);
+    const installs = Number(inp?.adInstalls || 0);
+    return spend > 0 && installs > 0 ? Math.round((spend / installs) * 1000) / 1000 : null;
+  }
+
+  function renderLtv(insights, cpi) {
+    const tableHost = byId("tenkeyLtvTable");
+    const ttfpHost = byId("tenkeyTtfpWrap");
+    const cpiBadge = byId("tenkeyLtvCpiBadge");
+    if (!tableHost) return;
+    if (cpiBadge) {
+      cpiBadge.textContent = cpi != null ? `기준 CPI €${cpi.toFixed(2)}` : "CPI 미입력 (한눈 요약에서 입력)";
+      cpiBadge.dataset.tone = cpi != null ? "good" : "quiet";
+    }
+    const rows = insights?.cohort_ltv || [];
+    const DAYS = [0, 1, 3, 7, 14, 30];
+    const fmtEur = (v) => `€${Number(v || 0).toFixed(2)}`;
+    const cell = (val, age, d) => {
+      if (age < d) return `<td data-label="D${d}" class="tk-num"><span class="tk-ltv-cell is-wait">—</span></td>`;
+      const v = Number(val || 0);
+      const cls = cpi != null && v >= cpi ? "is-paid" : v >= 0.3 ? "is-mid" : "is-low";
+      return `<td data-label="D${d}" class="tk-num"><span class="tk-ltv-cell ${cls}">${esc(fmtEur(v))}</span></td>`;
+    };
+    const payback = (r) => {
+      if (cpi == null) return '<span class="tk-badge" data-tone="quiet">—</span>';
+      const age = Number(r.age_days || 0);
+      for (const d of DAYS) {
+        if (age >= d && Number(r[`ltv_d${d}`] || 0) >= cpi) {
+          return `<span class="tk-badge" data-tone="good">D${d} 회수</span>`;
+        }
+      }
+      const best = Math.max(...DAYS.filter((d) => age >= d).map((d) => Number(r[`ltv_d${d}`] || 0)), 0);
+      const pct = Math.min(99, Math.round(best / cpi * 100));
+      return `<span class="tk-badge" data-tone="${pct >= 70 ? "watch" : "quiet"}">${pct}% 진행</span>`;
+    };
+    tableHost.innerHTML = rows.length
+      ? `<div class="table-scroll"><table><thead><tr><th>설치 주차</th><th class="tk-num">계정</th><th class="tk-num">결제자 · PUR</th>${DAYS.map((d) => `<th class="tk-num">D${d}</th>`).join("")}<th class="tk-num">누적 순수익</th><th>CPI 회수</th></tr></thead><tbody>${rows.map((r) => `<tr>
+          <td data-label="설치 주차">${esc(String(r.week_start || "").slice(5))} 주</td>
+          <td data-label="계정" class="tk-num">${esc(num(r.users))}</td>
+          <td data-label="결제자 · PUR" class="tk-num">${esc(num(r.payers))}명<span class="tk-sub">${esc(Number(r.pur_pct || 0).toFixed(1))}%</span></td>
+          ${DAYS.map((d) => cell(r[`ltv_d${d}`], Number(r.age_days || 0), d)).join("")}
+          <td data-label="누적 순수익" class="tk-num"><strong>${esc(fmtEur(r.rev_eur))}</strong></td>
+          <td data-label="CPI 회수">${payback(r)}</td>
+        </tr>`).join("")}</tbody></table></div>`
+      : '<p class="empty-panel">출시 이후 코호트 결제 기록이 아직 없습니다.</p>';
+
+    if (ttfpHost) {
+      const ttfp = insights?.time_to_first_purchase || [];
+      const totalPayers = ttfp.reduce((t, r) => t + Number(r.payers || 0), 0);
+      if (totalPayers > 0) {
+        const colors = ["var(--hd-green)", "var(--hd-blue)", "var(--hd-yellow)", "var(--hd-purple)"];
+        const segClasses = ["is-b3", "is-b2", "is-b1", "is-b0"];
+        ttfpHost.hidden = false;
+        ttfpHost.innerHTML = `<div class="tk-min-head"><div><h3>첫 결제 시점 분포 (가입 → 첫 구매)</h3><small>누적 결제자 ${esc(num(totalPayers))}명 기준 · 초반 온보딩 오퍼 타이밍 참고</small></div></div>
+          <div class="tk-seg-bar" role="img" aria-label="첫 결제 시점 분포">${ttfp.map((r, i) => `<span class="tk-seg-part ${segClasses[i] || "is-b2"}" style="width:${Number(r.share_pct || 0)}%"></span>`).join("")}</div>
+          <div class="tk-seg-legend">${ttfp.map((r, i) => `<span class="tk-seg-item"><i class="tk-seg-dot" style="background:${colors[i] || "var(--hd-blue)"}"></i>${esc(r.bucket)} <strong>${esc(Number(r.share_pct || 0).toFixed(1))}%</strong> (${esc(num(r.payers))}명)</span>`).join("")}</div>`;
+      } else {
+        ttfpHost.hidden = true;
+      }
+    }
+  }
+
   async function load() {
     const req = ++state.req;
     T.setMessage("tenkeyRetentionMessage", "계정 재방문 자료를 불러오는 중입니다...");
@@ -142,6 +209,15 @@
       if (req !== state.req) return;
       byId("tenkeyAccountReturnsSummary").innerHTML = "";
       byId("tenkeyAccountReturns").innerHTML = `<p class="empty-panel">계정 기준 재방문을 불러오지 못했습니다 (${esc(error && error.message ? error.message : "오류")}).</p>`;
+    });
+    Promise.all([
+      T.stats("liveops.insights", { days: Math.min(90, Math.max(30, days)) }).catch(() => null),
+      T.stats("growth.get", {}).catch(() => null),
+    ]).then(([ins, growth]) => {
+      if (req !== state.req) return;
+      state.insights = ins;
+      state.cpi = resolveCpi(growth);
+      renderLtv(ins, state.cpi);
     });
     try {
       const result = await T.call("retention.get", { days, build: buildText || undefined });

@@ -6,7 +6,7 @@
   const T = root.ConsoleTenkey;
   const { esc, num } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, days: 14, data: null };
+  const state = { bound: false, days: 14, data: null, insights: null };
 
   const CUR = { gems: "젬", scrap: "스크랩", parts: "부품" };
   // The ledgers' reason words in plain Korean (unknown ones stay as they are).
@@ -152,11 +152,55 @@
       <div class="tk-103-split"><div><h3>D1 ~ D30 VIP 출석 수령 곡선</h3>${curveHtml}</div><div><h3>모듈 뽑기 1회 vs 10회 비중</h3>${gachaHtml}</div></div>`;
   }
 
+  function renderV106Funnel(ins) {
+    const host = byId("tenkeyEconV106Body");
+    const badge = byId("tenkeyEconV106Badge");
+    if (!host) return;
+    const f = ins?.v106_funnel || null;
+    if (!f) {
+      if (badge) { badge.textContent = "집계 대기"; badge.dataset.tone = "quiet"; }
+      host.innerHTML = '<p class="empty-panel">1.0.6 출석·광고 위치별 데이터를 불러오지 못했습니다.</p>';
+      return;
+    }
+    const f7 = f.free_7d || {}, st7 = f.starter_7d || {}, v30 = f.vip_30d || {};
+    const ads = Array.isArray(f.ad_placements) ? f.ad_placements : [];
+    const totalAds = ads.reduce((t, r) => t + Number(r.views_30d || 0), 0);
+    const maxAds = Math.max(1, ...ads.map((r) => Number(r.views_30d || 0)));
+    if (badge) {
+      badge.textContent = `최근 ${num(ins.days || state.days)}일 · 광고 ${num(totalAds)}회`;
+      badge.dataset.tone = totalAds > 0 ? "good" : "quiet";
+    }
+    const kpis = `<div class="tk-v106-kpis">
+      <article class="tk-v106-tile"><span>무료 7일 반복 출석 (1.0.6)</span><strong>${esc(num(f7.users || 0))}명</strong><small>수령 ${esc(num(f7.claims || 0))}회 · 2주차+ 반복 ${esc(num(f7.repeat_users || 0))}명</small></article>
+      <article class="tk-v106-tile"><span>7일 스타터 패키지</span><strong>${esc(num(st7.users || 0))}명</strong><small>수령 ${esc(num(st7.claims || 0))}회 · 7일 완주 ${esc(num(st7.completed_7d || 0))}명</small></article>
+      <article class="tk-v106-tile"><span>30일 VIP 보석 출석</span><strong>${esc(num(v30.users || 0))}명</strong><small>활성 ${esc(num(v30.active_users || 0))}명 · 30일 완주 ${esc(num(v30.completed_30d || 0))}명</small></article>
+    </div>`;
+    const adRows = ads.length
+      ? `<div class="tk-min-head"><div><h3>Android 보상형 광고 5종 위치별 효율</h3><small>최근 ${esc(num(ins.days || state.days))}일 기준 (괄호는 최근 7일) · 비중과 1일 평균 시청 횟수</small></div></div>
+        <div class="tk-ad-rows">${ads.map((r) => {
+          const v = Number(r.views_30d || 0);
+          const w = v > 0 ? Math.max(3, Math.round(v / maxAds * 100)) : 0;
+          return `<div class="tk-ad-row">
+            <span class="tk-ad-name">${esc(r.label || r.placement)}</span>
+            <div class="tk-ad-track"><div class="tk-ad-fill" style="width:${w}%"></div></div>
+            <span class="tk-ad-stat"><b>${esc(num(v))}회</b> · ${esc(Number(r.share_pct || 0).toFixed(1))}% (7일 ${esc(num(r.views_7d || 0))})</span>
+          </div>`;
+        }).join("")}</div>`
+      : '<p class="empty-panel">보상형 광고 시청 기록이 아직 없습니다.</p>';
+    host.innerHTML = kpis + adRows;
+  }
+
   async function load() {
     T.setMessage("tenkeyEconMessage", "불러오는 중입니다...");
     try {
-      state.data = await T.stats("economy.get", { days: state.days });
+      const [econ, ins] = await Promise.all([
+        T.stats("economy.get", { days: state.days }),
+        T.stats("liveops.insights", { days: Math.min(90, Math.max(7, state.days)) }).catch(() => null),
+      ]);
+      state.data = econ;
+      state.insights = ins;
       render();
+      renderV106Funnel(ins);
       const older = state.data.live_from && state.data.first_day < state.data.live_from ? ` · ${state.data.live_from} 이전은 하루 요약으로 셉니다 (장부는 30일만 보관, 그날 사람 수는 하루 최대값).` : "";
       T.setMessage("tenkeyEconMessage", `베를린 날짜 ${state.data.first_day} ~ ${state.data.today} · 장부 기준이라 앱이 아직 못 보낸 기록은 빠질 수 있습니다.${older}`);
     } catch (error) {
