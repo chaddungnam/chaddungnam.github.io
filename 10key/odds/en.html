@@ -51,15 +51,15 @@
         <p>The odds below match the in-game <strong>SHOP &gt; MODULES &gt; ODDS</strong> and <strong>roulette ?</strong> displays. Upcoming 1.0.6 odds appear first, followed by the currently live 1.0.3–1.0.5 tables.</p>
 
   <h2 id="box-106">Module Unboxing (1.0.6)</h2>
-  <p>Starting in 1.0.6, Basic and Rare boxes use variable item counts on non-dud pulls, scrap-recycled defective parts (dud), soft/hard pity, and a 10% One More bonus.</p>
+  <p>Starting in 1.0.6, Basic and Rare boxes use variable item counts on non-dud pulls, dud misses (no extra payout), soft/hard pity, and a 10% One More bonus.</p>
 
   <h3 id="box-basic-106">Basic Unboxing (1.0.6)</h3>
-  <p>Non-dud pulls grant 1–4 distinct items (1: 15% · 2: 42% · 3: 33% · 4: 10%). A defective part recycles into 1,000–4,000 scrap scaled by your best level.</p>
+  <p>Non-dud pulls grant 1–4 distinct items (1: 15% · 2: 42% · 3: 33% · 4: 10%). Dud grants no items or parts.</p>
   <div class="table-scroll is-compact" role="region" aria-label="1.0.6 Basic odds table" tabindex="0">
     <table data-box="basic-106" data-odds-sum="100">
       <thead><tr><th>Headline result</th><th>Base chance</th><th>Effective chance</th></tr></thead>
       <tbody>
-      <tr><td>Defective part (scrap recycle)</td><td>32.00%</td><td>30.17%</td></tr>
+      <tr><td>Dud</td><td>32.00%</td><td>30.17%</td></tr>
       <tr><td>Fragments x2</td><td>42.00%</td><td>41.06%</td></tr>
       <tr><td>N module</td><td>21.20%</td><td>21.20%</td></tr>
       <tr><td>R module</td><td>3.20%</td><td>3.20%</td></tr>
@@ -72,12 +72,12 @@
   </div>
 
   <h3 id="box-rare-106">Rare Unboxing (1.0.6)</h3>
-  <p>Non-dud pulls grant 2–4 distinct items (2: 30% · 3: 50% · 4: 20%). A defective part recycles into 2x scrap (2,000–8,000) scaled by your best level.</p>
+  <p>Non-dud pulls grant 2–4 distinct items (2: 30% · 3: 50% · 4: 20%). Dud grants no items or parts.</p>
   <div class="table-scroll is-compact" role="region" aria-label="1.0.6 Rare odds table" tabindex="0">
     <table data-box="rare-106" data-odds-sum="100">
       <thead><tr><th>Headline result</th><th>Base chance</th><th>Effective chance</th></tr></thead>
       <tbody>
-      <tr><td>Defective part (2x scrap recycle)</td><td>5.00%</td><td>4.51%</td></tr>
+      <tr><td>Dud</td><td>5.00%</td><td>4.51%</td></tr>
       <tr><td>R module</td><td>75.50%</td><td>71.36%</td></tr>
       <tr><td>SR module</td><td>17.00%</td><td>16.53%</td></tr>
       <tr><td>SSR module</td><td>2.25%</td><td>7.12%</td></tr>
@@ -89,7 +89,7 @@
   <ul>
     <li>Basic pity: after 12 straight non-dud misses without SR+, SR+ odds climb from pull 13; the 20th non-dud pull guarantees SR+ (0% dud; SR 91.50% · SSR 8.30% · UR 0.20%; resets on SR+).</li>
     <li>Rare pity: after 10 straight non-dud misses without SSR+, SSR+ odds climb from pull 11; the 15th non-dud pull guarantees SSR+ (0% dud; SSR 95.50% · UR 4.50%; resets on SSR+).</li>
-    <li>Defective parts do not advance or reset your pity counter.</li>
+    <li>Dud pulls do not advance or reset your pity counter.</li>
     <li>One More: 10% rate on Basic (Fragments x2) or Rare (R) for 1 bonus pull from the non-dud base table (max 1 per box, keeps pity stack).</li>
     <li>Shared rules: each module draw picks equally from 24 modules (4.167% each). Grade steps need N 2 · R 2 · SR 3 · SSR 5 · UR 8 fragments; overflow past UR converts to scrap.</li>
   </ul>
