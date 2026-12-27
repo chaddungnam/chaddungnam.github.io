@@ -3,7 +3,13 @@
   const T = root.ConsoleTenkey;
   const { esc, num, time, platformName } = T.fmt;
   const byId = (id) => document.getElementById(id);
-  const state = { bound: false, data: null, insights: null, cpi: null, churnDays: 3, req: 0 };
+  const state = { bound: false, data: null, insights: null, pulse: null, cpi: null, churnDays: 3, req: 0 };
+  const FB_STEPS = {
+    first_open: "첫 실행", sign_up: "닉네임 생성", tutorial_complete: "첫 판 완료", second_run_start: "두 번째 판",
+    level_5_reached: "Lv 5 도달", first_upgrade_done: "첫 강화", first_gacha_open: "첫 모듈 뽑기",
+    first_revive_ad: "첫 부활 광고", first_racing_run: "첫 레이싱", first_robot_transform: "첫 로봇 변신",
+    d0_qualified_player: "D0 핵심 유저", ad_reward_complete: "보상형 광고 완료", purchase: "인앱 결제",
+  };
   const MILESTONES = {
     game_opened: "게임 열기", name_set: "이름 설정", first_run_started: "첫 판 시작", first_run_ended: "첫 판 종료",
     run_2: "두 번째 판 시작", first_shop_visit: "첫 상점 방문", first_purchase: "첫 구매", first_module: "첫 모듈 보유",
@@ -63,6 +69,19 @@
     return `<p class="tk-sub">서버가 이미 가진 기록(로그인, 판, 점수, 구매)으로 계산한 값입니다. ${esc(app)}</p>`;
   }
 
+  function fbFunnelHtml() {
+    const fb = state.pulse?.firebase_ga4;
+    const list = Array.isArray(fb?.funnel_30d) ? fb.funnel_30d : [];
+    if (!list.length) return "";
+    const top = Math.max(1, ...list.map((r) => Number(r.users || 0)));
+    return `<div class="tk-min-head" style="margin-top:16px"><div><h3>Firebase Analytics 모바일 핵심 퍼널 (최근 30일 · 무제한 이관)</h3><small>모바일 1.0.6+ 퍼널 이벤트는 Supabase 용량 절감을 위해 무제한 Firebase Analytics에서 집계됩니다</small></div></div>`
+      + list.map((r) => {
+        const users = Number(r.users || 0);
+        const pct = Math.max(0, Math.min(100, (users / top) * 100));
+        return `<article class="tk-funnel-row"><div class="tk-funnel-copy"><strong>${esc(FB_STEPS[r.step] || r.step)}</strong><span>${esc(num(users))}명 · ${esc(num(r.events))}회</span></div><div class="tk-funnel-track"><i style="width:${pct.toFixed(1)}%"></i></div><small>${esc(pct.toFixed(1))}%</small></article>`;
+      }).join("");
+  }
+
   function funnel(data) {
     const rows = data.funnel || [];
     byId("tenkeyRetentionFunnel").innerHTML = sourceNote(data) + (rows.length ? rows.map((row) => {
@@ -73,7 +92,7 @@
       const rate = row.rate == null ? 0 : Math.max(0, Math.min(100, Number(row.rate) * 100));
       const drop = row.drop_from_previous == null ? "" : `앞 단계에서 못 넘어온 ${num(row.drop_from_previous)}명`;
       return `<article class="tk-funnel-row"><div class="tk-funnel-copy"><strong>${esc(name)}</strong><span>${esc(num(row.players))}명 · ${esc(row.rate == null ? "—" : `${(Number(row.rate) * 100).toFixed(1)}%`)}</span></div><div class="tk-funnel-track"><i style="width:${rate.toFixed(1)}%"></i></div><small>${esc(drop)}</small></article>`;
-    }).join("") : '<p class="empty-panel">이 기간에 처음 접속한 계정이 없어 첫 행동을 셀 수 없습니다.</p>');
+    }).join("") : '<p class="empty-panel">이 기간에 처음 접속한 계정이 없어 첫 행동을 셀 수 없습니다.</p>') + fbFunnelHtml();
   }
 
   function churn(data) {
@@ -224,8 +243,10 @@
     ]).then(([ins, growth, pulse]) => {
       if (req !== state.req) return;
       state.insights = ins;
+      state.pulse = pulse;
       state.cpi = resolveCpi(growth, pulse);
       renderLtv(ins, state.cpi);
+      if (state.data) funnel(state.data);
     });
     try {
       const result = await T.call("retention.get", { days, build: buildText || undefined });
