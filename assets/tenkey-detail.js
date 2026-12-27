@@ -14,6 +14,7 @@
     { key: "zh", label: "繁體", title: "繁體中文預告", id: "_0IX_JzNKt8" },
     { key: "zh-cn", label: "简体", title: "简体中文预告", id: "WxXnBfOUdQk" },
     { key: "id", label: "ID", title: "Trailer Bahasa Indonesia", id: "wtph06zrAvQ" },
+    { key: "ar", label: "العربية", title: "الإعلان العربي", id: "MRciUOBXxkk" },
     { key: "pt", label: "PT", title: "Trailer PT-BR", id: "vvc9efW8F88" },
     { key: "th", label: "ไทย", title: "ตัวอย่างไทย", id: "NMeBkzpuQxY" }
   ];
@@ -288,7 +289,7 @@
       if (!s) continue;
       if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
       if (s === "th" || s.indexOf("th-") === 0) return "th";
-      if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+      if (/^(?:ko|en|ja|zh|id|in|de|ar)(?:-|$)/.test(s)) return "";
     }
     return "";
   }

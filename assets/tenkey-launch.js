@@ -34,6 +34,7 @@
       if (l === "ja" || l.indexOf("ja-") === 0) return C.itch + "#custom-l-ja";
       if (l === "de" || l.indexOf("de-") === 0) return C.itch + "#custom-l-de";
       if (l === "id" || l.indexOf("id-") === 0 || l === "in" || l.indexOf("in-") === 0) return C.itch + "#custom-l-id";
+      if (l === "ar" || l.indexOf("ar-") === 0) return C.itch + "#custom-l-ar";
       if (/^zh-(cn|sg|hans)/.test(l)) return C.itch + "#custom-l-zhcn";
       if (l === "zh" || l.indexOf("zh-") === 0) return C.itch + "#custom-l-zhtw";
       return C.itch;

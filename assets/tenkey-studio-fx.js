@@ -5,6 +5,7 @@
   var lang = langRaw.indexOf("ko") === 0 ? "ko" : langRaw.indexOf("ja") === 0 ? "ja"
     : langRaw.indexOf("de") === 0 ? "de"
     : (langRaw === "id" || langRaw.indexOf("id-") === 0 || langRaw === "in" || langRaw.indexOf("in-") === 0) ? "id"
+    : (langRaw === "ar" || langRaw.indexOf("ar-") === 0) ? "ar"
     : /^zh-(cn|sg|hans)/.test(langRaw) ? "zh-cn"
     : langRaw.indexOf("zh") === 0 ? "zh" : "en";
   var reduceMotion = false;
@@ -206,6 +207,34 @@
       closeLabel: "Tutup",
       prevLabel: "Gambar sebelumnya",
       nextLabel: "Gambar berikutnya"
+    },
+    ar: {
+      ticker: [
+        ["ASMR حقيقي", "أصوات سويتش كيبورد ميكانيكي مسجّلة واقعياً", ""],
+        ["v1.0.6 متوفرة", "سباق Overclock وصناديق الوحدات", "is-gold"],
+        ["21 لغة", "دعم كامل للغة العربية و20 لغة أخرى", ""],
+        ["ديمو مجاني", "العب في المتصفح · 10KEY حتى Lv 8 + 5 سباقات يومياً", ""],
+        ["التحديث القادم", "وضع الماوس على لوحة دوائر حمراء منحنية", ""],
+        ["STEAM 2027", "نسخة الحاسوب الكاملة قريباً", ""]
+      ],
+      testerTitle: "جرّب صوت مفاتيح 10KEY الآن",
+      testerSub: "اضغط المفاتيح بالأسفل أو استخدم لوحة مفاتيحك (W·A·S·D أو Ctrl أو Shift أو Enter) لسماع صوت السويتش الحقيقي.",
+      sw: [["clicky", "أزرق Clicky"], ["tactile", "بني Tactile"], ["linear", "أحمر Linear"]],
+      combo: "COMBO",
+      roadKicker: "التحديثات وخارطة الطريق",
+      roadTitle: "التحديثات وخارطة الطريق",
+      roadSub: "المتوفر الآن وما نعمل عليه في التحديث الكبير القادم.",
+      road: [
+        ["v1.0.3", "متوفر", "انطلاق سباق Overclock", "تصنيف موسمي كل أسبوعين، 6 أشكال سباق وهدايا بداية لـ 7 أيام.", ""],
+        ["v1.0.6", "الآن", "60fps سلس وصناديق الوحدات", "تحسين شامل للذاكرة والأداء مع عداد دريفت منحنٍ ونظام وحدات عميق.", "is-live"],
+        ["القادم", "قيد التطوير", "تحديث وضع الماوس الكبير", "العب بشخصية الماوس على لوحة دوائر حمراء ضد زعيم القهوة ومبردات الحاسوب.", "is-next"],
+        ["2027", "نسخة PC", "إطلاق Steam الكامل", "دعم الشاشة الكاملة والنافذة بدقة تحكم الكيبورد الميكانيكي.", "is-steam"]
+      ],
+      stickyDownload: "حمّل اللعبة",
+      stickyDemo: "ديمو itch",
+      closeLabel: "إغلاق",
+      prevLabel: "الصورة السابقة",
+      nextLabel: "الصورة التالية"
     }
   };
   var T = COPY[lang] || COPY.en;

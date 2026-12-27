@@ -158,9 +158,10 @@ test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball,
     "index_de.html": "https://houseduck.itch.io/10key-survival#custom-l-de",
     "index_ja.html": "https://houseduck.itch.io/10key-survival#custom-l-ja",
     "index_zh_cn.html": "https://houseduck.itch.io/10key-survival#custom-l-zhcn",
-    "index_id.html": "https://houseduck.itch.io/10key-survival",
+    "index_id.html": "https://houseduck.itch.io/10key-survival#custom-l-id",
+    "index_ar.html": "https://houseduck.itch.io/10key-survival#custom-l-ar",
   };
-  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html"]) {
+  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html", "index_ar.html"]) {
     const html = read(file);
     const hero = html.match(/<section class="hd-hero"[\s\S]*?<\/section>/)[0];
     const tenkey = html.match(/<section class="hd-tenkey"[\s\S]*?<\/section>/)[0];
@@ -199,7 +200,7 @@ test("home leads with Option 1 10key clash hero, minimal downloads, Quirky Ball,
 });
 
 test("home footer exposes the business inquiry address", () => {
-  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html"]) {
+  for (const file of ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html", "index_ar.html"]) {
     const html = read(file);
     assert.match(html, /href="mailto:business@houseduck\.in"/);
     assert.ok(html.includes("business@houseduck.in"), `${file} must show the business address`);
@@ -212,8 +213,9 @@ test("brand controls keep localized mobile-menu labels", () => {
     en: { open: "Open menu", close: "Close menu" },
     de: { open: "Menü öffnen", close: "Menü schließen" },
     ja: { open: "メニューを開く", close: "メニューを閉じる" },
-    "zh-cn": { open: "打开菜单", close: "关闭菜单", locales: "ko,en,de,ja,zh-cn,id" },
-    id: { open: "Buka menu", close: "Tutup menu", locales: "ko,en,de,ja,zh-cn,id" },
+    "zh-cn": { open: "打开菜单", close: "关闭菜单", locales: "ko,en,de,ja,zh-cn,id,ar" },
+    id: { open: "Buka menu", close: "Tutup menu", locales: "ko,en,de,ja,zh-cn,id,ar" },
+    ar: { open: "فتح القائمة", close: "إغلاق القائمة", locales: "ko,en,de,ja,zh-cn,id,ar" },
   };
 
   for (const [locale, copy] of Object.entries(labels)) {

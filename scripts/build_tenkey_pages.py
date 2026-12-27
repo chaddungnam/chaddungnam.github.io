@@ -20,16 +20,16 @@ ITCH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path 
 STEAM_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.98 0a12 12 0 0 0-11.9 10.67l6.43 2.66a3.43 3.43 0 0 1 1.94-.6c.06 0 .13 0 .19.01l2.86-4.14v-.06a4.58 4.58 0 1 1 4.58 4.58h-.11l-4.08 2.91v.14a3.44 3.44 0 0 1-6.82.68L.46 14.9A12 12 0 1 0 11.98 0z"/></svg>'
 
 TENKEY_ROUTER_SCRIPT = (
-    '<script>/* 10key language routing (owner 2026-12-25): ?lang=ko|en|de|ja|zh|zh-cn|id picks the page; '
+    '<script>/* 10key language routing (owner 2026-12-27): ?lang=ko|en|de|ja|zh|zh-cn|id|ar picks the page; '
     'without it the browser language does (Traditional Chinese zh-TW/HK/MO/Hant -> zh, Simplified Chinese zh-CN/SG/Hans -> zh-cn, '
-    'Indonesian id/in -> id, Japanese, German, Korean; everything else English). */'
+    'Indonesian id/in -> id, Arabic ar -> ar, Japanese, German, Korean; everything else English). */'
     'try{var q=new URLSearchParams(location.search),r=String(q.get("lang")||"").toLowerCase().replace(/_/g,"-"),'
     'h=location.pathname.split("/").pop()||"index.html",'
-    'P={ko:"index.html",en:"index_en.html",de:"index_de.html",ja:"index_ja.html",zh:"index_zh.html","zh-cn":"index_zh_cn.html",id:"index_id.html"};'
+    'P={ko:"index.html",en:"index_en.html",de:"index_de.html",ja:"index_ja.html",zh:"index_zh.html","zh-cn":"index_zh_cn.html",id:"index_id.html",ar:"index_ar.html"};'
     'var l=/^zh-(cn|sg|hans)/.test(r)?"zh-cn":/^zh-(tw|hk|mo|hant)/.test(r)?"zh":r==="in"?"id":r;'
     'if(!l&&/bot|crawl|spider|slurp|inspectiontool|lighthouse|yeti|facebookexternalhit/i.test(navigator.userAgent||""))l="-";'
     'if(!l){var n=String(navigator.language||"").toLowerCase().replace(/_/g,"-");'
-    'l=n.indexOf("ko")===0?"ko":/^zh-(tw|hk|mo|hant)/.test(n)?"zh":/^zh(?:-|$)/.test(n)?"zh-cn":/^(?:id|in)(?:-|$)/.test(n)?"id":n.indexOf("ja")===0?"ja":n.indexOf("de")===0?"de":"en";}'
+    'l=n.indexOf("ko")===0?"ko":/^zh-(tw|hk|mo|hant)/.test(n)?"zh":/^zh(?:-|$)/.test(n)?"zh-cn":/^(?:id|in)(?:-|$)/.test(n)?"id":n.indexOf("ar")===0?"ar":n.indexOf("ja")===0?"ja":n.indexOf("de")===0?"de":"en";}'
     'if(P[l]&&P[l]!==h)location.replace(P[l]+location.search+location.hash);}catch(e){}</script>'
 )
 
@@ -40,6 +40,7 @@ HREFLANG_BLOCK = """  <link rel="alternate" hreflang="ko" href="https://houseduc
   <link rel="alternate" hreflang="zh-Hant" href="https://houseduck.in/10key/index_zh.html">
   <link rel="alternate" hreflang="zh-Hans" href="https://houseduck.in/10key/index_zh_cn.html">
   <link rel="alternate" hreflang="id" href="https://houseduck.in/10key/index_id.html">
+  <link rel="alternate" hreflang="ar" href="https://houseduck.in/10key/index_ar.html">
   <link rel="alternate" hreflang="x-default" href="https://houseduck.in/10key/index_en.html">"""
 
 PAGES = [
@@ -400,6 +401,57 @@ PAGES = [
         "home_foot_label": "Beranda House Duck",
         "ads_label": "Pengaturan iklan",
     },
+    {
+        "file": "10key/index_ar.html",
+        "code": "ar",
+        "code_label": "AR",
+        "skip": "الانتقال إلى المحتوى",
+        "menu_aria": "فتح القائمة",
+        "nav_aria": "القائمة الرئيسية",
+        "lang_aria": "اختر اللغة",
+        "home_href": "../index_ar.html?lang=ar",
+        "home_aria": "الرئيسية House Duck",
+        "games_href": "../index_ar.html?lang=ar#games",
+        "games_label": "الألعاب",
+        "press_href": "press/en.html",
+        "press_label": "الملف الصحفي",
+        "support_href": "/support/?game=tenkey&amp;lang=en",
+        "support_label": "الدعم",
+        "sr_title": "10key Survival",
+        "ktitle": "",
+        "sec_title": "10key Survival",
+        "pitch": "أكشن كيبورد ميكانيكي ASMR",
+        "bubble": "انزل للأسفل واكتشف اللعبة! ↓",
+        "gp_svg": "/assets/store-badges/google-play-en.svg",
+        "gp_alt": "احصل عليه من Google Play",
+        "ap_svg": "/assets/store-badges/app-store-ar.svg",
+        "ap_alt": "نزّله من App Store",
+        "free_cap": "النسخة الكاملة · مجانية",
+        "event_cap": "عرض مجاني محدود",
+        "ct": "site_ar",
+        "itch_href": "https://houseduck.itch.io/10key-survival#custom-l-ar",
+        "itch_label": "العب على itch.io",
+        "has_threads_pill": False,
+        "share_open": "مشاركة",
+        "share_copy": "نسخ الرابط",
+        "teaser_key": "ar",
+        "teaser_id": "MRciUOBXxkk",
+        "teaser_label": "الإعلان العربي",
+        "teaser_play_cta": "▶ اضغط للتشغيل فوراً",
+        "fine": 'مجانية على Android · مدفوعة على iOS (حسب العروض) · مشتريات داخل التطبيق وصناديق · <a href="odds/en.html">النسب</a>',
+        "footer_aria": "الشروط والدعم",
+        "terms_href": "terms/en.html",
+        "terms_label": "الشروط (EN)",
+        "privacy_href": "/privacy/en.html#section-13",
+        "privacy_label": "الخصوصية (EN)",
+        "odds_href": "odds/en.html",
+        "odds_label": "النسب",
+        "licenses_label": "التراخيص المفتوحة",
+        "impressum_href": "/impressum/en.html",
+        "ai_label": "سياسة AI",
+        "home_foot_label": "الرئيسية House Duck",
+        "ads_label": "إعدادات الإعلانات",
+    },
 ]
 
 LANG_MENU_ITEMS = [
@@ -410,6 +462,7 @@ LANG_MENU_ITEMS = [
     ("zh", "index_zh.html?lang=zh", "zh-Hant", "zh-Hant", "繁體中文"),
     ("zh-cn", "index_zh_cn.html?lang=zh-cn", "zh-Hans", "zh-Hans", "简体中文"),
     ("id", "index_id.html?lang=id", "id", "id", "Bahasa Indonesia"),
+    ("ar", "index_ar.html?lang=ar", "ar", "ar", "العربية"),
 ]
 
 
@@ -428,12 +481,15 @@ def update_head(head_html: str) -> str:
         HREFLANG_BLOCK,
         head_html,
     )
-    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261225-ptth2">', head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261226-idv2" defer></script>', head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261226-idv2" defer></script>', head_html)
-    head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261225-i18n" defer></script>', head_html)
+    head_html = re.sub(r'<link rel="stylesheet" href="/assets/brand-site\.css[^"]*">', '<link rel="stylesheet" href="/assets/brand-site.css?v=20261227-ar1">', head_html)
+    head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261227-ar1">', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-launch\.js[^"]*" defer></script>', '<script src="/assets/tenkey-launch.js?v=20261227-ar1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261227-ar1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261227-ar1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-studio-fx\.js[^"]*" defer></script>', '<script src="/assets/tenkey-studio-fx.js?v=20261227-ar1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261227-ar1" defer></script>', head_html)
     head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261226-idv2" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261225-i18n" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261227-ar1" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261227-ar1" defer></script>', head_html)
     head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
     return head_html
 
@@ -447,7 +503,7 @@ def render_body(p: dict) -> str:
     )
     teaser_lang_btns = "".join(
         f'<button type="button" class="tkm-teaser-lang{" is-active" if k == p["teaser_key"] else ""}" data-teaser-lang="{k}" aria-pressed="{"true" if k == p["teaser_key"] else "false"}">{lbl}</button>'
-        for k, lbl in [("ko", "한국어"), ("en", "EN"), ("ja", "日本語"), ("zh", "繁體"), ("zh-cn", "简体"), ("id", "ID"), ("pt", "PT"), ("th", "ไทย")]
+        for k, lbl in [("ko", "한국어"), ("en", "EN"), ("ja", "日本語"), ("zh", "繁體"), ("zh-cn", "简体"), ("id", "ID"), ("ar", "العربية"), ("pt", "PT"), ("th", "ไทย")]
     )
     return f"""<body class="tk-page" data-page="tenkey" data-hd-over-hero>
   <a class="skip-link" href="#main-content">{p["skip"]}</a>

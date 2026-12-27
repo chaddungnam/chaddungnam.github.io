@@ -14,12 +14,13 @@
 
   var params = new URLSearchParams(location.search);
   var lang = params.get("lang");
-  if (lang !== "ko" && lang !== "en" && lang !== "de" && lang !== "ja" && lang !== "zh") {
+  if (lang !== "ko" && lang !== "en" && lang !== "de" && lang !== "ja" && lang !== "zh" && lang !== "ar") {
     var navFull = String(navigator.language || "").toLowerCase();
     var nav = navFull.slice(0, 2);
-    lang = nav === "ko" || nav === "de" || nav === "ja" ? nav : /^zh-(tw|hk|mo|hant)/.test(navFull) ? "zh" : "en";
+    lang = nav === "ko" || nav === "de" || nav === "ja" || nav === "ar" ? nav : /^zh-(tw|hk|mo|hant)/.test(navFull) ? "zh" : "en";
   }
   document.documentElement.lang = lang === "zh" ? "zh-Hant" : lang;
+  if (lang === "ar") document.documentElement.dir = "rtl";
   // Language switcher in the header (/10key/get/, owner 2026-11-21): the same page in another language; ?src and the other
   // parameters stay, so a shared or ad link keeps counting where the visit came from.
   document.querySelectorAll("[data-lang-link]").forEach(function (a) {
@@ -104,6 +105,18 @@
       soon: ["尚未上市", "咔噠求生即將在 iOS 與 Android 上市。上市後，這個連結會直接開啟商店。"],
       pick: ["取得咔噠求生", "請選擇你裝置的商店。"],
       landing: ["咔噠求生", "在 3D 數字鍵盤上生存 · 點擊下方商店立即安裝。"]
+    },
+    ar: {
+      storeSoon: ["نسخة {store} قادمة قريباً", "أوشكت على الجاهزية. افتح هذا الرابط مجدداً بعد قليل."],
+      opening: ["جارٍ فتح {store}…", "إذا لم يفتح تلقائياً، اضغط الزر أدناه."],
+      working: ["جارٍ التحقق…", "لحظة واحدة."],
+      confirmed: ["تم التسجيل المسبق!", "سنرسل رابط التحميل إلى هذا البريد يوم الإطلاق."],
+      unsubscribed: ["تم إلغاء الاشتراك", "لن نرسل رسائل تسجيل مسبق لهذا البريد مجدداً. تُحذف البيانات المتبقية خلال 30 يوماً."],
+      invalid: ["الرابط غير صالح", "تم استخدامه مسبقاً أو انتهت صلاحيته."],
+      error: ["فشل الاتصال", "أعد تحميل الصفحة بعد لحظة."],
+      soon: ["لم تصدر بعد", "10key Survival قادمة قريباً على iOS وAndroid."],
+      pick: ["حمّل 10key Survival", "اختر المتجر المناسب لجهازك."],
+      landing: ["10key Survival", "أكشن كيبورد ميكانيكي ASMR · حمّلها الآن من المتجر أدناه."]
     }
   }[lang];
 
@@ -309,7 +322,8 @@
     if (trailerList) {
       var navRaw = String(navigator.language || "").toLowerCase();
       var qRaw = String(params.get("lang") || "").toLowerCase();
-      var tKey = (lang === "ko" || lang === "ja" || lang === "id") ? lang
+      var tKey = (lang === "ko" || lang === "ja" || lang === "id" || lang === "ar") ? lang
+        : (qRaw === "ar" || (!qRaw && /^ar(?:-|$)/.test(navRaw))) ? "ar"
         : (qRaw === "id" || (!qRaw && /^(?:id|in)(?:-|$)/.test(navRaw))) ? "id"
         : (qRaw === "zh-cn" || qRaw === "zh-hans" || (!qRaw && /^zh-(cn|sg|hans)/.test(navRaw))) ? "zh-cn"
         : (lang === "zh") ? "zh"
@@ -336,17 +350,19 @@
         zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
         "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true },
         id: { videoId: "wtph06zrAvQ", title: "Semua Yang Cowok Demen Masuk Ke Keyboard wkwk [10key Survival]", lang: "id", isPromo: true },
+        ar: { videoId: "MRciUOBXxkk", title: "كل شي يحبه الشباب جمعناه بكيبورد واحد [10key Survival]", lang: "ar", isPromo: true },
         pt: { videoId: "vvc9efW8F88", title: "Tudo que homem curte socado num teclado [Clique Survival]", lang: "pt", isPromo: true },
         th: { videoId: "NMeBkzpuQxY", title: "ยัดของที่ผู้ชายคลั่งลงคีย์บอร์ดเดียว 555 [10key Survival]", lang: "th", isPromo: true }
       };
       var ALL_PROMO_IDS = {
         zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1, wtph06zrAvQ: 1,
-        vvc9efW8F88: 1, NMeBkzpuQxY: 1,
+        MRciUOBXxkk: 1, vvc9efW8F88: 1, NMeBkzpuQxY: 1,
         VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
       };
       var navRaw2 = String(navigator.language || "").toLowerCase();
       var qRaw2 = String(params.get("lang") || "").toLowerCase();
-      var devlogLangKey = (lang === "ko" || lang === "ja" || lang === "id") ? lang
+      var devlogLangKey = (lang === "ko" || lang === "ja" || lang === "id" || lang === "ar") ? lang
+        : (qRaw2 === "ar" || (!qRaw2 && /^ar(?:-|$)/.test(navRaw2))) ? "ar"
         : (qRaw2 === "id" || (!qRaw2 && /^(?:id|in)(?:-|$)/.test(navRaw2))) ? "id"
         : (qRaw2 === "zh-cn" || qRaw2 === "zh-hans" || (!qRaw2 && /^zh-(cn|sg|hans)/.test(navRaw2))) ? "zh-cn"
         : (lang === "zh") ? "zh"

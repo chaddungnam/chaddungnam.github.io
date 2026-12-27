@@ -1003,8 +1003,18 @@ body.tk-page .tkm-intro-lockup .tkm-speech-cue:focus-visible,
 }
 .tkm-teaser-langs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  direction: ltr;
+}
+[dir="rtl"] .tkm-intro-lockup h1,
+[dir="rtl"] .tkm-steam {
+  direction: ltr;
+}
+[dir="rtl"] .tkm-asmr,
+[dir="rtl"] .tkm-sec-pitch,
+[dir="rtl"] .tkm-cap {
+  letter-spacing: 0;
 }
 .tkm-teaser-lang {
   appearance: none;

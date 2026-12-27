@@ -843,7 +843,7 @@
       if (!s) continue;
       if (s === "pt" || s.startsWith("pt-")) return "pt";
       if (s === "th" || s.startsWith("th-")) return "th";
-      if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+      if (/^(?:ko|en|ja|zh|id|in|de|ar)(?:-|$)/.test(s)) return "";
     }
     return "";
   }
@@ -950,6 +950,7 @@
       zh: { id: "_0IX_JzNKt8", title: "10key Survival — 繁體中文預告" },
       "zh-cn": { id: "WxXnBfOUdQk", title: "10key Survival — 简体中文预告" },
       id: { id: "wtph06zrAvQ", title: "10key Survival — Trailer Bahasa Indonesia" },
+      ar: { id: "MRciUOBXxkk", title: "10key Survival — الإعلان العربي" },
       pt: { id: "vvc9efW8F88", title: "Clique Survival — Trailer PT-BR" },
       th: { id: "NMeBkzpuQxY", title: "10key Survival — ตัวอย่างไทย" },
     };

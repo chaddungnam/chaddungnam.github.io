@@ -60,6 +60,10 @@
       menuOpen: "Buka menu",
       menuClose: "Tutup menu",
     },
+    ar: {
+      menuOpen: "فتح القائمة",
+      menuClose: "إغلاق القائمة",
+    },
   };
   var controlCopy = controlLabels[locale] || controlLabels.en;
 

@@ -807,6 +807,10 @@ body[data-page="studio"] .footer-links a:focus-visible { color: #fff; background
 html:lang(ja) body[data-page="studio"] *,
 html:lang(zh-Hans) body[data-page="studio"] * { word-break: normal; line-break: strict; }
 
+/* Arabic RTL: native Arabic font stack + zero letter-spacing so cursive glyphs stay seamlessly joined. */
+html:lang(ar) body[data-page="studio"] { font-family: "SF Arabic", "Geeza Pro", "Segoe UI", "Tahoma", "Noto Sans Arabic", var(--hd-font), sans-serif; }
+html:lang(ar) body[data-page="studio"] * { word-break: normal; letter-spacing: 0; }
+
 /* Long German compounds (e.g. "Entwicklungsraum") must not push narrow phones sideways. */
 html:lang(de) body[data-page="studio"] .hd-title { hyphens: auto; overflow-wrap: anywhere; }
 

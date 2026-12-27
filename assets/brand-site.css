@@ -252,6 +252,19 @@ button {
   box-shadow: var(--shadow-small);
 }
 
+[dir="rtl"] .language-menu {
+  right: auto;
+  left: 0;
+}
+
+html:lang(ar) {
+  font-family: "SF Arabic", "Geeza Pro", "Segoe UI", "Tahoma", "Noto Sans Arabic", sans-serif;
+}
+
+html:lang(ar) body * {
+  letter-spacing: 0;
+}
+
 .site-nav .language-menu a {
   min-height: 44px;
   padding: 0 14px;

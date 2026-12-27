@@ -11,6 +11,7 @@
     { key: "zh", lang: "zh-Hant", label: "繁體中文", id: "_0IX_JzNKt8" },
     { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" },
     { key: "id", lang: "id", label: "Bahasa Indonesia", id: "wtph06zrAvQ" },
+    { key: "ar", lang: "ar", label: "العربية", id: "MRciUOBXxkk" },
     { key: "pt", lang: "pt-BR", label: "Português", id: "vvc9efW8F88" },
     { key: "th", lang: "th", label: "ไทย", id: "NMeBkzpuQxY" }
   ];
@@ -25,6 +26,7 @@
     if (s === "ko" || s.indexOf("ko-") === 0) return "ko";
     if (s === "ja" || s.indexOf("ja-") === 0) return "ja";
     if (s === "id" || s.indexOf("id-") === 0 || s === "in" || s.indexOf("in-") === 0) return "id";
+    if (s === "ar" || s.indexOf("ar-") === 0) return "ar";
     if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
     if (s === "th" || s.indexOf("th-") === 0) return "th";
     if (s === "zh-cn" || s === "zh-hans" || /^zh-(cn|sg|hans)/.test(s)) return "zh-cn";
@@ -40,7 +42,7 @@
       if (!s) continue;
       if (s === "pt" || s.indexOf("pt-") === 0) return "pt";
       if (s === "th" || s.indexOf("th-") === 0) return "th";
-      if (/^(?:ko|en|ja|zh|id|in|de)(?:-|$)/.test(s)) return "";
+      if (/^(?:ko|en|ja|zh|id|in|de|ar)(?:-|$)/.test(s)) return "";
     }
     return "";
   }

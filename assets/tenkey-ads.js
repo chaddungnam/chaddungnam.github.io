@@ -48,8 +48,9 @@
     ja: { text: "広告から来た訪問が事前登録につながったかを数えるために、Google広告の測定用Cookieを使ってもよいですか？このCookieでメールアドレスがGoogleに送られることはありません。", yes: "許可", no: "拒否", more: "詳細（英語）" },
     zh: { text: "我們可以使用 Google Ads 成效衡量 Cookie，來計算從廣告進站的訪客是否完成事前預約嗎？這個 Cookie 不會把你的電子郵件地址傳給 Google。", yes: "允許", no: "拒絕", more: "詳細說明（英文）" },
     "zh-cn": { text: "是否允许使用 Google Ads 效果统计 Cookie，以统计通过广告访问的转化情况？该 Cookie 不会向 Google 发送你的邮箱地址。", yes: "允许", no: "拒绝", more: "详情（英文）" },
-    id: { text: "Boleh kami memakai cookie pengukuran Google Ads untuk menghitung kunjungan dari iklan? Cookie ini tidak pernah mengirim alamat email kamu ke Google.", yes: "Izinkan", no: "Tolak", more: "Detail (EN)" }
-  }[lang === "ko" || lang === "de" || lang === "ja" || lang === "zh" || lang === "zh-cn" || lang === "id" ? lang : "en"];
+    id: { text: "Boleh kami memakai cookie pengukuran Google Ads untuk menghitung kunjungan dari iklan? Cookie ini tidak pernah mengirim alamat email kamu ke Google.", yes: "Izinkan", no: "Tolak", more: "Detail (EN)" },
+    ar: { text: "هل تسمح لنا باستخدام ملف تعريف ارتباط قياس Google Ads لحساب الزيارات القادمة من الإعلانات؟ لا يُرسل هذا الملف بريدك الإلكتروني إلى Google مطلقاً.", yes: "سماح", no: "رفض", more: "التفاصيل (EN)" }
+  }[lang === "ko" || lang === "de" || lang === "ja" || lang === "zh" || lang === "zh-cn" || lang === "id" || lang === "ar" ? lang : "en"];
   var privacy = lang === "ko" ? "/privacy/ko.html#10key-prereg" : lang === "de" ? "/privacy/de.html#10key-prereg" : "/privacy/en.html#10key-prereg";
 
   var bar = null;

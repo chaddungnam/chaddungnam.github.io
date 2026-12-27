@@ -1608,8 +1608,21 @@ body[data-page="studio"] .site-footer {
 }
 .hd-tk-shorts-langs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
+  direction: ltr;
+}
+[dir="rtl"] .hd-hero-brand-row,
+[dir="rtl"] .hd-qb-logo,
+[dir="rtl"] .hd-steam-pill {
+  direction: ltr;
+}
+[dir="rtl"] .hd-hero-asmr,
+[dir="rtl"] .hd-tk-pitch,
+[dir="rtl"] .hd-tk-shorts-kicker,
+[dir="rtl"] .hd-tk-store-cap,
+[dir="rtl"] .hd-tk-mode-tag {
+  letter-spacing: 0;
 }
 .hd-tk-shorts-lang {
   appearance: none;

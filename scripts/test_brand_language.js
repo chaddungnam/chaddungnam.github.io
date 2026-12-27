@@ -61,21 +61,26 @@ const switched = run({ locale: "ja", pathname: "/about/index_ja.html", query: "?
 assert.equal(switched.replacement, "index_en.html");
 assert.equal(switched.saved, "en");
 
-// Homepage supports Simplified Chinese (zh-cn) & Indonesian (id) via data-locales.
-const homeLocales = "ko,en,de,ja,zh-cn,id";
+// Homepage supports Simplified Chinese (zh-cn), Indonesian (id), & Arabic (ar) via data-locales.
+const homeLocales = "ko,en,de,ja,zh-cn,id,ar";
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-CN"] }).replacement, "index_zh_cn.html");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-Hans-CN"] }).replacement, "index_zh_cn.html");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-SG"] }).replacement, "index_zh_cn.html");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["zh-TW"] }).replacement, "index_en.html");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["id-ID"] }).replacement, "index_id.html");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["in-ID"] }).replacement, "index_id.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["ar-SA"] }).replacement, "index_ar.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/", languages: ["ar-AE"] }).replacement, "index_ar.html");
 assert.equal(run({ locale: "zh-cn", locales: homeLocales, pathname: "/index_zh_cn.html", languages: ["en-US"] }).replacement, "");
 assert.equal(run({ locale: "id", locales: homeLocales, pathname: "/index_id.html", languages: ["en-US"] }).replacement, "");
+assert.equal(run({ locale: "ar", locales: homeLocales, pathname: "/index_ar.html", languages: ["en-US"] }).replacement, "");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/index.html", query: "?lang=zh-cn" }).replacement, "index_zh_cn.html");
 assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/index.html", query: "?lang=id" }).replacement, "index_id.html");
+assert.equal(run({ locale: "ko", locales: homeLocales, pathname: "/index.html", query: "?lang=ar" }).replacement, "index_ar.html");
 
-// Subpages without zh-cn/id gracefully fall back to English (never 404).
+// Subpages without zh-cn/id/ar gracefully fall back to English (never 404).
 assert.equal(run({ locale: "ko", pathname: "/about/", saved: "zh-cn", languages: ["zh-CN"] }).replacement, "index_en.html");
 assert.equal(run({ locale: "ko", pathname: "/quirky-ball/", saved: "id", languages: ["id-ID"] }).replacement, "index_en.html");
+assert.equal(run({ locale: "ko", pathname: "/quirky-ball/", saved: "ar", languages: ["ar-SA"] }).replacement, "index_en.html");
 
 console.log("brand language routing: PASS");

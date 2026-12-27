@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const retired = /(?:blog\.houseduck\.in|houseduck\.tistory\.com|(?:\.\.\/|\/)?blog\/(?:kr|en|de|ja)|assets\/blog-feed\.json)/i;
-const pages = ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html"]
+const pages = ["index.html", "index_en.html", "index_de.html", "index_ja.html", "index_zh_cn.html", "index_id.html", "index_ar.html"]
   .concat(["about/", "quirky-ball/"].flatMap((prefix) => ["index.html", "index_en.html", "index_de.html", "index_ja.html"].map((file) => prefix + file)))
   .concat(["index_ko.html", "index_en.html", "index_de.html", "index_ja.html"].map((file) => "hexaworld1984/" + file));
 
