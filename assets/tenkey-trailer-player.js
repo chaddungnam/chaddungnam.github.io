@@ -1,18 +1,18 @@
-/* 10key Survival on-site trailer player (2026-12-21): plays the 5 unlisted vertical Shorts trailers right inside
+/* 10key Survival on-site trailer player (2026-12-28): plays the unlisted vertical Shorts trailers right inside
    houseduck.in via click-to-play youtube-nocookie.com modal (zero iframe on initial load for speed & GDPR).
-   Language mapping: ko, en, ja, zh-Hant, zh-Hans; German (de) and any unlisted language fall back to English. */
+   Language mapping: ko, en, de, ja, zh-Hant, zh-Hans, id, ar, pt, th; unlisted languages fall back to English. */
 (function () {
   "use strict";
 
   var TRAILERS = [
     { key: "ko", lang: "ko", label: "한국어", id: "zu7ADdtnHeA" },
     { key: "en", lang: "en", label: "English", id: "DLD_NYvc4oE" },
+    { key: "de", lang: "de", label: "Deutsch", id: "yGVYVsFmOf0" },
     { key: "ja", lang: "ja", label: "日本語", id: "f5Jjwq0-doo" },
     { key: "zh", lang: "zh-Hant", label: "繁體中文", id: "_0IX_JzNKt8" },
     { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" },
     { key: "id", lang: "id", label: "Bahasa Indonesia", id: "wtph06zrAvQ" },
     { key: "ar", lang: "ar", label: "العربية", id: "MRciUOBXxkk" },
-    { key: "de", lang: "de", label: "Deutsch", id: "yGVYVsFmOf0" },
     { key: "pt", lang: "pt-BR", label: "Português", id: "vvc9efW8F88" },
     { key: "th", lang: "th", label: "ไทย", id: "NMeBkzpuQxY" }
   ];
@@ -25,6 +25,7 @@
     var s = String(raw || "").toLowerCase().trim().replace(/_/g, "-");
     if (!s) return "en";
     if (s === "ko" || s.indexOf("ko-") === 0) return "ko";
+    if (s === "de" || s.indexOf("de-") === 0) return "de";
     if (s === "ja" || s.indexOf("ja-") === 0) return "ja";
     if (s === "id" || s.indexOf("id-") === 0 || s === "in" || s.indexOf("in-") === 0) return "id";
     if (s === "ar" || s.indexOf("ar-") === 0) return "ar";
@@ -32,7 +33,7 @@
     if (s === "th" || s.indexOf("th-") === 0) return "th";
     if (s === "zh-cn" || s === "zh-hans" || /^zh-(cn|sg|hans)/.test(s)) return "zh-cn";
     if (s === "zh" || s === "zh-tw" || s === "zh-hant" || /^zh-(tw|hk|mo|hant)/.test(s)) return "zh";
-    // German (de) and all unlisted languages play the English version.
+    // Unlisted languages play the English version.
     return "en";
   }
 

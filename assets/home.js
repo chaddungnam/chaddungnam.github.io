@@ -946,6 +946,7 @@
     const SHORTS = {
       ko: { id: "zu7ADdtnHeA", title: "10key Survival — 한국어 예고편" },
       en: { id: "DLD_NYvc4oE", title: "10key Survival — English Trailer" },
+      de: { id: "yGVYVsFmOf0", title: "Klick-Survival (10key Survival) — Deutscher Trailer" },
       ja: { id: "f5Jjwq0-doo", title: "10key Survival — 日本語トレーラー" },
       zh: { id: "_0IX_JzNKt8", title: "10key Survival — 繁體中文預告" },
       "zh-cn": { id: "WxXnBfOUdQk", title: "10key Survival — 简体中文预告" },

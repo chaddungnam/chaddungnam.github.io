@@ -10,6 +10,7 @@
   var TRAILERS = [
     { key: "ko", label: "한국어", title: "한국어 예고편", id: "zu7ADdtnHeA" },
     { key: "en", label: "EN", title: "English Trailer", id: "DLD_NYvc4oE" },
+    { key: "de", label: "DE", title: "Deutscher Trailer", id: "yGVYVsFmOf0" },
     { key: "ja", label: "日本語", title: "日本語トレーラー", id: "f5Jjwq0-doo" },
     { key: "zh", label: "繁體", title: "繁體中文預告", id: "_0IX_JzNKt8" },
     { key: "zh-cn", label: "简体", title: "简体中文预告", id: "WxXnBfOUdQk" },

@@ -71,7 +71,7 @@ TEXT = {
     ),
     "▶ 한국어 예고편": (
         "▶ English Trailer",
-        "▶ English Trailer",
+        "▶ Deutscher Trailer",
         "▶ 日本語トレーラー",
         "▶ 简体中文预告",
         "▶ Trailer Bahasa Indonesia",
@@ -79,7 +79,7 @@ TEXT = {
     ),
     "한국어 예고편": (
         "English Trailer",
-        "English Trailer",
+        "Deutscher Trailer",
         "日本語トレーラー",
         "简体中文预告",
         "Trailer Bahasa Indonesia",
@@ -615,12 +615,12 @@ def translate_main(main, lang, badges):
     ct_slug = lang.replace("-", "_")
     main = main.replace('data-ct="home_ko"', f'data-ct="home_{ct_slug}"')
     main = main.replace('data-ct="home_side_ko"', f'data-ct="home_side_{ct_slug}"')
-    trailer_key = {"en": "en", "de": "en", "ja": "ja", "zh-cn": "zh-cn", "id": "id", "ar": "ar"}[lang]
+    trailer_key = {"en": "en", "de": "de", "ja": "ja", "zh-cn": "zh-cn", "id": "id", "ar": "ar"}[lang]
     main = main.replace('data-tk-play-trailer="ko"', f'data-tk-play-trailer="{trailer_key}"')
     main = main.replace('data-hd-shorts="ko"', f'data-hd-shorts="{trailer_key}"')
     itch_hash = {"en": "", "de": "#custom-l-de", "ja": "#custom-l-ja", "zh-cn": "#custom-l-zhcn", "id": "#custom-l-id", "ar": "#custom-l-ar"}.get(lang, "")
     main = main.replace("https://houseduck.itch.io/10key-survival#custom-l-ko", f"https://houseduck.itch.io/10key-survival{itch_hash}")
-    shorts_id = {"en": "DLD_NYvc4oE", "de": "DLD_NYvc4oE", "ja": "f5Jjwq0-doo", "zh-cn": "WxXnBfOUdQk", "id": "wtph06zrAvQ", "ar": "MRciUOBXxkk"}[lang]
+    shorts_id = {"en": "DLD_NYvc4oE", "de": "yGVYVsFmOf0", "ja": "f5Jjwq0-doo", "zh-cn": "WxXnBfOUdQk", "id": "wtph06zrAvQ", "ar": "MRciUOBXxkk"}[lang]
     main = main.replace('data-side-shorts="zu7ADdtnHeA"', f'data-side-shorts="{shorts_id}"')
     main = main.replace('https://i.ytimg.com/vi/zu7ADdtnHeA/maxresdefault.jpg', f'https://i.ytimg.com/vi/{shorts_id}/maxresdefault.jpg')
     # Threads quick-link pill in #games & sidebar is Korean page ONLY (owner 2026-12-25)

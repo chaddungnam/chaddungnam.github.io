@@ -322,13 +322,14 @@
     if (trailerList) {
       var navRaw = String(navigator.language || "").toLowerCase();
       var qRaw = String(params.get("lang") || "").toLowerCase();
-      var tKey = (lang === "ko" || lang === "ja" || lang === "id" || lang === "ar") ? lang
+      var tKey = (lang === "ko" || lang === "de" || lang === "ja" || lang === "id" || lang === "ar") ? lang
         : (qRaw === "ar" || (!qRaw && /^ar(?:-|$)/.test(navRaw))) ? "ar"
         : (qRaw === "id" || (!qRaw && /^(?:id|in)(?:-|$)/.test(navRaw))) ? "id"
+        : (qRaw === "de" || (!qRaw && /^de(?:-|$)/.test(navRaw))) ? "de"
         : (qRaw === "zh-cn" || qRaw === "zh-hans" || (!qRaw && /^zh-(cn|sg|hans)/.test(navRaw))) ? "zh-cn"
         : (lang === "zh") ? "zh"
         : videoOnlyLang ? videoOnlyLang
-        : "en"; // German (de) and all unlisted languages default to English trailer.
+        : "en";
       var mineChip = trailerList.querySelector("[data-trailer-lang='" + tKey + "']") || trailerList.querySelector("[data-trailer-lang='en']");
       if (mineChip) {
         mineChip.classList.add("is-mine");
@@ -346,6 +347,7 @@
       var PROMO_BY_LANG = {
         ko: { videoId: "zu7ADdtnHeA", title: "대놓고 광고영상임 ㅋㅋ [딸깍 서바이벌]", lang: "ko", isPromo: true },
         en: { videoId: "DLD_NYvc4oE", title: "Not Even Hiding It, This Is an Ad lmao [10key Survival]", lang: "en", isPromo: true },
+        de: { videoId: "yGVYVsFmOf0", title: "Klick-Survival (10key Survival) – Offizieller Gameplay-Trailer (Deutsch)", lang: "de", isPromo: true },
         ja: { videoId: "f5Jjwq0-doo", title: "ガチで隠す気ゼロの広告動画w [ポチサバイバー]", lang: "ja", isPromo: true },
         zh: { videoId: "_0IX_JzNKt8", title: "不演了這就是廣告片笑死 [咔噠求生]", lang: "zh", isPromo: true },
         "zh-cn": { videoId: "WxXnBfOUdQk", title: "不装了这就是明牌硬广笑死 [咔哒求生]", lang: "zh-cn", isPromo: true },
@@ -355,14 +357,15 @@
         th: { videoId: "NMeBkzpuQxY", title: "ยัดของที่ผู้ชายคลั่งลงคีย์บอร์ดเดียว 555 [10key Survival]", lang: "th", isPromo: true }
       };
       var ALL_PROMO_IDS = {
-        zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1, wtph06zrAvQ: 1,
+        zu7ADdtnHeA: 1, DLD_NYvc4oE: 1, yGVYVsFmOf0: 1, "f5Jjwq0-doo": 1, _0IX_JzNKt8: 1, WxXnBfOUdQk: 1, yGZkQyy7YIc: 1, wtph06zrAvQ: 1,
         MRciUOBXxkk: 1, vvc9efW8F88: 1, NMeBkzpuQxY: 1,
         VbHA6_nGiVI: 1, z_RwB9lTz9E: 1, tKDISPJ8Sas: 1, bxTgm99iEoo: 1, "7OCIJfpy8q0": 1
       };
       var navRaw2 = String(navigator.language || "").toLowerCase();
       var qRaw2 = String(params.get("lang") || "").toLowerCase();
-      var devlogLangKey = (lang === "ko" || lang === "ja" || lang === "id" || lang === "ar") ? lang
+      var devlogLangKey = (lang === "ko" || lang === "de" || lang === "ja" || lang === "id" || lang === "ar") ? lang
         : (qRaw2 === "ar" || (!qRaw2 && /^ar(?:-|$)/.test(navRaw2))) ? "ar"
+        : (qRaw2 === "de" || (!qRaw2 && /^de(?:-|$)/.test(navRaw2))) ? "de"
         : (qRaw2 === "id" || (!qRaw2 && /^(?:id|in)(?:-|$)/.test(navRaw2))) ? "id"
         : (qRaw2 === "zh-cn" || qRaw2 === "zh-hans" || (!qRaw2 && /^zh-(cn|sg|hans)/.test(navRaw2))) ? "zh-cn"
         : (lang === "zh") ? "zh"

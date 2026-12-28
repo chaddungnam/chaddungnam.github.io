@@ -128,9 +128,9 @@ PAGES = [
         "has_threads_pill": False,
         "share_open": "Share",
         "share_copy": "Copy link",
-        "teaser_key": "en",
-        "teaser_id": "DLD_NYvc4oE",
-        "teaser_label": "English Trailer",
+        "teaser_key": "de",
+        "teaser_id": "yGVYVsFmOf0",
+        "teaser_label": "Deutscher Trailer",
         "teaser_play_cta": "▶ Click to play",
         "fine": 'Android free · iOS paid (promo varies) · IAP &amp; draws · <a href="odds/en.html">Odds</a>',
         "footer_aria": "Terms and support",
@@ -179,9 +179,9 @@ PAGES = [
         "has_threads_pill": False,
         "share_open": "Teilen",
         "share_copy": "Link kopieren",
-        "teaser_key": "en",
-        "teaser_id": "DLD_NYvc4oE",
-        "teaser_label": "English Trailer",
+        "teaser_key": "de",
+        "teaser_id": "yGVYVsFmOf0",
+        "teaser_label": "Deutscher Trailer",
         "teaser_play_cta": "▶ Zum Abspielen klicken",
         "fine": 'Android gratis · iOS kostenpflichtig (Aktion vorbehalten) · IAP · <a href="odds/de.html">Wahrscheinlichkeiten</a>',
         "footer_aria": "Rechtliches und Support",
@@ -484,12 +484,12 @@ def update_head(head_html: str) -> str:
     head_html = re.sub(r'<link rel="stylesheet" href="/assets/brand-site\.css[^"]*">', '<link rel="stylesheet" href="/assets/brand-site.css?v=20261227-ar1">', head_html)
     head_html = re.sub(r'<link rel="stylesheet" href="/assets/tenkey-minimal\.css[^"]*">', '<link rel="stylesheet" href="/assets/tenkey-minimal.css?v=20261227-ar1">', head_html)
     head_html = re.sub(r'<script src="/assets/tenkey-launch\.js[^"]*" defer></script>', '<script src="/assets/tenkey-launch.js?v=20261227-ar1" defer></script>', head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261227-ar1" defer></script>', head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261227-ar1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-trailer-player\.js[^"]*" defer></script>', '<script src="/assets/tenkey-trailer-player.js?v=20261228-de1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-page\.js[^"]*" defer></script>', '<script src="/assets/tenkey-page.js?v=20261228-de1" defer></script>', head_html)
     head_html = re.sub(r'<script src="/assets/tenkey-studio-fx\.js[^"]*" defer></script>', '<script src="/assets/tenkey-studio-fx.js?v=20261227-ar1" defer></script>', head_html)
     head_html = re.sub(r'<script src="/assets/share-sheet\.js[^"]*" defer></script>', '<script src="/assets/share-sheet.js?v=20261227-ar1" defer></script>', head_html)
     head_html = re.sub(r'\s*<script src="/assets/tenkey-detail\.js[^"]*" defer></script>', "", head_html)
-    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261227-ar1" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261227-ar1" defer></script>', head_html)
+    head_html = re.sub(r'<script src="/assets/tenkey-ads\.js[^"]*" defer></script>', '<script src="/assets/tenkey-detail.js?v=20261228-de1" defer></script>\n  <script src="/assets/tenkey-ads.js?v=20261227-ar1" defer></script>', head_html)
     head_html = re.sub(r'<link rel="preload" href="/assets/media/tenkey-gameplay-poster\.webp"[^>]*>', '<link rel="preload" href="/assets/media/home/tenkey-hero-clash.jpg" as="image">', head_html)
     return head_html
 
@@ -503,7 +503,7 @@ def render_body(p: dict) -> str:
     )
     teaser_lang_btns = "".join(
         f'<button type="button" class="tkm-teaser-lang{" is-active" if k == p["teaser_key"] else ""}" data-teaser-lang="{k}" aria-pressed="{"true" if k == p["teaser_key"] else "false"}">{lbl}</button>'
-        for k, lbl in [("ko", "한국어"), ("en", "EN"), ("ja", "日本語"), ("zh", "繁體"), ("zh-cn", "简体"), ("id", "ID"), ("ar", "العربية"), ("pt", "PT"), ("th", "ไทย")]
+        for k, lbl in [("ko", "한국어"), ("en", "EN"), ("de", "DE"), ("ja", "日本語"), ("zh", "繁體"), ("zh-cn", "简体"), ("id", "ID"), ("ar", "العربية"), ("pt", "PT"), ("th", "ไทย")]
     )
     return f"""<body class="tk-page" data-page="tenkey" data-hd-over-hero>
   <a class="skip-link" href="#main-content">{p["skip"]}</a>
