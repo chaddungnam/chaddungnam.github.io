@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-26T02:30:09.000Z",
+  "updated": "2026-12-28T00:30:26.000Z",
   "videos": [
+    {
+      "videoId": "V-NprbVxhRM",
+      "title": "오공 개발자 '수면론' 보고 현타 옴",
+      "published": "2026-12-28T00:30:26.000Z"
+    },
     {
       "videoId": "yQi6II5MtSU",
       "title": "???: 슬롯바운드도 혼자만들었는데 이걸하나 못한다고?",
@@ -11,11 +16,6 @@
       "videoId": "8u_vbFsMjqY",
       "title": "현타와서 걍 무료로 풉니다. [1인게임개발]",
       "published": "2026-12-23T08:30:22.000Z"
-    },
-    {
-      "videoId": "DWN8WGIDMwk",
-      "title": "유료 게임 고집하다가 결국 무료로 풉니다... [1인게임개발]",
-      "published": "2026-12-23T08:00:10.000Z"
     }
   ]
 }
