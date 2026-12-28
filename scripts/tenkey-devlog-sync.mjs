@@ -30,6 +30,7 @@ const TRAILER_IDS = new Set([
   "MRciUOBXxkk", // ar v1 GCC-safe unlisted trailer
   "vvc9efW8F88", // pt-BR v2 unlisted trailer
   "NMeBkzpuQxY", // th v2 unlisted trailer
+  "yGVYVsFmOf0", // de v1 unlisted contest/gameplay trailer
 ]);
 
 export const SYNC_LANGS = [

@@ -12,6 +12,7 @@
     { key: "zh-cn", lang: "zh-Hans", label: "简体中文", id: "WxXnBfOUdQk" },
     { key: "id", lang: "id", label: "Bahasa Indonesia", id: "wtph06zrAvQ" },
     { key: "ar", lang: "ar", label: "العربية", id: "MRciUOBXxkk" },
+    { key: "de", lang: "de", label: "Deutsch", id: "yGVYVsFmOf0" },
     { key: "pt", lang: "pt-BR", label: "Português", id: "vvc9efW8F88" },
     { key: "th", lang: "th", label: "ไทย", id: "NMeBkzpuQxY" }
   ];
