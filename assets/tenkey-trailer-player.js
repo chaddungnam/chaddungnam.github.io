@@ -178,7 +178,7 @@
   }
 
   function loadVideo(key) {
-    var t = BY_KEY[resolveTrailerKey(key)] || BY_KEY.en;
+    var t = BY_KEY[key] || BY_KEY[resolveTrailerKey(key)] || BY_KEY.en;
     langBtns.forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-tk-tm-key") === t.key);
     });
