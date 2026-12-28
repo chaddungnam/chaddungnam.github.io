@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://houseduck.in"
 LOCALE = {"ko": "ko_KR", "en": "en_US", "de": "de_DE", "ja": "ja_JP", "zh": "zh_TW"}
-STUDIO_ALT = {"ko": "House Duck: 밤의 PC 책상과 노란 오리의 뒷모습", "en": "House Duck: a night desk with a PC and the back of a yellow duck",
-              "de": "House Duck: ein nächtlicher PC-Schreibtisch und ein gelber Entenrücken", "ja": "House Duck：夜のPCデスクと黄色いアヒルの後ろ姿"}
+STUDIO_ALT = {"ko": "House Duck — Game: 쿼키볼, 근육 오리, 딸깍 서바이벌", "en": "House Duck — Game: Quirky Ball, Muscle Duck, and 10key Survival",
+              "de": "House Duck — Game: Quirky Ball, Muskel-Ente und 10key Survival", "ja": "House Duck — Game：Quirky Ball・マッチョアヒル・ポチサバイバー"}
 TENKEY_ALT = {"ko": "딸깍 서바이벌 공유 그림: 3D 키보드 위의 텐키와 마우스", "en": "10key Survival share picture: the numpad and the mouse on a 3D keyboard",
               "de": "10key-Survival-Teilen-Bild: der Ziffernblock und die Maus auf einer 3D-Tastatur", "ja": "10key Survivalのシェア画像：3Dキーボードの上のテンキとマウス",
               "zh": "《咔噠求生》分享圖片：3D 鍵盤上的數字鍵與滑鼠"}
@@ -21,7 +21,7 @@ CRD_ALT = {"ko": "동무와 멋진신세계 타이틀 화면", "en": "Comrade an
 
 PAGES = []  # (file, lang, image path, (w, h), alt)
 for f, l in [("index.html", "ko"), ("index_en.html", "en"), ("index_de.html", "de"), ("index_ja.html", "ja")]:
-    PAGES.append((f, l, "/assets/media/share/house-duck-share.png", (1200, 630), STUDIO_ALT[l]))
+    PAGES.append((f, l, "/assets/media/share/house-duck-share.png?v=20261228", (1200, 630), STUDIO_ALT[l]))
 for f, l in [("10key/index.html", "ko"), ("10key/index_en.html", "en"), ("10key/index_de.html", "de"), ("10key/index_ja.html", "ja"), ("10key/index_zh.html", "zh")]:
     PAGES.append((f, l, f"/assets/media/share/tenkey-share-{l}.png?v=20261225", (1200, 630), TENKEY_ALT[l]))
 for f, l in [("quirky-ball/index.html", "ko"), ("quirky-ball/index_en.html", "en"), ("quirky-ball/index_de.html", "de"), ("quirky-ball/index_ja.html", "ja")]:
@@ -29,7 +29,7 @@ for f, l in [("quirky-ball/index.html", "ko"), ("quirky-ball/index_en.html", "en
 for f, l in [("hexaworld1984/index.html", "ko"), ("hexaworld1984/index_ko.html", "ko"), ("hexaworld1984/index_en.html", "en"), ("hexaworld1984/index_de.html", "de"), ("hexaworld1984/index_ja.html", "ja")]:
     PAGES.append((f, l, "/assets/media/share/hexaworld1984-share.png", (1200, 630), CRD_ALT[l]))
 for f, l in [("about/index.html", "ko"), ("about/index_en.html", "en"), ("about/index_de.html", "de"), ("about/index_ja.html", "ja")]:
-    PAGES.append((f, l, "/assets/media/share/house-duck-share.png", (1200, 630), STUDIO_ALT[l]))
+    PAGES.append((f, l, "/assets/media/share/house-duck-share.png?v=20261228", (1200, 630), STUDIO_ALT[l]))
 
 
 def attr(v):
