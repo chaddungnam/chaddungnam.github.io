@@ -572,7 +572,7 @@ def translate_main(main, lang, badges):
         return f"\0{len(keep) - 1}\0"
     main = YOUTUBE_TITLES.sub(stash, main)
     # Localize active Shorts language button & stash autonyms so Hangul check ignores the 한국어 switcher pill
-    trailer_key = {"en": "en", "de": "en", "ja": "ja", "zh-cn": "zh-cn", "id": "id", "ar": "ar"}[lang]
+    trailer_key = {"en": "en", "de": "de", "ja": "ja", "zh-cn": "zh-cn", "id": "id", "ar": "ar"}[lang]
     def localize_shorts_bar(m):
         bar = m.group(1)
         bar = bar.replace('class="hd-tk-shorts-lang is-active" data-hd-shorts-lang="ko" aria-pressed="true"', 'class="hd-tk-shorts-lang" data-hd-shorts-lang="ko" aria-pressed="false"')
