@@ -1,21 +1,21 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-28T00:30:26.000Z",
+  "updated": "2026-12-30T08:30:29.000Z",
   "videos": [
+    {
+      "videoId": "IJCyQ8WK-Qk",
+      "title": "대기업 게임들 사이에 낀 1인개발ㅋㅋ",
+      "published": "2026-12-30T08:30:29.000Z"
+    },
+    {
+      "videoId": "ZtM6gt1UYY4",
+      "title": "이런 썸네일을 무조건 믿으면 안되는 이유 [1인게임개발]",
+      "published": "2026-12-30T08:00:08.000Z"
+    },
     {
       "videoId": "V-NprbVxhRM",
       "title": "오공 개발자 '수면론' 보고 현타 옴",
       "published": "2026-12-28T00:30:26.000Z"
-    },
-    {
-      "videoId": "yQi6II5MtSU",
-      "title": "???: 슬롯바운드도 혼자만들었는데 이걸하나 못한다고?",
-      "published": "2026-12-26T02:30:09.000Z"
-    },
-    {
-      "videoId": "8u_vbFsMjqY",
-      "title": "현타와서 걍 무료로 풉니다. [1인게임개발]",
-      "published": "2026-12-23T08:30:22.000Z"
     }
   ]
 }
