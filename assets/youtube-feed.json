@@ -1,7 +1,12 @@
 {
   "channel": "https://www.youtube.com/@Sergeant_Houseduck",
-  "updated": "2026-12-30T08:30:29.000Z",
+  "updated": "2027-01-02T02:30:18.000Z",
   "videos": [
+    {
+      "videoId": "BOszecPX8R8",
+      "title": "2026년을 제패한 국가별 인디게임",
+      "published": "2027-01-02T02:30:18.000Z"
+    },
     {
       "videoId": "IJCyQ8WK-Qk",
       "title": "대기업 게임들 사이에 낀 1인개발ㅋㅋ",
@@ -11,11 +16,6 @@
       "videoId": "ZtM6gt1UYY4",
       "title": "이런 썸네일을 무조건 믿으면 안되는 이유 [1인게임개발]",
       "published": "2026-12-30T08:00:08.000Z"
-    },
-    {
-      "videoId": "V-NprbVxhRM",
-      "title": "오공 개발자 '수면론' 보고 현타 옴",
-      "published": "2026-12-28T00:30:26.000Z"
     }
   ]
 }
